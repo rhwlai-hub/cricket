@@ -3775,8 +3775,15 @@ const CRACK = {
   3: { pitch: 0.88, amp: 0.8, decay: 0.9, click: 1150, ring: 0 },
   2: { pitch: 0.78, amp: 0.65, decay: 0.75, click: 900, ring: 0 },
 };
+const CRACK_PHONE = {
+  6: { pitch: 0.84, amp: 0.75, decay: 0.86, click: 1140, ring: 0.06 },
+  4: { pitch: 0.78, amp: 0.65, decay: 0.75, click: 900, ring: 0 },
+  3: { pitch: 0.69, amp: 0.52, decay: 0.68, click: 690, ring: 0 },
+  2: { pitch: 0.61, amp: 0.42, decay: 0.56, click: 540, ring: 0 },
+};
 function crackSound(band) {
-  const c = CRACK[band] || CRACK[4], v = voice();
+  const table = phoneSpeaker() ? CRACK_PHONE : CRACK;
+  const c = table[band] || table[4], v = voice();
   thump(v, 0.75 * c.amp, 0.06);
   tone(v, 860 * c.pitch, 0.45 * c.amp, 0.07 * c.decay);
   tone(v, 1000 * c.pitch, 0.32 * c.amp, 0.06 * c.decay);
