@@ -61,7 +61,7 @@ body.posing #start-panel { visibility: hidden; }
 .sheethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .sheethead h2 { font: 800 1.2rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
 #done, #m-done, #pv-done { background: var(--gold); color: var(--ground); border: 0; font-weight: 700; min-height: 44px; min-width: 88px; border-radius: 8px; }
-.tune { display: grid; gap: 10px; margin-top: 10px; max-width: 560px; }
+.tune { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; max-width: 560px; }
 .tune label { display: grid; gap: 4px; font-size: 0.85rem; }
 .tune output { color: var(--gold); font-variant-numeric: tabular-nums; }
 .tune input[type=range] { width: 100%; accent-color: var(--gold); }
@@ -230,6 +230,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <label class="row"><input type="checkbox" id="overlay"> Show the tuning overlay (path, height, timing)</label>
       <label>Game speed <output id="speed-out"></output><input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
       <label>Timing window <output id="scale-out"></output><input type="range" id="scale" min="0.5" max="3" step="0.1"></label>
+      <p class="note">Timing window: how forgiving the timing is. Each shot's result comes from how early or late you pressed against the perfect moment: from early to late, an edge, then 2, 3, 4, SIX in the middle, 4, 3, 2, an edge, then a miss. At 1.0 the six is a 20 ms target (±10 ms), the four 42 ms early and 63 ms late, each 2 and 3 21 ms. Moving the slider stretches every zone by the same amount (2.0 makes each twice as wide), so the shape stays the same; it doesn't change when the bat swings (that's Swing time). A full toss gives 12 ms more on the late side. The bar on the right after each shot shows these zones and where you pressed.</p>
       <label>Swing time <output id="swing-out"></output><input type="range" id="swing" min="100" max="450" step="10"></label>
       <label>Camera depth <output id="depth-out"></output><input type="range" id="depth" min="2.5" max="8" step="0.1"></label>
       <label>Camera height <output id="height-out"></output><input type="range" id="height" min="1.6" max="4.5" step="0.1"></label>
@@ -363,10 +364,10 @@ const FEEL = {
   timingScale: 1.0,
   veryEarlyMs: -150,
   bands: [
-    [-150, -73, 'edge'],
-    [-73, -52, 2],
-    [-52, -31, 3],
-    [-31, -10, 4],
+    [-150, -94, 'edge'],
+    [-94, -73, 2],
+    [-73, -52, 3],
+    [-52, -10, 4],
     [-10, 10, 6],
     [10, 73, 4],
     [73, 94, 3],
@@ -3799,7 +3800,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   }
   drawBackground(ctx, cam, feel);
   drawPitch(ctx, cam);
-  drawUmpire(ctx, cam, snap, umpire, view.umpire);
+  if (snap.match) drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
   drawBounceMark(ctx, cam, snap);
   const move = snap.footwork ? { fw: snap.footwork, m: moveProgress(snap, feel), feel } : null;
