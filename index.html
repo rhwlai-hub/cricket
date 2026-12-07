@@ -175,6 +175,21 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #break-card .note { font-size: 0.8rem; }
 #bc-map { display: block; width: min(100%, 290px, 46vh); aspect-ratio: 1; margin: 2px auto; }
 #bc-map[hidden] { display: none; }
+#record-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
+#record-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 0; color: var(--muted); }
+#record-screen p { margin: 0; }
+#rec-table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+#rec-table th, #rec-table td { padding: 5px 5px; text-align: right; border-bottom: 1px solid var(--board); }
+#rec-table th { color: var(--muted); font-weight: 600; font-size: 0.82rem; }
+#rec-table th:first-child, #rec-table td:first-child { text-align: left; width: 100%; }
+#rec-table td:last-child { color: var(--gold); font-weight: 700; }
+#rec-reset { min-height: 44px; }
+#record-screen[hidden], #rec-confirm[hidden] { display: none; }
+#rec-confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#rec-confirm > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
+#rec-confirm h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
+#rec-confirm p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+#rec-confirm button { min-height: 44px; }
 #leave { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #leave > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
 #leave h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
@@ -282,6 +297,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="go-match" class="big">Match<small>Chase a target in 10 overs</small></button>
     <button id="go-cup" class="big">World Cup<small id="cup-detail">Ten nations: nine group games, then the semi-finals and the final</small></button>
     <button id="go-nets" class="big">Nets<small>Practise against any bowler; set the feel in Tuning</small></button>
+    <button id="go-record" class="big">Player record<small>Games, wins, runs, 4s and 6s</small></button>
   </div>
   <div id="teams" class="menu" hidden>
     <p class="sub">You bat for</p>
@@ -319,6 +335,29 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2 id="cup-results-head">Results</h2>
   <ul id="cup-results" class="cup-list"></ul>
   <button id="cup-title" class="big">Title</button>
+</div>
+
+<div id="record-screen" class="screen" hidden>
+  <h1>Record</h1>
+  <p id="rec-since" class="sub"></p>
+  <table id="rec-table"></table>
+  <h2>World Cups</h2>
+  <ul id="rec-cups" class="cup-list"></ul>
+  <h2>Best innings</h2>
+  <p id="rec-best-inn"></p>
+  <h2>Best total</h2>
+  <p id="rec-best-total"></p>
+  <p class="note">A match counts once it has a result; an abandoned match doesn't count, and a conceded World Cup match counts as lost. A World Cup counts once it is over for your side.</p>
+  <button id="rec-title" class="big gold">Title</button>
+  <button id="rec-reset">Reset the record</button>
+</div>
+<div id="rec-confirm" hidden role="dialog" aria-label="Reset the record">
+  <div>
+    <h2>Reset the record?</h2>
+    <p>Every game, run, four and six counted so far is wiped, and the record starts again from today. This can't be undone. A match or World Cup in progress is kept.</p>
+    <button id="rec-reset-yes">Reset the record</button>
+    <button id="rec-reset-no" class="gold">Keep it</button>
+  </div>
 </div>
 
 <div id="result-screen" class="screen" hidden>
@@ -3190,6 +3229,100 @@ function migrateCupState(s) {
   if (!s || typeof s !== 'object' || s.version !== CUP_STATE_VERSION || !Array.isArray(s.fixtures) || !s.player) return null;
   return s;
 }
+const RECORD_VERSION = 1;
+const RECORD_KEYS_KEPT = 40;
+const battingZero = () => ({ runs: 0, balls: 0, fours: 0, sixes: 0, outs: 0 });
+const gamesZero = () => ({ played: 0, won: 0, lost: 0, tied: 0, ...battingZero(), bestInnings: null, bestTotal: null });
+function newRecord(now = new Date()) {
+  return {
+    version: RECORD_VERSION, since: now.toISOString().slice(0, 10),
+    match: gamesZero(), cup: gamesZero(), nets: battingZero(),
+    cups: { played: 0, won: 0, final: 0, semi: 0, group: 0 },
+    keys: [],
+  };
+}
+function migrateRecord(s, now = new Date()) {
+  const r = newRecord(now);
+  if (!s || typeof s !== 'object' || s.version !== RECORD_VERSION) return r;
+  const num = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
+  const copyNums = (into, from) => { for (const k of Object.keys(into)) if (typeof into[k] === 'number') into[k] = num((from || {})[k]); };
+  for (const part of ['match', 'cup']) {
+    copyNums(r[part], s[part]);
+    const from = s[part] || {};
+    if (from.bestInnings && Number.isFinite(from.bestInnings.runs)) r[part].bestInnings = from.bestInnings;
+    if (from.bestTotal && Number.isFinite(from.bestTotal.runs)) r[part].bestTotal = from.bestTotal;
+  }
+  copyNums(r.nets, s.nets);
+  copyNums(r.cups, s.cups);
+  if (typeof s.since === 'string') r.since = s.since;
+  if (Array.isArray(s.keys)) r.keys = s.keys.filter((k) => typeof k === 'string').slice(-RECORD_KEYS_KEPT);
+  return r;
+}
+function markRecorded(rec, key) {
+  if (rec.keys.includes(key)) return false;
+  rec.keys.push(key);
+  if (rec.keys.length > RECORD_KEYS_KEPT) rec.keys.splice(0, rec.keys.length - RECORD_KEYS_KEPT);
+  return true;
+}
+const betterInnings = (a, b) => !b || a.runs > b.runs || (a.runs === b.runs && (a.notOut && !b.notOut || (a.notOut === b.notOut && a.balls < b.balls)));
+const betterTotal = (a, b) => !b || a.runs > b.runs || (a.runs === b.runs && (a.wickets < b.wickets || (a.wickets === b.wickets && a.balls < b.balls)));
+function recordMatch(rec, state, { part, key, conceded = false }) {
+  const result = conceded ? 'lost' : state.result;
+  if (!['won', 'lost', 'tied'].includes(result)) return false;
+  if (!markRecorded(rec, key)) return false;
+  const g = rec[part];
+  g.played += 1; g[result] += 1;
+  for (const b of state.ballLog) {
+    g.balls += 1; g.runs += b.runs;
+    if (b.four) g.fours += 1;
+    if (b.six) g.sixes += 1;
+    if (b.dismissal) g.outs += 1;
+  }
+  const vs = state.team ? state.team.name : null;
+  const side = state.batting ? state.batting.name : null;
+  const total = { runs: state.runs, wickets: state.wickets, balls: state.ballLog.length, side, vs, result };
+  if (betterTotal(total, g.bestTotal)) g.bestTotal = total;
+  const c = crease(state);
+  if (c) {
+    c.batters.forEach((f, i) => {
+      if (!f.batted) return;
+      const inn = { runs: f.runs, balls: f.balls, notOut: f.out == null, name: state.batting.xi[i].name, side, vs };
+      if (betterInnings(inn, g.bestInnings)) g.bestInnings = inn;
+    });
+  }
+  return true;
+}
+function recordCup(rec, cup, { key }) {
+  const over = cup.out || (cup.stage === 'done' && cup.champion != null);
+  if (!over) return false;
+  if (!markRecorded(rec, key)) return false;
+  rec.cups.played += 1;
+  if (!cup.out && cup.champion === cup.player) rec.cups.won += 1;
+  else if (cup.out && rec.cups[cup.out] != null) rec.cups[cup.out] += 1;
+  return true;
+}
+function recordNetsBall(rec, r) {
+  const n = rec.nets;
+  n.balls += 1;
+  if (r.dismissal) { n.outs += 1; return; }
+  n.runs += r.runs || 0;
+  if (r.four) n.fours += 1;
+  if (r.six) n.sixes += 1;
+}
+function recordSummary(rec) {
+  const withRates = (p) => ({ ...p, average: p.outs ? p.runs / p.outs : null, strikeRate: p.balls ? (100 * p.runs) / p.balls : null });
+  const all = battingZero();
+  for (const p of [rec.match, rec.cup, rec.nets]) for (const k of Object.keys(all)) all[k] += p[k];
+  const games = {};
+  for (const k of ['played', 'won', 'lost', 'tied']) games[k] = rec.match[k] + rec.cup[k];
+  const best = (key, better) => [rec.match[key], rec.cup[key]].reduce((a, b) => (b && better(b, a) ? b : a), null);
+  return {
+    since: rec.since,
+    match: withRates(rec.match), cup: withRates(rec.cup), nets: withRates(rec.nets),
+    all: withRates({ ...all, ...games, bestInnings: best('bestInnings', betterInnings), bestTotal: best('bestTotal', betterTotal) }),
+    cups: { ...rec.cups },
+  };
+}
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
   const yaw = (yawDeg * Math.PI) / 180;
@@ -4672,6 +4805,20 @@ function saveCup(cup, match = null) {
   try { localStorage.setItem(CUP_KEY, JSON.stringify(s)); } catch (e) {  }
 }
 function clearCup() { saveCup(null); }
+const RECORD_KEY = 'cricket-record';
+function loadRecord() {
+  try { return migrateRecord(JSON.parse(localStorage.getItem(RECORD_KEY) || 'null')); } catch (e) {  }
+  return newRecord();
+}
+function saveRecord(rec) {
+  try { localStorage.setItem(RECORD_KEY, JSON.stringify(rec)); } catch (e) {  }
+}
+function updateRecord(fn) {
+  const rec = loadRecord();
+  if (fn(rec)) saveRecord(rec);
+  return rec;
+}
+function resetRecord() { const rec = newRecord(); saveRecord(rec); return rec; }
 const SETTINGS_KEY = 'cricket-settings';
 const OLD_SETTINGS_KEY = 'nets-tuning';
 const SETTINGS_VERSION = 2;
@@ -5023,6 +5170,47 @@ function cupSummary(cup, comp, rules) {
   if (next && next.stage !== 'group') return `${me}: ${next.stage === 'semi' ? 'semi-final' : 'final'} v ${teamName(opponentOf(cup, next))}`;
   return `${me}: ${row.won} won of ${row.played}, ${ordinal(row.place)} on the table${next ? `; next v ${teamName(opponentOf(cup, next))}` : ''}`;
 }
+const $r = (id) => document.getElementById(id);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function recordDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '';
+}
+const oneDp = (x) => (x == null ? '–' : x.toFixed(1));
+const RECORD_ROWS = [
+  ['Played', (p) => p.played], ['Won', (p) => p.won], ['Lost', (p) => p.lost], ['Tied', (p) => p.tied],
+  ['Runs', (p) => p.runs], ['Balls', (p) => p.balls], ['4s', (p) => p.fours], ['6s', (p) => p.sixes], ['Outs', (p) => p.outs],
+  ['Average', (p) => oneDp(p.average)], ['Strike rate', (p) => oneDp(p.strikeRate)],
+];
+function inningsText(b) {
+  if (!b) return 'None yet';
+  return `${b.runs}${b.notOut ? '*' : ''} off ${b.balls} ball${b.balls === 1 ? '' : 's'}, ${b.name}${b.side ? ` for ${b.side}` : ''}${b.vs ? ` v ${b.vs}` : ''}`;
+}
+function totalText(t) {
+  if (!t) return 'None yet';
+  return `${scoreText(t.runs, t.wickets)}${t.side ? `, ${t.side}` : ''}${t.vs ? ` v ${t.vs}` : ''} (${t.result})`;
+}
+function setupRecordPage() {
+  function show(rec) {
+    const s = recordSummary(rec);
+    $r('rec-since').textContent = `Since ${recordDate(s.since)}`;
+    const cols = [['Match', s.match], ['World Cup', s.cup], ['Nets', s.nets], ['All', s.all]];
+    let html = `<tr><th></th>${cols.map(([h]) => `<th>${h}</th>`).join('')}</tr>`;
+    for (const [label, get] of RECORD_ROWS) {
+      html += `<tr><td>${label}</td>${cols.map(([, p]) => { const v = get(p); return `<td>${v == null ? '–' : esc(v)}</td>`; }).join('')}</tr>`;
+    }
+    $r('rec-table').innerHTML = html;
+    const c = s.cups;
+    $r('rec-cups').innerHTML = [['Played', c.played], ['Won', c.won], ['Runners-up', c.final], ['Out in the semi-final', c.semi], ['Out in the group', c.group]]
+      .map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('');
+    $r('rec-best-inn').textContent = inningsText(s.all.bestInnings);
+    $r('rec-best-total').textContent = totalText(s.all.bestTotal);
+    $r('rec-confirm').hidden = true;
+    $r('record-screen').hidden = false;
+  }
+  function hide() { $r('record-screen').hidden = true; $r('rec-confirm').hidden = true; }
+  return { show, hide };
+}
 const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
@@ -5038,13 +5226,22 @@ let cup = loadCup().cup;
 let cupGame = null;
 const CUP_CTX = { comp: WORLD_CUP, teams: TEAMS, rules: MATCH };
 function persist(state) {
-  if (cupGame == null) { saveMatch(state); return; }
+  if (cupGame == null) {
+    saveMatch(state);
+    if (state.result) updateRecord((rec) => recordMatch(rec, state, { part: 'match', key: `m${state.seed}` }));
+    return;
+  }
   if (state.result) recordCupResult(state); else saveCup(cup, state);
 }
-function recordCupResult(state) {
+function recordCupResult(state, conceded = false) {
   const f = cup.fixtures[cupGame];
-  if (!f.result) recordPlayerMatch(cup, cupGame, state, CUP_CTX);
+  if (!f.result) recordPlayerMatch(cup, cupGame, state, { ...CUP_CTX, conceded });
   saveCup(cup, null);
+  updateRecord((rec) => {
+    const m = recordMatch(rec, state, { part: 'cup', key: `c${cup.seed}-${cupGame}`, conceded });
+    const c = recordCup(rec, cup, { key: `w${cup.seed}` });
+    return m || c;
+  });
 }
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
 window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, time: null };
@@ -5162,7 +5359,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null;
-  cupPage.hide(); $('cup-pick').hidden = true;
+  cupPage.hide(); recordPage.hide(); $('cup-pick').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -5278,6 +5475,22 @@ for (const g of TEAM_GROUPS) {
   }
 }
 $('resume').addEventListener('click', () => { const s = savedMatch(); if (s) startMatch(s); });
+const recordPage = setupRecordPage();
+$('go-record').addEventListener('click', () => { $('title').hidden = true; recordPage.show(loadRecord()); });
+$('rec-title').addEventListener('click', () => { recordPage.hide(); showTitle(); });
+$('rec-reset').addEventListener('click', () => { $('rec-confirm').hidden = false; });
+$('rec-reset-no').addEventListener('click', () => { $('rec-confirm').hidden = true; });
+$('rec-reset-yes').addEventListener('click', () => { recordPage.show(resetRecord()); });
+let netsTallySeen = { balls: 0, runs: 0, fours: 0, sixes: 0, outs: 0 };
+function recordNetsTally(t) {
+  if (t.balls <= netsTallySeen.balls) return;
+  const was = netsTallySeen;
+  netsTallySeen = { balls: t.balls, runs: t.runs, fours: t.fours, sixes: t.sixes, outs: t.outs };
+  updateRecord((rec) => {
+    recordNetsBall(rec, { dismissal: t.outs > was.outs, runs: t.runs - was.runs, four: t.fours > was.fours, six: t.sixes > was.sixes });
+    return true;
+  });
+}
 const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH });
 function showCup(note = null) {
   if (!cup) return;
@@ -5350,8 +5563,7 @@ $('menuBtn').addEventListener('click', () => {
 $('leave-save').addEventListener('click', () => { showTitle(); });
 $('leave-abandon').addEventListener('click', () => {
   if (cupGame != null && match) {
-    recordPlayerMatch(cup, cupGame, match.state, { ...CUP_CTX, conceded: true });
-    saveCup(cup, null);
+    recordCupResult(match.state, true);
     match = null; cupGame = null;
     showTitle(); showCup();
     return;
@@ -5380,7 +5592,10 @@ function frame() {
     const snap = s.snapshot(now);
     soundsFor(snap);
     view.draw(snap, now, mode === 'nets' && PREFS.overlay);
-    if (mode === 'nets') netsPage.showStrip(snap);
+    if (mode === 'nets') {
+      netsPage.showStrip(snap);
+      recordNetsTally(snap.tally);
+    }
     else {
       matchPage.show(snap);
       const st = match.state;
