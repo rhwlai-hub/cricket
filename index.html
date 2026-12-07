@@ -448,6 +448,7 @@ const VIEW = {
   viewMaxZoom: 1.35,
   viewExtraAbove: 0.6,
   ballDrawScale: 3.5,
+  umpire: { behindM: 1.6, sideM: 0.75, reactMs: 250, raiseMs: 180, holdMs: 1300 },
 };
 const BAD_BALL = {
   chance: { best: 0.05, atBest: 0.85, worst: 0.20, atWorst: 1.25 },
@@ -3394,6 +3395,96 @@ function basePose(b, delivery) {
   if (!P.follow) return P.hit;
   return mixPose(P.hit, { ...P.hit, ...P.follow }, ease((p - 1) / 0.8));
 }
+const UMP_COL = {
+  shirt: '#f6f6f2', trousers: '#16181c', skin: '#e2c3a0',
+  hat: '#ece6cf', hatBand: '#2a2e36', edge: 'rgba(60,70,80,0.55)', shoe: '#0c0d10',
+};
+function umpireSignal(snap) {
+  if (!snap || !snap.text) return null;
+  if (snap.tone === 'out') return 'out';
+  if (/\bSIX\b/.test(snap.text)) return 'six';
+  if (/\bFOUR\b/.test(snap.text)) return 'four';
+  return null;
+}
+function umpSignalAmount(ms, U) {
+  if (ms == null || ms < 0) return 0;
+  const up = Math.min(1, ms / U.raiseMs);
+  const down = Math.min(1, Math.max(0, (U.raiseMs + U.holdMs + U.raiseMs - ms) / U.raiseMs));
+  const a = Math.min(up, down);
+  return a * a * (3 - 2 * a);
+}
+const umpMix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+function umpArms(kind, ms, rx) {
+  const lx = -rx;
+  const rest = (x) => ({ sh: [x, 1.44, 0], el: [x * 1.25, 1.17, -0.02], hand: [x * 1.15, 0.9, -0.06] });
+  const R = rest(rx), L = rest(lx);
+  if (kind === 'out') {
+    return { R: { sh: R.sh, el: [rx * 1.08, 1.76, -0.02], hand: [rx * 1.05, 2.06, -0.03], finger: [rx * 1.04, 2.22, -0.03] }, L };
+  }
+  if (kind === 'six') {
+    return {
+      R: { sh: R.sh, el: [rx * 1.2, 1.76, -0.02], hand: [rx * 1.28, 2.08, -0.03] },
+      L: { sh: L.sh, el: [lx * 1.2, 1.76, -0.02], hand: [lx * 1.28, 2.08, -0.03] },
+    };
+  }
+  if (kind === 'four') {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * Math.max(0, ms)) / 520);
+    const hand = umpMix([rx * 3.2, 1.32, -0.22], [lx * 1.6, 1.3, -0.3], w);
+    const el = umpMix([rx * 2.1, 1.36, -0.12], [rx * 0.7, 1.3, -0.3], w);
+    return { R: { sh: R.sh, el, hand }, L };
+  }
+  return { R, L };
+}
+function drawUmpire(ctx, cam, snap, signal, U) {
+  const bw = snap.bowler;
+  const side = bw && bw.releaseX < 0 ? 1 : -1;
+  const base = [side * U.sideM, 0, PITCH.length + U.behindM];
+  const s = cam.mirrored ? -1 : 1;
+  const rx = -0.19 * s;
+  const amt = signal ? umpSignalAmount(signal.ms, U) : 0;
+  const rest = umpArms(null, 0, rx);
+  const sig = signal && amt > 0 ? umpArms(signal.kind, signal.ms - U.raiseMs, rx) : rest;
+  const arm = (k) => ({
+    sh: rest[k].sh, el: umpMix(rest[k].el, sig[k].el, amt), hand: umpMix(rest[k].hand, sig[k].hand, amt),
+    finger: sig[k].finger && amt > 0.6 ? umpMix(sig[k].hand, sig[k].finger, (amt - 0.6) / 0.4) : null,
+  });
+  const R = arm('R'), L = arm('L');
+  const at = (j) => cam.project(base[0] + j[0], base[1] + j[1], base[2] + j[2]);
+  const seg = (a, b, w, c) => {
+    const p = at(a), q = at(b);
+    if (!p || !q) return;
+    ctx.strokeStyle = c;
+    ctx.lineWidth = Math.max(1, (w * (p.scale + q.scale)) / 2);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  const hip = [0, 0.95, 0], neck = [0, 1.48, 0];
+  const legs = [[[0.1, 0.95, 0], [0.12, 0.5, -0.02], [0.14, 0, 0]], [[-0.1, 0.95, 0], [-0.12, 0.5, -0.02], [-0.14, 0, 0]]];
+  for (const pass of [0, 1]) {
+    const L2 = (a, b, w, c) => seg(a, b, pass ? w : w + 0.05, pass ? c : UMP_COL.edge);
+    for (const [h, k, f] of legs) { L2(h, k, 0.1, UMP_COL.trousers); L2(k, f, 0.1, UMP_COL.trousers); }
+    L2(hip, neck, 0.17, UMP_COL.shirt);
+    for (const a of [L, R]) { L2(a.sh, a.el, 0.075, UMP_COL.shirt); L2(a.el, a.hand, 0.065, UMP_COL.shirt); }
+  }
+  for (const [, , f] of legs) seg(f, [f[0], 0.02, f[2] - 0.12], 0.07, UMP_COL.shoe);
+  for (const a of [L, R]) {
+    const p = at(a.hand);
+    if (p) { ctx.fillStyle = UMP_COL.skin; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, 0.045 * p.scale), 0, Math.PI * 2); ctx.fill(); }
+    if (a.finger) seg(a.hand, a.finger, 0.03, UMP_COL.skin);
+  }
+  const h = at([0, 1.64, 0]);
+  if (h) {
+    ctx.fillStyle = UMP_COL.skin;
+    ctx.beginPath(); ctx.arc(h.x, h.y, 0.11 * h.scale, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = UMP_COL.hat;
+    ctx.beginPath(); ctx.arc(h.x, h.y - 0.05 * h.scale, 0.1 * h.scale, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(h.x - 0.17 * h.scale, h.y - 0.06 * h.scale, 0.34 * h.scale, Math.max(1, 0.03 * h.scale));
+    ctx.fillStyle = UMP_COL.hatBand;
+    ctx.fillRect(h.x - 0.1 * h.scale, h.y - 0.085 * h.scale, 0.2 * h.scale, Math.max(1, 0.025 * h.scale));
+  }
+  ctx.restore();
+}
 const COL = {
   skyTop: '#7fb2dc', skyLow: '#cfe3ef',
   stand: '#3b4552', standTop: '#2b333d', roof: '#e4e8ec',
@@ -3638,7 +3729,7 @@ function drawFielders(ctx, cam, field, kit, cap, now) {
     drawFigure(ctx, cam, [f.x, 0, f.z], J, kit, cap, false);
   }
 }
-function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null }, now = 0) {
+function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire = null }, now = 0) {
   if (poseView) {
     drawBackground(ctx, cam, feel);
     drawPitch(ctx, cam);
@@ -3649,6 +3740,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null }, now =
   }
   drawBackground(ctx, cam, feel);
   drawPitch(ctx, cam);
+  drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
   drawBounceMark(ctx, cam, snap);
   const move = snap.footwork ? { fw: snap.footwork, m: moveProgress(snap, feel), feel } : null;
@@ -4324,13 +4416,20 @@ function createView(canvas, settings) {
     return head ? head.y - 8 : cam.refTop + cam.refH * 0.42;
   }
   let poseView = null;
+  let umpireSig = null;
+  function umpireFor(snap, now) {
+    if (snap.phase === 'runup') umpireSig = null;
+    const kind = umpireSignal(snap);
+    if (kind && !umpireSig) umpireSig = { kind, at: now };
+    return umpireSig ? { kind: umpireSig.kind, ms: now - umpireSig.at - V.umpire.reactMs } : null;
+  }
   function draw(snap, now, overlay = false) {
     if (!cssW || !cssH) return;
     const feel = settings.feel();
     ctx.clearRect(0, 0, cssW, cssH);
     if (poseView) { drawScene(ctx, camFor(poseView.hand), snap, { feel, prefs: P, view: V, poseView }, now); return; }
     hand = snap.hand === 'left' ? 'left' : 'right';
-    drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V }, now);
+    drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V, umpire: umpireFor(snap, now) }, now);
     if (snap.field) drawInset(snap, feel);
     if (overlay && snap.debug) drawDebug(ctx, snap, cssW, cssH);
     if (overlay && touchLagMs != null) {
