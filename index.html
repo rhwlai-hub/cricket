@@ -449,6 +449,7 @@ const VIEW = {
   viewExtraAbove: 0.6,
   ballDrawScale: 3.5,
   umpire: { behindM: 1.6, sideM: 0.75, reactMs: 250, raiseMs: 180, holdMs: 1300 },
+  timingBar: { show: true, widthPx: 16, rightPx: 12, topFrac: 0.36, bottomFrac: 0.76, fadeMs: 500, capMs: 20 },
 };
 const BAD_BALL = {
   chance: { best: 0.05, atBest: 0.85, worst: 0.20, atWorst: 1.25 },
@@ -3485,6 +3486,64 @@ function drawUmpire(ctx, cam, snap, signal, U) {
   }
   ctx.restore();
 }
+const BAR_COL = { 6: '#2fbf4a', 4: '#b6d83a', 3: '#f2c230', 2: '#f08a2c', edge: '#d9442e', miss: '#5a5f66' };
+function timingBarZones(feel, fullToss = false, capMs = 20) {
+  const bands = scaledBands(feel, fullToss);
+  const start = feel.veryEarlyMs;
+  const zones = [{ from: start - capMs, to: start, result: 'miss' }];
+  if (bands[0][0] > start) zones.push({ from: start, to: bands[0][0], result: 'edge' });
+  for (const [from, to, result] of bands) {
+    if (to <= start) continue;
+    zones.push({ from: Math.max(from, start), to, result });
+  }
+  const end = bands[bands.length - 1][1];
+  zones.push({ from: end, to: end + capMs, result: 'miss' });
+  return zones;
+}
+function timingBarPos(zones, errorMs) {
+  const top = zones[0].from, bottom = zones[zones.length - 1].to;
+  return Math.min(1, Math.max(0, (errorMs - top) / (bottom - top)));
+}
+function drawTimingBar(ctx, box, zones, errorMs, alpha) {
+  const { x, y, w, h } = box;
+  const top = zones[0].from, span = zones[zones.length - 1].to - top;
+  const yAt = (ms) => y + ((ms - top) / span) * h;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(10,20,14,0.6)';
+  ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+  for (const z of zones) {
+    const y0 = yAt(z.from), y1 = yAt(z.to);
+    ctx.fillStyle = BAR_COL[z.result];
+    ctx.fillRect(x, y0, w, y1 - y0);
+    if (typeof z.result === 'number' && y1 - y0 >= 11) {
+      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(10,20,14,0.75)';
+      ctx.fillText(String(z.result), x + w / 2, (y0 + y1) / 2 + 0.5);
+    }
+  }
+  ctx.fillStyle = 'rgba(10,20,14,0.45)';
+  for (const z of zones.slice(1)) ctx.fillRect(x, Math.round(yAt(z.from)), w, 1);
+  ctx.font = '700 11px "Barlow Condensed", "Arial Narrow", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,30,18,0.85)'; ctx.fillStyle = '#f2f0e6';
+  ctx.textBaseline = 'bottom';
+  ctx.strokeText('EARLY', x + w / 2, y - 5); ctx.fillText('EARLY', x + w / 2, y - 5);
+  ctx.textBaseline = 'top';
+  ctx.strokeText('LATE', x + w / 2, y + h + 5); ctx.fillText('LATE', x + w / 2, y + h + 5);
+  const my = y + timingBarPos(zones, errorMs) * h;
+  ctx.fillStyle = 'rgba(10,20,14,0.9)';
+  ctx.fillRect(x - 7, my - 2.5, w + 10, 5);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x - 6, my - 1.5, w + 8, 3);
+  const ms = Math.round(errorMs);
+  const label = ms === 0 ? '0' : ms < 0 ? `${-ms} early` : `${ms} late`;
+  ctx.font = '700 12px "Barlow Condensed", "Arial Narrow", sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.strokeText(label, x - 10, my); ctx.fillText(label, x - 10, my);
+  ctx.restore();
+}
 const COL = {
   skyTop: '#7fb2dc', skyLow: '#cfe3ef',
   stand: '#3b4552', standTop: '#2b333d', roof: '#e4e8ec',
@@ -4423,6 +4482,24 @@ function createView(canvas, settings) {
     if (kind && !umpireSig) umpireSig = { kind, at: now };
     return umpireSig ? { kind: umpireSig.kind, ms: now - umpireSig.at - V.umpire.reactMs } : null;
   }
+  let timingShot = null;
+  function drawTimingBarFor(snap, now, feel) {
+    const T = V.timingBar;
+    if (!T || !T.show || snap.match) { timingShot = null; return; }
+    const b = snap.batter;
+    if (snap.phase === 'runup') {
+      if (timingShot && timingShot.fadeFrom == null) timingShot.fadeFrom = now;
+    } else if (b && b.kind !== 'leave' && b.errorMs != null && b.sincePressMs >= b.swingMs) {
+      const fullToss = !!(snap.debug && snap.debug.delivery && snap.debug.delivery.fullToss);
+      timingShot = { errorMs: b.errorMs, fullToss, fadeFrom: null };
+    }
+    if (!timingShot) return;
+    const alpha = timingShot.fadeFrom == null ? 1 : 1 - (now - timingShot.fadeFrom) / T.fadeMs;
+    if (alpha <= 0) { timingShot = null; return; }
+    const y = cssH * T.topFrac, h = cssH * (T.bottomFrac - T.topFrac);
+    drawTimingBar(ctx, { x: cssW - T.rightPx - T.widthPx, y, w: T.widthPx, h },
+      timingBarZones(feel, timingShot.fullToss, T.capMs), timingShot.errorMs, alpha);
+  }
   function draw(snap, now, overlay = false) {
     if (!cssW || !cssH) return;
     const feel = settings.feel();
@@ -4431,6 +4508,7 @@ function createView(canvas, settings) {
     hand = snap.hand === 'left' ? 'left' : 'right';
     drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V, umpire: umpireFor(snap, now) }, now);
     if (snap.field) drawInset(snap, feel);
+    drawTimingBarFor(snap, now, feel);
     if (overlay && snap.debug) drawDebug(ctx, snap, cssW, cssH);
     if (overlay && touchLagMs != null) {
       ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#f2f0e6';
