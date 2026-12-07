@@ -3782,7 +3782,12 @@ const PHONE_VOICE = {
   three: { pitch: 0.69, amp: 0.52, decay: 0.68, click: 690, ring: 0 },
   two: { pitch: 0.61, amp: 0.42, decay: 0.56, click: 540, ring: 0 },
 };
-const CRACK_PHONE = { 6: PHONE_VOICE.three, 4: PHONE_VOICE.three, 3: PHONE_VOICE.three, 2: PHONE_VOICE.two };
+const CRACK_PHONE = {
+  6: { pitch: 0.72, amp: 0.58, decay: 0.73, click: 760, ring: 0 },
+  4: PHONE_VOICE.three,
+  3: { pitch: 0.665, amp: 0.47, decay: 0.63, click: 630, ring: 0 },
+  2: PHONE_VOICE.two,
+};
 const EDGE_PHONE = { snick: PHONE_VOICE.six, thickEdge: PHONE_VOICE.four };
 function crackSound(band) {
   const table = phoneSpeaker() ? CRACK_PHONE : CRACK;
