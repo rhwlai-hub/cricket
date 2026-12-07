@@ -143,6 +143,26 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #result-screen .card-note b { color: var(--muted); font-weight: 600; }
 #result-screen .card-note .nw { white-space: nowrap; }
 #result-screen [hidden] { display: none; }
+#cup-own { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#cup-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
+#cup-screen h1.won { color: var(--gold); }
+#cup-screen h1.lost { color: #ff9a7a; }
+#cup-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 0; color: var(--muted); }
+#cup-stage { font: 600 1.2rem var(--display); color: var(--chalk); }
+#cup-champion { color: var(--gold); font-weight: 700; }
+#cup-next { background: var(--board); border-radius: 10px; padding: 12px; gap: 8px; }
+#cup-next p { margin: 0; }
+#cup-next-what { font: 800 1.3rem/1.1 var(--display); letter-spacing: 0.03em; color: var(--gold); }
+#cup-table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+#cup-table th, #cup-table td { padding: 5px 5px; text-align: right; border-bottom: 1px solid var(--board); }
+#cup-table th:nth-child(2), #cup-table td:nth-child(2) { text-align: left; width: 100%; }
+#cup-table tr.mine td { color: var(--gold); font-weight: 700; }
+#cup-table tr.cut td { border-bottom: 2px solid var(--gold); }
+.cup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.9rem; }
+.cup-list ul { margin: 4px 0 0; padding-left: 1em; display: grid; gap: 4px; list-style: none; }
+.cup-list b { color: var(--muted); margin-right: 4px; }
+.cup-list li.mine { color: var(--gold); }
+#cup-screen [hidden], #cup-pick[hidden] { display: none; }
 #break-card {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
   width: min(92%, 340px); max-height: calc(100% - 12px); overflow: hidden; box-sizing: border-box; padding: 12px 14px; text-align: center;
@@ -245,7 +265,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 <div id="leave" hidden role="dialog" aria-label="Leave the match">
   <div>
     <h2>Leave the match?</h2>
-    <p>Save it to carry on later from the title screen, or abandon it.</p>
+    <p id="leave-text">Save it to carry on later from the title screen, or abandon it.</p>
     <button id="leave-save">Save and leave</button>
     <button id="leave-abandon">Abandon the match</button>
     <button id="leave-stay" class="gold">Keep batting</button>
@@ -259,6 +279,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="resume" class="big gold" hidden>Resume match<small id="resume-detail"></small></button>
     <p id="title-note" class="sub" hidden></p>
     <button id="go-match" class="big">Match<small>Chase a target in 10 overs</small></button>
+    <button id="go-cup" class="big">World Cup<small id="cup-detail">Ten nations: nine group games, then the semi-finals and the final</small></button>
     <button id="go-nets" class="big">Nets<small>Practise against any bowler; set the feel in Tuning</small></button>
   </div>
   <div id="teams" class="menu" hidden>
@@ -269,6 +290,34 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="replace-note" class="note" hidden>Starting a new match replaces the one you saved.</p>
     <button id="teams-back">Back</button>
   </div>
+  <div id="cup-pick" class="menu" hidden>
+    <p class="sub">Your side in the World Cup</p>
+    <div id="cup-own"></div>
+    <p class="note">You play each of the other nine sides once; the top four go to the semi-finals. In every game the other side bats first and you chase its target over 10 overs.</p>
+    <p id="cup-replace-note" class="note" hidden>Starting a new World Cup replaces the one in progress.</p>
+    <button id="cup-start" class="big gold">Start the World Cup</button>
+    <button id="cup-pick-back">Back</button>
+  </div>
+</div>
+
+<div id="cup-screen" class="screen" hidden>
+  <h1 id="cup-head">World Cup</h1>
+  <p id="cup-stage" class="sub"></p>
+  <p id="cup-champion" class="sub" hidden></p>
+  <p id="cup-note" class="note" hidden></p>
+  <div id="cup-next" class="menu">
+    <p id="cup-next-what"></p>
+    <p id="cup-next-detail" class="note"></p>
+    <button id="cup-play" class="big gold">Play</button>
+  </div>
+  <button id="cup-new" class="big gold" hidden>New World Cup</button>
+  <h2 id="cup-ko-head">Knockouts</h2>
+  <ul id="cup-ko" class="cup-list"></ul>
+  <h2>Points table</h2>
+  <table id="cup-table"></table>
+  <h2 id="cup-results-head">Results</h2>
+  <ul id="cup-results" class="cup-list"></ul>
+  <button id="cup-title" class="big">Title</button>
 </div>
 
 <div id="result-screen" class="screen" hidden>
@@ -288,6 +337,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Bowling</h2>
   <table id="rs-figs"></table>
   <div class="menu">
+    <button id="rs-cup" class="big gold" hidden>World Cup table</button>
     <button id="rs-again" class="big gold">Play again</button>
     <button id="rs-title" class="big">Title</button>
   </div>
@@ -1295,6 +1345,21 @@ const FIELDS_DATA = {
     quirkChance: 0.1,
   },
 };
+const WORLD_CUP = {
+  id: 'worldcup',
+  name: 'World Cup',
+  teams: ['india', 'newzealand', 'southafrica', 'pakistan', 'australia', 'england', 'afghanistan', 'srilanka', 'bangladesh', 'westindies'],
+  points: { won: 2, tied: 1, lost: 0 },
+  semiFinals: [[1, 4], [2, 3]],
+  knockoutTie: 'higher-placed',
+  sim: {
+    spread: 14,
+    minRuns: 40,
+    wicketsFirst: [3, 10],
+    wicketsWon: [1, 8],
+  },
+};
+const COMPETITIONS = [WORLD_CUP];
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -2961,6 +3026,153 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     bowlers,
   };
 }
+const CUP_STATE_VERSION = 1;
+const SALT = 0x5bd1e995;
+const mix = (seed, n, salt) => makeRng((seed ^ Math.imul(n + 1, 0x9e3779b1) ^ salt) >>> 0).int();
+const fixtureRng = (state, n) => makeRng(mix(state.seed, n, SALT));
+function matchSeed(state, n) { return mix(state.seed, n, 0x2545f491) >>> 0; }
+function roundRobin(teams) {
+  const ids = [...teams];
+  const rounds = [];
+  for (let r = 0; r < ids.length - 1; r++) {
+    const games = [];
+    for (let i = 0; i < ids.length / 2; i++) games.push([ids[i], ids[ids.length - 1 - i]]);
+    rounds.push(games);
+    ids.splice(1, 0, ids.pop());
+  }
+  return rounds;
+}
+function newCup({ comp, player, seed }) {
+  if (!comp.teams.includes(player)) throw new Error(`newCup: ${player} is not in the ${comp.name}`);
+  const rng = makeRng((seed ^ SALT) >>> 0);
+  const order = [...comp.teams];
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const fixtures = [];
+  roundRobin(order).forEach((games, round) => {
+    games.sort((x, y) => (y.includes(player) ? 1 : 0) - (x.includes(player) ? 1 : 0));
+    for (const [a, b] of games) fixtures.push({ n: fixtures.length, stage: 'group', round: round + 1, a, b, result: null });
+  });
+  return { version: CUP_STATE_VERSION, id: comp.id, name: comp.name, seed, player, teams: [...comp.teams], fixtures, stage: 'group', out: null, champion: null };
+}
+const hasPlayer = (state, f) => f.a === state.player || f.b === state.player;
+function nextFixture(state) {
+  if (state.stage === 'done' || state.out) return null;
+  return state.fixtures.find((f) => !f.result && hasPlayer(state, f)) || null;
+}
+const opponentOf = (state, f) => (f.a === state.player ? f.b : f.a);
+const par = (team) => (team.target[0] + team.target[1]) / 2 - 1;
+const pickInt = (rng, [lo, hi]) => lo + Math.floor(rng.next() * (hi - lo + 1));
+function simulateGame(ta, tb, rng, comp, rules) {
+  const s = comp.sim, full = rules.overs * rules.ballsPerOver;
+  const [first, second] = rng.next() < 0.5 ? [ta, tb] : [tb, ta];
+  const draw = (t) => Math.max(s.minRuns, Math.round(par(t) + s.spread * rng.normal()));
+  const runs1 = draw(first);
+  const potential = draw(second);
+  const scores = { [first.id]: { runs: runs1, wickets: pickInt(rng, s.wicketsFirst), balls: full } };
+  let winner;
+  if (potential > runs1) {
+    const target = runs1 + 1;
+    scores[second.id] = { runs: target, wickets: pickInt(rng, s.wicketsWon), balls: Math.min(full, Math.max(1, Math.ceil(full * target / potential))) };
+    winner = second.id;
+  } else {
+    scores[second.id] = { runs: potential, wickets: pickInt(rng, s.wicketsFirst), balls: full };
+    winner = potential === runs1 ? null : first.id;
+  }
+  return withMargin({ first: first.id, scores, winner, player: false }, rules);
+}
+function withMargin(r, rules) {
+  if (!r.winner) return { ...r, margin: 'tied' };
+  if (r.winner === r.first) {
+    const loser = Object.keys(r.scores).find((id) => id !== r.first);
+    const n = r.scores[r.first].runs - r.scores[loser].runs;
+    return { ...r, margin: `${n} run${n === 1 ? '' : 's'}` };
+  }
+  const w = rules.wickets - r.scores[r.winner].wickets;
+  return { ...r, margin: `${w} wicket${w === 1 ? '' : 's'}` };
+}
+function cupTable(state, comp, rules) {
+  const full = rules.overs * rules.ballsPerOver;
+  const rows = new Map(state.teams.map((id, rank) => [id, { id, rank, played: 0, won: 0, lost: 0, tied: 0, points: 0, rf: 0, bf: 0, ra: 0, ba: 0 }]));
+  for (const f of state.fixtures) {
+    if (f.stage !== 'group' || !f.result) continue;
+    const r = f.result;
+    for (const [me, them] of [[f.a, f.b], [f.b, f.a]]) {
+      const row = rows.get(me), mine = r.scores[me], theirs = r.scores[them];
+      row.played += 1;
+      const how = r.winner == null ? 'tied' : r.winner === me ? 'won' : 'lost';
+      row[how] += 1;
+      row.points += comp.points[how];
+      row.rf += mine.runs; row.bf += mine.wickets >= rules.wickets ? full : mine.balls;
+      row.ra += theirs.runs; row.ba += theirs.wickets >= rules.wickets ? full : theirs.balls;
+    }
+  }
+  const out = [...rows.values()].map((r) => ({
+    id: r.id, rank: r.rank, played: r.played, won: r.won, lost: r.lost, tied: r.tied, points: r.points,
+    nrr: r.bf && r.ba ? (r.rf / r.bf - r.ra / r.ba) * rules.ballsPerOver : 0,
+  }));
+  out.sort((x, y) => y.points - x.points || y.won - x.won || y.nrr - x.nrr || x.rank - y.rank);
+  out.forEach((r, i) => { r.place = i + 1; });
+  return out;
+}
+function recordPlayerMatch(state, n, match, { comp, teams, rules, conceded = false }) {
+  const f = state.fixtures[n];
+  if (!f || f.result || !hasPlayer(state, f)) throw new Error(`recordPlayerMatch: fixture ${n} is not the player's to play`);
+  const full = rules.overs * rules.ballsPerOver;
+  const opp = opponentOf(state, f);
+  const rng = fixtureRng(state, n);
+  const result = conceded ? 'lost' : match.result;
+  const scores = {
+    [opp]: { runs: match.target - 1, wickets: pickInt(rng, comp.sim.wicketsFirst), balls: full },
+    [state.player]: { runs: match.runs, wickets: match.wickets, balls: conceded ? full : match.ballLog.length },
+  };
+  let winner = result === 'won' ? state.player : result === 'lost' ? opp : null;
+  if (winner == null && f.stage !== 'group') winner = higherPlaced(state, comp, rules, f.a, f.b);
+  f.result = { ...withMargin({ first: opp, scores, winner: result === 'tied' ? null : winner, player: true }, rules), ...(conceded ? { conceded: true } : {}) };
+  if (result === 'tied' && f.stage !== 'group') f.result.through = winner;
+  return advanceCup(state, { comp, teams, rules });
+}
+const goesThrough = (f) => (f.result ? f.result.winner || f.result.through || null : null);
+function higherPlaced(state, comp, rules, a, b) {
+  const t = cupTable(state, comp, rules);
+  return t.find((r) => r.id === a).place < t.find((r) => r.id === b).place ? a : b;
+}
+function advanceCup(state, { comp, teams, rules }) {
+  const byId = (id) => teams.find((t) => t.id === id);
+  const simulate = (f) => {
+    f.result = simulateGame(byId(f.a), byId(f.b), fixtureRng(state, f.n), comp, rules);
+    if (!f.result.winner && f.stage !== 'group') f.result.through = higherPlaced(state, comp, rules, f.a, f.b);
+  };
+  for (let guard = 0; guard < 10 && state.stage !== 'done'; guard++) {
+    const stage = state.fixtures.filter((f) => f.stage === state.stage);
+    for (const f of stage) {
+      if (f.result || hasPlayer(state, f)) continue;
+      const mine = stage.find((g) => g.round === f.round && hasPlayer(state, g));
+      if (!mine || mine.result || state.out) simulate(f);
+    }
+    if (!stage.every((f) => f.result)) return state;
+    if (state.stage === 'group') {
+      const t = cupTable(state, comp, rules);
+      const at = (place) => t[place - 1].id;
+      comp.semiFinals.forEach(([x, y]) => state.fixtures.push({ n: state.fixtures.length, stage: 'semi', round: 1, a: at(x), b: at(y), result: null }));
+      if (!comp.semiFinals.flat().some((p) => at(p) === state.player)) state.out = 'group';
+      state.stage = 'semi';
+    } else if (state.stage === 'semi') {
+      const semis = stage.map(goesThrough);
+      if (!state.out && !semis.includes(state.player)) state.out = 'semi';
+      state.fixtures.push({ n: state.fixtures.length, stage: 'final', round: 1, a: semis[0], b: semis[1], result: null });
+      state.stage = 'final';
+    } else {
+      state.champion = goesThrough(stage[0]);
+      if (!state.out && state.champion !== state.player) state.out = 'final';
+      state.stage = 'done';
+    }
+  }
+  return state;
+}
+function migrateCupState(s) {
+  if (!s || typeof s !== 'object' || s.version !== CUP_STATE_VERSION || !Array.isArray(s.fixtures) || !s.player) return null;
+  return s;
+}
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
   const yaw = (yawDeg * Math.PI) / 180;
@@ -4240,6 +4452,28 @@ function saveMatch(state) {
   writeStore(s);
 }
 function clearMatch() { saveMatch(null); }
+const CUP_KEY = 'cricket-cup';
+const CUP_STORE_VERSION = 1;
+function migrateCupStore(s, feelDefaults = FEEL) {
+  const none = { version: CUP_STORE_VERSION, cup: null, match: null };
+  if (!s || typeof s !== 'object' || s.version !== CUP_STORE_VERSION) return none;
+  const cup = migrateCupState(s.cup);
+  if (!cup) return none;
+  const m = s.match ? migrateMatchState(s.match, feelDefaults) : null;
+  return { version: CUP_STORE_VERSION, cup, match: m && !m.result && Array.isArray(m.ballLog) && m.team && m.feel ? m : null };
+}
+function loadCup() {
+  try {
+    const s = migrateCupStore(JSON.parse(localStorage.getItem(CUP_KEY) || 'null'));
+    return { cup: s.cup, match: s.match };
+  } catch (e) {  }
+  return { cup: null, match: null };
+}
+function saveCup(cup, match = null) {
+  const s = { version: CUP_STORE_VERSION, cup: cup || null, match: cup && match && !match.result ? match : null };
+  try { localStorage.setItem(CUP_KEY, JSON.stringify(s)); } catch (e) {  }
+}
+function clearCup() { saveCup(null); }
 const SETTINGS_KEY = 'cricket-settings';
 const OLD_SETTINGS_KEY = 'nets-tuning';
 const SETTINGS_VERSION = 2;
@@ -4507,6 +4741,85 @@ function setupMatchPage({ rules, boundary }) {
     hideCard() { card.hidden = true; },
   };
 }
+const $c = (id) => document.getElementById(id);
+const teamName = (id) => (TEAMS.find((t) => t.id === id) || { name: id }).name;
+const ordinal = (n) => `${n}${[, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'}`;
+const STAGE_NAME = { group: 'the group stage', semi: 'the semi-final', final: 'the final' };
+function cupScore(sc, rules) {
+  const full = rules.overs * rules.ballsPerOver;
+  const s = sc.wickets >= rules.wickets ? `${sc.runs} all out` : scoreText(sc.runs, sc.wickets);
+  return sc.balls < full ? `${s} (${oversText(sc.balls, rules)} ov)` : s;
+}
+function resultText(f, rules) {
+  const r = f.result;
+  const second = r.first === f.a ? f.b : f.a;
+  const sides = `${teamName(r.first)} ${cupScore(r.scores[r.first], rules)}, ${teamName(second)} ${cupScore(r.scores[second], rules)}`;
+  if (r.conceded) return `${sides}: ${teamName(r.winner)} won (conceded)`;
+  if (!r.winner) return `${sides}: tied${r.through ? `; ${teamName(r.through)} through, placed higher` : ''}`;
+  return `${sides}: ${teamName(r.winner)} won by ${r.margin}`;
+}
+function setupCupPage({ comp, rules }) {
+  function show(cup, { resume = null, note = null } = {}) {
+    const me = teamName(cup.player);
+    const t = cupTable(cup, comp, rules);
+    const myRow = t.find((r) => r.id === cup.player);
+    const groupGames = cup.fixtures.filter((f) => f.stage === 'group' && (f.a === cup.player || f.b === cup.player));
+    const next = nextFixture(cup);
+    let stage;
+    if (cup.stage === 'done' && !cup.out) stage = `${me} are world champions!`;
+    else if (cup.out === 'group') stage = `${me} finished ${ordinal(myRow.place)} and are out of the World Cup.`;
+    else if (cup.out === 'final') stage = `${me} lost the final: runners-up.`;
+  else if (cup.out) stage = `${me} were knocked out in ${STAGE_NAME[cup.out]}.`;
+    else if (next && next.stage === 'group') stage = `Group stage: game ${groupGames.indexOf(next) + 1} of ${groupGames.length}. The top four go to the semi-finals.`;
+    else if (next && next.stage === 'semi') stage = `${me} are in the semi-finals!`;
+    else if (next && next.stage === 'final') stage = `${me} are in the final!`;
+    else stage = '';
+    $c('cup-stage').textContent = stage;
+    $c('cup-head').className = cup.stage === 'done' && !cup.out ? 'won' : cup.out ? 'lost' : '';
+    $c('cup-champion').textContent = cup.champion ? (cup.champion === cup.player ? `${me} won the World Cup.` : `${teamName(cup.champion)} won the World Cup.`) : '';
+    $c('cup-champion').hidden = !cup.champion;
+    $c('cup-note').textContent = note || '';
+    $c('cup-note').hidden = !note;
+    $c('cup-next').hidden = !next;
+    if (next) {
+      const opp = TEAMS.find((x) => x.id === opponentOf(cup, next));
+      const what = next.stage === 'group' ? `Group game ${groupGames.indexOf(next) + 1}` : next.stage === 'semi' ? 'Semi-final' : 'Final';
+      $c('cup-next-what').textContent = `${what}: ${me} v ${opp.name}`;
+      $c('cup-next-detail').textContent = resume || `${opp.name} bat first; you chase. Target ${opp.target[0]}–${opp.target[1]}.`;
+      $c('cup-play').textContent = resume ? 'Resume' : 'Play';
+    }
+    $c('cup-new').hidden = !(cup.stage === 'done' || cup.out);
+    const ko = cup.fixtures.filter((f) => f.stage !== 'group');
+    $c('cup-ko-head').hidden = !ko.length;
+    $c('cup-ko').innerHTML = ko.map((f) => {
+      const name = f.stage === 'semi' ? 'Semi-final' : 'Final';
+      const line = f.result ? resultText(f, rules) : `${teamName(f.a)} v ${teamName(f.b)}: to play`;
+      const mine = f.a === cup.player || f.b === cup.player;
+      return `<li${mine ? ' class="mine"' : ''}><b>${name}</b> ${esc(line)}</li>`;
+    }).join('');
+    const nrr = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(2)}`;
+    const cut = comp.semiFinals.flat().length;
+    $c('cup-table').innerHTML = '<tr><th></th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr>'
+      + t.map((r) => `<tr class="${[r.id === cup.player ? 'mine' : '', r.place === cut ? 'cut' : ''].join(' ').trim()}"><td>${r.place}</td><td>${esc(teamName(r.id))}</td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.tied}</td><td><b>${r.points}</b></td><td>${nrr(r.nrr)}</td></tr>`).join('');
+    const rounds = [...new Set(cup.fixtures.filter((f) => f.stage === 'group' && f.result).map((f) => f.round))].sort((a, b) => b - a);
+    $c('cup-results-head').hidden = !rounds.length;
+    $c('cup-results').innerHTML = rounds.map((round) => `<li><b>Round ${round}</b><ul>${cup.fixtures.filter((f) => f.stage === 'group' && f.round === round).map((f) => `<li${f.a === cup.player || f.b === cup.player ? ' class="mine"' : ''}>${esc(resultText(f, rules))}</li>`).join('')}</ul></li>`).join('');
+    $c('cup-screen').hidden = false;
+    $c('cup-screen').scrollTop = 0;
+  }
+  return {
+    show,
+    hide() { $c('cup-screen').hidden = true; },
+  };
+}
+function cupSummary(cup, comp, rules) {
+  const me = teamName(cup.player);
+  if (cup.stage === 'done' || cup.out) return `${me}: ${cup.out === 'final' ? 'runners-up' : cup.out ? 'knocked out' : 'champions'}. ${cup.champion ? `${teamName(cup.champion)} won.` : ''}`.trim();
+  const next = nextFixture(cup);
+  const row = cupTable(cup, comp, rules).find((r) => r.id === cup.player);
+  if (next && next.stage !== 'group') return `${me}: ${next.stage === 'semi' ? 'semi-final' : 'final'} v ${teamName(opponentOf(cup, next))}`;
+  return `${me}: ${row.won} won of ${row.played}, ${ordinal(row.place)} on the table${next ? `; next v ${teamName(opponentOf(cup, next))}` : ''}`;
+}
 const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
@@ -4518,8 +4831,14 @@ let netsStarted = false;
 let match = null;
 let matchStarted = false;
 let savedBalls = -1;
+let cup = loadCup().cup;
+let cupGame = null;
+const CUP_CTX = { comp: WORLD_CUP, teams: TEAMS, rules: MATCH };
+function persist(state) {
+  if (cupGame != null) saveCup(cup, state); else saveMatch(state);
+}
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
-window.__match = { get match() { return match; }, get state() { return match && match.state; }, time: null };
+window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, time: null };
 const rawClock = () => (window.__match.time ?? window.__nets.time ?? performance.now());
 let pauseStart = null, pausedTotal = 0;
 function pauseMatch() { if (pauseStart == null) pauseStart = rawClock(); }
@@ -4633,9 +4952,10 @@ window.addEventListener('keydown', (e) => {
   if (!$('options').hidden) closeOptions();
 });
 function showTitle() {
-  if (mode === 'match' && match && !match.state.result) saveMatch(match.state);
+  if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
-  match = null;
+  match = null; cupGame = null;
+  cupPage.hide(); $('cup-pick').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -4644,6 +4964,8 @@ function showTitle() {
   const saved = savedMatch();
   $('resume').hidden = !saved;
   $('title-note').hidden = true;
+  $('go-cup').firstChild.textContent = cup ? (cup.stage === 'done' || cup.out ? 'World Cup' : 'Continue World Cup') : 'World Cup';
+  $('cup-detail').textContent = cup ? cupSummary(cup, WORLD_CUP, MATCH) : 'Ten nations: nine group games, then the semi-finals and the final';
   if (saved) {
     const s = saved;
     const balls = s.over * MATCH.ballsPerOver + s.ballInOver;
@@ -4668,12 +4990,15 @@ function showNets() {
   $('start-panel').hidden = netsStarted;
   $('info').textContent = 'Waiting for the bowler';
 }
-function startMatch(state) {
+function startMatch(state, game = null) {
+  cupGame = game;
   try {
     match = createMatch({ state, rules: MATCH, types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel });
   } catch (e) {
     console.warn('That match could not be resumed:', e);
-    clearMatch(); match = null;
+    match = null;
+    if (game != null) { cupGame = null; saveCup(cup, null); showTitle(); showCup('That match couldn\'t be resumed, so it starts again.'); return; }
+    clearMatch();
     showTitle();
     $('title-note').textContent = 'That match couldn\'t be resumed, so it was cleared. Start a new one.';
     $('title-note').hidden = false;
@@ -4682,7 +5007,7 @@ function startMatch(state) {
   matchStarted = false;
   pauseStart = null; pausedTotal = 0;
   savedBalls = state.ballLog.length;
-  saveMatch(state);
+  persist(state);
   mode = 'match';
   enterGame();
   $('start-panel').hidden = false;
@@ -4746,13 +5071,83 @@ for (const g of TEAM_GROUPS) {
   }
 }
 $('resume').addEventListener('click', () => { const s = savedMatch(); if (s) startMatch(s); });
+const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH });
+function showCup(note = null) {
+  if (!cup) return;
+  const saved = loadCup().match;
+  const next = nextFixture(cup);
+  let resume = null;
+  if (saved && saved.version === MATCH_STATE_VERSION && next && saved.cupFixture === next.n) {
+    resume = `In progress: ${scoreText(saved.runs, saved.wickets)} after ${saved.over}.${saved.ballInOver} overs, need ${Math.max(0, saved.target - saved.runs)} off ${MATCH.overs * MATCH.ballsPerOver - (saved.over * MATCH.ballsPerOver + saved.ballInOver)}`;
+  }
+  $('title').hidden = true;
+  cupPage.show(cup, { resume, note });
+}
+$('cup-play').addEventListener('click', () => {
+  const next = cup && nextFixture(cup);
+  if (!next) return;
+  const saved = loadCup().match;
+  cupPage.hide();
+  if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) { startMatch(saved, next.n); return; }
+  const opp = TEAMS.find((t) => t.id === opponentOf(cup, next));
+  const own = TEAMS.find((t) => t.id === cup.player);
+  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS });
+  state.cupFixture = next.n;
+  startMatch(state, next.n);
+});
+$('cup-title').addEventListener('click', () => { cupPage.hide(); showTitle(); });
+let cupPick = null;
+const cupOwnButtons = [];
+for (const t of BATTING_TEAMS.filter((x) => WORLD_CUP.teams.includes(x.id))) {
+  const b = document.createElement('button');
+  b.className = 'own-team';
+  b.innerHTML = '<span class="cap"></span><b></b>';
+  const dot = b.querySelector('.cap');
+  dot.style.background = t.colours.kit;
+  dot.style.borderColor = t.colours.cap;
+  b.querySelector('b').textContent = t.name;
+  b.addEventListener('click', () => { cupPick = t.id; showCupPick(); });
+  $('cup-own').appendChild(b);
+  cupOwnButtons.push([t, b]);
+}
+function showCupPick() {
+  for (const [t, b] of cupOwnButtons) { b.classList.toggle('on', t.id === cupPick); b.setAttribute('aria-pressed', String(t.id === cupPick)); }
+  $('cup-replace-note').hidden = !(cup && !cup.out && cup.stage !== 'done');
+  $('menu').hidden = true; $('cup-pick').hidden = false;
+}
+function newCupPick() {
+  cupPick = WORLD_CUP.teams.includes(PREFS.battingTeam) ? PREFS.battingTeam : WORLD_CUP.teams[0];
+  cupPage.hide(); $('title').hidden = false;
+  showCupPick();
+}
+$('go-cup').addEventListener('click', () => { if (cup) showCup(); else newCupPick(); });
+$('cup-new').addEventListener('click', newCupPick);
+$('cup-pick-back').addEventListener('click', () => { $('cup-pick').hidden = true; if (cup) showCup(); else $('menu').hidden = false; });
+$('cup-start').addEventListener('click', () => {
+  const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
+  cup = newCup({ comp: WORLD_CUP, player: cupPick, seed });
+  saveCup(cup, null);
+  $('cup-pick').hidden = true;
+  showCup();
+});
 $('menuBtn').addEventListener('click', () => {
-  if (mode !== 'match' || !match || match.state.result) { showTitle(); return; }
+  if (mode !== 'match' || !match || match.state.result) { const wasCup = cupGame != null; showTitle(); if (wasCup && cup) showCup(); return; }
   pauseMatch();
+  $('leave-abandon').textContent = cupGame != null ? 'Concede the match (a loss)' : 'Abandon the match';
+  $('leave-text').textContent = cupGame != null ? 'Save it to carry on later from the World Cup screen, or concede it: it counts as a loss.' : 'Save it to carry on later from the title screen, or abandon it.';
   $('leave').hidden = false;
 });
 $('leave-save').addEventListener('click', () => { showTitle(); });
-$('leave-abandon').addEventListener('click', () => { clearMatch(); match = null; showTitle(); });
+$('leave-abandon').addEventListener('click', () => {
+  if (cupGame != null && match) {
+    recordPlayerMatch(cup, cupGame, match.state, { ...CUP_CTX, conceded: true });
+    saveCup(cup, null);
+    match = null; cupGame = null;
+    showTitle(); showCup();
+    return;
+  }
+  clearMatch(); match = null; showTitle();
+});
 $('leave-stay').addEventListener('click', () => { $('leave').hidden = true; if ($('options').hidden) resumeMatch(); });
 $('optionsBtn').addEventListener('click', () => { pauseMatch(); $('options').hidden = false; });
 function closeOptions() { $('options').hidden = true; if ($('leave').hidden) resumeMatch(); }
@@ -4766,6 +5161,7 @@ $('rs-again').addEventListener('click', () => {
   if (batting.id === lastTeam.id) showTitle(); else newMatchAgainst(lastTeam, batting);
 });
 $('rs-title').addEventListener('click', showTitle);
+$('rs-cup').addEventListener('click', () => { matchPage.hideResult(); showTitle(); showCup(); });
 function frame() {
   const s = session();
   if (s) {
@@ -4779,8 +5175,14 @@ function frame() {
       matchPage.show(snap);
       const st = match.state;
       matchSoundsFor(snap.phase, st);
-      if (st.ballLog.length !== savedBalls) { savedBalls = st.ballLog.length; saveMatch(st); }
-      if (snap.phase === 'done' && $('result-screen').hidden) {
+      if (st.ballLog.length !== savedBalls) { savedBalls = st.ballLog.length; persist(st); }
+      if (snap.phase === 'done' && $('result-screen').hidden && cupGame != null) {
+        const f = cup.fixtures[cupGame];
+        if (!f.result) { recordPlayerMatch(cup, cupGame, st, CUP_CTX); saveCup(cup, null); }
+        $('rs-cup').hidden = false; $('rs-again').hidden = true;
+        matchPage.showResult(st);
+      } else if (snap.phase === 'done' && $('result-screen').hidden) {
+        $('rs-cup').hidden = true; $('rs-again').hidden = false;
         clearMatch();
         lastTeam = TEAMS.find((t) => t.id === st.team.id) || st.team;
         lastBatting = st.batting ? BATTING_TEAMS.find((t) => t.id === st.batting.id) || null : null;
