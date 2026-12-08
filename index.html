@@ -1015,6 +1015,7 @@ const MATCH = {
   fieldCircle: { radius: 27.43, ends: [0, PITCH.length] },
   endShowMs: 1700,
 };
+const TEAM_EDITS = {};
 const NATIONS = [
   {
     id: 'india',
@@ -1314,7 +1315,27 @@ const BATTING_TIERS = {
     { id: 'tail', name: 'Tail', from: -Infinity },
   ],
 };
-const TEAMS = [...NATIONS, ...CLUBS];
+function applyTeamEdits(teams, edits) {
+  return teams.map((t) => {
+    const e = edits[t.id];
+    if (!e) return t;
+    const renamed = {};
+    const fix = (p) => {
+      const d = (e.players || {})[p.name];
+      if (!d) return p;
+      const q = { ...p };
+      for (const [k, v] of Object.entries(d)) if (v === null) delete q[k]; else q[k] = v;
+      renamed[p.name] = q.name;
+      return q;
+    };
+    const out = { ...t, bowlers: t.bowlers.map(fix) };
+    if (t.batters) out.batters = t.batters.map(fix);
+    if (t.battingOrder) out.battingOrder = e.battingOrder ? [...e.battingOrder] : t.battingOrder.map((n) => renamed[n] || n);
+    return out;
+  });
+}
+const BASE_TEAMS = [...NATIONS, ...CLUBS];
+const TEAMS = applyTeamEdits(BASE_TEAMS, TEAM_EDITS);
 const TEAM_GROUPS = [
   { id: 'nation', name: 'Nations' },
   { id: 'club', name: 'Club sides' },
