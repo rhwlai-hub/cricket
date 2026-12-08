@@ -89,11 +89,12 @@ body:not([data-mode="match"]) #optionsBtn, body:not([data-mode="match"]) #scoreb
   background: var(--board); border-radius: 8px; padding: 6px 10px;
   font: 600 1rem/1.15 var(--display); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; color: var(--muted);
 }
-#sb-score { font: 800 1.9rem/1 var(--display); color: var(--chalk); grid-row: span 2; }
-#sb-target { color: var(--chalk); }
-#sb-bowler { grid-column: 1 / -1; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sb-score { font: 800 1.9rem/1 var(--display); color: var(--chalk); }
+#sb-bowler { grid-area: 1 / 2; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sb-line { grid-area: 2 / 1 / auto / -1; display: flex; justify-content: space-between; align-items: baseline; column-gap: 8px; white-space: nowrap; }
+#sb-target { color: var(--chalk); text-align: right; }
 #scoreboard.round #sb-bowler { color: var(--gold); }
-#sb-batters { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sb-batters { grid-area: 3 / 1 / auto / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sb-batters[hidden] { display: none; }
 #sb-batters b { color: var(--chalk); font-weight: 800; }
 body.fullview #scoreboard { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
@@ -184,12 +185,12 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #rec-table th:first-child, #rec-table td:first-child { text-align: left; width: 100%; }
 #rec-table td:last-child { color: var(--gold); font-weight: 700; }
 #rec-reset { min-height: 44px; }
-#record-screen[hidden], #rec-confirm[hidden] { display: none; }
-#rec-confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
-#rec-confirm > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
-#rec-confirm h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
-#rec-confirm p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-#rec-confirm button { min-height: 44px; }
+#record-screen[hidden], #rec-confirm[hidden], #cup-concede[hidden] { display: none; }
+#rec-confirm, #cup-concede { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#rec-confirm > div, #cup-concede > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
+#rec-confirm h2, #cup-concede h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
+#rec-confirm p, #cup-concede p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+#rec-confirm button, #cup-concede button { min-height: 44px; }
 #sheet-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
 #sheet-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 6px; color: var(--muted); }
 #sheet-screen .note { margin: 6px 0 0; font-size: 0.8rem; }
@@ -219,7 +220,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <div class="bar">
     <h1 id="mode-name">Nets</h1>
     <div class="tools">
-      <button id="menuBtn" aria-label="Back to the title screen">Menu</button>
+      <button id="menuBtn" aria-label="Back to the main screen">Menu</button>
       <select id="bowler" aria-label="Bowler"><option value="mixed">Mixed bowlers</option></select>
       <button id="tuneBtn" aria-controls="sheet">Tuning</button>
       <button id="optionsBtn" aria-controls="options">Options</button>
@@ -227,8 +228,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 
   <div id="scoreboard" aria-live="polite">
-    <span id="sb-score">0/0</span><span id="sb-overs"></span>
-    <span id="sb-target"></span>
+    <span id="sb-score">0/0</span>
+    <span id="sb-line"><span id="sb-overs"></span><span id="sb-target"></span></span>
     <span id="sb-batters" hidden></span>
     <span id="sb-bowler"></span>
   </div>
@@ -299,7 +300,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 <div id="leave" hidden role="dialog" aria-label="Leave the match">
   <div>
     <h2>Leave the match?</h2>
-    <p id="leave-text">Save it to carry on later from the title screen, or abandon it.</p>
+    <p id="leave-text">Save it to carry on later from the main screen, or abandon it.</p>
     <button id="leave-save">Save and leave</button>
     <button id="leave-abandon">Abandon the match</button>
     <button id="leave-stay" class="gold">Keep batting</button>
@@ -353,7 +354,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <table id="cup-table"></table>
   <h2 id="cup-results-head">Results</h2>
   <ul id="cup-results" class="cup-list"></ul>
-  <button id="cup-title" class="big">Title</button>
+  <button id="cup-abandon" class="big" hidden>Abandon the World Cup<small>End this World Cup and go back to the main screen</small></button>
+  <button id="cup-title" class="big">Main screen</button>
+</div>
+<div id="cup-concede" hidden role="dialog" aria-label="Abandon the World Cup">
+  <div>
+    <h2>Abandon the World Cup?</h2>
+    <p id="cup-concede-text">This World Cup ends here and can't be picked up again; start a new one from the main screen. Its matches already played stay in your player record; the World Cup itself isn't counted.</p>
+    <button id="cup-concede-yes">Abandon the World Cup</button>
+    <button id="cup-concede-no" class="gold">Keep playing</button>
+  </div>
 </div>
 
 <div id="record-screen" class="screen" hidden>
@@ -367,7 +377,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Best total</h2>
   <p id="rec-best-total"></p>
   <p class="note">A match counts once it has a result; an abandoned match doesn't count, and a conceded World Cup match counts as lost. A World Cup counts once it is over for your side.</p>
-  <button id="rec-title" class="big gold">Title</button>
+  <button id="rec-title" class="big gold">Main screen</button>
   <button id="rec-reset">Reset the record</button>
 </div>
 <div id="rec-confirm" hidden role="dialog" aria-label="Reset the record">
@@ -386,12 +396,12 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <div id="sheet-bat-wrap">
     <h2>Batting</h2>
     <table id="sheet-bat"></table>
-    <p class="note">Tier comes from the ODI average (Ave) over M matches, with a short career pulled towards a typical figure for a batter or a bowler. It stretches or shrinks the timing window when that batter is on strike in a match or the World Cup: world class 1.2×, good 1.0×, handy 0.9×, tail 0.8×. The nets keep the window set in Tuning.</p>
+    <p class="note">Tier comes from the ODI average (Ave) over M matches, with a short career pulled towards a typical figure for a batter or a bowler. <span id="sheet-window-note"></span></p>
   </div>
   <h2>Bowling</h2>
   <table id="sheet-bowl"></table>
   <p class="note" id="sheet-bowl-note"></p>
-  <button id="sheet-title" class="big gold">Title</button>
+  <button id="sheet-title" class="big gold">Main screen</button>
 </div>
 
 <div id="result-screen" class="screen" hidden>
@@ -413,7 +423,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <div class="menu">
     <button id="rs-cup" class="big gold" hidden>World Cup table</button>
     <button id="rs-again" class="big gold">Play again</button>
-    <button id="rs-title" class="big">Title</button>
+    <button id="rs-title" class="big">Main screen</button>
   </div>
 </div>
 
@@ -447,7 +457,7 @@ const FEEL = {
     [94, 115, 2],
     [115, 135, 'edge'],
   ],
-  tierTiming: { world: 1.2, good: 1.0, handy: 0.9, tail: 0.8 },
+  tierTiming: { world: 1.2, good: 1.1, handy: 1.0, tail: 0.8 },
   fullTossLateMs: 12,
   hitPlaneZ: 1.5,
   contactLimits: { minZ: 0.6, behind: 0.3, ahead: 1.2 },
@@ -5204,6 +5214,7 @@ function setupCupPage({ comp, rules }) {
       $c('cup-play').textContent = resume ? 'Resume' : 'Play';
     }
     $c('cup-new').hidden = !(cup.stage === 'done' || cup.out);
+    $c('cup-abandon').hidden = !next;
     const ko = cup.fixtures.filter((f) => f.stage !== 'group');
     $c('cup-ko-head').hidden = !ko.length;
     $c('cup-ko').innerHTML = ko.map((f) => {
@@ -5224,7 +5235,7 @@ function setupCupPage({ comp, rules }) {
   }
   return {
     show,
-    hide() { $c('cup-screen').hidden = true; },
+    hide() { $c('cup-screen').hidden = true; $c('cup-concede').hidden = true; },
   };
 }
 function cupSummary(cup, comp, rules) {
@@ -5329,6 +5340,9 @@ function setupSheetPage() {
         + `<td>${esc(b.accuracy)}${b.badBallPct != null ? `<small>${b.badBallPct}% bad balls</small>` : ''}</td></tr>`;
     }
     $s('sheet-bowl').innerHTML = bowl;
+    const T = FEEL.tierTiming || {};
+    $s('sheet-window-note').textContent = ` When that batter is on strike in a match or the World Cup, his timing window is the nets' window (set in Tuning, now ${FEEL.timingScale.toFixed(1)}×) times his tier's: `
+      + BATTING_TIERS.tiers.map((t) => `${t.name.toLowerCase()} ${(T[t.id] ?? 1).toFixed(1)}×`).join(', ') + '.';
     $s('sheet-bowl-note').textContent = `Accuracy ${team.group === 'club' ? 'is set for each club bowler' : "comes from each bowler's ODI economy"}; the looser he is, the more bad balls he bowls.`;
   }
   pick.addEventListener('change', draw);
@@ -5636,17 +5650,26 @@ function showCup(note = null) {
   $('title').hidden = true;
   cupPage.show(cup, { resume, note });
 }
-$('cup-play').addEventListener('click', () => {
-  const next = cup && nextFixture(cup);
-  if (!next) return;
+function cupMatchState(next) {
   const saved = loadCup().match;
-  cupPage.hide();
-  if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) { startMatch(saved, next.n); return; }
+  if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) return saved;
   const opp = TEAMS.find((t) => t.id === opponentOf(cup, next));
   const own = TEAMS.find((t) => t.id === cup.player);
   const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS });
   state.cupFixture = next.n;
-  startMatch(state, next.n);
+  return state;
+}
+$('cup-play').addEventListener('click', () => {
+  const next = cup && nextFixture(cup);
+  if (!next) return;
+  cupPage.hide();
+  startMatch(cupMatchState(next), next.n);
+});
+$('cup-abandon').addEventListener('click', () => { $('cup-concede').hidden = false; });
+$('cup-concede-no').addEventListener('click', () => { $('cup-concede').hidden = true; });
+$('cup-concede-yes').addEventListener('click', () => {
+  clearCup(); cup = null; cupGame = null;
+  cupPage.hide(); showTitle();
 });
 $('cup-title').addEventListener('click', () => { cupPage.hide(); showTitle(); });
 let cupPick = null;
@@ -5690,7 +5713,7 @@ $('menuBtn').addEventListener('click', () => {
     showTitle(); if (wasCup && cup) showCup(); return; }
   pauseMatch();
   $('leave-abandon').textContent = cupGame != null ? 'Concede the match (a loss)' : 'Abandon the match';
-  $('leave-text').textContent = cupGame != null ? 'Save it to carry on later from the World Cup screen, or concede it: it counts as a loss.' : 'Save it to carry on later from the title screen, or abandon it.';
+  $('leave-text').textContent = cupGame != null ? 'Save it to carry on later from the World Cup screen, or concede it: it counts as a loss.' : 'Save it to carry on later from the main screen, or abandon it.';
   $('leave').hidden = false;
 });
 $('leave-save').addEventListener('click', () => { showTitle(); });
