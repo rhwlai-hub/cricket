@@ -190,6 +190,24 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #rec-confirm h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
 #rec-confirm p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 #rec-confirm button { min-height: 44px; }
+#sheet-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
+#sheet-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 6px; color: var(--muted); }
+#sheet-screen .note { margin: 6px 0 0; font-size: 0.8rem; }
+#sheet-team { min-height: 44px; font-size: 1.05rem; }
+#sheet-bat, #sheet-bowl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+#sheet-bat th, #sheet-bat td, #sheet-bowl th, #sheet-bowl td { padding: 4px 4px; text-align: left; border-bottom: 1px solid var(--board); vertical-align: top; }
+#sheet-bat th, #sheet-bowl th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+#sheet-bat td:nth-child(3), #sheet-bat td:nth-child(4), #sheet-bat th:nth-child(3), #sheet-bat th:nth-child(4) { text-align: right; }
+#sheet-bat td small, #sheet-bowl td small { color: var(--muted); font-size: 0.75rem; }
+#sheet-bat td:last-child small, #sheet-bowl td:last-child small { display: block; }
+#sheet-bowl td:first-child, #sheet-bowl td:nth-child(3), #sheet-bat td:nth-child(2) b { white-space: nowrap; }
+#sheet-bat small.lh { color: var(--gold); }
+#sheet-bat .tier { font-weight: 800; }
+#sheet-bat tr.tier-world .tier { color: var(--gold); }
+#sheet-bat tr.tier-good .tier { color: var(--chalk); }
+#sheet-bat tr.tier-handy .tier { color: var(--muted); }
+#sheet-bat tr.tier-tail .tier { color: #ff9a7a; }
+#sheet-screen[hidden], #sheet-bat-wrap[hidden] { display: none; }
 #leave { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #leave > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
 #leave h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
@@ -298,6 +316,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="go-cup" class="big">World Cup<small id="cup-detail">Ten nations: nine group games, then the semi-finals and the final</small></button>
     <button id="go-nets" class="big">Nets<small>Practise against any bowler; set the feel in Tuning</small></button>
     <button id="go-record" class="big">Player record<small>Games, wins, runs, 4s and 6s</small></button>
+    <button id="go-sheets" class="big">Team sheets<small>Every side's batters, tiers and bowlers</small></button>
   </div>
   <div id="teams" class="menu" hidden>
     <p class="sub">You bat for</p>
@@ -360,6 +379,21 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 </div>
 
+<div id="sheet-screen" class="screen" hidden>
+  <h1>Team sheets</h1>
+  <select id="sheet-team" aria-label="Team"></select>
+  <p id="sheet-blurb" class="sub"></p>
+  <div id="sheet-bat-wrap">
+    <h2>Batting</h2>
+    <table id="sheet-bat"></table>
+    <p class="note">Tier comes from the ODI average (Ave) over M matches, with a short career pulled towards a typical figure for a batter or a bowler. It stretches or shrinks the timing window when that batter is on strike in a match or the World Cup: world class 1.2×, good 1.0×, handy 0.9×, tail 0.8×. The nets keep the window set in Tuning.</p>
+  </div>
+  <h2>Bowling</h2>
+  <table id="sheet-bowl"></table>
+  <p class="note" id="sheet-bowl-note"></p>
+  <button id="sheet-title" class="big gold">Title</button>
+</div>
+
 <div id="result-screen" class="screen" hidden>
   <h1 id="rs-head"></h1>
   <p id="rs-margin"></p>
@@ -413,6 +447,7 @@ const FEEL = {
     [94, 115, 2],
     [115, 135, 'edge'],
   ],
+  tierTiming: { world: 1.2, good: 1.0, handy: 0.9, tail: 0.8 },
   fullTossLateMs: 12,
   hitPlaneZ: 1.5,
   contactLimits: { minZ: 0.6, behind: 0.3, ahead: 1.2 },
@@ -979,19 +1014,19 @@ const NATIONS = [
     colours: { kit: '#2b59c3', cap: '#f28c28' },
     target: [116, 136],
     bowlers: [
-      { name: 'J Bomrah', type: 'swing', pace: 5, accuracy: 0.9, variation: { Yorker: 1.5 }, bats: 'right', average: 9.25 },
-      { name: 'M Siraz', type: 'swing', pace: 5, accuracy: 0.95, bats: 'right', average: 7.12 },
-      { name: 'A Sangh', type: 'leftswing', pace: -6, accuracy: 1.0, variation: { Yorker: 1.5 }, bats: 'left', average: 8.22 },
-      { name: 'K Yadov', type: 'leftwrist', accuracy: 0.95, bats: 'left', average: 9.39 },
-      { name: 'A Petel', type: 'leftspin', accuracy: 0.9, bats: 'left', average: 23.06 },
+      { name: 'J Bomrah', type: 'swing', pace: 5, accuracy: 0.9, variation: { Yorker: 1.5 }, bats: 'right', average: 9.25, matches: 91 },
+      { name: 'M Siraz', type: 'swing', pace: 5, accuracy: 0.95, bats: 'right', average: 7.12, matches: 50 },
+      { name: 'A Sangh', type: 'leftswing', pace: -6, accuracy: 1.0, variation: { Yorker: 1.5 }, bats: 'left', average: 8.22, matches: 21 },
+      { name: 'K Yadov', type: 'leftwrist', accuracy: 0.95, bats: 'left', average: 9.39, matches: 125 },
+      { name: 'A Petel', type: 'leftspin', accuracy: 0.9, bats: 'left', average: 23.06, matches: 79 },
     ],
     batters: [
-      { name: 'R Sharmah', bats: 'right', role: 'opener', average: 49.26 },
-      { name: 'S Gil', bats: 'right', role: 'opener', captain: true, average: 62.50 },
-      { name: 'V Kohly', bats: 'right', role: 'top order', average: 59.07 },
-      { name: 'S Iyar', bats: 'right', role: 'middle order', average: 45.45 },
-      { name: 'KL Rahool', bats: 'right', keeper: true, average: 51.73 },
-      { name: 'I Kishen', bats: 'left', role: 'middle order', average: 42.57 },
+      { name: 'R Sharmah', bats: 'right', role: 'opener', average: 49.26, matches: 291 },
+      { name: 'S Gil', bats: 'right', role: 'opener', captain: true, average: 62.50, matches: 70 },
+      { name: 'V Kohly', bats: 'right', role: 'top order', average: 59.07, matches: 318 },
+      { name: 'S Iyar', bats: 'right', role: 'middle order', average: 45.45, matches: 82 },
+      { name: 'KL Rahool', bats: 'right', keeper: true, average: 51.73, matches: 104 },
+      { name: 'I Kishen', bats: 'left', role: 'middle order', average: 42.57, matches: 32 },
     ],
     battingOrder: ['R Sharmah', 'S Gil', 'V Kohly', 'S Iyar', 'KL Rahool', 'I Kishen', 'A Petel', 'K Yadov', 'J Bomrah', 'A Sangh', 'M Siraz'],
   },
@@ -1003,19 +1038,19 @@ const NATIONS = [
     colours: { kit: '#1c1c1c', cap: '#a7a9ac' },
     target: [112, 132],
     bowlers: [
-      { name: 'M Henri', type: 'swing', pace: -1, accuracy: 0.95, bats: 'right', average: 10.07 },
-      { name: 'J Duffey', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 10.75 },
-      { name: 'K Jamison', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'right', average: 21.33 },
-      { name: 'M Santnor', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 26.63 },
-      { name: 'M Bracewel', type: 'offspin', accuracy: 0.95, bats: 'left', average: 34.70 },
+      { name: 'M Henri', type: 'swing', pace: -1, accuracy: 0.95, bats: 'right', average: 10.07, matches: 96 },
+      { name: 'J Duffey', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 10.75, matches: 28 },
+      { name: 'K Jamison', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'right', average: 21.33, matches: 27 },
+      { name: 'M Santnor', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 26.63, matches: 134 },
+      { name: 'M Bracewel', type: 'offspin', accuracy: 0.95, bats: 'left', average: 34.70, matches: 50 },
     ],
     batters: [
-      { name: 'D Conaway', bats: 'left', role: 'opener', average: 43.38 },
-      { name: 'W Yong', bats: 'right', role: 'opener', average: 35.67 },
-      { name: 'R Ravindera', bats: 'left', role: 'top order', average: 41.88 },
-      { name: 'D Mitchel', bats: 'right', role: 'middle order', average: 56.74 },
-      { name: 'T Lathem', bats: 'left', keeper: true, average: 33.62 },
-      { name: 'G Philipps', bats: 'right', role: 'middle order', average: 40.37 },
+      { name: 'D Conaway', bats: 'left', role: 'opener', average: 43.38, matches: 43 },
+      { name: 'W Yong', bats: 'right', role: 'opener', average: 35.67, matches: 68 },
+      { name: 'R Ravindera', bats: 'left', role: 'top order', average: 41.88, matches: 39 },
+      { name: 'D Mitchel', bats: 'right', role: 'middle order', average: 56.74, matches: 65 },
+      { name: 'T Lathem', bats: 'left', keeper: true, average: 33.62, matches: 174 },
+      { name: 'G Philipps', bats: 'right', role: 'middle order', average: 40.37, matches: 50 },
     ],
     battingOrder: ['D Conaway', 'W Yong', 'R Ravindera', 'D Mitchel', 'T Lathem', 'G Philipps', 'M Bracewel', 'M Santnor', 'K Jamison', 'J Duffey', 'M Henri'],
   },
@@ -1027,19 +1062,19 @@ const NATIONS = [
     colours: { kit: '#007749', cap: '#ffb81c' },
     target: [111, 131],
     bowlers: [
-      { name: 'M Janssen', type: 'leftswing', pace: 5, accuracy: 1.1, bats: 'right', average: 26.95 },
-      { name: 'G Coetzie', type: 'fastseam', pace: 6, accuracy: 1.1, bats: 'right', average: 7.87 },
-      { name: 'L Ngedi', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 9.00 },
-      { name: 'C Bosch', type: 'fastseam', pace: 2, accuracy: 1.15, bats: 'right', average: 55.16 },
-      { name: 'K Maharaj', type: 'leftspin', accuracy: 0.9, bats: 'right', average: 13.75 },
+      { name: 'M Janssen', type: 'leftswing', pace: 5, accuracy: 1.1, bats: 'right', average: 26.95, matches: 34 },
+      { name: 'G Coetzie', type: 'fastseam', pace: 6, accuracy: 1.1, bats: 'right', average: 7.87, matches: 16 },
+      { name: 'L Ngedi', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 9.00, matches: 76 },
+      { name: 'C Bosch', type: 'fastseam', pace: 2, accuracy: 1.15, bats: 'right', average: 55.16, matches: 17 },
+      { name: 'K Maharaj', type: 'leftspin', accuracy: 0.9, bats: 'right', average: 13.75, matches: 60 },
     ],
     batters: [
-      { name: 'Q de Kok', bats: 'left', role: 'opener', keeper: true, average: 46.00 },
-      { name: 'A Markrum', bats: 'right', role: 'opener', average: 36.30 },
-      { name: 'T Bavoma', bats: 'right', role: 'top order', captain: true, average: 43.36 },
-      { name: 'M Breetske', bats: 'right', role: 'middle order', average: 58.73 },
-      { name: 'T de Zorsi', bats: 'left', role: 'middle order', average: 41.86 },
-      { name: 'D Miler', bats: 'left', role: 'middle order', average: 42.90 },
+      { name: 'Q de Kok', bats: 'left', role: 'opener', keeper: true, average: 46.00, matches: 165 },
+      { name: 'A Markrum', bats: 'right', role: 'opener', average: 36.30, matches: 88 },
+      { name: 'T Bavoma', bats: 'right', role: 'top order', captain: true, average: 43.36, matches: 57 },
+      { name: 'M Breetske', bats: 'right', role: 'middle order', average: 58.73, matches: 17 },
+      { name: 'T de Zorsi', bats: 'left', role: 'middle order', average: 41.86, matches: 27 },
+      { name: 'D Miler', bats: 'left', role: 'middle order', average: 42.90, matches: 180 },
     ],
     battingOrder: ['Q de Kok', 'A Markrum', 'T Bavoma', 'M Breetske', 'T de Zorsi', 'D Miler', 'C Bosch', 'M Janssen', 'K Maharaj', 'L Ngedi', 'G Coetzie'],
   },
@@ -1051,19 +1086,19 @@ const NATIONS = [
     colours: { kit: '#0b7a3a', cap: '#01411c' },
     target: [110, 130],
     bowlers: [
-      { name: 'S Shah Afreedi', type: 'leftswing', pace: 5, accuracy: 1.0, variation: { 'Full inswinger': 1.3 }, bats: 'left', average: 13.80 },
-      { name: 'N Shaah', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 22.40 },
-      { name: 'H Raouf', type: 'short', pace: 0, accuracy: 1.05, bats: 'right', average: 7.20 },
-      { name: 'A Ahmid', type: 'legspin', accuracy: 0.9, bats: 'right', average: 14.00 },
-      { name: 'S Kahn', type: 'legspin', accuracy: 0.95, variation: { Googly: 1.5, Flipper: 1.5 }, bats: 'right', average: 31.41 },
+      { name: 'S Shah Afreedi', type: 'leftswing', pace: 5, accuracy: 1.0, variation: { 'Full inswinger': 1.3 }, bats: 'left', average: 13.80, matches: 78 },
+      { name: 'N Shaah', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 22.40, matches: 34 },
+      { name: 'H Raouf', type: 'short', pace: 0, accuracy: 1.05, bats: 'right', average: 7.20, matches: 59 },
+      { name: 'A Ahmid', type: 'legspin', accuracy: 0.9, bats: 'right', average: 14.00, matches: 19 },
+      { name: 'S Kahn', type: 'legspin', accuracy: 0.95, variation: { Googly: 1.5, Flipper: 1.5 }, bats: 'right', average: 31.41, matches: 74 },
     ],
     batters: [
-      { name: 'F Zamaan', bats: 'left', role: 'opener', average: 45.42 },
-      { name: 'S Ayoub', bats: 'left', role: 'opener', average: 46.93 },
-      { name: 'B Azaam', bats: 'right', role: 'top order', average: 52.27 },
-      { name: 'S Ali Aga', bats: 'right', role: 'middle order', average: 43.30 },
-      { name: 'H Nawaaz', bats: 'right', role: 'middle order', average: 49.66 },
-      { name: 'G Gori', bats: 'right', keeper: true, average: 34.75 },
+      { name: 'F Zamaan', bats: 'left', role: 'opener', average: 45.42, matches: 92 },
+      { name: 'S Ayoub', bats: 'left', role: 'opener', average: 46.93, matches: 17 },
+      { name: 'B Azaam', bats: 'right', role: 'top order', average: 52.27, matches: 148 },
+      { name: 'S Ali Aga', bats: 'right', role: 'middle order', average: 43.30, matches: 55 },
+      { name: 'H Nawaaz', bats: 'right', role: 'middle order', average: 49.66, matches: 9 },
+      { name: 'G Gori', bats: 'right', keeper: true, average: 34.75, matches: 4 },
     ],
     battingOrder: ['F Zamaan', 'S Ayoub', 'B Azaam', 'S Ali Aga', 'H Nawaaz', 'G Gori', 'S Kahn', 'N Shaah', 'A Ahmid', 'S Shah Afreedi', 'H Raouf'],
   },
@@ -1075,19 +1110,19 @@ const NATIONS = [
     colours: { kit: '#ffcd00', cap: '#00843d' },
     target: [108, 128],
     bowlers: [
-      { name: 'M Starc', type: 'leftswing', pace: 6, accuracy: 1.0, bats: 'left', average: 11.96 },
-      { name: 'J Haslewood', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'left', average: 13.70 },
-      { name: 'P Cumins', type: 'fastseam', pace: 6, accuracy: 1.0, bats: 'right', average: 14.42 },
-      { name: 'A Zempa', type: 'legspin', accuracy: 1.0, bats: 'right', average: 9.88 },
-      { name: 'C Conolly', type: 'leftspin', accuracy: 1.0, bats: 'left', average: 38.61 },
+      { name: 'M Starc', type: 'leftswing', pace: 6, accuracy: 1.0, bats: 'left', average: 11.96, matches: 132 },
+      { name: 'J Haslewood', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'left', average: 13.70, matches: 99 },
+      { name: 'P Cumins', type: 'fastseam', pace: 6, accuracy: 1.0, bats: 'right', average: 14.42, matches: 91 },
+      { name: 'A Zempa', type: 'legspin', accuracy: 1.0, bats: 'right', average: 9.88, matches: 129 },
+      { name: 'C Conolly', type: 'leftspin', accuracy: 1.0, bats: 'left', average: 38.61, matches: 18 },
     ],
     batters: [
-      { name: 'T Hede', bats: 'left', role: 'opener', average: 43.64 },
-      { name: 'M Marsch', bats: 'right', role: 'opener', average: 37.47 },
-      { name: 'M Renshawe', bats: 'left', role: 'top order', average: 37.18 },
-      { name: 'J Ingliss', bats: 'right', role: 'middle order', average: 30.55 },
-      { name: 'C Green', bats: 'right', role: 'middle order, all-rounder', average: 38.11 },
-      { name: 'A Carrey', bats: 'left', keeper: true, average: 33.68 },
+      { name: 'T Hede', bats: 'left', role: 'opener', average: 43.64, matches: 85 },
+      { name: 'M Marsch', bats: 'right', role: 'opener', average: 37.47, matches: 108 },
+      { name: 'M Renshawe', bats: 'left', role: 'top order', average: 37.18, matches: 18 },
+      { name: 'J Ingliss', bats: 'right', role: 'middle order', average: 30.55, matches: 43 },
+      { name: 'C Green', bats: 'right', role: 'middle order, all-rounder', average: 38.11, matches: 40 },
+      { name: 'A Carrey', bats: 'left', keeper: true, average: 33.68, matches: 97 },
     ],
     battingOrder: ['T Hede', 'M Marsch', 'M Renshawe', 'J Ingliss', 'C Green', 'A Carrey', 'C Conolly', 'P Cumins', 'J Haslewood', 'M Starc', 'A Zempa'],
   },
@@ -1099,19 +1134,19 @@ const NATIONS = [
     colours: { kit: '#3a6fc4', cap: '#012169' },
     target: [106, 126],
     bowlers: [
-      { name: 'J Archar', type: 'swing', pace: 5, accuracy: 0.95, bats: 'right', average: 15.93 },
-      { name: 'G Atkenson', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 25.20 },
-      { name: 'J Overten', type: 'short', pace: 0, accuracy: 1.0, bats: 'right', average: 21.20 },
-      { name: 'A Rashad', type: 'legspin', accuracy: 1.0, variation: { Googly: 1.5 }, bats: 'right', average: 16.20 },
-      { name: 'L Dawsen', type: 'leftspin', accuracy: 0.95, bats: 'right', average: 12.81 },
+      { name: 'J Archar', type: 'swing', pace: 5, accuracy: 0.95, bats: 'right', average: 15.93, matches: 45 },
+      { name: 'G Atkenson', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 25.20, matches: 23 },
+      { name: 'J Overten', type: 'short', pace: 0, accuracy: 1.0, bats: 'right', average: 21.20, matches: 20 },
+      { name: 'A Rashad', type: 'legspin', accuracy: 1.0, variation: { Googly: 1.5 }, bats: 'right', average: 16.20, matches: 165 },
+      { name: 'L Dawsen', type: 'leftspin', accuracy: 0.95, bats: 'right', average: 12.81, matches: 17 },
     ],
     batters: [
-      { name: 'B Duckitt', bats: 'left', role: 'opener', average: 46.19 },
-      { name: 'J Bethal', bats: 'left', role: 'top order', average: 33.90 },
-      { name: 'J Roote', bats: 'right', role: 'top order', average: 50.00 },
-      { name: 'H Brook', bats: 'right', role: 'middle order', captain: true, average: 38.40 },
-      { name: 'W Jaks', bats: 'right', role: 'middle order, all-rounder', average: 38.14 },
-      { name: 'J Coxe', bats: 'right', keeper: true, average: 24.60 },
+      { name: 'B Duckitt', bats: 'left', role: 'opener', average: 46.19, matches: 47 },
+      { name: 'J Bethal', bats: 'left', role: 'top order', average: 33.90, matches: 24 },
+      { name: 'J Roote', bats: 'right', role: 'top order', average: 50.00, matches: 202 },
+      { name: 'H Brook', bats: 'right', role: 'middle order', captain: true, average: 38.40, matches: 51 },
+      { name: 'W Jaks', bats: 'right', role: 'middle order, all-rounder', average: 38.14, matches: 36 },
+      { name: 'J Coxe', bats: 'right', keeper: true, average: 24.60, matches: 11 },
     ],
     battingOrder: ['B Duckitt', 'J Bethal', 'J Roote', 'H Brook', 'W Jaks', 'J Coxe', 'G Atkenson', 'J Overten', 'A Rashad', 'J Archar', 'L Dawsen'],
   },
@@ -1123,19 +1158,19 @@ const NATIONS = [
     colours: { kit: '#1f4fd1', cap: '#d32011' },
     target: [105, 125],
     bowlers: [
-      { name: 'F Farooki', type: 'leftswing', pace: 5, accuracy: 1.05, bats: 'right', average: 3.50 },
-      { name: 'A Umarzai', type: 'fastseam', pace: 2, accuracy: 1.0, bats: 'right', average: 39.43 },
-      { name: 'R Khaan', type: 'legspin', accuracy: 0.9, variation: { Googly: 1.5 }, bats: 'right', average: 18.83 },
-      { name: 'A Ghazanfer', type: 'offspin', accuracy: 0.9, bats: 'right', average: 7.62 },
-      { name: 'M Nabee', type: 'offspin', accuracy: 0.9, bats: 'right', average: 27.47 },
+      { name: 'F Farooki', type: 'leftswing', pace: 5, accuracy: 1.05, bats: 'right', average: 3.50, matches: 42 },
+      { name: 'A Umarzai', type: 'fastseam', pace: 2, accuracy: 1.0, bats: 'right', average: 39.43, matches: 51 },
+      { name: 'R Khaan', type: 'legspin', accuracy: 0.9, variation: { Googly: 1.5 }, bats: 'right', average: 18.83, matches: 123 },
+      { name: 'A Ghazanfer', type: 'offspin', accuracy: 0.9, bats: 'right', average: 7.62, matches: 17 },
+      { name: 'M Nabee', type: 'offspin', accuracy: 0.9, bats: 'right', average: 27.47, matches: 178 },
     ],
     batters: [
-      { name: 'R Gurbaaz', bats: 'right', role: 'opener', keeper: true, average: 36.60 },
-      { name: 'I Zadraan', bats: 'right', role: 'opener', average: 49.64 },
-      { name: 'S Attal', bats: 'left', role: 'top order', average: 44.10 },
-      { name: 'R Shaah', bats: 'right', role: 'middle order', captain: true, average: 36.20 },
-      { name: 'H Shahedi', bats: 'left', role: 'middle order', average: 33.42 },
-      { name: 'I Alikheel', bats: 'left', role: 'middle order', average: 21.44 },
+      { name: 'R Gurbaaz', bats: 'right', role: 'opener', keeper: true, average: 36.60, matches: 61 },
+      { name: 'I Zadraan', bats: 'right', role: 'opener', average: 49.64, matches: 48 },
+      { name: 'S Attal', bats: 'left', role: 'top order', average: 44.10, matches: 20 },
+      { name: 'R Shaah', bats: 'right', role: 'middle order', captain: true, average: 36.20, matches: 135 },
+      { name: 'H Shahedi', bats: 'left', role: 'middle order', average: 33.42, matches: 96 },
+      { name: 'I Alikheel', bats: 'left', role: 'middle order', average: 21.44, matches: 32 },
     ],
     battingOrder: ['R Gurbaaz', 'I Zadraan', 'S Attal', 'R Shaah', 'H Shahedi', 'I Alikheel', 'A Umarzai', 'M Nabee', 'R Khaan', 'A Ghazanfer', 'F Farooki'],
   },
@@ -1147,19 +1182,19 @@ const NATIONS = [
     colours: { kit: '#123a8c', cap: '#ffbe29' },
     target: [105, 125],
     bowlers: [
-      { name: 'D Madushanke', type: 'leftswing', pace: -1, accuracy: 1.05, bats: 'right', average: 9.75 },
-      { name: 'A Fernando', type: 'fastseam', pace: -3, accuracy: 1.0, variation: { 'Back of a length': 1.3 }, bats: 'right', average: 1.75 },
-      { name: 'D Chamira', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 12.04 },
-      { name: 'M Teekshana', type: 'offspin', pace: 6, accuracy: 0.9, bats: 'right', average: 16.38 },
-      { name: 'D Wellalaga', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 20.31 },
+      { name: 'D Madushanke', type: 'leftswing', pace: -1, accuracy: 1.05, bats: 'right', average: 9.75, matches: 36 },
+      { name: 'A Fernando', type: 'fastseam', pace: -3, accuracy: 1.0, variation: { 'Back of a length': 1.3 }, bats: 'right', average: 1.75, matches: 39 },
+      { name: 'D Chamira', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 12.04, matches: 56 },
+      { name: 'M Teekshana', type: 'offspin', pace: 6, accuracy: 0.9, bats: 'right', average: 16.38, matches: 61 },
+      { name: 'D Wellalaga', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 20.31, matches: 31 },
     ],
     batters: [
-      { name: 'P Nisanka', bats: 'right', role: 'opener', average: 41.08 },
-      { name: 'A Fernandu', bats: 'right', role: 'opener', average: 31.78 },
-      { name: 'Ku Mendes', bats: 'right', keeper: true, captain: true, average: 35.93 },
-      { name: 'Ka Mendes', bats: 'left', role: 'middle order, all-rounder', average: 25.66 },
-      { name: 'J Liyanaga', bats: 'right', role: 'middle order, all-rounder', average: 41.88 },
-      { name: 'P Ratnayake', bats: 'right', role: 'middle order', average: 50.60 },
+      { name: 'P Nisanka', bats: 'right', role: 'opener', average: 41.08, matches: 78 },
+      { name: 'A Fernandu', bats: 'right', role: 'opener', average: 31.78, matches: 51 },
+      { name: 'Ku Mendes', bats: 'right', keeper: true, captain: true, average: 35.93, matches: 164 },
+      { name: 'Ka Mendes', bats: 'left', role: 'middle order, all-rounder', average: 25.66, matches: 29 },
+      { name: 'J Liyanaga', bats: 'right', role: 'middle order, all-rounder', average: 41.88, matches: 39 },
+      { name: 'P Ratnayake', bats: 'right', role: 'middle order', average: 50.60, matches: 11 },
     ],
     battingOrder: ['P Nisanka', 'A Fernandu', 'Ku Mendes', 'Ka Mendes', 'J Liyanaga', 'P Ratnayake', 'D Wellalaga', 'M Teekshana', 'D Chamira', 'D Madushanke', 'A Fernando'],
   },
@@ -1171,19 +1206,19 @@ const NATIONS = [
     colours: { kit: '#006a4e', cap: '#f42a41' },
     target: [98, 118],
     bowlers: [
-      { name: 'T Ahmad', type: 'swing', pace: 5, accuracy: 1.0, bats: 'left', average: 7.07 },
-      { name: 'S Islaam', type: 'leftswing', pace: -6, accuracy: 1.0, bats: 'left', average: 6.80 },
-      { name: 'M Rahmen', type: 'leftswing', pace: -1, accuracy: 0.95, bats: 'left', average: 7.45 },
-      { name: 'M Hasan Miraj', type: 'offspin', accuracy: 0.9, bats: 'right', average: 23.91 },
-      { name: 'R Hosain', type: 'legspin', accuracy: 1.0, bats: 'right', average: 16.75 },
+      { name: 'T Ahmad', type: 'swing', pace: 5, accuracy: 1.0, bats: 'left', average: 7.07, matches: 94 },
+      { name: 'S Islaam', type: 'leftswing', pace: -6, accuracy: 1.0, bats: 'left', average: 6.80, matches: 44 },
+      { name: 'M Rahmen', type: 'leftswing', pace: -1, accuracy: 0.95, bats: 'left', average: 7.45, matches: 123 },
+      { name: 'M Hasan Miraj', type: 'offspin', accuracy: 0.9, bats: 'right', average: 23.91, matches: 125 },
+      { name: 'R Hosain', type: 'legspin', accuracy: 1.0, bats: 'right', average: 16.75, matches: 12 },
     ],
     batters: [
-      { name: 'T Hassan', bats: 'left', role: 'opener', average: 27.47 },
-      { name: 'P Hosain Emon', bats: 'left', role: 'opener', average: 36.00 },
-      { name: 'N Hosain Shanto', bats: 'left', role: 'top order', average: 32.43 },
-      { name: 'T Hridoi', bats: 'right', role: 'middle order', average: 37.19 },
-      { name: 'L Dass', bats: 'right', keeper: true, captain: true, average: 30.84 },
-      { name: 'J Aly', bats: 'right', role: 'middle order', average: 39.40 },
+      { name: 'T Hassan', bats: 'left', role: 'opener', average: 27.47, matches: 40 },
+      { name: 'P Hosain Emon', bats: 'left', role: 'opener', average: 36.00, matches: 3 },
+      { name: 'N Hosain Shanto', bats: 'left', role: 'top order', average: 32.43, matches: 70 },
+      { name: 'T Hridoi', bats: 'right', role: 'middle order', average: 37.19, matches: 58 },
+      { name: 'L Dass', bats: 'right', keeper: true, captain: true, average: 30.84, matches: 104 },
+      { name: 'J Aly', bats: 'right', role: 'middle order', average: 39.40, matches: 12 },
     ],
     battingOrder: ['T Hassan', 'P Hosain Emon', 'N Hosain Shanto', 'T Hridoi', 'L Dass', 'J Aly', 'M Hasan Miraj', 'R Hosain', 'M Rahmen', 'T Ahmad', 'S Islaam'],
   },
@@ -1195,19 +1230,19 @@ const NATIONS = [
     colours: { kit: '#7b1e3c', cap: '#fdb913' },
     target: [98, 118],
     bowlers: [
-      { name: 'A Josef', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 15.06 },
-      { name: 'J Seals', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'left', average: 9.33 },
-      { name: 'M Forder', type: 'medseam', pace: 0, accuracy: 1.05, bats: 'right', average: 19.30 },
-      { name: 'G Mottie', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 22.31 },
-      { name: 'R Chace', type: 'offspin', accuracy: 0.95, bats: 'right', average: 25.89 },
+      { name: 'A Josef', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 15.06, matches: 86 },
+      { name: 'J Seals', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'left', average: 9.33, matches: 29 },
+      { name: 'M Forder', type: 'medseam', pace: 0, accuracy: 1.05, bats: 'right', average: 19.30, matches: 16 },
+      { name: 'G Mottie', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 22.31, matches: 34 },
+      { name: 'R Chace', type: 'offspin', accuracy: 0.95, bats: 'right', average: 25.89, matches: 71 },
     ],
     batters: [
-      { name: 'J Campbelle', bats: 'left', role: 'opener', average: 49.60 },
-      { name: 'K Cartey', bats: 'right', role: 'opener', average: 41.22 },
-      { name: 'S Hoppe', bats: 'right', keeper: true, captain: true, average: 51.48 },
-      { name: 'A Jangu', bats: 'left', role: 'middle order', average: 58.37 },
-      { name: 'S Rutherfurd', bats: 'left', role: 'middle order', average: 36.37 },
-      { name: 'J Greeves', bats: 'right', role: 'middle order, all-rounder', average: 31.94 },
+      { name: 'J Campbelle', bats: 'left', role: 'opener', average: 49.60, matches: 6 },
+      { name: 'K Cartey', bats: 'right', role: 'opener', average: 41.22, matches: 53 },
+      { name: 'S Hoppe', bats: 'right', keeper: true, captain: true, average: 51.48, matches: 158 },
+      { name: 'A Jangu', bats: 'left', role: 'middle order', average: 58.37, matches: 12 },
+      { name: 'S Rutherfurd', bats: 'left', role: 'middle order', average: 36.37, matches: 31 },
+      { name: 'J Greeves', bats: 'right', role: 'middle order, all-rounder', average: 31.94, matches: 26 },
     ],
     battingOrder: ['J Campbelle', 'K Cartey', 'S Hoppe', 'A Jangu', 'S Rutherfurd', 'J Greeves', 'R Chace', 'G Mottie', 'M Forder', 'A Josef', 'J Seals'],
   },
@@ -1259,6 +1294,16 @@ const CLUBS = [
     ],
   },
 ];
+const BATTING_TIERS = {
+  prior: { batter: 35, bowler: 15 },
+  weight: 20,
+  tiers: [
+    { id: 'world', name: 'World class', from: 45 },
+    { id: 'good', name: 'Good', from: 36 },
+    { id: 'handy', name: 'Handy', from: 18 },
+    { id: 'tail', name: 'Tail', from: -Infinity },
+  ],
+};
 const TEAMS = [...NATIONS, ...CLUBS];
 const TEAM_GROUPS = [
   { id: 'nation', name: 'Nations' },
@@ -2658,6 +2703,19 @@ function playerBowler(player, types, id = null) {
     deliveries: base.deliveries.map((d) => ({ ...d, weight: d.weight * (vary[d.name] ?? 1) })),
   };
 }
+function batterTier(player, isBowler, T) {
+  const own = player.tier ? T.tiers.find((t) => t.id === player.tier) : null;
+  if (player.tier && !own) throw new Error(`${player.name}: unknown batting tier ${player.tier}`);
+  const prior = isBowler ? T.prior.bowler : T.prior.batter;
+  const m = player.matches || 0;
+  const adjusted = player.average == null ? null : (m * player.average + T.weight * prior) / (m + T.weight);
+  const tier = own || T.tiers.find((t) => (adjusted ?? prior) >= t.from);
+  return { ...tier, adjusted };
+}
+function tierTimingFactor(tierId, feel) {
+  const f = tierId && feel.tierTiming ? feel.tierTiming[tierId] : null;
+  return typeof f === 'number' && f > 0 ? f : 1;
+}
 const PLAN_SALT = 0x7f4a7c15;
 const WICKET_PLAN_SALT = 0x85ebca6b;
 function noBackToBack(order) {
@@ -2766,17 +2824,18 @@ function migrateMatchState(state, feelDefaults) {
   }
   return null;
 }
-function battingXI(team) {
+function battingXI(team, tiers = null) {
   if (!team || !Array.isArray(team.battingOrder)) return null;
   const pool = [...(team.batters || []), ...team.bowlers];
   return team.battingOrder.map((name) => {
     const p = pool.find((x) => x.name === name);
     if (!p) throw new Error(`${team.name}: ${name} is in the batting order but not in the team`);
-    return { name, hand: p.bats === 'left' ? 'left' : 'right', ...(p.keeper ? { keeper: true } : {}), ...(p.captain ? { captain: true } : {}) };
+    const tier = tiers ? batterTier(p, !(team.batters || []).includes(p), tiers).id : null;
+    return { name, hand: p.bats === 'left' ? 'left' : 'right', ...(p.keeper ? { keeper: true } : {}), ...(p.captain ? { captain: true } : {}), ...(tier ? { tier } : {}) };
   });
 }
-function battingSide(team) {
-  const xi = battingXI(team);
+function battingSide(team, tiers = null) {
+  const xi = battingXI(team, tiers);
   return xi ? { id: team.id, name: team.name, xi } : null;
 }
 function crease(state) {
@@ -2804,13 +2863,19 @@ function batterHand(state) {
   const c = crease(state);
   return c && c.striker != null && state.batting.xi[c.striker].hand === 'left' ? 'left' : 'right';
 }
+function strikerFeel(state, feel) {
+  const c = state.batting ? crease(state) : null;
+  const p = c && c.striker != null ? state.batting.xi[c.striker] : null;
+  const k = tierTimingFactor(p && p.tier, feel);
+  return k === 1 ? feel : { ...feel, timingScale: feel.timingScale * k };
+}
 function ballSeed(matchSeed, n) {
   return makeRng((matchSeed ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0).int();
 }
 function teamBowlers(team, types) {
   return team.bowlers.map((p, i) => playerBowler(p, types, `${team.id}-${i}`));
 }
-function newMatch({ team, batting = null, rules, seed, feel, types }) {
+function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null }) {
   if (team.bowlers.length < rules.bowlersPerSide) throw new Error(`newMatch: ${team.name} has ${team.bowlers.length} bowlers; a match needs ${rules.bowlersPerSide} (MATCH.bowlersPerSide)`);
   const rng = makeRng((seed ^ TARGET_SALT) >>> 0);
   const [lo, hi] = targetRange(team, rules);
@@ -2819,7 +2884,7 @@ function newMatch({ team, batting = null, rules, seed, feel, types }) {
   return {
     version: MATCH_STATE_VERSION,
     team: JSON.parse(JSON.stringify(bowling)),
-    batting: batting ? battingSide(batting) : null,
+    batting: batting ? battingSide(batting, battingTiers) : null,
     seed,
     target,
     runs: 0,
@@ -2990,7 +3055,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     const field = ensureField(hand);
     return createBall({
       bowler: bowlers[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
-      feel, shotsData, now, forcedWicket: ballPlan.wicket,
+      feel: strikerFeel(state, feel), shotsData, now, forcedWicket: ballPlan.wicket,
       field, fielding: field ? fieldsData.FIELDING : null, hand,
     });
   }
@@ -5211,6 +5276,71 @@ function setupRecordPage() {
   function hide() { $r('record-screen').hidden = true; $r('rec-confirm').hidden = true; }
   return { show, hide };
 }
+const $s = (id) => document.getElementById(id);
+function accuracyWord(acc = 1) {
+  return acc <= 0.9 ? 'Very tight' : acc < 1 ? 'Tight' : acc <= 1.05 ? 'Steady' : acc <= 1.15 ? 'Loose' : 'Wayward';
+}
+function teamSheet(team, feel = FEEL) {
+  const bowling = team.bowlers.map((p, i) => {
+    const b = playerBowler(p, BOWLERS, `${team.id}-${i}`);
+    return {
+      name: p.name, type: b.typeName, kmh: b.speedKmh,
+      accuracy: accuracyWord(p.accuracy ?? 1),
+      badBallPct: b.badBallChance != null ? Math.round(b.badBallChance * 100) : null,
+    };
+  });
+  if (!Array.isArray(team.battingOrder)) return { batting: null, bowling };
+  const pool = [...(team.batters || []), ...team.bowlers];
+  const batting = team.battingOrder.map((name, i) => {
+    const p = pool.find((x) => x.name === name);
+    const tier = batterTier(p, team.bowlers.includes(p), BATTING_TIERS);
+    return {
+      n: i + 1, name, left: p.bats === 'left', keeper: !!p.keeper, captain: !!p.captain,
+      average: p.average, matches: p.matches, tier: tier.id, tierName: tier.name,
+      window: tierTimingFactor(tier.id, feel),
+    };
+  });
+  return { batting, bowling };
+}
+function setupSheetPage() {
+  const pick = $s('sheet-team');
+  for (const t of TEAMS) {
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = t.group === 'club' ? `${t.name} (club, bowls only)` : t.name;
+    pick.appendChild(o);
+  }
+  function draw() {
+    const team = TEAMS.find((t) => t.id === pick.value) || TEAMS[0];
+    const s = teamSheet(team);
+    $s('sheet-blurb').textContent = team.blurb || '';
+    $s('sheet-bat-wrap').hidden = !s.batting;
+    if (s.batting) {
+      let html = '<tr><th>#</th><th>Batter</th><th>Ave</th><th>M</th><th>Tier</th></tr>';
+      for (const b of s.batting) {
+        const tags = [b.captain ? 'c' : '', b.keeper ? 'wk' : ''].filter(Boolean).join(', ');
+        html += `<tr class="tier-${b.tier}"><td>${b.n}</td><td><b>${esc(b.name)}</b>${tags ? ` <small>(${tags})</small>` : ''}${b.left ? ' <small class="lh">LH</small>' : ''}</td>`
+          + `<td>${b.average.toFixed(1)}</td><td>${b.matches}</td><td><span class="tier">${esc(b.tierName)}</span><small>${b.window.toFixed(1)}× window</small></td></tr>`;
+      }
+      $s('sheet-bat').innerHTML = html;
+    }
+    let bowl = '<tr><th>Bowler</th><th>Type</th><th>km/h</th><th>Accuracy</th></tr>';
+    for (const b of s.bowling) {
+      bowl += `<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.type)}</td><td>${b.kmh[0]}–${b.kmh[1]}</td>`
+        + `<td>${esc(b.accuracy)}${b.badBallPct != null ? `<small>${b.badBallPct}% bad balls</small>` : ''}</td></tr>`;
+    }
+    $s('sheet-bowl').innerHTML = bowl;
+    $s('sheet-bowl-note').textContent = `Accuracy ${team.group === 'club' ? 'is set for each club bowler' : "comes from each bowler's ODI economy"}; the looser he is, the more bad balls he bowls.`;
+  }
+  pick.addEventListener('change', draw);
+  function show(teamId) {
+    if (teamId && TEAMS.some((t) => t.id === teamId)) pick.value = teamId;
+    draw();
+    $s('sheet-screen').hidden = false;
+    $s('sheet-screen').scrollTop = 0;
+  }
+  function hide() { $s('sheet-screen').hidden = true; }
+  return { show, hide };
+}
 const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
@@ -5359,7 +5489,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null;
-  cupPage.hide(); recordPage.hide(); $('cup-pick').hidden = true;
+  cupPage.hide(); recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -5421,7 +5551,7 @@ const ownTeam = () => BATTING_TEAMS.find((t) => t.id === PREFS.battingTeam) || B
 function newMatchAgainst(team, batting = ownTeam()) {
   if (team.id === batting.id) return;
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  startMatch(newMatch({ team, batting, rules: MATCH, seed, feel: FEEL, types: BOWLERS }));
+  startMatch(newMatch({ team, batting, rules: MATCH, seed, feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS }));
 }
 $('start').addEventListener('click', () => {
   startAudio();
@@ -5481,6 +5611,9 @@ $('rec-title').addEventListener('click', () => { recordPage.hide(); showTitle();
 $('rec-reset').addEventListener('click', () => { $('rec-confirm').hidden = false; });
 $('rec-reset-no').addEventListener('click', () => { $('rec-confirm').hidden = true; });
 $('rec-reset-yes').addEventListener('click', () => { recordPage.show(resetRecord()); });
+const sheetPage = setupSheetPage();
+$('go-sheets').addEventListener('click', () => { $('title').hidden = true; sheetPage.show(PREFS.battingTeam); });
+$('sheet-title').addEventListener('click', () => { sheetPage.hide(); showTitle(); });
 let netsTallySeen = { balls: 0, runs: 0, fours: 0, sixes: 0, outs: 0 };
 function recordNetsTally(t) {
   if (t.balls <= netsTallySeen.balls) return;
@@ -5511,7 +5644,7 @@ $('cup-play').addEventListener('click', () => {
   if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) { startMatch(saved, next.n); return; }
   const opp = TEAMS.find((t) => t.id === opponentOf(cup, next));
   const own = TEAMS.find((t) => t.id === cup.player);
-  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS });
+  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS });
   state.cupFixture = next.n;
   startMatch(state, next.n);
 });
