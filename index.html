@@ -1024,6 +1024,7 @@ const NATIONS = [
     name: 'India',
     blurb: 'World-class pace up front, wrist and finger spin through the middle',
     colours: { kit: '#2b59c3', cap: '#f28c28' },
+    face: 'brown',
     target: [116, 136],
     bowlers: [
       { name: 'J Bomrah', type: 'swing', pace: 5, accuracy: 0.9, variation: { Yorker: 1.5 }, bats: 'right', average: 9.25, matches: 91 },
@@ -1048,6 +1049,7 @@ const NATIONS = [
     name: 'New Zealand',
     blurb: 'Disciplined seam with two canny spinners',
     colours: { kit: '#1c1c1c', cap: '#a7a9ac' },
+    face: 'fair',
     target: [112, 132],
     bowlers: [
       { name: 'M Henri', type: 'swing', pace: -1, accuracy: 0.95, bats: 'right', average: 10.07, matches: 96 },
@@ -1072,6 +1074,7 @@ const NATIONS = [
     name: 'South Africa',
     blurb: 'Four quicks and the best left-arm spinner going',
     colours: { kit: '#007749', cap: '#ffb81c' },
+    face: 'fair',
     target: [111, 131],
     bowlers: [
       { name: 'M Janssen', type: 'leftswing', pace: 5, accuracy: 1.1, bats: 'right', average: 26.95, matches: 34 },
@@ -1096,6 +1099,7 @@ const NATIONS = [
     name: 'Pakistan',
     blurb: 'Left-arm swing, raw pace and two leg-spinners',
     colours: { kit: '#0b7a3a', cap: '#01411c' },
+    face: 'brown',
     target: [110, 130],
     bowlers: [
       { name: 'S Shah Afreedi', type: 'leftswing', pace: 5, accuracy: 1.0, variation: { 'Full inswinger': 1.3 }, bats: 'left', average: 13.80, matches: 78 },
@@ -1120,6 +1124,7 @@ const NATIONS = [
     name: 'Australia',
     blurb: 'Three fast bowlers who never give an inch, and a leg-spinner',
     colours: { kit: '#ffcd00', cap: '#00843d' },
+    face: 'fair',
     target: [108, 128],
     bowlers: [
       { name: 'M Starc', type: 'leftswing', pace: 6, accuracy: 1.0, bats: 'left', average: 11.96, matches: 132 },
@@ -1144,6 +1149,7 @@ const NATIONS = [
     name: 'England',
     blurb: 'Express pace and a wily leg-spinner',
     colours: { kit: '#3a6fc4', cap: '#012169' },
+    face: 'fair',
     target: [106, 126],
     bowlers: [
       { name: 'J Archar', type: 'swing', pace: 5, accuracy: 0.95, bats: 'right', average: 15.93, matches: 45 },
@@ -1168,6 +1174,7 @@ const NATIONS = [
     name: 'Afghanistan',
     blurb: 'Three spinners who strangle you, led by the world\'s best',
     colours: { kit: '#1f4fd1', cap: '#d32011' },
+    face: 'tan',
     target: [105, 125],
     bowlers: [
       { name: 'F Farooki', type: 'leftswing', pace: 5, accuracy: 1.05, bats: 'right', average: 3.50, matches: 42 },
@@ -1192,6 +1199,7 @@ const NATIONS = [
     name: 'Sri Lanka',
     blurb: 'Left-arm swing, a skiddy quick and mystery-pace off-spin',
     colours: { kit: '#123a8c', cap: '#ffbe29' },
+    face: 'brown',
     target: [105, 125],
     bowlers: [
       { name: 'D Madushanke', type: 'leftswing', pace: -1, accuracy: 1.05, bats: 'right', average: 9.75, matches: 36 },
@@ -1216,6 +1224,7 @@ const NATIONS = [
     name: 'Bangladesh',
     blurb: 'Left-arm cutters, skiddy pace and canny off-spin',
     colours: { kit: '#006a4e', cap: '#f42a41' },
+    face: 'brown',
     target: [98, 118],
     bowlers: [
       { name: 'T Ahmad', type: 'swing', pace: 5, accuracy: 1.0, bats: 'left', average: 7.07, matches: 94 },
@@ -1240,6 +1249,7 @@ const NATIONS = [
     name: 'West Indies',
     blurb: 'Tall fast men, a nagging medium-pacer and two spinners',
     colours: { kit: '#7b1e3c', cap: '#fdb913' },
+    face: 'dark',
     target: [98, 118],
     bowlers: [
       { name: 'A Josef', type: 'swing', pace: 5, accuracy: 1.0, bats: 'right', average: 15.06, matches: 86 },
@@ -1266,6 +1276,7 @@ const CLUBS = [
     name: 'Riverside',
     blurb: 'Gentle medium pace and spin',
     colours: { kit: '#f2f0e6', cap: '#2f6fb3' },
+    face: 'fair',
     target: [80, 95],
     bowlers: [
       { name: 'C Pettigrew', type: 'medseam', pace: -3, accuracy: 1.2 },
@@ -1281,6 +1292,7 @@ const CLUBS = [
     name: 'Red Gum Flat',
     blurb: 'A bit of everything',
     colours: { kit: '#f2f0e6', cap: '#9b2f2f' },
+    face: 'fair',
     target: [95, 115],
     bowlers: [
       { name: 'S Marchetti', type: 'inswing' },
@@ -1296,6 +1308,7 @@ const CLUBS = [
     name: 'Harbour Heights',
     blurb: 'Quick, tight and nasty',
     colours: { kit: '#f2f0e6', cap: '#1f6b4f' },
+    face: 'fair',
     target: [110, 130],
     bowlers: [
       { name: 'T Varga', type: 'short', pace: 2, accuracy: 0.9 },
@@ -1316,6 +1329,13 @@ const BATTING_TIERS = {
     { id: 'tail', name: 'Tail', from: -Infinity },
   ],
 };
+const SKIN_TONES = [
+  { id: 'light', name: 'Light', hex: '#f3d6bf' },
+  { id: 'fair', name: 'Fair', hex: '#e2c3a0' },
+  { id: 'tan', name: 'Tan', hex: '#c99a72' },
+  { id: 'brown', name: 'Brown', hex: '#a26e4a' },
+  { id: 'dark', name: 'Dark', hex: '#6b4329' },
+];
 function applyTeamEdits(teams, edits) {
   return teams.map((t) => {
     const e = edits[t.id];
@@ -3960,7 +3980,7 @@ function drawStumps(ctx, cam, z, broken) {
     line3(ctx, cam, [dx - 0.05 + fly[0], y, z + fly[2]], [dx + 0.05 + fly[0], y, z + fly[2]], 0.025, COL.stump);
   }
 }
-function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 1) {
+function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 1, skin = null) {
   const at = (j) => [base[0] + j[0], base[1] + j[1], base[2] + j[2]];
   for (const pass of edge ? [0, 1] : [1]) {
     const L = (a, b, w, c) => line3(ctx, cam, at(a), at(b), pass ? w : w + 0.05, pass ? c : edge);
@@ -3979,13 +3999,13 @@ function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 
   }
   const h = cam.project(...at(J.head));
   if (h) {
-    ctx.fillStyle = COL.skin;
+    ctx.fillStyle = skin || COL.skin;
     ctx.beginPath(); ctx.arc(h.x, h.y, 0.115 * h.scale, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = cap;
     ctx.beginPath(); ctx.arc(h.x, h.y - 0.02 * h.scale, 0.12 * h.scale, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
   }
 }
-function drawBowler(ctx, cam, bw, colours = null) {
+function drawBowler(ctx, cam, bw, colours = null, skin = null) {
   if (!bw) return;
   const t = bw.runT;
   const m = bw.arm === 'left' ? -1 : 1;
@@ -4008,7 +4028,7 @@ function drawBowler(ctx, cam, bw, colours = null) {
     tip: [0, 0, 0],
   };
   if (m < 0) for (const k in J) J[k] = [-J[k][0], J[k][1], J[k][2]];
-  drawFigure(ctx, cam, [x, 0, z], J, (colours && colours.kit) || COL.bowlerKit, (colours && colours.cap) || COL.bowlerCap, false, COL.bowlerEdge, m);
+  drawFigure(ctx, cam, [x, 0, z], J, (colours && colours.kit) || COL.bowlerKit, (colours && colours.cap) || COL.bowlerCap, false, COL.bowlerEdge, m, skin);
 }
 function drawBall(ctx, cam, snap, view) {
   const b = snap.ball;
@@ -4075,7 +4095,7 @@ function drawPitchSpot(ctx, cam, snap) {
   }
   ctx.restore();
 }
-function drawFielders(ctx, cam, field, kit, cap, now) {
+function drawFielders(ctx, cam, field, kit, cap, now, skin = null) {
   if (!field) return;
   const list = field.fielders.filter((f) => f.z > 0.5 && f.role !== 'bowler' && f.role !== 'keeper');
   list.sort((a, b) => b.z - a.z);
@@ -4088,10 +4108,10 @@ function drawFielders(ctx, cam, field, kit, cap, now) {
         kneeF: [0.12, 0.46, 0.08 + s * 0.2], footF: [0.16, 0, 0.12 + s * 0.4], kneeB: [-0.12, 0.46, 0.08 - s * 0.2], footB: [-0.16, 0, 0.12 - s * 0.4],
         hands: f.moving ? [0.1, 1.05, s * 0.3] : [0, 0.9, 0.3], tip: [0, 0, 0],
       };
-    drawFigure(ctx, cam, [f.x, 0, f.z], J, kit, cap, false);
+    drawFigure(ctx, cam, [f.x, 0, f.z], J, kit, cap, false, null, 1, skin);
   }
 }
-function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire = null }, now = 0) {
+function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire = null, looks = null }, now = 0) {
   if (poseView) {
     drawBackground(ctx, cam, feel);
     drawPitch(ctx, cam);
@@ -4110,11 +4130,12 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   const ballFar = snap.ball && snap.padHitMs == null && snap.ball[2] > BATTER_SPOT[2] + bodyZ + 0.3;
   if (snap.field) {
     const colours = (snap.match && snap.match.colours) || {};
-    drawFielders(ctx, cam, snap.field, colours.kit || COL.kit, colours.cap || COL.helmet, now);
+    drawFielders(ctx, cam, snap.field, colours.kit || COL.kit, colours.cap || COL.helmet, now, looks && looks.fielders && looks.fielders.skin);
   }
-  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours);
+  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin);
   if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
-  drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter, move, snap.debug && snap.debug.delivery), COL.kit, COL.helmet, true);
+  const bl = (looks && looks.batter) || {};
+  drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter, move, snap.debug && snap.debug.delivery), bl.kit || COL.kit, bl.cap || COL.helmet, true, null, 1, bl.skin);
   drawStumps(ctx, cam, 0, snap.stumpsBrokenMs);
   if (prefs.showPitchSpot) { ctx.globalAlpha = 0.85; drawPitchSpot(ctx, cam, snap); ctx.globalAlpha = 1; }
   if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
@@ -4884,7 +4905,7 @@ function createView(canvas, settings) {
     ctx.clearRect(0, 0, cssW, cssH);
     if (poseView) { drawScene(ctx, camFor(poseView.hand), snap, { feel, prefs: P, view: V, poseView }, now); return; }
     hand = snap.hand === 'left' ? 'left' : 'right';
-    drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V, umpire: umpireFor(snap, now) }, now);
+    drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V, umpire: umpireFor(snap, now), looks: settings.looks ? settings.looks(snap) : null }, now);
     if (snap.field) drawInset(snap, feel);
     drawTimingBarFor(snap, now, feel);
     if (overlay && snap.debug) drawDebug(ctx, snap, cssW, cssH);
@@ -5506,6 +5527,24 @@ function setupSheetPage() {
   function hide() { $s('sheet-screen').hidden = true; }
   return { show, hide };
 }
+function skinHex(id) {
+  const k = id && SKIN_TONES.find((x) => x.id === id);
+  return k ? k.hex : null;
+}
+function faceOf(team, name) {
+  if (!team) return null;
+  const p = [...(team.batters || []), ...(team.bowlers || [])].find((x) => x.name === name);
+  return skinHex(p && p.skin) || skinHex(team.face);
+}
+function matchLooks(teams, { battingId, bowlingId, striker, bowler }) {
+  const bat = battingId ? teams.find((t) => t.id === battingId) : null;
+  const bowl = bowlingId ? teams.find((t) => t.id === bowlingId) : null;
+  return {
+    batter: bat ? { kit: bat.colours.kit, cap: bat.colours.cap, skin: faceOf(bat, striker) } : null,
+    bowler: bowl ? { skin: faceOf(bowl, bowler) } : null,
+    fielders: bowl ? { skin: skinHex(bowl.face) } : null,
+  };
+}
 const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
@@ -5551,7 +5590,12 @@ const session = () => (mode === 'nets' ? nets : mode === 'match' ? match : null)
 const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart == null : mode === 'match' ? matchStarted && pauseStart == null : false);
 const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
-const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW });
+const lookOfMatch = (snap) => {
+  if (mode !== 'match' || !match || !snap.match) return null;
+  const st = match.state, on = (snap.match.batters || []).find((b) => b.striker);
+  return matchLooks(TEAMS, { battingId: st.batting && st.batting.id, bowlingId: st.team.id, striker: on && on.name, bowler: snap.match.bowler });
+};
+const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW, looks: lookOfMatch });
 const viewWrap = $('view').parentElement;
 document.body.classList.add('fullview');
 const netsPage = setupNetsPage({
@@ -5652,6 +5696,20 @@ window.addEventListener('pointerdown', wakeAudio, true);
   const vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1, user-scalable=no';
   document.addEventListener('gesturestart', (e) => e.preventDefault());
+  const ZOOM_TAP_MS = 400;
+  const keepsTap = (t) => t && t.closest && t.closest('button, select, input, textarea, label, a, #start-panel, .card');
+  viewWrap.addEventListener('touchstart', (e) => { if (!keepsTap(e.target)) e.preventDefault(); }, { passive: false });
+  const ZOOM_TAP_PX = 60;
+  let lastTouchEnd = null;
+  document.addEventListener('touchend', (e) => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const now = { t: e.timeStamp, x: t.clientX, y: t.clientY };
+    const prev = lastTouchEnd;
+    if (!keepsTap(e.target) && prev && now.t - prev.t < ZOOM_TAP_MS && Math.hypot(now.x - prev.x, now.y - prev.y) < ZOOM_TAP_PX) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) wakeAudio();
