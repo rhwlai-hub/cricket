@@ -376,7 +376,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="rec-best-inn"></p>
   <h2>Best total</h2>
   <p id="rec-best-total"></p>
-  <p class="note">A match counts once it has a result; an abandoned match doesn't count, and a conceded World Cup match counts as lost. A World Cup counts once it is over for your side.</p>
+  <p class="note">A match counts once it has a result; an abandoned match doesn't count, and a conceded World Cup match counts as lost. A World Cup counts once it is over for your side. The nets are practice and don't count.</p>
   <button id="rec-title" class="big gold">Main screen</button>
   <button id="rec-reset">Reset the record</button>
 </div>
@@ -899,6 +899,11 @@ const SHOTS_DATA = {
       low: { shot: 'Off-drive', rating: 'good', leg: 'risky' },
       mid: { shot: 'Back-foot drive', rating: 'good', leg: 'risky', offBackShot: 'Cut' },
       high: { shot: 'Cut', rating: 'good', stumps: 'risky', leg: 'no' },
+    },
+    block: {
+      low: { shot: 'Block', rating: 'block' },
+      mid: { shot: 'Block', rating: 'block' },
+      high: { shot: 'Block', rating: 'block' },
     },
     down: {
       low: { shot: 'Leave', rating: 'leave' },
@@ -3374,7 +3379,7 @@ const gamesZero = () => ({ played: 0, won: 0, lost: 0, tied: 0, ...battingZero()
 function newRecord(now = new Date()) {
   return {
     version: RECORD_VERSION, since: now.toISOString().slice(0, 10),
-    match: gamesZero(), cup: gamesZero(), nets: battingZero(),
+    match: gamesZero(), cup: gamesZero(),
     cups: { played: 0, won: 0, final: 0, semi: 0, group: 0 },
     keys: [],
   };
@@ -3390,7 +3395,6 @@ function migrateRecord(s, now = new Date()) {
     if (from.bestInnings && Number.isFinite(from.bestInnings.runs)) r[part].bestInnings = from.bestInnings;
     if (from.bestTotal && Number.isFinite(from.bestTotal.runs)) r[part].bestTotal = from.bestTotal;
   }
-  copyNums(r.nets, s.nets);
   copyNums(r.cups, s.cups);
   if (typeof s.since === 'string') r.since = s.since;
   if (Array.isArray(s.keys)) r.keys = s.keys.filter((k) => typeof k === 'string').slice(-RECORD_KEYS_KEPT);
@@ -3439,24 +3443,16 @@ function recordCup(rec, cup, { key }) {
   else if (cup.out && rec.cups[cup.out] != null) rec.cups[cup.out] += 1;
   return true;
 }
-function recordNetsBall(rec, r) {
-  const n = rec.nets;
-  n.balls += 1;
-  if (r.dismissal) { n.outs += 1; return; }
-  n.runs += r.runs || 0;
-  if (r.four) n.fours += 1;
-  if (r.six) n.sixes += 1;
-}
 function recordSummary(rec) {
   const withRates = (p) => ({ ...p, average: p.outs ? p.runs / p.outs : null, strikeRate: p.balls ? (100 * p.runs) / p.balls : null });
   const all = battingZero();
-  for (const p of [rec.match, rec.cup, rec.nets]) for (const k of Object.keys(all)) all[k] += p[k];
+  for (const p of [rec.match, rec.cup]) for (const k of Object.keys(all)) all[k] += p[k];
   const games = {};
   for (const k of ['played', 'won', 'lost', 'tied']) games[k] = rec.match[k] + rec.cup[k];
   const best = (key, better) => [rec.match[key], rec.cup[key]].reduce((a, b) => (b && better(b, a) ? b : a), null);
   return {
     since: rec.since,
-    match: withRates(rec.match), cup: withRates(rec.cup), nets: withRates(rec.nets),
+    match: withRates(rec.match), cup: withRates(rec.cup),
     all: withRates({ ...all, ...games, bestInnings: best('bestInnings', betterInnings), bestTotal: best('bestTotal', betterTotal) }),
     cups: { ...rec.cups },
   };
@@ -4345,11 +4341,14 @@ function numpadAim(code, aim) {
 }
 const KEYS_HALF = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
 const NUMPAD_HALF = { Numpad4: 'left', Numpad6: 'right' };
+const STRAIGHT_TAP = 'S';
+const BLOCK_TAP = 'B';
 const SIX_BUTTONS = {
   L1: 'Midwicket', L2: 'Square leg', L3: 'Fine leg',
   R1: 'Cover', R2: 'Point', R3: 'Third man',
+  [STRAIGHT_TAP]: 'Straight',
 };
-const NUMPAD_BUTTON = { Numpad7: 'L1', Numpad4: 'L2', Numpad1: 'L3', Numpad9: 'R1', Numpad6: 'R2', Numpad3: 'R3' };
+const NUMPAD_BUTTON = { Numpad7: 'L1', Numpad4: 'L2', Numpad1: 'L3', Numpad9: 'R1', Numpad6: 'R2', Numpad3: 'R3', Numpad8: STRAIGHT_TAP };
 function sixButtonRects(w, h, g) {
   const bw = w * g.widthFrac, top = h * g.topFrac;
   const bh = (h * (g.bottomFrac - g.topFrac) - 2 * g.gapPx) / 3;
@@ -4361,6 +4360,17 @@ function sixButtonRects(w, h, g) {
 function buttonAt(x, y, rects) {
   const b = rects.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
   return b ? b.id : null;
+}
+function tapAt(x, y, rects) {
+  const id = buttonAt(x, y, rects);
+  if (id) return id;
+  for (const side of ['L', 'R']) {
+    const col = rects.filter((r) => r.id[0] === side);
+    if (!col.length) continue;
+    const top = Math.min(...col.map((r) => r.y)), bottom = Math.max(...col.map((r) => r.y + r.h));
+    if (x >= col[0].x && x < col[0].x + col[0].w && y >= top && y < bottom) return BLOCK_TAP;
+  }
+  return STRAIGHT_TAP;
 }
 function buttonAim(id, aim, hand = 'right') {
   const sector = aim.sectors.find((x) => x.name === SIX_BUTTONS[id]);
@@ -4426,8 +4436,8 @@ function attachInput(viewEl, onPress, getMode, opts) {
     if (e.clientY > r.bottom - opts.deadPx()) return;
     if (mode === 'six') {
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      const id = buttonAt(x, y, opts.buttonRects());
-      if (id) opts.onButton(id, e.timeStamp, false, { x, y });
+      const id = tapAt(x, y, opts.buttonRects());
+      opts.onButton(id, e.timeStamp, false, { x, y });
       return;
     }
     if (mode === 'halves') { opts.onHalf(halfOf((e.clientX - r.left) / r.width), e.timeStamp, false, { x: e.clientX - r.left, y: e.clientY - r.top }); return; }
@@ -4798,7 +4808,7 @@ function createView(canvas, settings) {
     const y = cssH - deadPx() - 14;
     ctx.font = '600 13px "Barlow Condensed", "Arial Narrow", sans-serif';
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242, 240, 230, 0.45)';
-    ctx.fillText('TAP A BUTTON TO HIT · TWICE TO LOFT', cssW / 2, y);
+    ctx.fillText('TAP A BUTTON TO HIT, ELSEWHERE STRAIGHT · TWICE TO LOFT', cssW / 2, y);
     ctx.textAlign = 'start';
     const b = snap.batter;
     if (!lastButton || !b || !b.aim || b.swipeDeg == null) return;
@@ -5442,7 +5452,7 @@ function setupRecordPage() {
   function show(rec) {
     const s = recordSummary(rec);
     $r('rec-since').textContent = `Since ${recordDate(s.since)}`;
-    const cols = [['Match', s.match], ['World Cup', s.cup], ['Nets', s.nets], ['All', s.all]];
+    const cols = [['Match', s.match], ['World Cup', s.cup], ['All', s.all]];
     let html = `<tr><th></th>${cols.map(([h]) => `<th>${h}</th>`).join('')}</tr>`;
     for (const [label, get] of RECORD_ROWS) {
       html += `<tr><td>${label}</td>${cols.map(([, p]) => { const v = get(p); return `<td>${v == null ? '–' : esc(v)}</td>`; }).join('')}</tr>`;
@@ -5625,6 +5635,10 @@ function onButton(id, t, loft, point) {
   view.setTouchLag(performance.now() - t);
   const st = sessionTime(t);
   if (isLoftTap(lastButtonTap, id, st, VIEW.loftTapMinMs, VIEW.loftTapMaxMs) && s.loftButton(st)) { lastButtonTap = null; return; }
+  if (id === BLOCK_TAP) {
+    if (s.press('block', st)) { lastButtonTap = null; view.setButtonTap(id, point); }
+    return;
+  }
   const aimDeg = buttonAim(id, SHOTS_DATA.AIM, view.hand);
   if (s.pressButton(aimDeg, st, !!loft)) {
     lastButtonTap = { half: id, t: st };
@@ -5671,7 +5685,7 @@ function applyControls() {
     ? `${match.state.batting ? `${match.state.batting.name}, chasing` : 'Chasing'} ${match.state.target} to beat ${match.state.team.name} in ${MATCH.overs} overs. `
     : '') + (left ? 'Batting left-handed. ' : '') + {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
-    six: `Tap a button where you want to hit it: three on the left for the ${lSide} side, three on the right for the ${rSide} side, from in front of square at the top to behind square at the bottom. Tap the same button twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard the number pad's 7 4 1 and 9 6 3 are the buttons; press one twice, or with Shift, to loft.`,
+    six: `Tap a button where you want to hit it: three on the left for the ${lSide} side, three on the right for the ${rSide} side, from in front of square at the top to behind square at the bottom. Tap in the thin gaps between the buttons to block, anywhere else to drive it straight. Tap the same place twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard the number pad's 7 4 1 and 9 6 3 are the buttons and 8 is straight; press one twice, or with Shift, to loft.`,
     swipe: `Swipe the way you want to hit it: up for straight, left for the ${lSide} side, right for the ${rSide} side. Tap to leave. Flick hard to loft it over the ring (a catch is the risk). On a keyboard the number pad aims too, each key the way it sits: ${numpadHelp(SHOTS_DATA.AIM, left ? 'left' : 'right')}; 2 leaves; hold Shift to loft.`,
   }[P.controls] + (autoFootworkOn(activeFeel())
     ? ' The batter steps forward or back to the ball by itself: time it so the bat meets the ball where they have moved to.'
@@ -5854,16 +5868,6 @@ $('rec-reset-yes').addEventListener('click', () => { recordPage.show(resetRecord
 const sheetPage = setupSheetPage();
 $('go-sheets').addEventListener('click', () => { $('title').hidden = true; sheetPage.show(PREFS.battingTeam); });
 $('sheet-title').addEventListener('click', () => { sheetPage.hide(); showTitle(); });
-let netsTallySeen = { balls: 0, runs: 0, fours: 0, sixes: 0, outs: 0 };
-function recordNetsTally(t) {
-  if (t.balls <= netsTallySeen.balls) return;
-  const was = netsTallySeen;
-  netsTallySeen = { balls: t.balls, runs: t.runs, fours: t.fours, sixes: t.sixes, outs: t.outs };
-  updateRecord((rec) => {
-    recordNetsBall(rec, { dismissal: t.outs > was.outs, runs: t.runs - was.runs, four: t.fours > was.fours, six: t.sixes > was.sixes });
-    return true;
-  });
-}
 const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH });
 function showCup(note = null) {
   if (!cup) return;
@@ -5974,10 +5978,7 @@ function frame() {
     const snap = s.snapshot(now);
     soundsFor(snap);
     view.draw(snap, now, mode === 'nets' && PREFS.overlay);
-    if (mode === 'nets') {
-      netsPage.showStrip(snap);
-      recordNetsTally(snap.tally);
-    }
+    if (mode === 'nets') netsPage.showStrip(snap);
     else {
       matchPage.show(snap);
       const st = match.state;
