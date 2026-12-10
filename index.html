@@ -534,7 +534,8 @@ const VIEW = {
   viewMaxZoom: 1.35,
   viewExtraAbove: 0.6,
   ballDrawScale: 3.5,
-  umpire: { behindM: 1.6, sideM: 0.75, reactMs: 250, raiseMs: 180, holdMs: 1300 },
+  umpire: { behindM: 1.6, sideM: 0.2, reactMs: 250, raiseMs: 180, holdMs: 1300 },
+  nonStriker: { sideM: 1.1, behindCreaseM: 0.25, backUpM: 1.6, startT: 0.75, startShare: 0.4, backUpMs: 900, returnAtMs: 2300, returnMs: 900 },
   timingBar: { show: true, widthPx: 16, rightPx: 12, topFrac: 0.36, bottomFrac: 0.76, fadeMs: 500, capMs: 20, across: { widthFrac: 0.62, abovePx: 34 } },
 };
 const BAD_BALL = {
@@ -3716,9 +3717,12 @@ function umpArms(kind, ms, rx) {
   }
   return { R, L };
 }
+function awayFromBowler(bw) {
+  return bw && bw.releaseX < 0 ? 1 : -1;
+}
 function drawUmpire(ctx, cam, snap, signal, U) {
   const bw = snap.bowler;
-  const side = bw && bw.releaseX < 0 ? 1 : -1;
+  const side = awayFromBowler(bw);
   const base = [side * U.sideM, 0, PITCH.length + U.behindM];
   const s = cam.mirrored ? -1 : 1;
   const rx = -0.19 * s;
@@ -4027,6 +4031,28 @@ function drawBowler(ctx, cam, bw, colours = null, skin = null) {
   if (m < 0) for (const k in J) J[k] = [-J[k][0], J[k][1], J[k][2]];
   drawFigure(ctx, cam, [x, 0, z], J, (colours && colours.kit) || COL.bowlerKit, (colours && colours.cap) || COL.bowlerCap, false, COL.bowlerEdge, m, skin);
 }
+function drawNonStriker(ctx, cam, bw, N, look) {
+  const side = awayFromBowler(bw);
+  let go = 0;
+  if (bw && bw.sinceReleaseMs != null) {
+    const ms = bw.sinceReleaseMs;
+    go = ms < N.returnAtMs
+      ? N.startShare + (1 - N.startShare) * ease(Math.min(1, ms / N.backUpMs))
+      : 1 - ease(Math.min(1, (ms - N.returnAtMs) / N.returnMs));
+  }
+  else if (bw && bw.runT > N.startT) go = N.startShare * ease((bw.runT - N.startT) / (1 - N.startT));
+  const z = BOWLERS_CREASE_Z + N.behindCreaseM - N.backUpM * go;
+  const moving = go > 0 && go < 1 ? 1 : 0;
+  const s = 0.22 * moving * Math.sin(go * 14);
+  const hx = 0.2 * side;
+  const J = {
+    head: [0, 1.66, 0], neck: [0, 1.5, 0], hip: [0, 0.95, 0],
+    kneeF: [0.1, 0.5, -0.04 - s * 0.5], footF: [0.12, 0, -0.06 - s], kneeB: [-0.1, 0.5, 0.04 + s * 0.5], footB: [-0.12, 0, 0.06 + s],
+    hands: [hx, 0.86, -0.18], tip: [hx * 1.6, 0.03 + 0.25 * moving, -0.95],
+  };
+  const l = look || {};
+  drawFigure(ctx, cam, [side * N.sideM, 0, z], J, l.kit || COL.kit, l.cap || COL.helmet, true, null, side, l.skin);
+}
 function drawBall(ctx, cam, snap, view) {
   const b = snap.ball;
   if (!b) return;
@@ -4121,6 +4147,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   drawPitch(ctx, cam);
   if (snap.match) drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
+  if (snap.match && !(snap.match.batters && snap.match.batters.length === 1)) drawNonStriker(ctx, cam, snap.bowler, view.nonStriker, looks && looks.nonStriker);
   drawBounceMark(ctx, cam, snap);
   const move = snap.footwork ? { fw: snap.footwork, m: moveProgress(snap, feel), feel } : null;
   const bodyZ = move && MOVES[move.fw.foot] ? MOVES[move.fw.foot](move.fw, feel).body[1] * move.m : 0;
@@ -5547,11 +5574,12 @@ function faceOf(team, name) {
   const p = [...(team.batters || []), ...(team.bowlers || [])].find((x) => x.name === name);
   return skinHex(p && p.skin) || skinHex(team.face);
 }
-function matchLooks(teams, { battingId, bowlingId, striker, bowler }) {
+function matchLooks(teams, { battingId, bowlingId, striker, nonStriker = null, bowler }) {
   const bat = battingId ? teams.find((t) => t.id === battingId) : null;
   const bowl = bowlingId ? teams.find((t) => t.id === bowlingId) : null;
   return {
     batter: bat ? { kit: bat.colours.kit, cap: bat.colours.cap, skin: faceOf(bat, striker) } : null,
+    nonStriker: bat ? { kit: bat.colours.kit, cap: bat.colours.cap, skin: faceOf(bat, nonStriker) } : null,
     bowler: bowl ? { skin: faceOf(bowl, bowler) } : null,
     fielders: bowl ? { skin: skinHex(bowl.face) } : null,
   };
@@ -5603,8 +5631,9 @@ const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedT
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
 const lookOfMatch = (snap) => {
   if (mode !== 'match' || !match || !snap.match) return null;
-  const st = match.state, on = (snap.match.batters || []).find((b) => b.striker);
-  return matchLooks(TEAMS, { battingId: st.batting && st.batting.id, bowlingId: st.team.id, striker: on && on.name, bowler: snap.match.bowler });
+  const st = match.state, pair = snap.match.batters || [];
+  const on = pair.find((b) => b.striker), off = pair.find((b) => !b.striker);
+  return matchLooks(TEAMS, { battingId: st.batting && st.batting.id, bowlingId: st.team.id, striker: on && on.name, nonStriker: off && off.name, bowler: snap.match.bowler });
 };
 const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW, looks: lookOfMatch });
 const viewWrap = $('view').parentElement;
