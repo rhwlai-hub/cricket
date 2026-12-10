@@ -3517,6 +3517,7 @@ function mirrorCamera(cam) {
     },
   };
 }
+const POSE_FILES = [{"shot":"Back-foot drive","keys":[{"at":0.22,"name":"Lift","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-11,"leftArm":{"reachFlexion":39,"reachAbduction":-2,"elbowFlexion":94,"elbowNudge":82},"rightElbowNudge":90,"bat":{"elevation":0,"direction":-167.5,"face":87},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.001,0,-0.463],"backKnee":5},{"at":0.45,"name":"Backlift","hips":[0.143,0.913,-0.287],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":42.5,"reachAbduction":-38.5,"elbowFlexion":74.5,"elbowNudge":0},"rightElbowNudge":60,"bat":{"elevation":42,"direction":-179.5,"face":-167},"frontFoot":[0.391,0.008,0.145],"frontKnee":35,"backFoot":[0.355,0.008,-0.62],"backKnee":5},{"at":0.78,"name":"Down","hips":[0.236,0.965,-0.297],"trunk":{"flexion":19.5,"sideBend":9.5,"rotation":0},"neckExtension":-56,"leftArm":{"reachFlexion":37,"reachAbduction":-19,"elbowFlexion":88.5,"elbowNudge":50},"rightElbowNudge":24,"bat":{"elevation":-32.5,"direction":168,"face":-14.5},"frontFoot":[0.47,0.013,0.052],"frontKnee":35.5,"backFoot":[0.453,0.036,-0.522],"backKnee":9.5},{"at":1,"name":"Contact","hips":[0.398,0.999,-0.316],"trunk":{"flexion":3,"sideBend":16,"rotation":38},"neckExtension":-7.5,"leftArm":{"reachFlexion":86,"reachAbduction":7.5,"elbowFlexion":103,"elbowNudge":0},"rightElbowNudge":60,"bat":{"elevation":-82,"direction":123,"face":-7},"frontFoot":[0.466,0.001,0.125],"frontKnee":-103,"backFoot":[0.474,0.017,-0.526],"backKnee":17.5},{"at":1.3,"name":"New pose","hips":[0.542,0.972,-0.317],"trunk":{"flexion":15,"sideBend":10.5,"rotation":38},"neckExtension":-7.5,"leftArm":{"reachFlexion":95,"reachAbduction":11.5,"elbowFlexion":101,"elbowNudge":-5.5},"rightElbowNudge":60,"bat":{"elevation":-26.5,"direction":23.5,"face":46.5},"frontFoot":[0.466,0.001,0.125],"frontKnee":-45,"backFoot":[0.474,0.017,-0.526],"backKnee":90}]},{"shot":"Back-foot punch","keys":[{"at":0.22,"name":"Lift","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-11,"leftArm":{"reachFlexion":39,"reachAbduction":-2,"elbowFlexion":94,"elbowNudge":82},"rightElbowNudge":90,"bat":{"elevation":0,"direction":-167.5,"face":87},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.001,0,-0.463],"backKnee":5},{"at":0.45,"name":"Backlift","hips":[0.143,0.913,-0.287],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":42.5,"reachAbduction":-38.5,"elbowFlexion":74.5,"elbowNudge":0},"rightElbowNudge":60,"bat":{"elevation":42,"direction":-179.5,"face":-167},"frontFoot":[0.391,0.008,0.145],"frontKnee":49,"backFoot":[0.355,0.008,-0.62],"backKnee":5},{"at":0.78,"name":"Down","hips":[0.236,0.965,-0.297],"trunk":{"flexion":19.5,"sideBend":9.5,"rotation":0},"neckExtension":-56,"leftArm":{"reachFlexion":37,"reachAbduction":-19,"elbowFlexion":88.5,"elbowNudge":50},"rightElbowNudge":24,"bat":{"elevation":-32.5,"direction":168,"face":-14.5},"frontFoot":[0.47,0.013,0.052],"frontKnee":0,"backFoot":[0.453,0.036,-0.522],"backKnee":9.5},{"at":1,"name":"Contact","hips":[0.398,0.999,-0.316],"trunk":{"flexion":3,"sideBend":16,"rotation":38},"neckExtension":-7.5,"leftArm":{"reachFlexion":86,"reachAbduction":7.5,"elbowFlexion":103,"elbowNudge":0},"rightElbowNudge":60,"bat":{"elevation":-82,"direction":123,"face":-7},"frontFoot":[0.466,0.001,0.125],"frontKnee":-45,"backFoot":[0.474,0.017,-0.526],"backKnee":90},{"at":1.3,"name":"Through","hips":[0.542,0.972,-0.317],"trunk":{"flexion":15,"sideBend":10.5,"rotation":38},"neckExtension":-7.5,"leftArm":{"reachFlexion":95,"reachAbduction":11.5,"elbowFlexion":101,"elbowNudge":-5.5},"rightElbowNudge":60,"bat":{"elevation":-26.5,"direction":23.5,"face":46.5},"frontFoot":[0.466,0.001,0.125],"frontKnee":-76,"backFoot":[0.474,0.017,-0.526],"backKnee":90}]},{"shot":"Block","keys":[{"at":0.3,"name":"Pick-up","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":14.5,"reachAbduction":-24.5,"elbowFlexion":107.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-54,"direction":-160,"face":20},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.65,"name":"Lean in","hips":[0.03,0.8,0.22],"trunk":{"flexion":11,"sideBend":21,"rotation":0},"neckExtension":-3,"leftArm":{"reachFlexion":15,"reachAbduction":-2.5,"elbowFlexion":104.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-59.5,"direction":-174.5,"face":0},"frontFoot":[0.06,0,0.6],"frontKnee":52,"backFoot":[-0.04,0,-0.16],"backKnee":38.5},{"at":1,"name":"Contact","hips":[0.03,0.78,0.3],"trunk":{"flexion":10.5,"sideBend":22.5,"rotation":0},"neckExtension":-2,"leftArm":{"reachFlexion":18,"reachAbduction":22.5,"elbowFlexion":95,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-79.5,"direction":-160.5,"face":0},"frontFoot":[0.06,0,0.72],"frontKnee":54,"backFoot":[-0.04,0,-0.16],"backKnee":46.5}]},{"shot":"Cover drive","keys":[{"at":0.22,"name":"Lift","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":26,"reachAbduction":-41.5,"elbowFlexion":115,"elbowNudge":90},"rightElbowNudge":52.5,"bat":{"elevation":-11.5,"direction":174,"face":-26.5},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.501,"name":"New pose","hips":[0.008,0.836,0.125],"trunk":{"flexion":23.5,"sideBend":13.5,"rotation":0},"neckExtension":-2.5,"leftArm":{"reachFlexion":60.5,"reachAbduction":-38,"elbowFlexion":101.5,"elbowNudge":17.5},"rightElbowNudge":90,"bat":{"elevation":23,"direction":-151,"face":134.5},"frontFoot":[0.116,0,0.497],"frontKnee":40.5,"backFoot":[-0.04,0,-0.16],"backKnee":22.5},{"at":1,"name":"Contact","hips":[0.08,0.86,0.28],"trunk":{"flexion":15.5,"sideBend":17,"rotation":0},"neckExtension":-1,"leftArm":{"reachFlexion":36,"reachAbduction":17,"elbowFlexion":64,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-54,"direction":45,"face":54.5},"frontFoot":[0.2,0,0.7],"frontKnee":54,"backFoot":[-0.04,0,-0.16],"backKnee":46},{"at":1.3,"name":"Through","hips":[0.08,0.86,0.28],"trunk":{"flexion":15.5,"sideBend":17,"rotation":0},"neckExtension":-1,"leftArm":{"reachFlexion":52.5,"reachAbduction":36.5,"elbowFlexion":113,"elbowNudge":90},"rightElbowNudge":90,"bat":{"elevation":5,"direction":19,"face":134},"frontFoot":[0.2,0,0.7],"frontKnee":54,"backFoot":[-0.04,0,-0.16],"backKnee":46},{"at":1.497,"name":"New pose","hips":[0.08,0.86,0.28],"trunk":{"flexion":15.5,"sideBend":17,"rotation":0},"neckExtension":-1,"leftArm":{"reachFlexion":129.5,"reachAbduction":49.5,"elbowFlexion":114.5,"elbowNudge":-15.5},"rightElbowNudge":90,"bat":{"elevation":5,"direction":19,"face":134},"frontFoot":[0.2,0,0.7],"frontKnee":54,"backFoot":[-0.04,0,-0.16],"backKnee":46}]},{"shot":"Cut","keys":[{"at":0.3,"name":"Pick-up","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":11,"reachAbduction":-28,"elbowFlexion":107,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-48,"direction":-153.5,"face":23.5},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.611,"name":"New pose","hips":[0.058,0.82,0.006],"trunk":{"flexion":16,"sideBend":7,"rotation":12},"neckExtension":-3.5,"leftArm":{"reachFlexion":22,"reachAbduction":-46,"elbowFlexion":74.5,"elbowNudge":24.5},"rightElbowNudge":22,"bat":{"elevation":1.5,"direction":-162,"face":178},"frontFoot":[0.06,0,0.36],"frontKnee":34,"backFoot":[0.197,0,-0.076],"backKnee":15},{"at":1,"name":"Contact","hips":[0.1,0.82,0],"trunk":{"flexion":10.5,"sideBend":5.5,"rotation":17},"neckExtension":-3,"leftArm":{"reachFlexion":73.5,"reachAbduction":-12.5,"elbowFlexion":61,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":0,"direction":72.5,"face":2},"frontFoot":[0.06,0,0.36],"frontKnee":33.5,"backFoot":[0.3,0,-0.04],"backKnee":19},{"at":1.2,"name":"Through","hips":[0.1,0.82,0],"trunk":{"flexion":10.5,"sideBend":5.5,"rotation":17},"neckExtension":-3,"leftArm":{"reachFlexion":106,"reachAbduction":-32,"elbowFlexion":97.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":54,"direction":110,"face":-177},"frontFoot":[0.06,0,0.36],"frontKnee":33.5,"backFoot":[0.3,0,-0.04],"backKnee":19},{"at":1.4,"name":"Finish","hips":[0.1,0.82,0],"trunk":{"flexion":10.5,"sideBend":5.5,"rotation":17},"neckExtension":-3,"leftArm":{"reachFlexion":150.5,"reachAbduction":-34,"elbowFlexion":100.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":36.5,"direction":-158,"face":148.5},"frontFoot":[0.06,0,0.36],"frontKnee":33.5,"backFoot":[0.3,0,-0.04],"backKnee":19}]},{"shot":"Drive","keys":[{"at":0.3,"name":"Pick-up","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":11,"reachAbduction":-27.5,"elbowFlexion":107,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-48,"direction":-153.5,"face":23.5},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.62,"name":"Lean in","hips":[0.04,0.8,0.18],"trunk":{"flexion":22,"sideBend":18.5,"rotation":0},"neckExtension":-2.5,"leftArm":{"reachFlexion":16,"reachAbduction":-27.5,"elbowFlexion":116.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-30,"direction":-170,"face":5},"frontFoot":[0.06,0,0.6],"frontKnee":54.5,"backFoot":[-0.04,0,-0.16],"backKnee":35.5},{"at":1,"name":"Contact","hips":[0.04,0.78,0.3],"trunk":{"flexion":17,"sideBend":20.5,"rotation":0},"neckExtension":1,"leftArm":{"reachFlexion":20,"reachAbduction":23,"elbowFlexion":88,"elbowNudge":0},"rightElbowNudge":90,"bat":{"elevation":-59.5,"direction":-2.5,"face":0},"frontFoot":[0.06,0,0.72],"frontKnee":58,"backFoot":[-0.04,0,-0.16],"backKnee":78.5},{"at":1.15,"name":"Through","hips":[0.04,0.78,0.3],"trunk":{"flexion":17,"sideBend":20.5,"rotation":0},"neckExtension":1,"leftArm":{"reachFlexion":13.5,"reachAbduction":52,"elbowFlexion":138,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":17.5,"direction":-3,"face":-167},"frontFoot":[0.06,0,0.72],"frontKnee":58,"backFoot":[-0.04,0,-0.16],"backKnee":78.5},{"at":1.3,"name":"Over the shoulder","hips":[0.04,0.78,0.3],"trunk":{"flexion":17,"sideBend":20.5,"rotation":0},"neckExtension":1,"leftArm":{"reachFlexion":237,"reachAbduction":-33,"elbowFlexion":140,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":73.5,"direction":-135,"face":-165.5},"frontFoot":[0.06,0,0.72],"frontKnee":58,"backFoot":[-0.04,0,-0.16],"backKnee":78.5},{"at":1.45,"name":"Finish","hips":[0.04,0.78,0.3],"trunk":{"flexion":17,"sideBend":20.5,"rotation":0},"neckExtension":1,"leftArm":{"reachFlexion":258,"reachAbduction":-50.5,"elbowFlexion":115.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-27,"direction":-157,"face":90},"frontFoot":[0.06,0,0.72],"frontKnee":58,"backFoot":[-0.04,0.05,-0.12],"backKnee":77.5}]},{"shot":"Duck","keys":[{"at":0.6,"name":"Contact","hips":[-0.06,0.56,0],"trunk":{"flexion":-5.5,"sideBend":11.5,"rotation":0},"neckExtension":2,"leftArm":{"reachFlexion":31.5,"reachAbduction":-56.5,"elbowFlexion":102,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":42.5,"direction":-151,"face":-160},"frontFoot":[0.06,0,0.36],"frontKnee":62,"backFoot":[-0.04,0,-0.16],"backKnee":73.5}]},{"shot":"Flick","keys":[{"at":0.22,"name":"Lift","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":26,"reachAbduction":-41.5,"elbowFlexion":115,"elbowNudge":-90},"rightElbowNudge":-77.5,"bat":{"elevation":-11.5,"direction":174,"face":-170},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.45,"name":"Backlift","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":-13.5,"reachAbduction":-74,"elbowFlexion":60.5,"elbowNudge":65.5},"rightElbowNudge":90,"bat":{"elevation":46,"direction":163,"face":-166.5},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.78,"name":"Down","hips":[-0.02,0.85,0.14],"trunk":{"flexion":19,"sideBend":14.5,"rotation":0},"neckExtension":-2.5,"leftArm":{"reachFlexion":33,"reachAbduction":4.5,"elbowFlexion":27.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-64.5,"direction":-128,"face":7},"frontFoot":[0.03,0,0.51],"frontKnee":42,"backFoot":[-0.04,0,-0.16],"backKnee":22.5},{"at":1,"name":"Contact","hips":[0,0.88,0.26],"trunk":{"flexion":9,"sideBend":17.5,"rotation":90.5},"neckExtension":-2,"leftArm":{"reachFlexion":8.5,"reachAbduction":5.5,"elbowFlexion":57,"elbowNudge":-90},"rightElbowNudge":-90,"bat":{"elevation":-45,"direction":-62.5,"face":-84.5},"frontFoot":[0.188,0.068,0.694],"frontKnee":-52,"backFoot":[-0.111,0,-0.092],"backKnee":-77.5},{"at":1.8,"name":"Finish","hips":[0,0.88,0.26],"trunk":{"flexion":17.5,"sideBend":9.5,"rotation":112},"neckExtension":-1.5,"leftArm":{"reachFlexion":203,"reachAbduction":47.5,"elbowFlexion":137,"elbowNudge":-90},"rightElbowNudge":0,"bat":{"elevation":-9.5,"direction":174,"face":-34.5},"frontFoot":[-0.169,0.042,0.707],"frontKnee":64,"backFoot":[0.285,0.034,-0.159],"backKnee":107.5}]},{"shot":"Pull","keys":[{"at":0.3,"name":"Pick-up","hips":[-0.04,0.82,0.02],"trunk":{"flexion":28.5,"sideBend":11,"rotation":0},"neckExtension":-4.5,"leftArm":{"reachFlexion":3.5,"reachAbduction":-70.5,"elbowFlexion":0,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-8,"direction":-159,"face":168},"frontFoot":[0.06,0,0.36],"frontKnee":35,"backFoot":[-0.04,0,-0.16],"backKnee":5},{"at":0.55,"name":"Bat up behind","hips":[0,0.9,0.02],"trunk":{"flexion":8.5,"sideBend":6.5,"rotation":0},"neckExtension":0.5,"leftArm":{"reachFlexion":51,"reachAbduction":-64,"elbowFlexion":47,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":6,"direction":113.5,"face":-58.5},"frontFoot":[0.06,0,0.36],"frontKnee":35.5,"backFoot":[-0.1,0,-0.16],"backKnee":2.5},{"at":0.72,"name":"Flat behind the shoulders","hips":[0,0.9,0.02],"trunk":{"flexion":10.5,"sideBend":2.5,"rotation":23},"neckExtension":1,"leftArm":{"reachFlexion":67.5,"reachAbduction":-21,"elbowFlexion":74,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-20,"direction":66.5,"face":7.5},"frontFoot":[0.06,0,0.36],"frontKnee":13.5,"backFoot":[-0.1,0,-0.16],"backKnee":25},{"at":0.86,"name":"Behind the body","hips":[0,0.9,0.02],"trunk":{"flexion":11,"sideBend":-1.5,"rotation":69.5},"neckExtension":1,"leftArm":{"reachFlexion":79.5,"reachAbduction":-16,"elbowFlexion":90,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":-1.5,"direction":55,"face":-2},"frontFoot":[0.04,0.18,0.3],"frontKnee":14,"backFoot":[-0.1,0,-0.16],"backKnee":48.5},{"at":1,"name":"Contact","hips":[-0.02,0.94,0.04],"trunk":{"flexion":8,"sideBend":-2,"rotation":90},"neckExtension":2.5,"leftArm":{"reachFlexion":73,"reachAbduction":-4.5,"elbowFlexion":64.5,"elbowNudge":61},"rightElbowNudge":0,"bat":{"elevation":0.5,"direction":15,"face":-3.5},"frontFoot":[-0.06,0.1,0.32],"frontKnee":-25.5,"backFoot":[-0.1,0,-0.16],"backKnee":73},{"at":1.15,"name":"Round in front","hips":[-0.02,0.94,0.04],"trunk":{"flexion":7.5,"sideBend":-3.5,"rotation":80},"neckExtension":2.5,"leftArm":{"reachFlexion":71.5,"reachAbduction":11.5,"elbowFlexion":97.5,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":6,"direction":-30.5,"face":164},"frontFoot":[-0.06,0.1,0.32],"frontKnee":-37,"backFoot":[-0.1,0,-0.16],"backKnee":85},{"at":1.3,"name":"Finish","hips":[-0.02,0.94,0.04],"trunk":{"flexion":7,"sideBend":-4,"rotation":111},"neckExtension":2,"leftArm":{"reachFlexion":180,"reachAbduction":59.5,"elbowFlexion":134,"elbowNudge":0},"rightElbowNudge":0,"bat":{"elevation":20,"direction":-102.5,"face":-164},"frontFoot":[-0.1,0,0.3],"frontKnee":-41,"backFoot":[-0.1,0,-0.16],"backKnee":90.5}]}];
 const BATTER_SPOT = [-0.32, 0, 0.95];
 const BATTER_SPOT_LEFT = [-BATTER_SPOT[0], BATTER_SPOT[1], BATTER_SPOT[2]];
 const BATTER_SPOT_Z = BATTER_SPOT[2];
@@ -3528,53 +3529,84 @@ function mixPose(A, B, t) {
   return out;
 }
 const STANCE = {
-  head: [0.14, 1.6, 0.16], neck: [0.12, 1.44, 0.12], hip: [0.02, 0.92, 0.06],
-  kneeF: [0.12, 0.48, 0.3], footF: [0.06, 0, 0.36], kneeB: [0.04, 0.48, -0.08], footB: [-0.04, 0, -0.16],
-  hands: [0.3, 0.84, 0.02], tip: [0.36, 0.06, -0.12],
+  head: [0.3, 1.42, 0.16], neck: [0.21, 1.28, 0.12], hip: [-0.04, 0.82, 0.02],
+  kneeF: [0.2, 0.44, 0.32], footF: [0.06, 0, 0.36], kneeB: [0.14, 0.44, -0.08], footB: [-0.04, 0, -0.16],
+  hands: [0.26, 0.8, 0.06], tip: [0.27, 0.01, 0.0], turn: [0, 0, 0], elbow: [0, 0, 0], arms: [0, 0, 0],
 };
-const BACKLIFT = { ...STANCE, hands: [0.14, 1.22, -0.2], tip: [-0.08, 1.74, -0.58] };
+const len = (v) => Math.hypot(v[0], v[1], v[2]);
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const addS = (a, v, k) => [a[0] + v[0] * k, a[1] + v[1] * k, a[2] + v[2] * k];
+const unit = (v) => { const l = len(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const BAT_LEN = 0.79;
+const LIMB = { thigh: 0.5, shin: 0.49, upperArm: 0.33, forearm: 0.36, shoulder: 0.12, handGap: 0.08, minReach: 0.3 };
+const ELBOW_MAX_FLEX = 140;
+const ELBOW_MIN_REACH = Math.sqrt(LIMB.upperArm ** 2 + LIMB.forearm ** 2 - 2 * LIMB.upperArm * LIMB.forearm * Math.cos(((180 - ELBOW_MAX_FLEX) * Math.PI) / 180)) + 0.001;
+const grip = (h, d) => ({ hands: h, tip: addS(h, unit(d), BAT_LEN) });
+const LIFT = { ...STANCE, ...grip([0.22, 1.02, -0.06], [0.1, -0.2, -0.97]) };
+const BACKLIFT = { ...STANCE, ...grip([0.12, 1.22, -0.18], [0.2, 0.72, -0.66]) };
 const POSES = {
   'Drive': {
+    down: grip([0.2, 1.05, 0.2], [0.05, -0.29, -0.96]),
     hit: { ...STANCE, footF: [0.06, 0, 0.72], kneeF: [0.12, 0.44, 0.62], hip: [0.04, 0.86, 0.3], neck: [0.16, 1.36, 0.46], head: [0.2, 1.52, 0.52], hands: [0.28, 0.76, 0.6], tip: [0.24, 0.1, 0.95] },
-    follow: { hands: [0.02, 1.5, 0.42], tip: [-0.32, 1.92, 0.02] },
+    through: grip([0.16, 1.2, 0.66], [-0.1, 0.5, 0.86]),
+    follow: { ...grip([0.02, 1.5, 0.42], [-0.34, 0.42, -0.4]), turn: [0.3, 0, 0] },
   },
   'Off-drive': {
+    down: grip([0.28, 1.05, 0.18], [0.12, -0.29, -0.95]),
     hit: { ...STANCE, footF: [0.2, 0, 0.7], kneeF: [0.22, 0.44, 0.6], hip: [0.08, 0.86, 0.28], neck: [0.22, 1.36, 0.44], head: [0.26, 1.52, 0.5], hands: [0.44, 0.76, 0.56], tip: [0.76, 0.14, 0.88] },
-    follow: { hands: [0.2, 1.5, 0.3], tip: [-0.04, 1.92, -0.2] },
+    through: grip([0.34, 1.2, 0.6], [0.3, 0.45, 0.84]),
+    follow: grip([0.2, 1.5, 0.3], [-0.24, 0.42, -0.5]),
   },
   'Back-foot drive': {
+    down: grip([0.3, 1.25, 0.1], [0.2, -0.25, -0.95]),
     hit: { ...STANCE, footB: [0.02, 0, -0.1], hip: [0.04, 0.96, 0.02], neck: [0.14, 1.5, 0.1], hands: [0.46, 1.02, 0.34], tip: [0.8, 0.44, 0.74] },
-    follow: { hands: [0.24, 1.52, 0.2], tip: [0.02, 1.95, -0.3] },
+    through: grip([0.38, 1.32, 0.44], [0.3, 0.45, 0.84]),
+    follow: grip([0.24, 1.52, 0.2], [-0.22, 0.43, -0.5]),
   },
   'Cut': {
-    hit: { ...STANCE, footB: [0.3, 0, -0.04], kneeB: [0.26, 0.48, -0.02], hands: [0.52, 1.1, 0.18], tip: [1.22, 0.92, 0.4] },
-    follow: { hands: [0.36, 1.24, -0.04], tip: [0.62, 1.42, -0.56] },
+    down: grip([0.4, 1.3, 0.0], [0.6, 0.45, -0.45]),
+    hit: { ...STANCE, footB: [0.3, 0, -0.04], kneeB: [0.26, 0.48, -0.02], ...grip([0.55, 1.08, 0.18], [0.92, -0.25, 0.3]) },
+    through: grip([0.48, 1.02, -0.02], [0.5, -0.2, -0.84]),
+    follow: grip([0.36, 1.24, -0.04], [0.43, 0.3, -0.85]),
   },
   'Pull': {
-    hit: { ...STANCE, footB: [-0.16, 0, -0.14], hip: [-0.02, 0.94, 0.04], neck: [0.04, 1.46, 0.12], hands: [-0.06, 1.1, 0.36], tip: [-0.82, 1.04, 0.5] },
-    follow: { hands: [-0.3, 1.42, 0.02], tip: [-0.42, 1.84, -0.6] },
+    down: grip([0.12, 1.32, 0.2], [-0.2, 0.25, -0.92]),
+    hit: { ...STANCE, footB: [-0.16, 0, -0.14], hip: [-0.02, 0.94, 0.04], neck: [0.04, 1.46, 0.12], ...grip([0.0, 1.12, 0.5], [-0.95, 0.05, 0.3]), turn: [1.2, 0, 0] },
+    through: grip([-0.2, 1.3, 0.45], [-0.5, 0.45, 0.74]),
+    follow: { ...grip([-0.3, 1.42, 0.02], [-0.16, 0.55, -0.82]), turn: [1.5, 0, 0] },
   },
   'Hook': {
-    hit: { ...STANCE, footB: [-0.18, 0, -0.16], hip: [-0.04, 0.96, 0.02], neck: [0.0, 1.48, 0.1], head: [-0.02, 1.64, 0.12], hands: [-0.06, 1.46, 0.3], tip: [-0.86, 1.62, 0.4] },
-    follow: { hands: [-0.32, 1.6, 0.0], tip: [-0.5, 1.98, -0.56] },
+    down: grip([0.1, 1.55, 0.15], [-0.12, 0.35, -0.93]),
+    hit: { ...STANCE, footB: [-0.18, 0, -0.16], hip: [-0.04, 0.96, 0.02], neck: [0.0, 1.48, 0.1], head: [-0.02, 1.64, 0.12], ...grip([-0.02, 1.45, 0.45], [-0.95, 0.2, 0.22]), turn: [1.2, 0, 0] },
+    through: grip([-0.25, 1.6, 0.35], [-0.5, 0.5, 0.7]),
+    follow: { ...grip([-0.32, 1.6, 0.0], [-0.24, 0.5, -0.7]), turn: [1.5, 0, 0] },
   },
   'Sweep': {
+    down: grip([0.18, 0.85, 0.3], [0.35, -0.5, -0.8]),
     hit: { ...STANCE, footF: [0.04, 0, 0.78], kneeF: [0.08, 0.42, 0.66], kneeB: [-0.02, 0.06, -0.02], footB: [-0.06, 0, -0.42], hip: [0.0, 0.6, 0.14], neck: [0.1, 1.06, 0.36], head: [0.12, 1.22, 0.42], hands: [0.0, 0.56, 0.56], tip: [-0.62, 0.16, 0.72] },
-    follow: { hands: [-0.18, 0.92, 0.3], tip: [-0.5, 1.3, -0.2] },
+    through: grip([-0.1, 0.72, 0.48], [-0.6, 0.1, 0.8]),
+    follow: grip([-0.18, 0.92, 0.3], [-0.45, 0.54, -0.7]),
   },
   'Reverse sweep': {
+    down: grip([0.1, 0.85, 0.3], [-0.2, -0.5, -0.84]),
     hit: { ...STANCE, footF: [0.04, 0, 0.78], kneeF: [0.08, 0.42, 0.66], kneeB: [-0.02, 0.06, -0.02], footB: [-0.06, 0, -0.42], hip: [0.02, 0.6, 0.14], neck: [0.14, 1.06, 0.36], head: [0.17, 1.22, 0.42], hands: [0.12, 0.56, 0.56], tip: [0.74, 0.18, 0.66] },
-    follow: { hands: [0.36, 0.98, 0.3], tip: [0.62, 1.38, -0.16] },
+    through: grip([0.3, 0.75, 0.45], [0.6, 0.1, 0.8]),
+    follow: grip([0.36, 0.98, 0.3], [0.4, 0.62, -0.7]),
   },
   'Flick': {
+    down: grip([0.15, 1.02, 0.2], [0.05, -0.29, -0.96]),
     hit: { ...STANCE, footF: [0.0, 0, 0.66], kneeF: [0.06, 0.44, 0.56], hip: [0.0, 0.88, 0.26], neck: [0.08, 1.38, 0.42], head: [0.1, 1.54, 0.48], hands: [0.08, 0.74, 0.56], tip: [-0.42, 0.18, 0.82] },
-    follow: { hands: [-0.2, 1.36, 0.32], tip: [-0.5, 1.7, -0.2] },
+    through: { ...grip([-0.1, 1.05, 0.55], [-0.6, 0.3, 0.74]), turn: [0.4, 0, 0] },
+    follow: { ...grip([-0.2, 1.36, 0.32], [-0.38, 0.43, -0.66]), turn: [0.6, 0, 0] },
   },
   'Block': {
+    down: grip([0.18, 0.98, 0.3], [0.05, -0.35, -0.94]),
     hit: { ...STANCE, footF: [0.06, 0, 0.72], kneeF: [0.12, 0.42, 0.62], hip: [0.03, 0.84, 0.3], neck: [0.12, 1.32, 0.5], head: [0.14, 1.48, 0.58], hands: [0.2, 0.76, 0.62], tip: [0.16, 0.08, 0.5] },
     follow: null,
   },
   'High block': {
+    down: grip([0.18, 1.35, 0.05], [0.1, -0.2, -0.97]),
     hit: { ...STANCE, footB: [0.02, 0, -0.12], kneeB: [0.04, 0.5, -0.06], kneeF: [0.1, 0.5, 0.28], hip: [0.04, 0.98, 0.04], neck: [0.12, 1.52, 0.12], head: [0.14, 1.68, 0.16], hands: [0.22, 1.36, 0.28], tip: [0.24, 0.56, 0.38] },
     follow: null,
   },
@@ -3584,6 +3616,453 @@ const POSES = {
     follow: null,
   },
 };
+const SNAP = 0.7;
+function poseToPose(keys, p) {
+  if (p <= 0) return keys[0][1];
+  const last = keys[keys.length - 1];
+  if (p >= last[0]) return last[1];
+  let i = 0;
+  while (p > keys[i + 1][0]) i++;
+  const [t0, A] = keys[i], [t1, B] = keys[i + 1];
+  const s = ease(Math.min(1, (p - t0) / ((t1 - t0) * SNAP)));
+  const KA = POSE_ANGLES.get(A), KB = POSE_ANGLES.get(B);
+  if (KA && KB) {
+    const J = poseFromAngles(mixAngles(KA, KB, s));
+    if (A.elKey && B.elKey) J.elKey = elbowsBetween(A, B, KA, KB, s, J);
+    return J;
+  }
+  const out = mixPose(A, B, s);
+  const dA = unit(sub(A.tip, A.hands)), dB = unit(sub(B.tip, B.hands));
+  out.tip = addS(out.hands, unit(dA.map((v, j) => v + (dB[j] - v) * s)), BAT_LEN);
+  return out;
+}
+const KEY_P = { lift: 0.22, backlift: 0.45, down: 0.78, hit: 1, through: 1.3, follow: 1.8 };
+const keyCache = new Map();
+function shotKeys(name, P) {
+  if (keyCache.has(name)) return keyCache.get(name);
+  let keys;
+  if (name === 'Leave' || name === 'Duck') keys = [[0, STANCE], [0.6, P.hit]];
+  else {
+    const half = (A, B, part) => ({ ...mixPose(A, B, 0.5), ...(part || {}) });
+    keys = [[0, STANCE], [KEY_P.lift, LIFT], [KEY_P.backlift, BACKLIFT], [KEY_P.down, half(BACKLIFT, P.hit, P.down)], [KEY_P.hit, P.hit]];
+    if (P.follow) {
+      const F = { ...P.hit, ...P.follow };
+      if (P.through) keys.push([KEY_P.through, half(P.hit, F, P.through)]);
+      keys.push([KEY_P.follow, F]);
+    }
+  }
+  const S = stancePose();
+  keys = keys.map(([p, pose], i) => [p, i === 0 ? S : { ...pose, face: S.face, nudge: [0, 0, 0], grip: [0, 0, 0], elKey: S.elKey }]);
+  keyCache.set(name, keys);
+  return keys;
+}
+function curve(keys, p) {
+  const n = keys.length;
+  if (p <= keys[0][0]) return keys[0][1];
+  if (p >= keys[n - 1][0]) return keys[n - 1][1];
+  let i = 0;
+  while (p > keys[i + 1][0]) i++;
+  const [t0, A] = keys[i], [t1, B] = keys[i + 1], h = t1 - t0, s = (p - t0) / h;
+  const h00 = 2 * s ** 3 - 3 * s * s + 1, h10 = s ** 3 - 2 * s * s + s, h01 = -2 * s ** 3 + 3 * s * s, h11 = s ** 3 - s * s;
+  const slope = (k, get) => (k <= 0 || k >= n - 1 ? [0, 0, 0] : sub(get(keys[k + 1][1]), get(keys[k - 1][1])).map((v) => v / (keys[k + 1][0] - keys[k - 1][0])));
+  const out = {};
+  const blend = (get) => {
+    const a = get(A), b = get(B), ma = slope(i, get), mb = slope(i + 1, get);
+    return a.map((v, j) => h00 * v + h10 * h * ma[j] + h01 * b[j] + h11 * h * mb[j]);
+  };
+  for (const k of Object.keys(A)) out[k] = B[k] && k !== 'elKey' ? blend((J) => J[k]) : A[k];
+  out.tip = addS(out.hands, unit(blend((J) => unit(sub(J.tip, J.hands)))), BAT_LEN);
+  return out;
+}
+function bend(a, c, l1, l2, hint) {
+  const ac = sub(c, a), d = len(ac) || 1e-6, u = ac.map((v) => v / d);
+  const along = d >= l1 + l2 ? l1 : Math.max(-l1, Math.min(l1, (l1 * l1 - l2 * l2 + d * d) / (2 * d)));
+  const up = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+  let v = sub(hint, u.map((x) => x * dot(hint, u)));
+  if (len(v) < 1e-6) v = [0, 0, 1];
+  return addS(addS(a, u, along), unit(v), up);
+}
+function shoulderPoints(neck, th) {
+  const S = LIMB.shoulder, ax = -Math.sin(th) * S, az = Math.cos(th) * S;
+  return [[neck[0] + ax + 0.02, neck[1] - 0.04, neck[2] + az], [neck[0] - ax - 0.02, neck[1] - 0.04, neck[2] - az]];
+}
+function armLines(J) {
+  const dir = unit(sub(J.tip, J.hands)), a = (J.arms || [0])[0];
+  const out = { hands: J.hands, tip: addS(J.hands, dir, BAT_LEN), handB: addS(J.hands, dir, LIMB.handGap) };
+  [out.shF, out.shB] = shoulderPoints(J.neck, (J.turn || [0])[0]);
+  const floor = Math.max(ELBOW_MIN_REACH, a > 0 ? LIMB.minReach * a : 0);
+  for (let k = 0; k < 4; k++) {
+    let push = [0, 0, 0];
+    for (const [sh, h] of [[out.shF, out.hands], [out.shB, out.handB]]) {
+      const v = sub(h, sh), d = len(v);
+      if (d < floor) push = addS(push, unit(v), floor - d);
+    }
+    if (len(push) < 1e-6) break;
+    for (const j of ['hands', 'handB', 'tip']) out[j] = addS(out[j], push, 1);
+  }
+  return out;
+}
+function finishPose(J) {
+  const dir = unit(sub(J.tip, J.hands));
+  const out = { ...J, tip: addS(J.hands, dir, BAT_LEN) };
+  out.kneeF = bend(J.hip, J.footF, LIMB.thigh, LIMB.shin, sub(J.kneeF, J.hip));
+  out.kneeB = bend(J.hip, J.footB, LIMB.thigh, LIMB.shin, sub(J.kneeB, J.hip));
+  Object.assign(out, armLines(J));
+  const e = J.elbow || [0, 0, 0], a = (J.arms || [0])[0];
+  const elbowHint = (sh) => {
+    const old = [(sh[0] - J.neck[0]) * 2 - 0.1 + e[0], -0.6 + e[1], (sh[2] - J.neck[2]) * 2 + e[2]];
+    if (a <= 0) return old;
+    const o = unit([sh[0] - J.neck[0], 0, sh[2] - J.neck[2]]);
+    const anat = [o[0] * 0.5, -0.4, o[2] * 0.5];
+    return old.map((v, i) => v + (anat[i] - v) * a);
+  };
+  const w = J.face ? Math.max(0, Math.min(1, (J.grip || [1])[0])) : 0;
+  delete out.elKey;
+  if (w > 0) {
+    out.face = unit(posePerp(J.face, dir));
+    const F = bodyFrame((J.turn || [0])[0]), nudge = J.nudge || [0, 0, 0];
+    const place = (sh, hand, front, i) => {
+      const u = unit(sub(hand, sh));
+      let now;
+      if (J.elKey) {
+        const q = posePerp(J.elKey.slice(i * 6 + 3, i * 6 + 6), u);
+        now = len(q) < 1e-6 ? unit(posePerp([0, -1, 0.01], u)) : unit(q);
+      } else {
+        const G = gripElbowAngle(sh, hand, dir, out.face, F, front, J.hip, J.neck);
+        now = unit(posePerp(sub(onCircle(G.C, G.deg + nudge[i]), sh), u));
+      }
+      if (w < 1) { const was = unit(posePerp(elbowHint(sh), u)); now = was.map((v, k) => v + (now[k] - v) * w); }
+      return bend(sh, hand, LIMB.upperArm, LIMB.forearm, now);
+    };
+    out.elF = place(out.shF, out.hands, true, 0);
+    out.elB = place(out.shB, out.handB, false, 1);
+    return out;
+  }
+  out.elF = bend(out.shF, out.hands, LIMB.upperArm, LIMB.forearm, elbowHint(out.shF));
+  out.elB = bend(out.shB, out.handB, LIMB.upperArm, LIMB.forearm, elbowHint(out.shB));
+  return out;
+}
+function keyElbows(P) {
+  const one = (sh, el, hand) => { const u = unit(sub(hand, sh)); return [...u, ...unit(posePerp(sub(el, sh), u))]; };
+  return [...one(P.shF, P.elF, P.hands), ...one(P.shB, P.elB, P.handB)];
+}
+function carryElbow(a, v, u) {
+  const c = dot(a, u), wx = poseCross(a, u);
+  const r = c < -0.999 ? v : poseComb([v, c], [poseCross(wx, v), 1], [wx, dot(wx, v) / (1 + c)]);
+  const q = posePerp(r, u);
+  return len(q) < 1e-6 ? unit(posePerp([0, -1, 0.01], u)) : unit(q);
+}
+const ELBOW_STEPS = 16;
+const elbowPaths = new WeakMap();
+function elbowsBetween(A, B, KA, KB, s, J) {
+  const lines = (P) => { const L = armLines(P); return [unit(sub(L.hands, L.shF)), unit(sub(L.handB, L.shB))]; };
+  const split = (key) => [0, 1].map((i) => ({ u: key.slice(i * 6, i * 6 + 3), v: key.slice(i * 6 + 3, i * 6 + 6) }));
+  const step = (from, us) => from.map((e, i) => ({ u: us[i], v: carryElbow(e.u, e.v, us[i]) }));
+  let path = elbowPaths.get(B);
+  if (!path || path.A !== A) {
+    const grid = [split(A.elKey)];
+    for (let k = 1; k <= ELBOW_STEPS; k++) grid.push(step(grid[k - 1], lines(poseFromAngles(mixAngles(KA, KB, k / ELBOW_STEPS)))));
+    const end = grid[ELBOW_STEPS], to = split(B.elKey);
+    path = { A, grid, turn: end.map((e, i) => Math.atan2(dot(poseCross(e.v, to[i].v), e.u), dot(e.v, to[i].v))) };
+    elbowPaths.set(B, path);
+  }
+  const at = step(path.grid[Math.min(ELBOW_STEPS - 1, Math.floor(s * ELBOW_STEPS))], lines(J));
+  return at.flatMap((e, i) => {
+    const ang = path.turn[i] * s;
+    return [...e.u, ...poseComb([e.v, Math.cos(ang)], [poseCross(e.u, e.v), Math.sin(ang)])];
+  });
+}
+const TORSO_LEN = 0.53;
+const HEAD_LEN = 0.17;
+const POSE_DEG = Math.PI / 180;
+const poseClamp1 = (v) => Math.max(-1, Math.min(1, v));
+const posePerp = (v, a) => addS(v, a, -dot(v, a));
+const poseNeg = (v) => [-v[0], -v[1], -v[2]];
+const poseComb = (...terms) => terms.reduce((acc, [v, k]) => addS(acc, v, k), [0, 0, 0]);
+const poseCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function bodyFrame(th) {
+  return { up: [0, 1, 0], fwd: [Math.cos(th), 0, Math.sin(th)], across: [-Math.sin(th), 0, Math.cos(th)] };
+}
+function squareTo(axis, ref0, ref90, alt0) {
+  const a = unit(axis);
+  let r0 = posePerp(ref0, a);
+  if (len(r0) < 1e-4) r0 = posePerp(alt0, a);
+  r0 = unit(r0);
+  let r9 = posePerp(posePerp(ref90, a), r0);
+  r9 = len(r9) < 1e-4 ? unit(poseCross(a, r0)) : unit(r9);
+  return [r0, r9];
+}
+function roundAxis(axis, ref0, ref90, alt0, deg) {
+  const [r0, r9] = squareTo(axis, ref0, ref90, alt0);
+  return poseComb([r0, Math.cos(deg * POSE_DEG)], [r9, Math.sin(deg * POSE_DEG)]);
+}
+function angleRound(axis, ref0, ref90, alt0, v) {
+  const [r0, r9] = squareTo(axis, ref0, ref90, alt0);
+  return Math.atan2(dot(v, r9), dot(v, r0)) / POSE_DEG;
+}
+const GRIP = {
+  alongRest: -15, alongRange: 40,
+  roundRest: [-10, -20], roundRange: 60,
+  restAt: 25, restWeight: 0.6,
+  bodyGap: 0.14, bodyWeight: 12,
+};
+function elbowCircle(sh, hand, F, front) {
+  const l1 = LIMB.upperArm, l2 = LIMB.forearm;
+  const ac = sub(hand, sh), d = len(ac) || 1e-6, u = ac.map((v) => v / d);
+  const along = d >= l1 + l2 ? l1 : Math.max(-l1, Math.min(l1, (l1 * l1 - l2 * l2 + d * d) / (2 * d)));
+  let r0 = posePerp(poseNeg(F.fwd), u);
+  if (len(r0) < 1e-4) r0 = posePerp(F.up, u);
+  r0 = unit(r0);
+  const r9 = poseCross(u, r0).map((v) => (front ? -v : v));
+  return { centre: addS(sh, u, along), radius: Math.sqrt(Math.max(0, l1 * l1 - along * along)), r0, r9, u };
+}
+const onCircle = (C, deg) => addS(addS(C.centre, C.r0, C.radius * Math.cos(deg * POSE_DEG)), C.r9, C.radius * Math.sin(deg * POSE_DEG));
+function distToSegment(p, a, b) {
+  const ab = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1e-9)));
+  return len(sub(p, addS(a, ab, t)));
+}
+function gripElbowAngle(sh, hand, axis, face, F, front, hip, neck) {
+  const C = elbowCircle(sh, hand, F, front);
+  if (C.radius < 1e-4) return { C, deg: 0, cost: 0 };
+  const a = unit(axis), n = unit(posePerp(face, a)), g = poseCross(a, n);
+  const out = front ? F.across : poseNeg(F.across), ra = GRIP.restAt * POSE_DEG;
+  const rest = posePerp(poseComb([[0, -1, 0], Math.cos(ra)], [out, Math.sin(ra)]), C.u), restLen = len(rest);
+  const cost = (deg) => {
+    const E = onCircle(C, deg), f = unit(sub(E, hand));
+    const alongDeg = Math.asin(poseClamp1(dot(f, a))) / POSE_DEG;
+    const roundDeg = Math.atan2(dot(f, n), dot(f, g)) / POSE_DEG;
+    const body = Math.max(0, GRIP.bodyGap - distToSegment(E, hip, neck)) / GRIP.bodyGap;
+    return ((alongDeg - GRIP.alongRest) / GRIP.alongRange) ** 2 + ((roundDeg - GRIP.roundRest[front ? 0 : 1]) / GRIP.roundRange) ** 2
+      + GRIP.restWeight * (restLen - dot(sub(E, C.centre), rest) / C.radius) + GRIP.bodyWeight * body * body;
+  };
+  let best = 0, bestC = Infinity;
+  for (let deg = -180; deg < 180; deg += 6) { const c = cost(deg); if (c < bestC) { bestC = c; best = deg; } }
+  for (let step = 6; step > 0.05; step /= 2) {
+    const c0 = cost(best - step), c1 = cost(best + step), den = c0 - 2 * bestC + c1;
+    const shift = den > 1e-12 ? Math.max(-1, Math.min(1, (0.5 * (c0 - c1)) / den)) * step : 0;
+    const c = cost(best + shift);
+    if (c < bestC) { bestC = c; best += shift; } else if (c0 < bestC) { bestC = c0; best -= step; } else if (c1 < bestC) { bestC = c1; best += step; }
+  }
+  return { C, deg: best, cost: bestC };
+}
+function trunkDir(K, F) {
+  const al = K.trunk.flexion * POSE_DEG, be = K.trunk.sideBend * POSE_DEG;
+  return unit(poseComb([F.up, Math.cos(al) * Math.cos(be)], [F.fwd, Math.sin(al) * Math.cos(be)], [F.across, Math.sin(be)]));
+}
+function armFrame(D, F) {
+  const f = unit(posePerp(F.fwd, D));
+  return { u: D, f, out: unit(posePerp(posePerp(F.across, D), f)) };
+}
+function reachDir(A, AF) {
+  const a = A.reachFlexion * POSE_DEG, b = A.reachAbduction * POSE_DEG;
+  return unit(poseComb([AF.u, -Math.cos(a) * Math.cos(b)], [AF.f, Math.sin(a) * Math.cos(b)], [AF.out, Math.sin(b)]));
+}
+const reachFor = (flexDeg) => Math.sqrt(LIMB.upperArm ** 2 + LIMB.forearm ** 2 + 2 * LIMB.upperArm * LIMB.forearm * Math.cos(Math.max(0, Math.min(ELBOW_MAX_FLEX, flexDeg)) * POSE_DEG));
+const poseKnee = (hip, foot, dirHint) => bend(hip, foot, LIMB.thigh, LIMB.shin, dirHint);
+const poseKneeAxes = (F, front) => [F.fwd, front ? F.across : poseNeg(F.across), F.up];
+const BAT_ALONG_PITCH = 0.985;
+function batFaceZero(a) {
+  const ref = Math.abs(a[2]) > BAT_ALONG_PITCH ? [0, 1, 0] : [0, 0, 1];
+  return unit(posePerp(ref, a));
+}
+function batAxes(bat) {
+  if (bat.axis) return { a: unit(bat.axis), n: unit(posePerp(bat.faceDir, unit(bat.axis))) };
+  const el = bat.elevation * POSE_DEG, az = bat.direction * POSE_DEG, t = (bat.face || 0) * POSE_DEG;
+  const a = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)];
+  const n0 = batFaceZero(a);
+  return { a, n: poseComb([n0, Math.cos(t)], [poseCross(n0, a), Math.sin(t)]) };
+}
+function batAngles(a, n) {
+  const n0 = batFaceZero(a);
+  return {
+    elevation: poseRoundDeg(Math.asin(poseClamp1(a[1])) / POSE_DEG), direction: poseRoundDeg(Math.atan2(a[0], a[2]) / POSE_DEG),
+    face: poseRoundDeg(Math.atan2(dot(n, poseCross(n0, a)), dot(n, n0)) / POSE_DEG),
+  };
+}
+function poseFromAngles(K) {
+  const th = K.trunk.rotation * POSE_DEG, F = bodyFrame(th);
+  const hip = [...K.hips], D = trunkDir(K, F);
+  const neck = addS(hip, D, TORSO_LEN);
+  const n = (K.neckExtension || 0) * POSE_DEG, upPart = posePerp(F.up, D);
+  const hd = len(upPart) < 1e-4 ? D : poseComb([D, Math.cos(n)], [unit(upPart), Math.sin(n)]);
+  const head = addS(neck, hd, HEAD_LEN);
+  const [shF] = shoulderPoints(neck, th);
+  const hands = addS(shF, reachDir(K.leftArm, armFrame(D, F)), reachFor(K.leftArm.elbowFlexion));
+  const B = batAxes(K.bat);
+  const footF = [...K.frontFoot], footB = [...K.backFoot];
+  const [kf0, kf9, kfa] = poseKneeAxes(F, true), [kb0, kb9, kba] = poseKneeAxes(F, false);
+  return {
+    head, neck, hip,
+    kneeF: poseKnee(hip, footF, roundAxis(sub(footF, hip), kf0, kf9, kfa, K.frontKnee)), footF,
+    kneeB: poseKnee(hip, footB, roundAxis(sub(footB, hip), kb0, kb9, kba, K.backKnee)), footB,
+    hands, tip: addS(hands, B.a, BAT_LEN), turn: [th, 0, 0], elbow: [0, 0, 0], arms: [0, 0, 0],
+    face: B.n, nudge: [K.leftArm.elbowNudge || 0, K.rightElbowNudge || 0, 0], grip: [1, 0, 0],
+  };
+}
+const poseRoundDeg = (v) => Math.round(v * 2) / 2;
+const poseRoundM = (v) => Math.round(v * 1000) / 1000;
+function comfortFace(J) {
+  const a = unit(sub(J.tip, J.hands)), n0 = batFaceZero(a), side = poseCross(n0, a);
+  const [shF, shB] = shoulderPoints(J.neck, (J.turn || [0])[0]);
+  const F = bodyFrame((J.turn || [0])[0]), handB = addS(J.hands, a, LIMB.handGap);
+  let best = null, bestC = Infinity;
+  for (let t = -180; t < 180; t += 5) {
+    const n = poseComb([n0, Math.cos(t * POSE_DEG)], [side, Math.sin(t * POSE_DEG)]);
+    const c = gripElbowAngle(shF, J.hands, a, n, F, true, J.hip, J.neck).cost + gripElbowAngle(shB, handB, a, n, F, false, J.hip, J.neck).cost;
+    if (c < bestC) { bestC = c; best = n; }
+  }
+  return best;
+}
+function anglesFromPose(J) {
+  const th = (J.turn || [0])[0], F = bodyFrame(th);
+  const D = unit(sub(J.neck, J.hip));
+  const K = {
+    hips: J.hip.map(poseRoundM),
+    trunk: { flexion: poseRoundDeg(Math.atan2(dot(D, F.fwd), dot(D, F.up)) / POSE_DEG), sideBend: poseRoundDeg(Math.asin(poseClamp1(dot(D, F.across))) / POSE_DEG), rotation: poseRoundDeg(th / POSE_DEG) },
+  };
+  const D2 = trunkDir(K, F), neck = addS(J.hip, D2, TORSO_LEN);
+  const upPart = posePerp(F.up, D2), hd = unit(sub(J.head, J.neck));
+  K.neckExtension = len(upPart) < 1e-4 ? 0 : poseRoundDeg(Math.atan2(dot(hd, unit(upPart)), dot(hd, D2)) / POSE_DEG);
+  const [shF] = shoulderPoints(neck, th);
+  const AF = armFrame(D2, F);
+  const reach = sub(J.hands, shF), d = unit(reach);
+  let a = Math.atan2(dot(d, AF.f), -dot(d, AF.u));
+  if (a < -Math.PI / 2) a += 2 * Math.PI;
+  const l1 = LIMB.upperArm, l2 = LIMB.forearm;
+  const cosE = poseClamp1((dot(reach, reach) - l1 * l1 - l2 * l2) / (2 * l1 * l2));
+  const nudge = J.nudge || [0, 0, 0];
+  K.leftArm = {
+    reachFlexion: poseRoundDeg(a / POSE_DEG), reachAbduction: poseRoundDeg(Math.asin(poseClamp1(dot(d, AF.out))) / POSE_DEG),
+    elbowFlexion: poseRoundDeg(Math.min(ELBOW_MAX_FLEX, Math.acos(cosE) / POSE_DEG)), elbowNudge: poseRoundDeg(nudge[0]),
+  };
+  K.rightElbowNudge = poseRoundDeg(nudge[1]);
+  const dir = unit(sub(J.tip, J.hands));
+  K.bat = batAngles(dir, unit(posePerp(J.face || comfortFace(J), dir)));
+  K.frontFoot = J.footF.map(poseRoundM);
+  K.backFoot = J.footB.map(poseRoundM);
+  const [kf0, kf9, kfa] = poseKneeAxes(F, true), [kb0, kb9, kba] = poseKneeAxes(F, false);
+  K.frontKnee = poseRoundDeg(angleRound(sub(J.footF, J.hip), kf0, kf9, kfa, sub(J.kneeF, J.hip)));
+  K.backKnee = poseRoundDeg(angleRound(sub(J.footB, J.hip), kb0, kb9, kba, sub(J.kneeB, J.hip)));
+  return K;
+}
+const POSE_FIELDS = {
+  'trunk.flexion': [-45, 100], 'trunk.sideBend': [-60, 60], 'trunk.rotation': [-60, 150], 'neckExtension': [-70, 70],
+  'leftArm.reachFlexion': [-90, 270], 'leftArm.reachAbduction': [-90, 180], 'leftArm.elbowFlexion': [0, ELBOW_MAX_FLEX],
+  'leftArm.elbowNudge': [-90, 90], 'rightElbowNudge': [-90, 90],
+  'bat.elevation': [-90, 90], 'bat.direction': [-180, 180], 'bat.face': [-180, 180],
+  'frontKnee': [-180, 180], 'backKnee': [-180, 180],
+};
+const POSE_POINTS = { hips: [[-1, 1], [0.2, 1.3], [-1, 2]], frontFoot: [[-1, 1], [0, 0.8], [-1, 2.5]], backFoot: [[-1, 1], [0, 0.8], [-1.5, 2.5]] };
+const posePath = (o, path) => path.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
+const POSE_NO_CONTACT = new Set(['Leave', 'Duck']);
+function checkPoseFile(file) {
+  const errs = [];
+  if (!file || typeof file.shot !== 'string' || !file.shot) return ['it has no shot name'];
+  const keys = file.keys;
+  if (!Array.isArray(keys) || !keys.length) return [`${file.shot}: it has no key poses`];
+  let last = 0;
+  keys.forEach((K, i) => {
+    const at = `${file.shot}, key ${i + 1}${K && K.name ? ` (${K.name})` : ''}`;
+    if (!K || typeof K.at !== 'number' || !(K.at > last) || K.at > 3) errs.push(`${at}: its time must be after the one before, and at most 3`);
+    else last = K.at;
+    for (const [path, [lo, hi]] of Object.entries(POSE_FIELDS)) {
+      const v = posePath(K, path);
+      if (typeof v !== 'number' || !Number.isFinite(v)) errs.push(`${at}: ${path} is missing`);
+      else if (v < lo || v > hi) errs.push(`${at}: ${path} is ${v}, outside ${lo} to ${hi}`);
+    }
+    for (const [name, ranges] of Object.entries(POSE_POINTS)) {
+      const v = K && K[name];
+      if (!Array.isArray(v) || v.length !== 3 || v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) errs.push(`${at}: ${name} must be three numbers`);
+      else v.forEach((x, j) => { if (x < ranges[j][0] || x > ranges[j][1]) errs.push(`${at}: ${name}[${j}] is ${x}, outside ${ranges[j][0]} to ${ranges[j][1]}`); });
+    }
+  });
+  if (!POSE_SHOTS.has(file.shot)) errs.push(`${file.shot}: not a shot the game plays (${[...POSE_SHOTS].join(', ')})`);
+  if (!errs.length && !POSE_NO_CONTACT.has(file.shot) && !keys.some((K) => K.at === 1)) errs.push(`${file.shot}: it needs a key pose at 1 (contact)`);
+  return errs;
+}
+const POSE_ANGLES = new WeakMap();
+let stanceKey = null;
+function stancePose() {
+  if (!stanceKey) {
+    const S = { ...STANCE, face: comfortFace(STANCE), nudge: [0, 0, 0], grip: [1, 0, 0] };
+    stanceKey = { ...S, elKey: keyElbows(finishPose(S)) };
+    POSE_ANGLES.set(stanceKey, anglesFromPose(stanceKey));
+  }
+  return stanceKey;
+}
+function keysFromFile(file) {
+  return [[0, stancePose()], ...file.keys.map((K) => {
+    const J = poseFromAngles(K);
+    J.elKey = keyElbows(finishPose(J));
+    POSE_ANGLES.set(J, K);
+    return [K.at, J];
+  })];
+}
+const POSE_WRAP = ['frontKnee', 'backKnee'];
+function batQuat({ a, n }) {
+  const g = poseCross(a, n), m = [[a[0], n[0], g[0]], [a[1], n[1], g[1]], [a[2], n[2], g[2]]];
+  const tr = m[0][0] + m[1][1] + m[2][2];
+  let q;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s]; }
+  else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) { const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2; q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s]; }
+  else if (m[1][1] > m[2][2]) { const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2; q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s]; }
+  else { const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2; q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4]; }
+  return q;
+}
+function batBlend(A, B, t) {
+  const qa = batQuat(A);
+  let qb = batQuat(B), c = qa[0] * qb[0] + qa[1] * qb[1] + qa[2] * qb[2] + qa[3] * qb[3];
+  if (c < 0) { qb = qb.map((v) => -v); c = -c; }
+  let wa = 1 - t, wb = t;
+  if (c < 0.9995) { const th = Math.acos(c), sn = Math.sin(th); wa = Math.sin((1 - t) * th) / sn; wb = Math.sin(t * th) / sn; }
+  const q = qa.map((v, i) => v * wa + qb[i] * wb), l = Math.hypot(...q), [w, x, y, z] = q.map((v) => v / l);
+  return {
+    axis: [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)],
+    faceDir: [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)],
+  };
+}
+function mixAngles(A, B, t) {
+  const mixV = (a, b, path) => {
+    if (Array.isArray(a)) return a.map((v, i) => lerp(v, b[i], t));
+    if (typeof a === 'object') return Object.fromEntries(Object.keys(a).map((k) => [k, mixV(a[k], b[k], path ? `${path}.${k}` : k)]));
+    if (POSE_WRAP.includes(path)) { const d = (((b - a) % 360) + 540) % 360 - 180; return a + d * t; }
+    return lerp(a, b, t);
+  };
+  const out = {};
+  for (const k of Object.keys(POSE_FIELDS_TOP)) out[k] = mixV(A[k], B[k], k);
+  out.bat = batBlend(batAxes(A.bat), batAxes(B.bat), t);
+  return out;
+}
+const POSE_FIELDS_TOP = { hips: 1, trunk: 1, neckExtension: 1, leftArm: 1, rightElbowNudge: 1, frontFoot: 1, frontKnee: 1, backFoot: 1, backKnee: 1 };
+function poseFileText(file) {
+  const one = (v) => JSON.stringify(v).replace(/,/g, ', ').replace(/":/g, '": ');
+  const key = (K) => {
+    const parts = ['at', 'name', 'hips', 'trunk', 'neckExtension', 'leftArm', 'rightElbowNudge', 'bat', 'frontFoot', 'frontKnee', 'backFoot', 'backKnee'];
+    const rest = Object.keys(K).filter((p) => !parts.includes(p));
+    return '    {\n' + [...parts.filter((p) => p in K), ...rest].map((p) => `      "${p}": ${one(K[p])}`).join(',\n') + '\n    }';
+  };
+  const head = Object.keys(file).filter((p) => p !== 'keys').map((p) => `  "${p}": ${one(file[p])}`);
+  return '{\n' + [...head, '  "keys": [\n' + file.keys.map(key).join(',\n') + '\n  ]'].join(',\n') + '\n}\n';
+}
+function gameKeyPoses(name) {
+  const key = POSES[name] ? name : POSE_ALIAS[name];
+  const P = POSES[key];
+  if (!P) return null;
+  return P.keys || shotKeys(key, P);
+}
+const CURVE_NAMES = { 0.22: 'Lift', 0.45: 'Backlift', 0.78: 'Down', 1: 'Contact', 1.3: 'Through', 1.8: 'Finish', 0.6: 'Contact' };
+function poseFileFromGame(name, names = []) {
+  const keys = gameKeyPoses(name);
+  if (!keys) return null;
+  return {
+    shot: name,
+    keys: keys.slice(1).map(([at, pose], i) => {
+      const J = finishPose(pose);
+      if (!POSE_ANGLES.has(pose)) delete J.face;
+      return { at, name: names[i] || (at === 1 ? 'Contact' : CURVE_NAMES[at] || `Pose ${i + 1}`), ...anglesFromPose(J) };
+    }),
+  };
+}
 function reachForBall(J, b, p) {
   if (!b.contact) return J;
   const w = p < 1 ? ease(p) : 1 - ease((p - 1) / 0.5);
@@ -3603,8 +4082,8 @@ function batterPose(b, move, delivery = null, hand = 'right') {
     const bR = b && { ...b, contact: flip(b.contact) };
     return mirrorPose(batterPose(bR, move, delivery, 'right'));
   }
-  if (!b) return moveStance(STANCE, move);
-  return reachForBall(moveStance(basePose(b, delivery), move), b, b.sincePressMs / b.swingMs);
+  if (!b) return finishPose(moveStance(stancePose(), move));
+  return finishPose(reachForBall(moveStance(basePose(b, delivery), move), b, b.sincePressMs / b.swingMs));
 }
 function mirrorPose(J) {
   const out = {};
@@ -3614,9 +4093,10 @@ function mirrorPose(J) {
 const POSE_LIST = ['Stance', 'Backlift', ...Object.keys(POSES)];
 function poseAt(name, p, hand = 'right') {
   let J;
-  if (name === 'Stance') J = STANCE;
+  if (name === 'Stance') J = stancePose();
   else if (name === 'Backlift') J = BACKLIFT;
   else J = basePose({ shot: name, kind: name === 'High block' || name === 'Block' ? 'block' : 'hit', sincePressMs: p, swingMs: 1 }, name === 'High block' ? { stumps: { hits: false } } : null);
+  J = finishPose(J);
   return hand === 'left' ? mirrorPose(J) : J;
 }
 function moveProgress(snap, feel) {
@@ -3672,13 +4152,98 @@ function poseName(b, delivery) {
 }
 function basePose(b, delivery) {
   const name = poseName(b, delivery);
-  const P = POSES[name] || POSES[POSE_ALIAS[name]] || POSES['Block'];
-  const p = b.sincePressMs / b.swingMs;
-  if (b.shot === 'Leave' || b.shot === 'Duck') return mixPose(STANCE, P.hit, ease(p / 0.6));
-  if (p < 0.45) return mixPose(STANCE, BACKLIFT, ease(p / 0.45));
-  if (p < 1) return mixPose(BACKLIFT, P.hit, ease((p - 0.45) / 0.55));
-  if (!P.follow) return P.hit;
-  return mixPose(P.hit, { ...P.hit, ...P.follow }, ease((p - 1) / 0.8));
+  const key = POSES[name] ? name : POSES[POSE_ALIAS[name]] ? POSE_ALIAS[name] : 'Block';
+  const P = POSES[key];
+  if (P.keys) return poseToPose(P.keys, b.sincePressMs / b.swingMs);
+  return curve(shotKeys(key, P), b.sincePressMs / b.swingMs);
+}
+const POSE_SHOTS = new Set([...Object.keys(POSES), ...Object.keys(POSE_ALIAS)]);
+for (const file of POSE_FILES) {
+  if (checkPoseFile(file).length) continue;
+  const keys = keysFromFile(file);
+  POSES[file.shot] = { keys, hit: (keys.find(([p]) => p === 1) || keys[keys.length - 1])[1], follow: null, file: true };
+  if (!POSE_LIST.includes(file.shot)) POSE_LIST.push(file.shot);
+}
+function batterPieces(J) {
+  const P = [];
+  const add = (id, a, b, w) => P.push({ id, a, b, w });
+  add('thighR', J.hip, J.kneeB, 0.12); add('shinR', J.kneeB, J.footB, 0.12);
+  add('thighL', J.hip, J.kneeF, 0.12); add('shinL', J.kneeF, J.footF, 0.12);
+  add('trunk', J.hip, J.neck, 0.13);
+  add('head', J.head, J.head, 0.24);
+  add('upperR', J.shB, J.elB, 0.07); add('foreR', J.elB, J.handB, 0.07);
+  add('upperL', J.shF, J.elF, 0.07); add('foreL', J.elF, J.hands, 0.07);
+  const d = J.tip.map((t, i) => t - J.hands[i]), n = Math.hypot(d[0], d[1], d[2]) || 1;
+  const along = (k) => J.hands.map((h, i) => h + (d[i] / n) * k);
+  add('handle', along(-0.05), along(0.26), 0.05);
+  add('blade', along(0.26), J.tip, 0.11);
+  add('gloveL', J.hands, J.hands, 0.08);
+  add('gloveR', J.handB, J.handB, 0.08);
+  return P;
+}
+const PIECE_RULES = [
+  ['trunk', 'head'],
+  ['foreL', 'gloveL'], ['handle', 'gloveL'], ['foreR', 'gloveR'], ['handle', 'gloveR'],
+];
+const PIECE_JOINED = new Set(['thighR|shinR', 'thighL|shinL', 'thighR|trunk', 'thighL|trunk', 'thighL|thighR',
+  'upperR|foreR', 'upperL|foreL', 'handle|blade', 'foreL|handle', 'foreR|handle', 'foreL|foreR', 'gloveL|gloveR',
+  'blade|gloveL', 'blade|gloveR', 'foreL|gloveR', 'foreR|gloveL']);
+const pieceKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+function closest2d(p0, p1, q0, q1) {
+  const ux = p1.x - p0.x, uy = p1.y - p0.y, vx = q1.x - q0.x, vy = q1.y - q0.y, wx = p0.x - q0.x, wy = p0.y - q0.y;
+  const a = ux * ux + uy * uy, b = ux * vx + uy * vy, c = vx * vx + vy * vy, d = ux * wx + uy * wy, e = vx * wx + vy * wy;
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  let s, t;
+  if (a < 1e-9 && c < 1e-9) { s = 0; t = 0; }
+  else if (a < 1e-9) { s = 0; t = clamp(e / c); }
+  else if (c < 1e-9) { t = 0; s = clamp(-d / a); }
+  else {
+    const den = a * c - b * b;
+    s = den > 1e-9 ? clamp((b * e - c * d) / den) : 0;
+    t = clamp((b * s + e) / c);
+    s = clamp((b * t - d) / a);
+    t = clamp((b * s + e) / c);
+  }
+  const dx = p0.x + ux * s - (q0.x + vx * t), dy = p0.y + uy * s - (q0.y + vy * t);
+  return { s, t, dist: Math.hypot(dx, dy) };
+}
+function orderPieces(pieces, project) {
+  const items = [];
+  for (const p of pieces) {
+    const pa = project(p.a), pb = project(p.b), pm = project(p.a.map((v, i) => (v + p.b[i]) / 2));
+    if (pa && pb && pm) items.push({ ...p, pa, pb, depth: pm.depth });
+  }
+  const n = items.length, before = items.map(() => new Set()), count = new Array(n).fill(0);
+  const edge = (i, j) => { if (!before[i].has(j)) { before[i].add(j); count[j]++; } };
+  const idx = new Map(items.map((it, i) => [it.id, i]));
+  for (const [a, b] of PIECE_RULES) if (idx.has(a) && idx.has(b)) edge(idx.get(a), idx.get(b));
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const A = items[i], B = items[j], key = pieceKey(A.id, B.id);
+      if (PIECE_RULES.some(([x, y]) => pieceKey(x, y) === key)) continue;
+      const c = closest2d(A.pa, A.pb, B.pa, B.pb);
+      const reach = ((A.w * (A.pa.scale + A.pb.scale)) / 2 + (B.w * (B.pa.scale + B.pb.scale)) / 2) / 2;
+      if (c.dist > reach) continue;
+      let dA, dB;
+      if (PIECE_JOINED.has(key)) { dA = A.depth; dB = B.depth; }
+      else {
+        dA = A.pa.depth + (A.pb.depth - A.pa.depth) * c.s;
+        dB = B.pa.depth + (B.pb.depth - B.pa.depth) * c.t;
+        if (Math.abs(dA - dB) < 1e-4) { dA = A.depth; dB = B.depth; }
+      }
+      if (dA > dB) edge(i, j); else edge(j, i);
+    }
+  }
+  const done = new Array(n).fill(false), out = [];
+  for (let k = 0; k < n; k++) {
+    let pick = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && count[i] === 0 && (pick < 0 || items[i].depth > items[pick].depth)) pick = i;
+    if (pick < 0) for (let i = 0; i < n; i++) if (!done[i] && (pick < 0 || items[i].depth > items[pick].depth)) pick = i;
+    done[pick] = true;
+    out.push(items[pick]);
+    for (const j of before[pick]) count[j]--;
+  }
+  return out;
 }
 const UMP_COL = {
   shirt: '#f6f6f2', trousers: '#16181c', skin: '#e2c3a0',
@@ -3875,7 +4440,7 @@ const COL = {
   pitch: '#c9b37a', pitchWorn: '#b9a065', crease: '#f7f5ee',
   stump: '#f1e2b8', stumpEdge: '#a98f52',
   kit: '#f4f4f0', kitShade: '#d9d9d2', skin: '#e2c3a0', pad: '#ffffff', helmet: '#1f3a6b',
-  bat: '#e7cf96', batEdge: '#9c8350', ball: '#c0262d', ballHi: '#e8656b', shadow: 'rgba(20,40,10,0.35)',
+  bat: '#f0dca6', batEdge: '#8a7040', batBack: '#b08d55', batSpine: '#6f5730', grip: '#2f3a4a', glove: '#fafaf6', ball: '#c0262d', ballHi: '#e8656b', shadow: 'rgba(20,40,10,0.35)',
   bowlerKit: '#f4f4f0', bowlerCap: '#1f3a6b', dust: 'rgba(120,95,50,0.35)',
   sightScreen: '#ecede6', sightFrame: '#c9ccc4', sightShadow: 'rgba(20,40,10,0.4)', bowlerEdge: 'rgba(60,70,80,0.55)',
   spot: '#e8b847', spotText: 'rgba(242,240,230,0.85)', spotEdge: 'rgba(10,30,18,0.7)',
@@ -3981,8 +4546,33 @@ function drawStumps(ctx, cam, z, broken) {
     line3(ctx, cam, [dx - 0.05 + fly[0], y, z + fly[2]], [dx + 0.05 + fly[0], y, z + fly[2]], 0.025, COL.stump);
   }
 }
+function drawBlade(ctx, cam, from, to, face) {
+  const d = to.map((v, i) => v - from[i]), dl = Math.hypot(...d) || 1, a = d.map((v) => v / dl);
+  const k = face[0] * a[0] + face[1] * a[1] + face[2] * a[2];
+  const n0 = face.map((v, i) => v - a[i] * k), nl = Math.hypot(...n0) || 1, n = n0.map((v) => v / nl);
+  const g = [a[1] * n[2] - a[2] * n[1], a[2] * n[0] - a[0] * n[2], a[0] * n[1] - a[1] * n[0]];
+  const pt = (base, across) => cam.project(base[0] + g[0] * across, base[1] + g[1] * across, base[2] + g[2] * across);
+  const half = 0.054, q = [pt(from, -half), pt(from, half), pt(to, half), pt(to, -half)];
+  const m = from.map((v, i) => (v + to[i]) / 2), c0 = cam.project(...m), c1 = cam.project(m[0] + n[0] * 0.05, m[1] + n[1] * 0.05, m[2] + n[2] * 0.05);
+  if (q.some((v) => !v) || !c0 || !c1) return;
+  const front = c1.depth < c0.depth;
+  line3(ctx, cam, from, to, 0.04, COL.batEdge);
+  ctx.beginPath();
+  q.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)));
+  ctx.closePath();
+  ctx.fillStyle = front ? COL.bat : COL.batBack;
+  ctx.fill();
+  ctx.strokeStyle = COL.batEdge; ctx.lineWidth = Math.max(1, 0.012 * c0.scale); ctx.lineJoin = 'round';
+  ctx.stroke();
+  if (!front) {
+    const s0 = from.map((v, i) => v + a[i] * dl * 0.06), s1 = from.map((v, i) => v + a[i] * dl * 0.86);
+    const wide = Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) / c0.scale;
+    line3(ctx, cam, s0, s1, Math.min(0.03, wide * 0.3), COL.batSpine);
+  }
+}
 function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 1, skin = null) {
   const at = (j) => [base[0] + j[0], base[1] + j[1], base[2] + j[2]];
+  if (J.elF) { drawBatter(ctx, cam, at, J, kit, cap, withBat, edge, skin); return; }
   for (const pass of edge ? [0, 1] : [1]) {
     const L = (a, b, w, c) => line3(ctx, cam, at(a), at(b), pass ? w : w + 0.05, pass ? c : edge);
     const legW = withBat ? 0.12 : 0.085;
@@ -3993,17 +4583,50 @@ function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 
     const shF = [J.neck[0] + 0.02, J.neck[1] - 0.04, J.neck[2] + 0.1], shB = [J.neck[0] - 0.02, J.neck[1] - 0.04, J.neck[2] - 0.1];
     for (const sh of [shB, shF]) { const e = elbow(sh); L(sh, e, 0.07, kit); L(e, J.hands, 0.07, kit); }
   }
-  const L = (a, b, w, c) => line3(ctx, cam, at(a), at(b), w, c);
   if (withBat) {
-    L(J.hands, J.tip, 0.11, COL.batEdge);
-    L(J.hands, J.tip, 0.085, COL.bat);
+    line3(ctx, cam, at(J.hands), at(J.tip), 0.11, COL.batEdge);
+    line3(ctx, cam, at(J.hands), at(J.tip), 0.085, COL.bat);
   }
   const h = cam.project(...at(J.head));
-  if (h) {
-    ctx.fillStyle = skin || COL.skin;
-    ctx.beginPath(); ctx.arc(h.x, h.y, 0.115 * h.scale, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = cap;
-    ctx.beginPath(); ctx.arc(h.x, h.y - 0.02 * h.scale, 0.12 * h.scale, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  if (!h) return;
+  ctx.fillStyle = skin || COL.skin;
+  ctx.beginPath(); ctx.arc(h.x, h.y, 0.115 * h.scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = cap;
+  ctx.beginPath(); ctx.arc(h.x, h.y - 0.02 * h.scale, 0.12 * h.scale, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+}
+function drawBatter(ctx, cam, at, J, kit, cap, withBat, edge, skin) {
+  const L = (a, b, w, c) => {
+    if (edge) line3(ctx, cam, at(a), at(b), w + 0.05, edge);
+    line3(ctx, cam, at(a), at(b), w, c);
+  };
+  const legCol = withBat ? COL.pad : kit;
+  const draw = {
+    head: () => {
+      const h = cam.project(...at(J.head));
+      if (!h) return;
+      ctx.fillStyle = skin || COL.skin;
+      ctx.beginPath(); ctx.arc(h.x, h.y, 0.115 * h.scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cap;
+      ctx.beginPath(); ctx.arc(h.x, h.y - 0.02 * h.scale, 0.12 * h.scale, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+    },
+    handle: (p) => line3(ctx, cam, at(p.a), at(p.b), 0.05, COL.grip),
+    blade: (p) => {
+      if (J.face) drawBlade(ctx, cam, at(p.a), at(p.b), J.face);
+      else { line3(ctx, cam, at(p.a), at(p.b), 0.13, COL.batEdge); line3(ctx, cam, at(p.a), at(p.b), 0.105, COL.bat); }
+    },
+    glove: (p) => {
+      const q = cam.project(...at(p.a));
+      if (q) { ctx.fillStyle = COL.glove; ctx.beginPath(); ctx.arc(q.x, q.y, 0.04 * q.scale, 0, Math.PI * 2); ctx.fill(); }
+    },
+  };
+  const bat = new Set(['handle', 'blade', 'gloveL', 'gloveR']);
+  const pieces = batterPieces(J).filter((p) => withBat || !bat.has(p.id));
+  for (const p of orderPieces(pieces, (v) => cam.project(...at(v)))) {
+    if (p.id === 'head') draw.head();
+    else if (p.id === 'handle' || p.id === 'blade') draw[p.id](p);
+    else if (p.id.startsWith('glove')) draw.glove(p);
+    else if (p.id.startsWith('thigh') || p.id.startsWith('shin')) L(p.a, p.b, p.w, legCol);
+    else L(p.a, p.b, p.w, kit);
   }
 }
 function drawBowler(ctx, cam, bw, colours = null, skin = null) {
