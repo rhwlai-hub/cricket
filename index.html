@@ -383,7 +383,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 98</p>
+  <p id="game-version">Version 99</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -435,6 +435,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Skills</h2>
   <div id="car-skills"></div>
   <p class="note">A skill is your timing window against that kind of bowling, as a multiple of the nets' window (×1.00). Runs you score off it widen it, up to ×1.20.</p>
+  <button id="car-nets" class="big">Nets practice<small>At your skills; runs there count half towards them</small></button>
   <h2>Figures</h2>
   <table id="car-table"></table>
   <p id="car-select" class="note"></p>
@@ -644,10 +645,18 @@ const BAD_BALL = {
     ],
     tearaway: [
       { name: 'Short and wide', weight: 3, length: [7.5, 9], line: 0.38, leftLine: 0.09 },
-      { name: 'Short down leg', weight: 3, length: [9, 10.5], line: -0.20 },
+      { name: 'Short down leg', weight: 3, length: [9, 10.5], line: -0.20, leftLine: -0.50 },
       { name: 'On the pads', weight: 3, length: [4, 6], line: -0.25, leftLine: -0.39 },
       { name: 'Full toss', weight: 1, fullToss: true },
       { name: 'Wide of off', weight: 2, length: [5, 6.5], line: 0.50, leftLine: 0.34 },
+    ],
+    sling: [
+      { name: 'Short and wide', weight: 3, length: [7.5, 9], line: 0.50, bounce: 0.56 },
+      { name: 'Overpitched', weight: 3, length: [2, 3], line: 0.30 },
+      { name: 'On the pads', weight: 3, length: [4, 6], line: -0.25 },
+      { name: 'Full toss', weight: 1, fullToss: true },
+      { name: 'Wide half-volley', weight: 2, length: [2.5, 3.5], line: 0.50 },
+      { name: 'Wide of off', weight: 2, length: [5, 6.5], line: 0.50 },
     ],
     spin: [
       { name: 'Long hop', weight: 4, length: [7, 8.5], line: 0.10, leftLine: -0.10, speedFactor: 0.9, bounce: 0.64 },
@@ -975,6 +984,146 @@ const BOWLERS = [
       { name: 'Short', weight: 1, length: [6, 7], line: 0.15, swingCm: 0, turnDeg: -4 },
     ],
   },
+  {
+    id: 'sling',
+    name: 'Sling quick',
+    type: 'fast',
+    speedKmh: [135, 145],
+    releaseHeight: 1.8,
+    arm: 'right',
+    wicket: 'over',
+    releaseX: 0.5,
+    roundReleaseX: 0.8,
+    roundChance: 0.05,
+    roundChanceLeft: 0.20,
+    runUpMs: 1500,
+    bounce: 0.46,
+    grip: 0.9,
+    dip: 0,
+    accuracy: { length: 0.45, line: 0.06 },
+    seamSdDeg: 0.6,
+    fullToss: { length: [-4.5, -1.5] },
+    badBall: badBalls('sling'),
+    deliveries: [
+      { name: 'Yorker', weight: 4, length: [0.5, 1.3], line: 0.0, swingCm: 0 },
+      { name: 'Full and straight', weight: 3, length: [2.5, 4], line: 0.1, swingCm: 0 },
+      { name: 'Skidder', weight: 3, length: [5.5, 7], line: 0.28, swingCm: 0 },
+      { name: 'Slower ball', weight: 1, length: [4, 5.5], line: 0.08, swingCm: 0, speedFactor: 0.8 },
+      { name: 'Bouncer', weight: 1, length: [9.5, 10.5], line: 0.0, swingCm: 0, bounce: 0.6 },
+    ],
+  },
+  {
+    id: 'death',
+    name: 'Death-overs specialist',
+    type: 'seam',
+    speedKmh: [128, 138],
+    releaseHeight: 2.1,
+    arm: 'right',
+    wicket: 'over',
+    releaseX: 0.3,
+    roundReleaseX: 0.65,
+    roundChance: 0.15,
+    roundChanceLeft: 0.25,
+    runUpMs: 1400,
+    bounce: 0.5,
+    grip: 0.88,
+    dip: 0,
+    accuracy: { length: 0.4, line: 0.05 },
+    seamSdDeg: 0.8,
+    fullToss: { length: [-4.5, -1.5] },
+    badBall: badBalls('quick'),
+    deliveries: [
+      { name: 'Yorker', weight: 3, length: [0.5, 1.3], line: 0.02, swingCm: 0 },
+      { name: 'Wide yorker', weight: 2, length: [0.5, 1.3], line: 0.42, swingCm: 0 },
+      { name: 'Knuckle ball', weight: 2, length: [5.5, 7], line: 0.12, swingCm: 0, speedFactor: 0.82 },
+      { name: 'Back-of-the-hand slower ball', weight: 1.5, length: [3.5, 5], line: 0.08, swingCm: 0, speedFactor: 0.8 },
+      { name: 'Slower bouncer', weight: 1, length: [9, 10], line: 0.0, swingCm: 0, speedFactor: 0.82, bounce: 0.62 },
+      { name: 'Hard length', weight: 1, length: [7.5, 8.5], line: 0.2, swingCm: 0 },
+    ],
+  },
+  {
+    id: 'leftshort',
+    name: 'Left-arm tearaway',
+    type: 'fast',
+    arm: 'left',
+    wicket: 'over',
+    speedKmh: [140, 150],
+    releaseHeight: 2.25,
+    releaseX: 0.4,
+    roundReleaseX: 0.75,
+    roundChance: 0.10,
+    roundChanceLeft: 0.15,
+    runUpMs: 1700,
+    bounce: 0.58,
+    grip: 0.88,
+    dip: 0,
+    accuracy: { length: 0.6, line: 0.08 },
+    seamSdDeg: 0.8,
+    fullToss: { length: [-4.5, -1.5] },
+    badBall: badBalls('tearaway'),
+    deliveries: [
+      { name: 'Bouncer', weight: 4, length: [9.5, 11], line: -0.35, swingCm: 0 },
+      { name: 'Back of a length', weight: 3, length: [8, 9.5], line: -0.08, swingCm: 0 },
+      { name: 'Good length', weight: 2, length: [6, 7.5], line: 0.04, swingCm: -5 },
+      { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.0, swingCm: 0 },
+    ],
+  },
+  {
+    id: 'leftcut',
+    name: 'Left-arm cutter seamer',
+    type: 'seam',
+    arm: 'left',
+    wicket: 'over',
+    speedKmh: [126, 136],
+    releaseHeight: 2.05,
+    releaseX: 0.4,
+    roundReleaseX: 0.7,
+    roundChance: 0.15,
+    roundChanceLeft: 0.10,
+    runUpMs: 1300,
+    bounce: 0.49,
+    grip: 0.87,
+    dip: 0,
+    accuracy: { length: 0.35, line: 0.05 },
+    seamSdDeg: 0.9,
+    fullToss: { length: [-4.5, -1.5] },
+    badBall: badBalls('quick'),
+    deliveries: [
+      { name: 'Across the line', weight: 4, length: [6, 7.5], line: 0.05, swingCm: 0 },
+      { name: 'Off-cutter', weight: 3, length: [5.5, 7], line: 0.0, swingCm: 0, cutDeg: 1.8, grip: 0.84 },
+      { name: 'Slower cutter', weight: 2, length: [5, 6.5], line: -0.04, swingCm: 0, cutDeg: 2.4, grip: 0.8, speedFactor: 0.82 },
+      { name: 'Leg-cutter', weight: 1, length: [6, 7], line: 0.12, swingCm: 0, cutDeg: -1.5, grip: 0.84 },
+      { name: 'Full ball', weight: 1, length: [3, 4], line: 0.02, swingCm: 0 },
+    ],
+  },
+  {
+    id: 'tall',
+    name: 'Tall hit-the-deck quick',
+    type: 'seam',
+    speedKmh: [132, 142],
+    releaseHeight: 2.5,
+    arm: 'right',
+    wicket: 'over',
+    releaseX: 0.3,
+    roundReleaseX: 0.65,
+    roundChance: 0.10,
+    roundChanceLeft: 0.25,
+    runUpMs: 1600,
+    bounce: 0.6,
+    grip: 0.87,
+    dip: 0,
+    accuracy: { length: 0.45, line: 0.05 },
+    seamSdDeg: 1.1,
+    fullToss: { length: [-4.5, -1.5] },
+    badBall: badBalls('quick'),
+    deliveries: [
+      { name: 'Back of a length', weight: 4, length: [8, 9.5], line: 0.22, swingCm: 0 },
+      { name: 'Good length', weight: 3, length: [6.5, 7.5], line: 0.2, swingCm: 0 },
+      { name: 'Bouncer', weight: 2, length: [9.5, 11], line: 0.0, swingCm: 0 },
+      { name: 'Wobble seam', weight: 1, length: [6.5, 7.5], line: 0.2, swingCm: 0, seamSdDeg: 1.8 },
+      { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.02, swingCm: 0 },
+    ],
+  },
 ];
 const SHOTS_DATA = {
   SLOW_KMH: 100,
@@ -1157,7 +1306,7 @@ const NATIONS = [
     bowlers: [
       { name: 'M Henri', type: 'swing', pace: -1, accuracy: 0.95, bats: 'right', average: 10.07, matches: 96 },
       { name: 'J Duffey', type: 'fastseam', pace: 2, accuracy: 1.05, bats: 'right', average: 10.75, matches: 28 },
-      { name: 'K Jamison', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'right', average: 21.33, matches: 27 },
+      { name: 'K Jamison', type: 'tall', pace: -1, accuracy: 0.95, bats: 'right', average: 21.33, matches: 27 },
       { name: 'M Santnor', type: 'leftspin', accuracy: 0.95, bats: 'left', average: 26.63, matches: 134 },
       { name: 'M Bracewel', type: 'offspin', accuracy: 0.95, bats: 'left', average: 34.70, matches: 50 },
     ],
@@ -1230,7 +1379,7 @@ const NATIONS = [
     face: 'fair',
     target: [108, 128],
     bowlers: [
-      { name: 'M Starc', type: 'leftswing', pace: 6, accuracy: 1.0, bats: 'left', average: 11.96, matches: 132 },
+      { name: 'M Starc', type: 'leftshort', pace: 0, accuracy: 1.0, bats: 'left', average: 11.96, matches: 132 },
       { name: 'J Haslewood', type: 'fastseam', pace: 2, accuracy: 0.95, bats: 'left', average: 13.70, matches: 99 },
       { name: 'P Cumins', type: 'fastseam', pace: 6, accuracy: 1.0, bats: 'right', average: 14.42, matches: 91 },
       { name: 'A Zempa', type: 'legspin', accuracy: 1.0, bats: 'right', average: 9.88, matches: 129 },
@@ -1332,7 +1481,7 @@ const NATIONS = [
     bowlers: [
       { name: 'T Ahmad', type: 'swing', pace: 5, accuracy: 1.0, bats: 'left', average: 7.07, matches: 94 },
       { name: 'S Islaam', type: 'leftswing', pace: -6, accuracy: 1.0, bats: 'left', average: 6.80, matches: 44 },
-      { name: 'M Rahmen', type: 'leftswing', pace: -1, accuracy: 0.95, bats: 'left', average: 7.45, matches: 123 },
+      { name: 'M Rahmen', type: 'leftcut', pace: 5, accuracy: 0.95, bats: 'left', average: 7.45, matches: 123 },
       { name: 'M Hasan Miraj', type: 'offspin', accuracy: 0.9, bats: 'right', average: 23.91, matches: 125 },
       { name: 'R Hosain', type: 'legspin', accuracy: 1.0, bats: 'right', average: 16.75, matches: 12 },
     ],
@@ -1502,6 +1651,7 @@ const FIELDS_DATA = {
     medseam: 'seam', fastseam: 'seam',
     offspin: 'inspin', leftwrist: 'inspin',
     legspin: 'awayspin', leftspin: 'awayspin',
+    sling: 'inswing', death: 'seam', leftshort: 'tearaway', leftcut: 'seam', tall: 'seam',
   },
   TEMPLATE_FOR_LEFT: { outswing: 'inswing', inswing: 'outswing', inspin: 'awayspin', awayspin: 'inspin' },
   FIELD_TEMPLATES: {
@@ -1635,7 +1785,7 @@ const CAREER = {
   },
   levels: [
     { id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 30, to: 'state' } },
-    { id: 'state', name: 'Sheffield Shield', side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' } },
+    { id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' } },
   ],
   unbuilt: { national: 'the national side' },
   state: {
@@ -1661,7 +1811,7 @@ const CAREER = {
       id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy, on a turning deck',
       colours: { kit: '#6cb4e4', cap: '#1c3f94' }, face: 'fair', target: [110, 130],
       bowlers: [
-        { name: 'B Castellano', type: 'leftout', accuracy: 1.0 },
+        { name: 'B Castellano', type: 'leftshort', accuracy: 1.0 },
         { name: 'Y Ostrowski', type: 'legspin', accuracy: 1.0 },
         { name: 'K Ferreira', type: 'offspin', accuracy: 0.95 },
         { name: 'N Abbotsford', type: 'fastseam', accuracy: 1.0 },
@@ -1674,7 +1824,7 @@ const CAREER = {
       bowlers: [
         { name: 'G Hollins', type: 'swing', accuracy: 1.0 },
         { name: 'P Darcy-Webb', type: 'medseam', accuracy: 0.95 },
-        { name: 'M Tregear', type: 'fastseam', pace: -2, accuracy: 1.05 },
+        { name: 'M Tregear', type: 'tall', pace: -2, accuracy: 1.05 },
         { name: 'S Iqbal-Hart', type: 'offspin', accuracy: 1.0 },
         { name: 'L Fennimore', type: 'inswing', pace: -3, accuracy: 1.05 },
       ],
@@ -1685,7 +1835,7 @@ const CAREER = {
       bowlers: [
         { name: 'R Delacroix', type: 'short', pace: 1, accuracy: 0.95 },
         { name: 'T Mahoney', type: 'leftswing', accuracy: 0.95 },
-        { name: 'C Burgoyne', type: 'swing', pace: 2, accuracy: 0.95 },
+        { name: 'C Burgoyne', type: 'sling', pace: 2, accuracy: 0.95 },
         { name: 'A Nakamura-Pike', type: 'fastseam', pace: 1, accuracy: 0.9 },
         { name: 'O Lindgren', type: 'legspin', accuracy: 1.0 },
       ],
@@ -1697,7 +1847,7 @@ const CAREER = {
         { name: 'D Pellegrino', type: 'medseam', accuracy: 1.05 },
         { name: 'H Treloar', type: 'fastseam', accuracy: 1.0 },
         { name: 'W Abeysekera', type: 'legspin', accuracy: 0.95 },
-        { name: 'J McAuliffe', type: 'swing', accuracy: 1.0 },
+        { name: 'J McAuliffe', type: 'death', accuracy: 1.0 },
         { name: 'F Rundle', type: 'offspin', accuracy: 1.0 },
       ],
     },
@@ -1707,7 +1857,7 @@ const CAREER = {
       bowlers: [
         { name: 'E Kingsmill', type: 'swing', accuracy: 1.0 },
         { name: 'R Vanderhoek', type: 'inswing', pace: -2, accuracy: 1.0 },
-        { name: 'S Gorringe', type: 'leftswing', accuracy: 0.95 },
+        { name: 'S Gorringe', type: 'leftcut', accuracy: 0.95 },
         { name: 'T Okonjo', type: 'medseam', accuracy: 1.0 },
         { name: 'B Lyttleton', type: 'leftspin', accuracy: 0.95 },
       ],
@@ -1716,6 +1866,7 @@ const CAREER = {
   renamed: { southerncross: 'westernaustralia', easternrangers: 'victoria', northerncomets: 'newsouthwales', westernhawks: 'queensland' },
   cap: { from: 180, spread: 90 },
   eyeIn: { start: 0.9, balls: 10 },
+  nets: { rate: 0.5 },
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
   partner: { spreadMs: 45, wrongSide: 0.15 },
 };
@@ -3090,12 +3241,15 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
   let last = null;
   let replayNext = false;
   const tally = { balls: 0, runs: 0, fours: 0, sixes: 0, outs: 0, bowled: 0, caught: 0, lbw: 0 };
+  let feelFor = null, onBall = null;
+  let fresh = true;
   function pickBowler() {
     if (choice !== 'mixed') return bowlers.find((b) => b.id === choice) || bowlers[0];
     return bowlers[Math.floor(master.next() * bowlers.length)];
   }
   function newBall(now) {
     let bowler, seedB;
+    fresh = !(replayNext && last) && !forcedDelivery;
     if (replayNext && last) {
       bowler = bowlers.find((b) => b.id === last.bowlerId);
       seedB = last.seed;
@@ -3105,7 +3259,8 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
       seedB = master.int();
     }
     last = { bowlerId: bowler.id, seed: seedB };
-    return createBall({ bowler: withQuality(bowler, feel), seed: seedB, feel, shotsData, now, forcedDelivery, forcedWicket, hand: batterHand, pitch: pitchNow });
+    const f = feelFor ? feelFor(bowler) : feel;
+    return createBall({ bowler: withQuality(bowler, f), seed: seedB, feel: f, shotsData, now, forcedDelivery, forcedWicket, hand: batterHand, pitch: pitchNow });
   }
   const run = createRunner({ feel, newBall });
   function addToTally(r) {
@@ -3121,7 +3276,7 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
   }
   function update(now) {
     const r = run.step(now);
-    if (r) addToTally(r);
+    if (r) { addToTally(r); if (onBall) onBall(r, bowlers.find((b) => b.id === last.bowlerId), fresh); }
     if (run.resultShown(now)) run.go('pause', now);
   }
   function snapshot(now) {
@@ -3146,6 +3301,7 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
     replay() { replayNext = true; },
     setHand(h) { batterHand = h === 'left' ? 'left' : 'right'; },
     get hand() { return batterHand; },
+    setCareer(fn, listener) { feelFor = fn || null; onBall = listener || null; },
     setPitch(id) { pitchId = pitchesData && id in pitchesData.PITCHES ? id : null; pitchNow = pitchesData && pitchId ? activePitch(pitchId, pitchesData) : null; },
     get pitch() { return pitchId || (pitchesData ? pitchesData.STANDARD_PITCH : null); },
     get phase() { return run.phase; },
@@ -3398,6 +3554,9 @@ function groundInfo(state, grounds) {
   const p = pitchRecord(state.ground.pitch, grounds.pitchesData);
   return { id: g.id, name: g.name, boundary: g.boundary, look: g.look || null, pitch: state.ground.pitch, pitchName: p.name, report: p.report, pitchLook: p.look || null };
 }
+function matchRules(state, rules) {
+  return state && state.overs && state.overs !== rules.overs ? { ...rules, overs: state.overs } : rules;
+}
 function targetRange(team, rules) {
   const scale = rules.overs / (rules.targetOvers || rules.overs);
   return scale === 1 ? team.target : team.target.map((x) => Math.round(x * scale));
@@ -3521,6 +3680,7 @@ function battingCard(state, rules) {
   };
 }
 function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDefaults = null, handFor = batterHand, grounds = null }) {
+  rules = matchRules(state, rules);
   if (feelDefaults) fillFeel(state.feel, feelDefaults);
   const atGround = !!(grounds && state.ground && groundById(state.ground.id, grounds.groundsData));
   const feel = atGround ? groundFeel(state.feel, state.ground, grounds.groundsData, smallGroundLimit(grounds.groundsData)) : state.feel;
@@ -3983,11 +4143,31 @@ function careerXI(career, C) {
     ...careerSide(C, career.level).teammates.map((p) => ({ name: p.name, hand: p.hand === 'left' ? 'left' : 'right', ...(p.keeper ? { keeper: true } : {}), ...(p.captain ? { captain: true } : {}), tier: p.tier })),
   ];
 }
+function careerNetsFeel(career, C, feel, bowler) {
+  const s = careerSkills(career, C).find((k) => k.id === bowler.type);
+  const k = s ? s.factor : 1;
+  return k === 1 ? feel : { ...feel, timingScale: feel.timingScale * k };
+}
+function careerNetsBall(career, C, result, bowler) {
+  if (!result || result.dismissal || !(result.runs > 0) || !bowler) return 0;
+  const sk = career.skills[bowler.type];
+  if (!sk) return 0;
+  const before = skillFrom(sk.xp, C).steps;
+  sk.xp += result.runs * C.nets.rate;
+  career.netsRuns = (career.netsRuns || 0) + result.runs;
+  return skillFrom(sk.xp, C).steps - before;
+}
+function careerRules(C, levelId, rules) {
+  const L = C.levels.find((l) => l.id === levelId);
+  return L && L.overs && L.overs !== rules.overs ? { ...rules, overs: L.overs } : rules;
+}
 function newCareerMatch({ career, n, teams, rules, feel, types, data: C }) {
   const f = career.fixtures[n];
   const team = [...teams, ...C.stateSides].find((t) => t.id === f.opp);
   if (!team) throw new Error(`newCareerMatch: no team ${f.opp}`);
-  const state = newMatch({ team, rules, seed: careerMatchSeed(career, n), feel, types });
+  const R = careerRules(C, career.level, rules);
+  const state = newMatch({ team, rules: R, seed: careerMatchSeed(career, n), feel, types });
+  if (R !== rules) state.overs = R.overs;
   const side = careerSide(C, career.level);
   state.batting = { id: side.id, name: side.name, xi: careerXI(career, C) };
   state.career = {
@@ -6534,7 +6714,7 @@ function battersText(batters, html = false) {
 }
 const cardName = (r) => `${r.name}${r.captain ? ' (c)' : ''}${r.keeper ? ' †' : ''}`;
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function setupMatchPage({ rules, boundary, ground = () => null }) {
+function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
   const board = $m('scoreboard');
   const card = $m('break-card');
   const mapCanvas = $m('bc-map');
@@ -6584,6 +6764,7 @@ function setupMatchPage({ rules, boundary, ground = () => null }) {
     if (showCard && m.next.field) drawCardMap(m.next, m.colours, m.hand === 'left' ? 'left' : 'right');
   }
   function showResult(state) {
+    const rules = matchRules(state, baseRules);
     const s = inningsSummary(state, rules);
     const figs = bowlingFigures(state, rules);
     const who = state.career && state.batting ? state.batting.name : 'You';
@@ -6755,7 +6936,8 @@ function setupCareerPage({ rules, data = CAREER }) {
     if (next) {
       const opp = careerTeam(next.opp);
       $k('car-next-what').textContent = `Game ${next.n + 1}: ${side.name} v ${opp.name}`;
-      $k('car-next-detail').textContent = resume || `${opp.blurb ? `${opp.blurb}. ` : ''}They bat first; you open the chase. Target ${targetRange(opp, rules).join('–')}.`;
+      const R = careerRules(data, career.level, rules);
+      $k('car-next-detail').textContent = resume || `${opp.blurb ? `${opp.blurb}. ` : ''}They bat first; you open the chase. Target ${targetRange(opp, R).join('–')}${R.overs !== rules.overs ? ` in ${R.overs} overs` : ''}.`;
       $k('car-play').textContent = resume ? 'Resume' : 'Play';
     }
     $k('car-season').hidden = !!next;
@@ -6770,7 +6952,7 @@ function setupCareerPage({ rules, data = CAREER }) {
     }
     $k('car-skills').innerHTML = careerSkills(career, data).map((s) => {
       const share = s.need ? Math.round((100 * s.into) / s.need) : 100;
-      const to = s.need ? `${careerPlural(s.need - s.into, 'more run')} for the next step` : 'As good as it gets';
+      const to = s.need ? `${careerPlural(Math.ceil(s.need - s.into), 'more run')} for the next step` : 'As good as it gets';
       return `<div class="skill"><b>${esc(s.name)}</b><span class="x">×${s.factor.toFixed(2)}</span><span class="meter"><i style="width:${share}%"></i></span><small>${esc(s.blurb)} · ${to}</small></div>`;
     }).join('');
     const t = career.totals;
@@ -6804,7 +6986,8 @@ function careerSummary(career, data = CAREER) {
   const t = career.totals;
   return `${career.name}, ${careerSide(data, career.level).name}: season ${career.season}${next ? `, game ${next.n + 1}` : ' over'} · ${careerPlural(t.runs, 'run')}${t.innings ? ` at ${careerAveText(t)}` : ''}`;
 }
-function careerResumeText(saved, rules) {
+function careerResumeText(saved, baseRules) {
+  const rules = matchRules(saved, baseRules);
   return `In progress: ${scoreText(saved.runs, saved.wickets)} after ${saved.over}.${saved.ballInOver} overs, need ${Math.max(0, saved.target - saved.runs)} off ${rules.overs * rules.ballsPerOver - (saved.over * rules.ballsPerOver + saved.ballInOver)}`;
 }
 const $r = (id) => document.getElementById(id);
@@ -6944,6 +7127,7 @@ function saveSettingsNow() { saveSettings(LIVE, controlsPicked); }
 let mode = 'title';
 const nets = createNets({ feel: FEEL, bowlers: BOWLERS, shotsData: SHOTS_DATA, seed: (Date.now() % 100000) + 1, hand: PREFS.batterHand, pitchesData: PITCHES_DATA, pitch: PREFS.netsPitch });
 let netsStarted = false;
+let careerNets = false;
 let match = null;
 let matchStarted = false;
 let savedBalls = -1;
@@ -7006,6 +7190,10 @@ const lookOfMatch = (snap) => {
   return place || people ? { ...(people || {}), ...(place || {}) } : null;
 };
 const lookOfPeople = (snap) => {
+  if (mode === 'nets' && careerNets && career) {
+    const side = careerSide(CAREER, career.level);
+    return { batter: matchLooks([{ ...side, batters: careerXI(career, CAREER) }], { battingId: side.id, striker: career.name }).batter };
+  }
   if (mode !== 'match' || !match || !snap.match) return null;
   const st = match.state, pair = snap.match.batters || [];
   const on = pair.find((b) => b.striker), off = pair.find((b) => !b.striker);
@@ -7088,11 +7276,11 @@ function applyControls() {
   view.clearMarks();
   lastHalfTap = null;
   lastButtonTap = null;
-  const left = mode === 'nets' ? PREFS.batterHand === 'left' : !!match && batterHand(match.state) === 'left';
+  const left = mode === 'nets' ? nets.hand === 'left' : !!match && batterHand(match.state) === 'left';
   const [lSide, rSide] = left ? ['off', 'leg'] : ['leg', 'off'];
   showPitchReport();
   $('start-help').textContent = (mode === 'match' && match
-    ? `${match.state.batting ? `${match.state.batting.name}, chasing` : 'Chasing'} ${match.state.target} to beat ${match.state.team.name} in ${MATCH.overs} overs. `
+    ? `${match.state.batting ? `${match.state.batting.name}, chasing` : 'Chasing'} ${match.state.target} to beat ${match.state.team.name} in ${matchRules(match.state, MATCH).overs} overs. `
     : '') + (mode === 'match' && match && match.state.career ? 'You bat only your own balls: your partner\'s are played for you (shown in brackets in the over), and once you are out the rest of the game is played for you. ' : '')
     + (left ? 'Batting left-handed. ' : '') + {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
@@ -7151,6 +7339,7 @@ window.addEventListener('keydown', (e) => {
   if (!$('options').hidden) closeOptions();
 });
 function showTitle() {
+  if (careerNets) endCareerNets();
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null; careerGame = null;
@@ -7170,7 +7359,7 @@ function showTitle() {
   if (saved) {
     const s = saved;
     const balls = s.over * MATCH.ballsPerOver + s.ballInOver;
-    $('resume-detail').textContent = `${s.batting ? `${s.batting.name} ` : ''}v ${s.team.name}: ${scoreText(s.runs, s.wickets)} after ${s.over}.${s.ballInOver} overs, need ${Math.max(0, s.target - s.runs)} off ${MATCH.overs * MATCH.ballsPerOver - balls}`;
+    $('resume-detail').textContent = `${s.batting ? `${s.batting.name} ` : ''}v ${s.team.name}: ${scoreText(s.runs, s.wickets)} after ${s.over}.${s.ballInOver} overs, need ${Math.max(0, s.target - s.runs)} off ${matchRules(s, MATCH).overs * MATCH.ballsPerOver - balls}`;
   }
   $('title').hidden = false;
 }
@@ -7193,7 +7382,7 @@ function showPitchReport() {
 function enterGame() {
   $('title').hidden = true;
   document.body.dataset.mode = mode;
-  $('mode-name').textContent = mode === 'match' ? (careerGame != null ? 'Career' : 'Match') : 'Nets';
+  $('mode-name').textContent = mode === 'match' ? (careerGame != null ? 'Career' : 'Match') : careerNets ? 'Career nets' : 'Nets';
   resetSoundWatch();
   applyControls();
 }
@@ -7394,6 +7583,21 @@ $('car-play').addEventListener('click', () => {
   careerPage.hide();
   startMatch(state, null, next.n);
 });
+function endCareerNets() {
+  careerNets = false;
+  nets.setCareer(null, null);
+  nets.setHand(PREFS.batterHand);
+}
+$('car-nets').addEventListener('click', () => {
+  if (!career) return;
+  careerNets = true;
+  nets.setHand(career.hand);
+  nets.setCareer((bowler) => careerNetsFeel(career, CAREER, FEEL, bowler), (r, bowler, fresh) => {
+    if (fresh && r.runs > 0 && !r.dismissal) { careerNetsBall(career, CAREER, r, bowler); saveCareer(career, loadCareer().match); }
+  });
+  careerPage.hide();
+  showNets();
+});
 $('car-season').addEventListener('click', () => { startNextSeason(career, CAREER); saveCareer(career, null); showCareer(); });
 $('car-title').addEventListener('click', () => { careerPage.hide(); showTitle(); });
 $('car-new').addEventListener('click', () => { $('car-confirm').hidden = false; });
@@ -7401,7 +7605,7 @@ $('car-new-no').addEventListener('click', () => { $('car-confirm').hidden = true
 $('car-new-yes').addEventListener('click', showCareerNew);
 $('menuBtn').addEventListener('click', () => {
   if (mode !== 'match' || !match || match.state.result) {
-    const wasCup = cupGame != null, wasCareer = careerGame != null;
+    const wasCup = cupGame != null, wasCareer = careerGame != null || careerNets;
     if (wasCup && match && match.state.result) recordCupResult(match.state);
     if (wasCareer && match && match.state.result) recordCareerResult(match.state);
     showTitle(); if (wasCup && cup) showCup(); if (wasCareer && career) showCareer(); return; }
