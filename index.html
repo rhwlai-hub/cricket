@@ -390,7 +390,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 104</p>
+  <p id="game-version">Version 105</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1737,9 +1737,9 @@ const FIELDS_DATA = {
     lowCatchFactor: 0.5,
     diveCatch: [0.6, 0.15],
     drop: {
-      clean: 1,
+      clean: 0.85,
       lowFactor: 0.5,
-      dive: [0.5, 0],
+      dive: [0.425, 0],
       pop: { speed: [1, 3], up: [1, 2.5], spreadDeg: 70, rollKeep: 0.5, rollDecel: 4 },
       fumbleS: 0.3,
       handsOnHeadS: 1.2,
