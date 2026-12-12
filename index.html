@@ -198,6 +198,11 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #career-new input, #career-new select { min-height: 44px; font-size: 1.05rem; padding: 6px 10px; border-radius: 8px; box-sizing: border-box; width: 100%; }
 #career-new input { background: var(--board); color: var(--chalk); border: 1px solid var(--muted); font-family: inherit; }
 #career-screen h1 { font-size: 2.6rem; margin-top: 3vh; overflow-wrap: anywhere; }
+#test-screen h1 { font-size: 2.4rem; margin-top: 3vh; }
+#test-screen p { margin: 0; }
+#test-screen [hidden] { display: none; }
+#tt-day { font: 800 1.2rem/1.2 var(--display); letter-spacing: 0.03em; color: var(--gold); }
+#tt-result { color: var(--gold); font-weight: 700; }
 #career-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 0; color: var(--muted); }
 #career-screen p { margin: 0; }
 #car-stage { font: 600 1.2rem var(--display); color: var(--chalk); }
@@ -383,7 +388,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 100</p>
+  <p id="game-version">Version 101</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -415,6 +420,22 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 </div>
 
+<div id="test-screen" class="screen" hidden>
+  <h1 id="tt-head">Test match</h1>
+  <p id="tt-sub" class="sub"></p>
+  <div class="car-box">
+    <p id="tt-day"></p>
+    <p id="tt-weather" class="note"></p>
+  </div>
+  <ul id="tt-inns" class="cup-list"></ul>
+  <p id="tt-result" class="sub" hidden></p>
+  <p id="tt-me" class="note"></p>
+  <button id="tt-play" class="big gold">Bat</button>
+  <button id="tt-back" class="big">Career</button>
+  <button id="tt-quit">Abandon this Test</button>
+  <p class="note">A trial Test: it doesn't count in your career. You open for Australia; everyone else's balls are played for you. Five days of 90 overs, less what the weather takes.</p>
+</div>
+
 <div id="career-screen" class="screen" hidden>
   <h1 id="car-head">Career</h1>
   <p id="car-stage" class="sub"></p>
@@ -435,6 +456,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Skills</h2>
   <div id="car-skills"></div>
   <p class="note">A skill is your timing window against that kind of bowling, as a multiple of the nets' window (×1.00). Runs you score off it widen it, up to ×1.20.</p>
+  <button id="car-test" class="big">Trial Test match<small>Open for Australia in a five-day Test (not counted yet)</small></button>
   <button id="car-nets" class="big">Nets practice<small>At your skills; runs there count half towards them</small></button>
   <h2>Figures</h2>
   <table id="car-table"></table>
@@ -1788,7 +1810,7 @@ const CAREER = {
     ],
   },
   levels: [
-    { id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 30, to: 'state' } },
+    { id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 20, to: 'state' } },
     { id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' } },
   ],
   unbuilt: { national: 'the national side' },
@@ -1964,6 +1986,35 @@ const GROUNDS = [
   aClubGround('harbour', 'Harbour Heights Park', 'harbour', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
 ];
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
+const TEST = {
+  side: 'australia',
+  series: { tests: 3, longer: { england: 5, india: 5 } },
+  days: 5,
+  oversPerDay: 90,
+  inningsPerSide: 2,
+  eyeIn: { start: 0.9, overnight: 0.95, balls: 10 },
+  changeOvers: 2,
+  followOn: { lead: 200, enforce: 1 },
+  declare: {
+    firstInnings: 600,
+    setTarget: [
+      { lead: 500, oversLeft: 450 },
+      { lead: 400, oversLeft: 220 },
+      { lead: 320, oversLeft: 160 },
+      { lead: 260, oversLeft: 110 },
+      { lead: 200, oversLeft: 70 },
+    ],
+  },
+  fields: { maxOutside: 9, newBallOvers: 12, newBallAfter: 80, newBatterBalls: 12 },
+  autoBat: { spreadMs: 60, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.3, attackBad: 0.9 },
+  weather: [
+    { id: 'fine', name: 'Fine', chance: 0.765, lost: [0, 0] },
+    { id: 'overcast', name: 'Overcast, bad light late', chance: 0.12, lost: [0, 10] },
+    { id: 'showers', name: 'Showers', chance: 0.065, lost: [15, 40] },
+    { id: 'rain', name: 'Rain', chance: 0.035, lost: [40, 80] },
+    { id: 'washout', name: 'Washed out', chance: 0.015, lost: [90, 90] },
+  ],
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -3436,13 +3487,25 @@ function autoPlayBall(ball, seed, how, feel) {
   const at = release + arrival - feel.swingMs + rng.normal() * how.spreadMs;
   let side = ball.delivery.hit.x >= 0 ? 'off' : 'leg';
   if (rng.next() < how.wrongSide) side = side === 'off' ? 'leg' : 'off';
+  const play = how.attack == null ? 'attack' : testIntent(ball.delivery, rng, how);
   let pressed = false;
   for (let t = release; t < release + 60000; t += 5) {
-    if (!pressed && t >= at) { pressed = true; ball.pressHalf(side, Math.max(at, release)); }
+    if (!pressed && t >= at) {
+      pressed = true;
+      const when = Math.max(at, release);
+      if (play === 'attack') ball.pressHalf(side, when);
+      else if (play === 'block') ball.press('block', when);
+      else ball.press('down', when);
+    }
     const r = ball.update(t);
     if (r) return r;
   }
   throw new Error('autoPlayBall: the ball never settled');
+}
+function testIntent(d, rng, how) {
+  const r = rng.next();
+  if (d.hit.x >= how.offX && !d.stumps.hits) return r < how.leave ? 'leave' : 'attack';
+  return r < (d.badBall ? how.attackBad : how.attack) ? 'attack' : 'block';
 }
 const TARGET_SALT = 0x27d4eb2f;
 const MATCH_STATE_VERSION = 4;
@@ -3514,13 +3577,18 @@ function strikerFeel(state, feel, bowler = null) {
   const p = c && c.striker != null ? state.batting.xi[c.striker] : null;
   const skill = p && p.career && state.career && bowler ? state.career.skills[bowler.type] : null;
   const k = typeof skill === 'number' && skill > 0
-    ? skill * eyeInFactor(c.batters[c.striker].balls, state.career.eyeIn)
+    ? skill * careerEyeIn(c.batters[c.striker].balls, state.career)
     : tierTimingFactor(p && p.tier, feel);
   return k === 1 ? feel : { ...feel, timingScale: feel.timingScale * k };
 }
 function eyeInFactor(faced, eyeIn) {
   if (!eyeIn || !(eyeIn.balls > 0)) return 1;
   return eyeIn.start + (1 - eyeIn.start) * Math.min(1, Math.max(0, faced) / eyeIn.balls);
+}
+function careerEyeIn(faced, career) {
+  const from = career.eyeInFrom;
+  if (from && faced >= from.balls) return eyeInFactor(faced - from.balls, { ...career.eyeIn, start: from.start });
+  return eyeInFactor(faced, career.eyeIn);
 }
 function ballSeed(matchSeed, n) {
   return makeRng((matchSeed ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0).int();
@@ -3683,7 +3751,8 @@ function battingCard(state, rules) {
     fall,
   };
 }
-function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDefaults = null, handFor = batterHand, grounds = null }) {
+function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDefaults = null, handFor = batterHand, grounds = null, hooks = null }) {
+  let pendingStumps = false;
   rules = matchRules(state, rules);
   if (feelDefaults) fillFeel(state.feel, feelDefaults);
   const atGround = !!(grounds && state.ground && groundById(state.ground.id, grounds.groundsData));
@@ -3699,7 +3768,8 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     const f = state.fields[state.over];
     if (!f || handOf(f) !== hand) {
       const plan = state.bowlingPlan[state.over];
-      state.fields[state.over] = chooseField(state.seed, { over: state.over, runs: state.runs, wickets: state.wickets, target: state.target }, rules, bowlers[plan.bowlerIndex], fieldsData, { hand, version: f ? f.version : null });
+      state.fields[state.over] = hooks && hooks.field ? hooks.field(state, bowlers[plan.bowlerIndex], hand)
+        : chooseField(state.seed, { over: state.over, runs: state.runs, wickets: state.wickets, target: state.target }, rules, bowlers[plan.bowlerIndex], fieldsData, { hand, version: f ? f.version : null });
     }
     return state.fields[state.over];
   }
@@ -3731,8 +3801,16 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     const c = crease(state);
     return c.striker != null && !state.batting.xi[c.striker].career;
   };
+  function afterHook(overDone) {
+    if (!hooks || !hooks.afterBall) return false;
+    const ev = hooks.afterBall(overDone);
+    if (ev.inningsOver && !state.result) state.result = 'over';
+    const me = state.batting ? crease(state).batters[state.batting.xi.findIndex((p) => p.career)] : null;
+    if (ev.stumps && me && me.out == null) { pendingStumps = true; return true; }
+    return false;
+  }
   function autoBalls() {
-    for (let guard = 0; guard < 1000 && autoStriker(); guard++) {
+    for (let guard = 0; guard < (hooks ? 100000 : 1000) && autoStriker(); guard++) {
       const plan = state.bowlingPlan[state.over];
       const hand = handFor(state) === 'left' ? 'left' : 'right';
       const field = ensureField(hand);
@@ -3742,12 +3820,15 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
         forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch,
       });
+      const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.partner, ballFeel), rules);
       state.ballLog[state.ballLog.length - 1].auto = true;
+      if (afterHook(state.over !== overBefore)) break;
     }
   }
   let liveIndex = null;
   autoBalls();
+  while (pendingStumps) { pendingStumps = false; autoBalls(); }
   ensureField();
   const run = createRunner({ feel, newBall });
   if (state.result) run.go('done', 0);
@@ -3757,8 +3838,8 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const overBefore = state.over;
       applyBall(state, r, rules);
       liveIndex = state.ballLog.length - 1;
-      autoBalls();
-      ballPlan.endsOver = state.over !== overBefore;
+      if (!afterHook(state.over !== overBefore)) autoBalls();
+      ballPlan.endsOver = state.over !== overBefore || pendingStumps;
       if (ballPlan.endsOver) ensureField();
     }
     if (run.phase === 'result') {
@@ -3788,6 +3869,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       } : null,
       thisOver: state.ballLog.filter((b) => b.over === (shown === ballPlan && ballPlan ? ballPlan.over : state.over)).map((b) => { const x = b.dismissal ? 'W' : String(b.runs); return b.auto ? `(${x})` : x; }),
       result: state.result,
+      ...(hooks && hooks.board ? { test: { ...hooks.board(), stumps: pendingStumps } } : {}),
       ...(state.career && state.career.eyeIn ? eyeInBoard() : {}),
       ...(state.batting ? atCrease() : {}),
     };
@@ -3795,8 +3877,9 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
   function eyeInBoard() {
     const c = crease(state), me = state.batting.xi.findIndex((p) => p.career);
     if (me < 0 || c.batters[me].out != null) return {};
-    const e = state.career.eyeIn;
-    return { eyeIn: Math.min(1, c.batters[me].balls / e.balls) };
+    const e = state.career.eyeIn, from = state.career.eyeInFrom, faced = c.batters[me].balls;
+    const since = from && faced >= from.balls ? faced - from.balls : faced;
+    return { eyeIn: Math.min(1, since / e.balls) };
   }
   function atCrease() {
     const c = crease(state);
@@ -3845,7 +3928,11 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     hold: run.hold,
     unhold: run.unhold,
     snapshot,
-    skipBreak(now) { if (run.phase === 'break') run.go('pause', now); },
+    skipBreak(now) {
+      if (run.phase !== 'break') return;
+      if (pendingStumps) { pendingStumps = false; autoBalls(); ensureField(); if (state.result) { run.go('done', now); return; } }
+      run.go('pause', now);
+    },
     get phase() { return run.phase; },
     get state() { return state; },
     feel,
@@ -4289,6 +4376,238 @@ function careerMilestoneText(m, C, nameOf = (id) => id) {
   if (m.id === 'picked') return `Picked for ${levelSide(m.to)}`;
   if (m.id === 'debut') return `${levelSide(m.to)} debut${m.cap != null ? `: cap number ${m.cap}` : ''}`;
   return m.id;
+}
+const TEST_STATE_VERSION = 1;
+const WEATHER_SALT = 0x51ab7e3d;
+const TOSS_SALT = 0x3c91d0a7;
+const INNINGS_SALT = 0x6e2f4b19;
+const FOLLOW_SALT = 0x0b7d2e95;
+const NO_TARGET = 1e9;
+function testWeather(seed, T) {
+  const rng = makeRng((seed ^ WEATHER_SALT) >>> 0);
+  return Array.from({ length: T.days }, () => {
+    let r = rng.next(), w = T.weather[T.weather.length - 1];
+    for (const row of T.weather) { if (r < row.chance) { w = row; break; } r -= row.chance; }
+    const lost = Math.min(T.oversPerDay, Math.round(w.lost[0] + rng.next() * (w.lost[1] - w.lost[0])));
+    return { id: w.id, name: w.name, lost };
+  });
+}
+const dayOversOf = (test, T, day) => Math.max(0, T.oversPerDay - test.weather[day - 1].lost);
+function testOversLeft(test, T) {
+  let left = Math.max(0, dayOversOf(test, T, test.day) - test.dayOvers);
+  for (let d = test.day + 1; d <= T.days; d++) left += dayOversOf(test, T, d);
+  return left;
+}
+function newTest({ home, away, seed, T, player = null }) {
+  const batFirst = makeRng((seed ^ TOSS_SALT) >>> 0).next() < 0.5 ? home.id : away.id;
+  return {
+    version: TEST_STATE_VERSION, seed, home: home.id, away: away.id, batFirst, weather: testWeather(seed, T), day: 1, dayOvers: 0, innings: [], result: null,
+    ...(player ? { player: { ...player, side: home.id } } : {}),
+  };
+}
+function inningsRules(rules, T, overs) {
+  return { ...rules, overs: Math.max(1, overs), fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
+}
+function testTotals(test) {
+  const t = { [test.home]: 0, [test.away]: 0 };
+  for (const i of test.innings) t[i.bat] += i.state.runs;
+  return t;
+}
+function startInnings(test, ctx, { followOn = false } = {}) {
+  const { teams, rules, feel, types, tiers, T } = ctx;
+  const n = test.innings.length;
+  const other = (id) => (id === test.home ? test.away : test.home);
+  let bat;
+  if (n === 0) bat = test.batFirst;
+  else if (n === 1) bat = other(test.batFirst);
+  else if (n === 2) bat = followOn ? other(test.batFirst) : test.batFirst;
+  else bat = other(test.innings[2].bat);
+  const team = (id) => teams.find((x) => x.id === id);
+  const seed = makeRng((test.seed ^ INNINGS_SALT ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0).int();
+  const R = inningsRules(rules, T, testOversLeft(test, T));
+  const state = newMatch({ team: team(other(bat)), batting: team(bat), rules: R, seed, feel, types, battingTiers: tiers });
+  const totals = testTotals(test);
+  state.target = n === 3 ? Math.max(1, totals[other(bat)] - totals[bat] + 1) : NO_TARGET;
+  state.overs = R.overs;
+  const p = test.player;
+  if (p && bat === p.side) {
+    state.batting.xi[0] = { name: p.name, hand: p.hand, ...(p.skin ? { skin: p.skin } : {}), career: true };
+    state.career = { test: true, skills: { ...p.skills }, eyeIn: { start: T.eyeIn.start, balls: T.eyeIn.balls }, partner: { ...T.autoBat } };
+  }
+  test.innings.push({ bat, bowl: other(bat), state, declared: false, followOn });
+}
+const playerIndex = (inn) => (inn && inn.state.career && inn.state.batting.xi[0].career ? 0 : -1);
+function playerWaiting(test, ctx) {
+  const inn = test.innings[test.innings.length - 1];
+  if (!inn || test.result || playerIndex(inn) < 0 || inningsOver(inn, ctx)) return false;
+  return crease(inn.state).batters[0].out == null;
+}
+const inningsOver = (inn, ctx) => {
+  const s = inn.state;
+  return inn.declared || s.result != null || s.wickets >= ctx.rules.wickets || s.runs >= s.target;
+};
+function testField(inn, R, bowler, hand, ctx) {
+  const { T, fieldsData } = ctx;
+  const s = inn.state;
+  const sinceNew = s.over % T.fields.newBallAfter;
+  const c = crease(s);
+  const newBatter = c && c.striker != null && c.batters[c.striker].balls < T.fields.newBatterBalls;
+  const version = sinceNew < T.fields.newBallOvers || newBatter ? 'attacking' : 'standard';
+  return chooseField(s.seed, { over: s.over, runs: s.runs, wickets: s.wickets, target: s.target }, R, bowler, fieldsData, { hand, version });
+}
+function playBall(inn, ctx) {
+  const { types, shotsData, T } = ctx;
+  const s = inn.state;
+  const R = { ...ctx.rules, overs: s.overs, fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
+  const bowlers = ctx.bowlersOf(s.team, types);
+  const plan = s.bowlingPlan[s.over];
+  const bowler = bowlers[plan.bowlerIndex];
+  const c = crease(s);
+  const hand = c && s.batting.xi[c.striker].hand === 'left' ? 'left' : 'right';
+  const field = ctx.fieldsData ? testField(inn, R, bowler, hand, ctx) : null;
+  const seed = ballSeed(s.seed, s.ballLog.length);
+  const feel = strikerFeel(s, s.feel, bowler);
+  const ball = createBall({
+    bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
+    field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: null,
+  });
+  const r = autoPlayBall(ball, seed, T.autoBat, feel);
+  applyBall(s, r, R);
+  return r;
+}
+function declares(test, inn, T) {
+  const n = test.innings.length - 1;
+  if (n === 3 || inn.followOn) return false;
+  const firstOfSide = test.innings.filter((i) => i.bat === inn.bat).length === 1;
+  if (firstOfSide) return inn.state.runs >= T.declare.firstInnings;
+  const totals = testTotals(test);
+  const lead = totals[inn.bat] - totals[inn.bowl];
+  const left = testOversLeft(test, T);
+  return T.declare.setTarget.some((row) => lead >= row.lead && left <= row.oversLeft);
+}
+function resultAfter(test, ctx) {
+  const { T } = ctx;
+  const n = test.innings.length;
+  const totals = testTotals(test);
+  const last = test.innings[n - 1];
+  const s = last.state;
+  const allOut = s.wickets >= ctx.rules.wickets || s.wickets >= s.batting.xi.length - 1;
+  if (n === 4) {
+    if (s.runs >= s.target) return { winner: last.bat, how: 'wickets', margin: ctx.rules.wickets - s.wickets };
+    if (!allOut) return null;
+    const margin = totals[last.bowl] - totals[last.bat];
+    if (margin === 0) return { winner: null, how: 'tie', margin: 0 };
+    return { winner: last.bowl, how: 'runs', margin };
+  }
+  if (n === 3) {
+    const need = totals[last.bowl] - totals[last.bat];
+    const twice = test.innings.filter((i) => i.bat === last.bat).length === 2;
+    if (twice && allOut && need > 0) return { winner: last.bowl, how: 'innings', margin: need };
+  }
+  return null;
+}
+function rollDay(test, T) {
+  while (test.day <= T.days && test.dayOvers >= dayOversOf(test, T, test.day)) { test.day += 1; test.dayOvers = 0; }
+  return test.day <= T.days;
+}
+const DRAW = { winner: null, how: 'draw', margin: 0 };
+function testAfterBall(test, ctx, overDone) {
+  const { T } = ctx;
+  const inn = test.innings[test.innings.length - 1];
+  const s = inn.state;
+  const allOut = s.wickets >= ctx.rules.wickets || s.wickets >= s.batting.xi.length - 1;
+  const chased = s.runs >= s.target;
+  const day = test.day;
+  if (overDone) test.dayOvers += 1;
+  if (overDone && !allOut && !chased && declares(test, inn, T)) inn.declared = true;
+  const inTime = overDone ? rollDay(test, T) : true;
+  if (!inTime || (s.result && !allOut && !chased)) test.outOfTime = true;
+  const over = allOut || chased || inn.declared || !!test.outOfTime;
+  const stumps = !over && test.day !== day;
+  if (stumps && playerIndex(inn) === 0) {
+    const me = crease(s).batters[0];
+    if (me.out == null && me.balls > 0) s.career.eyeInFrom = { balls: me.balls, start: T.eyeIn.overnight };
+  }
+  return { inningsOver: over, stumps };
+}
+function testNextInnings(test, ctx) {
+  const { T } = ctx;
+  if (test.result) return test;
+  const inn = test.innings[test.innings.length - 1];
+  const s = inn.state;
+  compactInnings(inn);
+  const r = resultAfter(test, ctx);
+  if (r) { test.result = r; return test; }
+  if (test.outOfTime) { test.result = DRAW; return test; }
+  if (s.ballInOver > 0) test.dayOvers += 1;
+  test.dayOvers += T.changeOvers;
+  const n = test.innings.length;
+  if (!rollDay(test, T) || n >= 2 * T.inningsPerSide) { test.result = DRAW; return test; }
+  const totals = testTotals(test);
+  const followOn = n === 2 && totals[test.innings[0].bat] - totals[test.innings[1].bat] >= T.followOn.lead
+    && makeRng((test.seed ^ FOLLOW_SALT) >>> 0).next() < T.followOn.enforce;
+  startInnings(test, ctx, { followOn });
+  return test;
+}
+const BALL_KEEP = ['over', 'ball', 'bowlerIndex', 'wicket', 'batter', 'runs', 'dismissal', 'four', 'six', 'badBall', 'fielder', 'fielderLabel', 'fielderRole', 'how', 'auto', 'hatTrick'];
+function compactInnings(inn) {
+  delete inn.state.fields;
+  inn.state.ballLog = inn.state.ballLog.map((b) => Object.fromEntries(BALL_KEEP.filter((k) => b[k] != null && b[k] !== false).map((k) => [k, b[k]])));
+}
+function testContext(ctx) {
+  if (ctx.bowlersOf) return ctx;
+  const cache = new Map();
+  return { ...ctx, bowlersOf: (team, types) => { if (!cache.has(team.id)) cache.set(team.id, teamBowlers(team, types)); return cache.get(team.id); } };
+}
+function playTest(test, ctx, { maxBalls = Infinity, untilPlayer = false } = {}) {
+  const { T } = ctx;
+  ctx = testContext(ctx);
+  if (!test.innings.length) { if (!rollDay(test, T)) { test.result = DRAW; return test; } startInnings(test, ctx); }
+  for (let balls = 0; balls < maxBalls && !test.result; balls++) {
+    const inn = test.innings[test.innings.length - 1];
+    if (inningsOver(inn, ctx) || test.outOfTime) { testNextInnings(test, ctx); continue; }
+    if (untilPlayer && playerWaiting(test, ctx)) break;
+    const overBefore = inn.state.over;
+    playBall(inn, ctx);
+    const ev = testAfterBall(test, ctx, inn.state.over !== overBefore);
+    if (ev.inningsOver) testNextInnings(test, ctx);
+  }
+  return test;
+}
+const testInningsRules = (inn, ctx) => ({ ...ctx.rules, overs: inn.state.overs, fieldRestrictions: [{ toShare: 1, maxOutside: ctx.T.fields.maxOutside }] });
+function testHooks(test, ctx) {
+  ctx = testContext(ctx);
+  const inn = test.innings[test.innings.length - 1];
+  const R = testInningsRules(inn, ctx);
+  return {
+    field: (state, bowler, hand) => testField(inn, R, bowler, hand, ctx),
+    afterBall: (overDone) => testAfterBall(test, ctx, overDone),
+    board: () => testBoard(test, ctx),
+  };
+}
+function testBoard(test, ctx) {
+  const { T } = ctx;
+  const inn = test.innings[test.innings.length - 1];
+  const totals = testTotals(test);
+  const n = test.innings.filter((i) => i.bat === inn.bat).length;
+  const diff = totals[inn.bat] - totals[inn.bowl];
+  const last = test.innings.length === 4;
+  const line = last ? `Need ${Math.max(0, inn.state.target - inn.state.runs)} to win`
+    : test.innings.length === 1 ? `Day ${Math.min(test.day, T.days)}` : diff >= 0 ? `Lead by ${diff}` : `Trail by ${-diff}`;
+  const w = test.weather[Math.min(test.day, T.days) - 1];
+  return {
+    day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line,
+    weather: w ? w.name : '', oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers),
+  };
+}
+function testResultText(test, nameOf = (id) => id) {
+  const r = test.result;
+  if (!r) return 'In progress';
+  if (r.how === 'draw') return 'Match drawn';
+  if (r.how === 'tie') return 'Match tied';
+  const p = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (r.how === 'innings') return `${nameOf(r.winner)} won by an innings and ${p(r.margin, 'run')}`;
+  return `${nameOf(r.winner)} won by ${r.how === 'wickets' ? p(r.margin, 'wicket') : p(r.margin, 'run')}`;
 }
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
@@ -6538,6 +6857,25 @@ function saveCareer(career, match = null) {
   try { localStorage.setItem(CAREER_KEY, JSON.stringify(s)); } catch (e) {  }
 }
 function clearCareer() { saveCareer(null); }
+const TEST_KEY = 'cricket-test';
+const TEST_STORE_VERSION = 1;
+function migrateTestStore(s) {
+  if (!s || typeof s !== 'object' || s.version !== TEST_STORE_VERSION) return null;
+  const t = s.test;
+  const ok = t && t.version === TEST_STATE_VERSION && Array.isArray(t.innings) && Array.isArray(t.weather)
+    && t.innings.every((i) => i && i.state && Array.isArray(i.state.ballLog));
+  return ok ? t : null;
+}
+function loadTest() {
+  try { return migrateTestStore(JSON.parse(localStorage.getItem(TEST_KEY) || 'null')); } catch (e) {  }
+  return null;
+}
+function saveTest(test) {
+  try {
+    if (test) localStorage.setItem(TEST_KEY, JSON.stringify({ version: TEST_STORE_VERSION, test }));
+    else localStorage.removeItem(TEST_KEY);
+  } catch (e) {  }
+}
 const RECORD_KEY = 'cricket-record';
 function loadRecord() {
   try { return migrateRecord(JSON.parse(localStorage.getItem(RECORD_KEY) || 'null')); } catch (e) {  }
@@ -6769,8 +7107,9 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
     const m = snap.match;
     if (!m) return;
     setText($m('sb-score'), scoreText(m.runs, m.wickets));
-    setText($m('sb-overs'), `${m.overs} of ${m.oversTotal} overs`);
-    setText($m('sb-target'), m.result ? `Target ${m.target}` : `Target ${m.target} · need ${m.need} off ${m.ballsLeft}`);
+    const t = m.test;
+    setText($m('sb-overs'), t ? `${m.overs} overs · day ${t.day}, ${t.oversToday} left today` : `${m.overs} of ${m.oversTotal} overs`);
+    setText($m('sb-target'), t ? t.line : m.result ? `Target ${m.target}` : `Target ${m.target} · need ${m.need} off ${m.ballsLeft}`);
     const sbBowler = $m('sb-bowler');
     if (setText(sbBowler, `${m.bowler} · ${m.bowlerType}${m.wicket === 'round' ? ' · round the wicket' : ''}`)) fitWidth(sbBowler);
     board.classList.toggle('round', m.wicket === 'round');
@@ -6783,8 +7122,8 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
     setText($m('tally'), (m.thisOver.length ? `This over: ${m.thisOver.join(' ')}` : 'New over') + eye);
     const showCard = snap.phase === 'break' && m.next;
     if (showCard) {
-      setText($m('bc-title'), m.next.over === 1 ? 'The first over' : `End of over ${m.next.over - 1}`);
-      setText($m('bc-score'), `${scoreText(m.runs, m.wickets)} · need ${m.need} off ${m.ballsLeft}`);
+      setText($m('bc-title'), t && t.stumps ? `Stumps, day ${t.day - 1}` : m.next.over === 1 ? 'The first over' : `End of over ${m.next.over - 1}`);
+      setText($m('bc-score'), t ? `${scoreText(m.runs, m.wickets)} · ${t.stumps ? `${t.line}. Day ${t.day}: ${t.weather.toLowerCase()}, ${t.oversToday} overs` : t.line}` : `${scoreText(m.runs, m.wickets)} · need ${m.need} off ${m.ballsLeft}`);
       const bcBatters = $m('bc-batters');
       setText(bcBatters, m.batters ? battersText(m.batters) : '');
       bcBatters.hidden = !m.batters;
@@ -7024,6 +7363,64 @@ function careerResumeText(saved, baseRules) {
   const rules = matchRules(saved, baseRules);
   return `In progress: ${scoreText(saved.runs, saved.wickets)} after ${saved.over}.${saved.ballInOver} overs, need ${Math.max(0, saved.target - saved.runs)} off ${rules.overs * rules.ballsPerOver - (saved.over * rules.ballsPerOver + saved.ballInOver)}`;
 }
+const $t = (id) => document.getElementById(id);
+const ORDINAL = ['1st', '2nd'];
+function testInningsText(test, inn, i, nameOf, rules) {
+  const s = inn.state;
+  const n = test.innings.slice(0, i + 1).filter((x) => x.bat === inn.bat).length;
+  const allOut = s.wickets >= rules.wickets || s.wickets >= s.batting.xi.length - 1;
+  const score = allOut ? `all out ${s.runs}` : `${scoreText(s.runs, s.wickets)}${inn.declared ? ' dec' : ''}`;
+  const balls = s.over * rules.ballsPerOver + s.ballInOver;
+  return `${nameOf(inn.bat)} ${ORDINAL[n - 1] || ''} innings${inn.followOn ? ' (following on)' : ''}: ${score} (${oversText(balls, rules)} ov)`;
+}
+function testPlayerText(test) {
+  const parts = [];
+  for (const inn of test.innings) {
+    if (playerIndex(inn) < 0) continue;
+    const me = crease(inn.state).batters[0];
+    if (!me.balls && me.out == null) continue;
+    parts.push(`${me.runs}${me.out == null ? '*' : ''} (${me.balls})`);
+  }
+  return parts.join(' and ');
+}
+function setupTestPage({ ctx, nameOf }) {
+  let quitArmed = false;
+  function show(test, { note = null } = {}) {
+    const R = ctx.rules, T = ctx.T;
+    quitArmed = false;
+    $t('tt-head').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}`;
+    $t('tt-sub').textContent = 'Trial Test match';
+    const b = test.innings.length ? testBoard(test, ctx) : null;
+    if (test.result) {
+      $t('tt-day').textContent = `Day ${Math.min(test.day, T.days)}: ${testResultText(test, nameOf)}`;
+      $t('tt-weather').textContent = test.weather.map((w, i) => `Day ${i + 1}: ${w.name}${w.lost ? ` (${w.lost} overs lost)` : ''}`).join(' · ');
+    } else {
+      $t('tt-day').textContent = b ? `Day ${b.day} · ${b.line}` : 'Day 1';
+      const w = test.weather[Math.min(test.day, T.days) - 1];
+      $t('tt-weather').textContent = `${w.name}${w.lost ? `: about ${w.lost} overs lost today` : ''}. ${b ? b.oversToday : T.oversPerDay} overs left today.`;
+    }
+    $t('tt-inns').innerHTML = test.innings.map((inn, i) => `<li${inn.bat === test.player?.side ? ' class="mine"' : ''}>${esc(testInningsText(test, inn, i, nameOf, R))}</li>`).join('')
+      || '<li>No innings yet</li>';
+    $t('tt-result').hidden = !note;
+    $t('tt-result').textContent = note || '';
+    const mine = testPlayerText(test);
+    $t('tt-me').textContent = `${test.player ? test.player.name : 'You'}: ${mine || 'yet to bat'}`;
+    $t('tt-play').hidden = !!test.result;
+    $t('tt-quit').textContent = test.result ? 'Done with this Test' : 'Abandon this Test';
+    $t('test-screen').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  return {
+    show,
+    hide() { $t('test-screen').hidden = true; },
+    armQuit(test) {
+      if (test.result || quitArmed) return true;
+      quitArmed = true;
+      $t('tt-quit').textContent = 'Tap again to abandon it';
+      return false;
+    },
+  };
+}
 const $r = (id) => document.getElementById(id);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function recordDate(iso) {
@@ -7169,6 +7566,7 @@ let cup = loadCup().cup;
 let cupGame = null;
 const CUP_CTX = { comp: WORLD_CUP, teams: TEAMS, rules: MATCH };
 function persist(state) {
+  if (testGame) { saveTest(test); return; }
   if (careerGame != null) {
     if (state.result) recordCareerResult(state); else saveCareer(career, state);
     return;
@@ -7197,8 +7595,11 @@ function recordCareerResult(state, conceded = false) {
   recordCareerMatch(career, careerGame, state, { ...CAREER_CTX, conceded });
   saveCareer(career, null);
 }
+let test = loadTest();
+let testGame = false;
+const TEST_CTX = { teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, T: TEST };
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
-window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, time: null };
+window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, get test() { return test; }, time: null };
 const rawClock = () => (window.__match.time ?? window.__nets.time ?? performance.now());
 let pauseStart = null, pausedTotal = 0;
 function pauseMatch() { if (pauseStart == null) pauseStart = rawClock(); }
@@ -7377,8 +7778,8 @@ function showTitle() {
   if (careerNets) endCareerNets();
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
-  match = null; cupGame = null; careerGame = null;
-  cupPage.hide(); careerPage.hide(); recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
+  match = null; cupGame = null; careerGame = null; testGame = false;
+  cupPage.hide(); careerPage.hide(); testPage.hide(); recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -7417,7 +7818,7 @@ function showPitchReport() {
 function enterGame() {
   $('title').hidden = true;
   document.body.dataset.mode = mode;
-  $('mode-name').textContent = mode === 'match' ? (careerGame != null ? 'Career' : 'Match') : careerNets ? 'Career nets' : 'Nets';
+  $('mode-name').textContent = mode === 'match' ? (testGame ? 'Test' : careerGame != null ? 'Career' : 'Match') : careerNets ? 'Career nets' : 'Nets';
   resetSoundWatch();
   applyControls();
 }
@@ -7592,6 +7993,9 @@ function showCareer(note = null) {
   const saved = loadCareer().match;
   $('title').hidden = true;
   careerPage.show(career, { resume: saved ? careerResumeText(saved, MATCH) : null, note });
+  $('car-test').querySelector('small').textContent = test && !test.result
+    ? `In progress: ${testTeamName(test.home)} v ${testTeamName(test.away)}, day ${Math.min(test.day, TEST.days)}`
+    : 'Open for Australia in a five-day Test (not counted yet)';
 }
 function showCareerNew() {
   $('career-hand').value = career ? career.hand : PREFS.batterHand;
@@ -7638,7 +8042,78 @@ $('car-title').addEventListener('click', () => { careerPage.hide(); showTitle();
 $('car-new').addEventListener('click', () => { $('car-confirm').hidden = false; });
 $('car-new-no').addEventListener('click', () => { $('car-confirm').hidden = true; });
 $('car-new-yes').addEventListener('click', showCareerNew);
+const testTeamName = (id) => (TEAMS.find((t) => t.id === id) || { name: id }).name;
+const testPage = setupTestPage({ ctx: TEST_CTX, nameOf: testTeamName });
+function showTest(note = null) {
+  if (!test) return;
+  $('title').hidden = true; careerPage.hide();
+  testPage.show(test, { note });
+}
+function newTrialTest() {
+  const nations = TEAMS.filter((t) => Array.isArray(t.battingOrder));
+  const home = nations.find((t) => t.id === TEST.side);
+  const others = nations.filter((t) => t.id !== TEST.side);
+  const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
+  const away = others[seed % others.length];
+  const skills = Object.fromEntries(careerSkills(career, CAREER).map((k) => [k.id, k.factor]));
+  test = newTest({ home, away, seed, T: TEST, player: { name: career.name, hand: career.hand, ...(career.skin ? { skin: career.skin } : {}), skills } });
+  playTest(test, TEST_CTX, { untilPlayer: true });
+  saveTest(test);
+}
+function testOnward() {
+  const inn = test.innings[test.innings.length - 1];
+  testNextInnings(test, TEST_CTX);
+  playTest(test, TEST_CTX, { untilPlayer: true });
+  saveTest(test);
+  return inn;
+}
+function startTestInnings() {
+  const inn = test && !test.result ? test.innings[test.innings.length - 1] : null;
+  if (!inn) return;
+  try {
+    match = createMatch({ state: inn.state, rules: testInningsRules(inn, TEST_CTX), types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, hooks: testHooks(test, TEST_CTX) });
+  } catch (e) {
+    console.warn('That Test could not be resumed:', e);
+    match = null; test = null; saveTest(null);
+    showTitle(); showCareer('That Test couldn\'t be resumed, so it was cleared.');
+    return;
+  }
+  testPage.hide();
+  testGame = true; cupGame = null; careerGame = null;
+  matchStarted = false;
+  pauseStart = null; pausedTotal = 0;
+  savedBalls = inn.state.ballLog.length;
+  mode = 'match';
+  enterGame();
+  $('start-panel').hidden = false;
+  if (inn.state.result) finishTestInnings();
+}
+function finishTestInnings() {
+  const inn = testOnward();
+  const me = inn.state.batting.xi[0].career ? inn.state.ballLog.filter((b) => b.batter === 0) : [];
+  const out = inn.state.ballLog.some((b) => b.batter === 0 && b.dismissal);
+  const runs = me.reduce((a, b) => a + b.runs, 0);
+  match = null; testGame = false;
+  showTitle();
+  showTest(me.length ? `This innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null);
+}
+$('car-test').addEventListener('click', () => {
+  if (!career) return;
+  if (!test || test.result) newTrialTest();
+  showTest();
+});
+$('tt-play').addEventListener('click', startTestInnings);
+$('tt-back').addEventListener('click', () => { testPage.hide(); showTitle(); showCareer(); });
+$('tt-quit').addEventListener('click', () => {
+  if (!testPage.armQuit(test)) return;
+  test = null; saveTest(null);
+  testPage.hide(); showTitle(); showCareer();
+});
 $('menuBtn').addEventListener('click', () => {
+  if (testGame && match) {
+    if (match.state.result) { finishTestInnings(); return; }
+    persist(match.state); showTitle(); showTest(); return;
+  }
   if (mode !== 'match' || !match || match.state.result) {
     const wasCup = cupGame != null, wasCareer = careerGame != null || careerNets;
     if (wasCup && match && match.state.result) recordCupResult(match.state);
@@ -7695,7 +8170,9 @@ function frame() {
       const st = match.state;
       matchSoundsFor(snap.phase, st);
       if (st.ballLog.length !== savedBalls) { savedBalls = st.ballLog.length; persist(st); }
-      if (snap.phase === 'done' && $('result-screen').hidden && careerGame != null) {
+      if (snap.phase === 'done' && testGame) {
+        finishTestInnings();
+      } else if (snap.phase === 'done' && $('result-screen').hidden && careerGame != null) {
         recordCareerResult(st);
         $('rs-career').hidden = false; $('rs-cup').hidden = true; $('rs-again').hidden = true;
         matchPage.showResult(st);
