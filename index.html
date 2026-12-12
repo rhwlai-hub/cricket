@@ -367,7 +367,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <label>Name <input id="career-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Your name"></label>
     <label>Bats <select id="career-hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
     <label>Skin tone <select id="career-skin"><option value="">The club's usual</option></select></label>
-    <p class="note">You open the batting for Wattle Park in club cricket, chasing over 10 overs; a good season gets you picked for the state side. You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. Your timing window starts narrow (×0.80) against pace, seam and spin; the runs you score off each kind of bowling widen it. Each innings starts a little narrower still, until you have your eye in.</p>
+    <p class="note">You open the batting for Wattle Park in club cricket, chasing over 10 overs; a good season gets you picked for Western Australia in the Sheffield Shield. You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. Your timing window starts narrow (×0.80) against pace, seam and spin; the runs you score off each kind of bowling widen it. Each innings starts a little narrower still, until you have your eye in.</p>
     <p id="career-replace-note" class="note" hidden>Starting a new career replaces the one you have.</p>
     <button id="career-start" class="big gold">Start the career</button>
     <button id="career-new-back">Back</button>
@@ -380,7 +380,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 95</p>
+  <p id="game-version">Version 96</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1606,8 +1606,8 @@ const CAREER = {
   ],
   start: 0.8,
   max: 1.2,
-  step: 0.02,
-  stepCost: { base: 67, perStep: 14 },
+  step: 0.01,
+  stepCost: { first: 10, growth: 1.09626 },
   club: {
     id: 'wattlepark',
     name: 'Wattle Park',
@@ -1628,13 +1628,13 @@ const CAREER = {
   },
   levels: [
     { id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 30, to: 'state' } },
-    { id: 'state', name: 'State cricket', side: 'southerncross', opponents: ['easternrangers', 'northerncomets', 'westernhawks'], rounds: 2, selection: { average: 40, to: 'national' } },
+    { id: 'state', name: 'Sheffield Shield', side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' } },
   ],
   unbuilt: { national: 'the national side' },
   state: {
-    id: 'southerncross',
-    name: 'Southern Cross',
-    colours: { kit: '#1f3f7a', cap: '#e0c24a' },
+    id: 'westernaustralia',
+    name: 'Western Australia',
+    colours: { kit: '#e8a317', cap: '#1a1a1a' },
     face: 'fair',
     teammates: [
       { name: 'D Kowalczyk', hand: 'right', tier: 'good', captain: true },
@@ -1651,19 +1651,8 @@ const CAREER = {
   },
   stateSides: [
     {
-      id: 'easternrangers', group: 'state', name: 'Eastern Rangers', blurb: 'Seam and swing, little width',
-      colours: { kit: '#7a1f2b', cap: '#f2f0e6' }, face: 'fair', target: [105, 125],
-      bowlers: [
-        { name: 'G Hollins', type: 'swing', accuracy: 1.0 },
-        { name: 'P Darcy-Webb', type: 'medseam', accuracy: 0.95 },
-        { name: 'M Tregear', type: 'fastseam', pace: -2, accuracy: 1.05 },
-        { name: 'S Iqbal-Hart', type: 'offspin', accuracy: 1.0 },
-        { name: 'L Fennimore', type: 'inswing', pace: -3, accuracy: 1.05 },
-      ],
-    },
-    {
-      id: 'northerncomets', group: 'state', name: 'Northern Comets', blurb: 'Spin-heavy, on slow decks',
-      colours: { kit: '#1f6b3a', cap: '#f2c14a' }, face: 'fair', target: [110, 130],
+      id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy, on a turning deck',
+      colours: { kit: '#6cb4e4', cap: '#1c3f94' }, face: 'fair', target: [110, 130],
       bowlers: [
         { name: 'B Castellano', type: 'leftout', accuracy: 1.0 },
         { name: 'Y Ostrowski', type: 'legspin', accuracy: 1.0 },
@@ -1673,8 +1662,19 @@ const CAREER = {
       ],
     },
     {
-      id: 'westernhawks', group: 'state', name: 'Western Hawks', blurb: 'Genuine pace and bounce',
-      colours: { kit: '#5a2f7a', cap: '#f2f0e6' }, face: 'fair', target: [116, 136],
+      id: 'victoria', group: 'state', name: 'Victoria', blurb: 'Seam and swing, little width',
+      colours: { kit: '#0b2a5b', cap: '#f2f0e6' }, face: 'fair', target: [105, 125],
+      bowlers: [
+        { name: 'G Hollins', type: 'swing', accuracy: 1.0 },
+        { name: 'P Darcy-Webb', type: 'medseam', accuracy: 0.95 },
+        { name: 'M Tregear', type: 'fastseam', pace: -2, accuracy: 1.05 },
+        { name: 'S Iqbal-Hart', type: 'offspin', accuracy: 1.0 },
+        { name: 'L Fennimore', type: 'inswing', pace: -3, accuracy: 1.05 },
+      ],
+    },
+    {
+      id: 'queensland', group: 'state', name: 'Queensland', blurb: 'Genuine pace and bounce',
+      colours: { kit: '#7a1f3d', cap: '#f2c14a' }, face: 'fair', target: [116, 136],
       bowlers: [
         { name: 'R Delacroix', type: 'short', pace: 1, accuracy: 0.95 },
         { name: 'T Mahoney', type: 'leftswing', accuracy: 0.95 },
@@ -1683,7 +1683,30 @@ const CAREER = {
         { name: 'O Lindgren', type: 'legspin', accuracy: 1.0 },
       ],
     },
+    {
+      id: 'southaustralia', group: 'state', name: 'South Australia', blurb: 'Accurate seam and a leg-spinner',
+      colours: { kit: '#c8102e', cap: '#0b2a5b' }, face: 'fair', target: [110, 130],
+      bowlers: [
+        { name: 'D Pellegrino', type: 'medseam', accuracy: 1.05 },
+        { name: 'H Treloar', type: 'fastseam', accuracy: 1.0 },
+        { name: 'W Abeysekera', type: 'legspin', accuracy: 0.95 },
+        { name: 'J McAuliffe', type: 'swing', accuracy: 1.0 },
+        { name: 'F Rundle', type: 'offspin', accuracy: 1.0 },
+      ],
+    },
+    {
+      id: 'tasmania', group: 'state', name: 'Tasmania', blurb: 'Swing on a green deck',
+      colours: { kit: '#1f5c3a', cap: '#d4a017' }, face: 'fair', target: [106, 126],
+      bowlers: [
+        { name: 'E Kingsmill', type: 'swing', accuracy: 1.0 },
+        { name: 'R Vanderhoek', type: 'inswing', pace: -2, accuracy: 1.0 },
+        { name: 'S Gorringe', type: 'leftswing', accuracy: 0.95 },
+        { name: 'T Okonjo', type: 'medseam', accuracy: 1.0 },
+        { name: 'B Lyttleton', type: 'leftspin', accuracy: 0.95 },
+      ],
+    },
   ],
+  renamed: { southerncross: 'westernaustralia', easternrangers: 'victoria', northerncomets: 'newsouthwales', westernhawks: 'queensland' },
   cap: { from: 180, spread: 90 },
   eyeIn: { start: 0.9, balls: 10 },
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
@@ -3712,14 +3735,17 @@ function recordSummary(rec) {
     cups: { ...rec.cups },
   };
 }
-const CAREER_STATE_VERSION = 2;
+const CAREER_STATE_VERSION = 3;
 const CAREER_SALT = 0x4f1bbcdc;
 const CAP_SALT = 0x2f8a63c1;
 function skillFrom(xp, C) {
   const top = Math.round((C.max - C.start) / C.step);
   let steps = 0, left = Math.max(0, xp || 0);
-  while (steps < top && left >= C.stepCost.base + C.stepCost.perStep * steps) { left -= C.stepCost.base + C.stepCost.perStep * steps; steps += 1; }
-  return { steps, factor: Math.round((C.start + C.step * steps) * 1000) / 1000, into: steps < top ? left : 0, need: steps < top ? C.stepCost.base + C.stepCost.perStep * steps : null };
+  while (steps < top && left >= careerStepCost(steps, C)) { left -= careerStepCost(steps, C); steps += 1; }
+  return { steps, factor: Math.round((C.start + C.step * steps) * 1000) / 1000, into: steps < top ? left : 0, need: steps < top ? careerStepCost(steps, C) : null };
+}
+function careerStepCost(gained, C) {
+  return Math.round(C.stepCost.first * C.stepCost.growth ** gained);
 }
 function careerSkills(career, C) {
   return C.skills.map((s) => ({ ...s, xp: career.skills[s.id].xp, ...skillFrom(career.skills[s.id].xp, C) }));
@@ -3849,15 +3875,23 @@ function startNextSeason(career, C) {
   return career;
 }
 function migrateCareer(s, C) {
-  if (!s || typeof s !== 'object' || ![1, CAREER_STATE_VERSION].includes(s.version)) return null;
+  if (!s || typeof s !== 'object' || ![1, 2, CAREER_STATE_VERSION].includes(s.version)) return null;
   if (!Array.isArray(s.fixtures) || !s.skills || !s.totals || typeof s.name !== 'string') return null;
   if (!C.skills.every((k) => s.skills[k.id] && typeof s.skills[k.id].xp === 'number')) return null;
   if (s.version === 1) {
     const { selected, ...rest } = s;
-    return {
-      ...rest, version: CAREER_STATE_VERSION, level: 'club',
+    s = {
+      ...rest, version: 2, level: 'club',
       past: (s.past || []).map(({ selected: sel, ...p }) => ({ ...p, level: 'club', picked: !!sel && selected === p.season })),
       picked: selected != null ? { state: selected } : {}, caps: {}, milestones: [],
+    };
+  }
+  if (s.version === 2) {
+    const to = (id) => (C.renamed && C.renamed[id]) || id;
+    s = {
+      ...s, version: CAREER_STATE_VERSION,
+      fixtures: s.fixtures.map((f) => ({ ...f, opp: to(f.opp) })),
+      milestones: (s.milestones || []).map((m) => (m.opp ? { ...m, opp: to(m.opp) } : m)),
     };
   }
   if (!C.levels.some((l) => l.id === s.level) || !s.picked || !s.caps || !Array.isArray(s.milestones)) return null;
@@ -6043,7 +6077,8 @@ function migrateCareerStore(s, feelDefaults = FEEL, data = CAREER) {
   const m = s.match ? migrateMatchState(s.match, feelDefaults) : null;
   const next = career.fixtures.find((f) => !f.result);
   const ok = m && !m.result && Array.isArray(m.ballLog) && m.team && m.feel && m.batting && m.career
-    && next && m.career.season === career.season && m.career.fixture === next.n && (m.career.level || 'club') === career.level;
+    && next && m.career.season === career.season && m.career.fixture === next.n && (m.career.level || 'club') === career.level
+    && !(data.renamed && (m.team.id in data.renamed || (m.batting && m.batting.id in data.renamed)));
   return { version: CAREER_STORE_VERSION, career, match: ok ? m : null };
 }
 function loadCareer() {
@@ -6477,7 +6512,7 @@ function setupCareerPage({ rules, data = CAREER }) {
     if (!next) {
       const pickedNow = L.selection && career.picked[L.selection.to] === career.season;
       $k('car-season-end').textContent = !L.selection ? `A season average of ${careerAveText(season)}.`
-        : pickedNow ? `A season average of ${careerAveText(season)}: the selectors for ${upName} have picked you!${up ? ` Next season you play ${up.name.toLowerCase()}.` : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
+        : pickedNow ? `A season average of ${careerAveText(season)}: the selectors for ${upName} have picked you!${up ? ` Next season you play in the ${up.name}.` : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
           : pickedUp ? `A season average of ${careerAveText(season)}.${up ? '' : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name}.`}`
             : `A season average of ${careerAveText(season)}. The selectors for ${upName} want ${mark}.`;
     }
