@@ -299,6 +299,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <div class="tune">
       <label>Batter <select id="hand"><option value="right">Right-handed</option><option value="left">Left-handed (from the next ball: the view and the controls mirrored)</option></select></label>
       <label>Bat sound <select id="speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
+      <label>Silent switch <select id="silent"><option value="mute">Mutes the game</option><option value="play">Game plays anyway (pauses music)</option></select></label>
       <label>Controls <select id="controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
       <label class="row"><input type="checkbox" id="autofoot"> Automatic footwork: the batter moves to the ball, and you time it to where the bat meets it</label>
       <label class="row"><input type="checkbox" id="pitchspot"> Show where the ball will pitch (play-testing): a cross and its distance from your stumps, during the run-up</label>
@@ -334,6 +335,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <div class="tune">
       <label>Controls <select id="m-controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
       <label>Bat sound <select id="m-speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
+      <label>Silent switch <select id="m-silent"><option value="mute">Mutes the game</option><option value="play">Game plays anyway (pauses music)</option></select></label>
       <p class="note">The match is paused. Game speed, the timing window and the other feel settings are set in the nets, and stay as they were when the match started.</p>
     </div>
   </div>
@@ -388,7 +390,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 102</p>
+  <p id="game-version">Version 103</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -573,6 +575,7 @@ const FEEL = {
   ],
   tierTiming: { world: 1.2, good: 1.1, handy: 1.0, tail: 0.8 },
   fullTossLateMs: 12,
+  fullTossTiming: 2,
   hitPlaneZ: 1.5,
   contactLimits: { minZ: 0.6, behind: 0.3, ahead: 1.2 },
   pitchLengthLimits: [0.3, 13],
@@ -628,6 +631,7 @@ const FEEL = {
 const PREFS = {
   controls: 'six',
   speakerSound: 'auto',
+  silentSwitch: 'mute',
   batterHand: 'right',
   netsPitch: 'standard',
   battingTeam: 'india',
@@ -2377,7 +2381,7 @@ function classifyBall(delivery, shotsData, at = delivery.hit) {
   return { height, line };
 }
 function scaledBands(feel, fullToss = false) {
-  const k = feel.timingScale;
+  const k = feel.timingScale * (fullToss ? (feel.fullTossTiming ?? 1) : 1);
   const extra = fullToss ? (feel.fullTossLateMs || 0) : 0;
   return feel.bands.map(([from, to, result]) => {
     if (from < 0 || !extra) return [from * k, to * k, result];
@@ -6280,7 +6284,7 @@ let audio = null;
 function startAudio() {
   if (audio) { wakeAudio(true); return; }
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
-  if (audio) { loadRecorded(); unlockAudio(); }
+  if (audio) { applyAudioSession(); loadRecorded(); unlockAudio(); }
 }
 function unlockAudio() {
   try {
@@ -6307,6 +6311,14 @@ function recordedStatus() {
 }
 let speaker = 'auto';
 function setSpeaker(mode) { speaker = mode; }
+let silentSwitch = 'mute';
+function setSilentSwitch(mode) { silentSwitch = mode; applyAudioSession(); }
+function applyAudioSession() {
+  try {
+    const s = typeof navigator !== 'undefined' && navigator.audioSession;
+    if (s) s.type = silentSwitch === 'play' ? 'playback' : 'auto';
+  } catch (e) {  }
+}
 const phoneSpeaker = () => speaker === 'phone' || (speaker === 'auto' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 function playRecorded(name, gain = 1, rate = 1) {
   const b = recorded[name];
@@ -6970,7 +6982,7 @@ function migrateSettings(saved) {
 }
 const REMEMBERED = {
   feel: ['gameSpeed', 'timingScale', 'swingMs', 'autoFootwork', 'badBallQuality'],
-  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch'],
+  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch', 'silentSwitch'],
   view: ['cameraBack', 'cameraHeight'],
 };
 function settingsFromOld(old) {
@@ -6980,7 +6992,7 @@ function settingsFromOld(old) {
   if (old.controlsPicked && typeof old.controls === 'string') { out.prefs.controls = currentControls(old.controls); out.controlsPicked = true; }
   return out;
 }
-const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id), netsPitch: Object.keys(PITCHES) } };
+const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], silentSwitch: ['mute', 'play'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id), netsPitch: Object.keys(PITCHES) } };
 const settingAllowed = (group, k, v) => !(SETTING_VALUES[group] && SETTING_VALUES[group][k]) || SETTING_VALUES[group][k].includes(v);
 function applySettings(saved, live) {
   if (!saved || typeof saved !== 'object') return false;
@@ -7811,6 +7823,14 @@ function applySpeaker() {
 }
 for (const sel of speakerSels) sel.addEventListener('change', () => { PREFS.speakerSound = sel.value; applySpeaker(); saveSettingsNow(); });
 applySpeaker();
+const silentSels = [$('silent'), $('m-silent')];
+function applySilent() {
+  if (!['mute', 'play'].includes(PREFS.silentSwitch)) PREFS.silentSwitch = 'mute';
+  for (const sel of silentSels) sel.value = PREFS.silentSwitch;
+  setSilentSwitch(PREFS.silentSwitch);
+}
+for (const sel of silentSels) sel.addEventListener('change', () => { PREFS.silentSwitch = sel.value; applySilent(); saveSettingsNow(); });
+applySilent();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, wakeAudio, true);
 window.addEventListener('pageshow', () => wakeAudio());
 {
