@@ -383,7 +383,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 97</p>
+  <p id="game-version">Version 98</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -442,6 +442,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <ul id="car-miles" class="cup-list"></ul>
   <h2 id="car-results-head">This season</h2>
   <ul id="car-results" class="cup-list"></ul>
+  <h2 id="car-past-head" hidden>Past seasons</h2>
+  <ul id="car-past" class="cup-list"></ul>
   <button id="car-title" class="big">Main screen</button>
   <button id="car-new">New career</button>
 </div>
@@ -1763,6 +1765,7 @@ const PITCH_LIMITS = {
 const PITCHES_DATA = { PITCHES, STANDARD_PITCH, PITCH_LIMITS };
 const SMALL_GROUNDS = { share: 0.2 };
 const aGround = (id, name, home, boundary, pitches, stand = '#3b4552') => ({ id, name, home, boundary, pitches, look: { stand } });
+const aClubGround = (...args) => ({ ...aGround(...args), club: true });
 const GROUNDS = [
   aGround('mcg', 'Melbourne Cricket Ground', 'australia', 72, { standard: 50, road: 30, bouncy: 20 }, '#3d4a5c'),
   aGround('scg', 'Sydney Cricket Ground', 'australia', 68, { standard: 50, turner: 30, road: 20 }, '#4a5a48'),
@@ -1801,9 +1804,9 @@ const GROUNDS = [
   aGround('providence', 'Providence Stadium', 'westindies', 69, { slow: 60, turner: 40 }, '#4a3d48'),
   aGround('sharjah', 'Sharjah Cricket Stadium', 'afghanistan', 64, { slow: 40, turner: 40, road: 20 }, '#5a523d'),
   aGround('abudhabi', 'Sheikh Zayed Stadium', 'afghanistan', 70, { road: 40, turner: 40, slow: 20 }, '#3d4a5c'),
-  aGround('riverside', 'Riverside Oval', 'riverside', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
-  aGround('redgum', 'Red Gum Flat Reserve', 'redgum', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
-  aGround('harbour', 'Harbour Heights Park', 'harbour', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
+  aClubGround('riverside', 'Riverside Oval', 'riverside', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
+  aClubGround('redgum', 'Red Gum Flat Reserve', 'redgum', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
+  aClubGround('harbour', 'Harbour Heights Park', 'harbour', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
 ];
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
 function makeRng(seed) {
@@ -1871,10 +1874,12 @@ function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null 
   return { id: ground.id, pitch: pickPitch(ground, seed, pitchesData) };
 }
 function smallGroundLimit(groundsData) {
-  const list = groundsData.GROUNDS.map((x) => x.boundary).sort((a, b) => a - b);
+  const list = groundsData.GROUNDS.filter((x) => !x.club).map((x) => x.boundary).sort((a, b) => a - b);
   if (!list.length) return -Infinity;
-  const n = Math.max(1, Math.round(list.length * groundsData.SMALL_GROUNDS.share));
-  return list[n - 1];
+  const most = list.length * groundsData.SMALL_GROUNDS.share;
+  let limit = list[0];
+  for (const b of list) if (list.filter((x) => x <= b).length <= most) limit = b;
+  return limit;
 }
 function groundFeel(feel, groundState, groundsData, small = smallGroundLimit(groundsData)) {
   const ground = groundState ? groundById(groundState.id, groundsData) : null;
@@ -3141,7 +3146,7 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
     replay() { replayNext = true; },
     setHand(h) { batterHand = h === 'left' ? 'left' : 'right'; },
     get hand() { return batterHand; },
-    setPitch(id) { pitchId = id || null; pitchNow = pitchesData && pitchId ? activePitch(pitchId, pitchesData) : null; },
+    setPitch(id) { pitchId = pitchesData && id in pitchesData.PITCHES ? id : null; pitchNow = pitchesData && pitchId ? activePitch(pitchId, pitchesData) : null; },
     get pitch() { return pitchId || (pitchesData ? pitchesData.STANDARD_PITCH : null); },
     get phase() { return run.phase; },
   };
@@ -3697,7 +3702,7 @@ function cupHost(state, comp) {
 }
 function cupGround(state, n, comp, groundsData) {
   const host = cupHost(state, comp);
-  const list = host ? groundsData.GROUNDS.filter((g) => g.home === host) : [];
+  const list = host ? homeGrounds(host, groundsData) : [];
   if (!list.length) return null;
   return list[Math.floor(makeRng(mix(state.seed, n, VENUE_SALT)).next() * list.length)].id;
 }
@@ -6581,7 +6586,8 @@ function setupMatchPage({ rules, boundary, ground = () => null }) {
   function showResult(state) {
     const s = inningsSummary(state, rules);
     const figs = bowlingFigures(state, rules);
-    const headline = { won: 'You won!', lost: 'You lost', tied: 'Tied!' }[state.result] || '';
+    const who = state.career && state.batting ? state.batting.name : 'You';
+    const headline = { won: `${who} won!`, lost: `${who} lost`, tied: 'Tied!' }[state.result] || '';
     const margin = state.result === 'won'
       ? `by ${rules.wickets - state.wickets} wicket${rules.wickets - state.wickets === 1 ? '' : 's'}, with ${rules.overs * rules.ballsPerOver - s.balls} ball${rules.overs * rules.ballsPerOver - s.balls === 1 ? '' : 's'} to spare`
       : state.result === 'lost' ? `by ${state.target - 1 - state.runs} run${state.target - 1 - state.runs === 1 ? '' : 's'}` : 'scores level';
@@ -6707,6 +6713,12 @@ const careerAveText = (s) => (s.innings ? battingAverage(s).toFixed(1) : '–');
 const careerBestText = (s) => (s.innings ? `${s.best}${s.bestOut ? '' : '*'}` : '–');
 const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const careerPlural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function careerSeasonText(p, data = CAREER) {
+  const lvl = careerLevel(data, p.level || 'club');
+  const ave = p.innings ? ` at ${careerAveText(p)}` : '';
+  const best = p.innings ? `, best ${careerBestText(p)}` : '';
+  return `${lvl.name}: ${careerPlural(p.runs, 'run')}${ave}${best}; won ${p.won} of ${p.played}${p.picked ? ' · picked' : ''}`;
+}
 const careerInningsText = (r) => `${r.runs}${r.out ? '' : '*'} (${r.balls})`;
 function gainText(r, career, data = CAREER) {
   const now = careerSkills(career, data);
@@ -6765,7 +6777,7 @@ function setupCareerPage({ rules, data = CAREER }) {
     const rows = [
       ['Innings', season.innings, t.innings], ['Not out', season.innings - season.outs, t.innings - t.outs],
       ['Runs', season.runs, t.runs], ['Average', careerAveText(season), careerAveText(t)], ['Highest', careerBestText(season), careerBestText(t)],
-      ['Fifties', '', t.fifties + t.hundreds], ['Club wins', `${season.won} of ${season.played}`, `${t.won} of ${t.played}`],
+      ['Fifties', '', t.fifties + t.hundreds], ['Wins', `${season.won} of ${season.played}`, `${t.won} of ${t.played}`],
     ];
     $k('car-table').innerHTML = '<tr><th></th><th>Season</th><th>Career</th></tr>' + rows.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
     $k('car-select').textContent = !L.selection ? ''
@@ -6776,6 +6788,9 @@ function setupCareerPage({ rules, data = CAREER }) {
     $k('car-miles').innerHTML = miles.map((m) => `<li><b>Season ${m.season}</b> ${esc(milestoneText(m, data))}</li>`).join('');
     $k('car-results-head').hidden = !played.length;
     $k('car-results').innerHTML = [...played].reverse().map((f) => `<li><b>Game ${f.n + 1}</b> ${esc(`${careerInningsText(f.result)} v ${careerTeam(f.opp).name}, ${f.result.how}: ${f.result.match}`)}</li>`).join('');
+    const past = [...(career.past || [])].reverse();
+    $k('car-past-head').hidden = !past.length;
+    $k('car-past').innerHTML = past.map((p) => `<li><b>Season ${p.season}</b> ${esc(careerSeasonText(p, data))}</li>`).join('');
     $k('career-screen').hidden = false;
     $k('career-screen').scrollTop = 0;
   }
