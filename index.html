@@ -991,6 +991,8 @@ const SHOTS_DATA = {
       highOn: { good: 'risky' },
       highOff: { good: 'no', risky: 'no' },
     },
+    againstTurn: { minDeg: 1, chance: 0.4 },
+    shortOnChance: 0.2,
     cleanLateMs: 40,
     flight: {
       clean: { carry: [45, 62], air: [2.0, 2.6] },
@@ -1873,6 +1875,13 @@ function loftRating(rating, cls, side, slow, fullToss, L) {
   const step = cls.height === 'mid' ? L.rules.mid : side === 'off' ? L.rules.highOff : L.rules.highOn;
   return step[rating] || rating;
 }
+function loftAgainstTurn(delivery, sector, side, L) {
+  const AT = L && L.againstTurn;
+  if (!AT || !sector || sector.deg === 0 || delivery.bowlerType !== 'spin' || delivery.fullToss) return false;
+  const spin = (delivery.turnDeg || 0) - (delivery.seamDeg || 0);
+  if (Math.abs(spin) < AT.minDeg) return false;
+  return spin > 0 ? side === 'on' : side === 'off';
+}
 function straightDriveRating(rating, delivery, key, sector, SD, foot = null) {
   const straight = key === 'up' || (key === 'aim' && !!sector && sector.deg === 0);
   if (!SD || !straight || delivery.fullToss || rating === 'leave' || rating === 'block' || rating === 'no') return rating;
@@ -1896,8 +1905,11 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   const L = shotsData.LOFT;
   const lofted = !!loft && !!L && !!sector && rating !== 'leave' && rating !== 'block';
   if (lofted) step(loftRating(rating, cls, c.side, slow, delivery.fullToss, L), 'loft');
+  const againstTurn = lofted && loftAgainstTurn(delivery, sector, c.side, L);
+  if (againstTurn && rating === 'good') step('risky', 'againstTurn');
   if (delivery.offSideMisses && rating !== 'leave' && c.side === 'off') step('no', 'inswing');
-  return { rating, why, lofted, slow, cls, entry };
+  const skyChance = !lofted ? null : againstTurn ? L.againstTurn.chance : !slow && cls.height === 'high' && c.side === 'on' && L.shortOnChance != null ? L.shortOnChance : null;
+  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}) };
 }
 function shotName(r, c, delivery, feel) {
   const { entry, cls, slow } = r;
@@ -1950,7 +1962,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const rng = makeRng((delivery.seed ^ SHOT_SALT) + Math.round(pressMs));
   const sector = key === 'aim' ? aimSector(swipeDeg, shotsData) : null;
   const { c, r, shot } = ratePress(delivery, key, sector, feel, shotsData, loft);
-  const { rating, why, lofted, cls } = r;
+  const { rating, why, lofted, cls, skyChance } = r;
   const errorMs = pressMs + feel.swingMs - arrivalMs(delivery, feel, c.at);
   const beatenByInswing = why === 'inswing';
   const named = (shotsData.NAMED_IN_RESULT || []).includes(shot) ? shot : null;
@@ -1967,7 +1979,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   if (rating === 'block') return { ...base, kind: 'block', runs: 0, text: 'Blocked', tone: 'plain', angleDeg: errorMs * shotsData.TIMING_BEND.blockDegPerMs };
   let result = band;
   let skied = false;
-  if (result !== 'edge' && rating === 'risky' && rng.next() < feel.riskyEdgeChance) { if (lofted) skied = true; else result = 'edge'; }
+  if (result !== 'edge' && rating === 'risky' && rng.next() < (skyChance ?? feel.riskyEdgeChance)) { if (lofted) skied = true; else result = 'edge'; }
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
   if (lofted) return loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delivery, pressMs, feel, shotsData, named });
