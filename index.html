@@ -390,7 +390,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 105</p>
+  <p id="game-version">Version 106</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -639,6 +639,7 @@ const PREFS = {
   overlay: false,
 };
 const VIEW = {
+  autoLeaveAfterLateMs: 0,
   swipePx: 25,
   loftSwipeSpeed: 1.1,
   loftTapMinMs: 40,
@@ -1285,6 +1286,7 @@ const MATCH = {
   noConsecutiveOvers: true,
   ties: 'tie',
   targetOvers: 10,
+  targetScale: 0.9,
   captainSwaps: 3,
   fieldRestrictions: [
     { toShare: 0.2, maxOutside: 2 },
@@ -3681,7 +3683,7 @@ function matchRules(state, rules) {
   return state && state.overs && state.overs !== rules.overs ? { ...rules, overs: state.overs } : rules;
 }
 function targetRange(team, rules) {
-  const scale = rules.overs / (rules.targetOvers || rules.overs);
+  const scale = (rules.overs / (rules.targetOvers || rules.overs)) * (rules.targetScale ?? 1);
   return scale === 1 ? team.target : team.target.map((x) => Math.round(x * scale));
 }
 function needed(state, rules) {
@@ -4541,7 +4543,8 @@ function careerNetsBall(career, C, result, bowler) {
 }
 function careerRules(C, levelId, rules) {
   const L = C.levels.find((l) => l.id === levelId);
-  return L && L.overs && L.overs !== rules.overs ? { ...rules, overs: L.overs } : rules;
+  const { targetScale, ...base } = rules;
+  return L && L.overs && L.overs !== rules.overs ? { ...base, overs: L.overs } : targetScale == null || targetScale === 1 ? rules : base;
 }
 function newCareerMatch({ career, n, teams, rules, feel, types, data: C }) {
   const f = career.fixtures[n];
@@ -4549,7 +4552,7 @@ function newCareerMatch({ career, n, teams, rules, feel, types, data: C }) {
   if (!team) throw new Error(`newCareerMatch: no team ${f.opp}`);
   const R = careerRules(C, career.level, rules);
   const state = newMatch({ team, rules: R, seed: careerMatchSeed(career, n), feel, types });
-  if (R !== rules) state.overs = R.overs;
+  if (R.overs !== rules.overs) state.overs = R.overs;
   const side = careerSide(C, career.level);
   state.batting = { id: side.id, name: side.name, xi: careerXI(career, C) };
   state.career = {
@@ -5953,6 +5956,17 @@ function drawFielders(ctx, cam, field, kit, cap, now, skin = null) {
     drawFigure(ctx, cam, [f.x, 0, f.z], J, kit, cap, false, null, 1, skin);
   }
 }
+function leftAlone(snap, feel, view) {
+  const after = view && view.autoLeaveAfterLateMs;
+  const d = snap.debug && snap.debug.delivery;
+  if (after == null || !d || !snap.bowler || snap.bowler.sinceReleaseMs == null || snap.debug.arrivalMs == null) return null;
+  const bands = scaledBands(feel, !!d.fullToss);
+  const lateEnd = bands[bands.length - 1][1];
+  const since = snap.bowler.sinceReleaseMs - (snap.debug.arrivalMs - feel.swingMs + lateEnd + after);
+  if (since < 0) return null;
+  const shot = classifyBall(d, SHOTS_DATA).height === 'high' ? 'Duck' : 'Leave';
+  return { key: 'leave', shot, kind: 'leave', sincePressMs: since, swingMs: feel.swingMs, angleDeg: 0, contact: null };
+}
 function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire = null, looks = null }, now = 0) {
   if (poseView) {
     drawBackground(ctx, cam, feel);
@@ -5978,7 +5992,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin);
   if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
   const bl = (looks && looks.batter) || {};
-  drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter, move, snap.debug && snap.debug.delivery), bl.kit || COL.kit, bl.cap || COL.helmet, true, null, 1, bl.skin);
+  drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter || leftAlone(snap, feel, view), move, snap.debug && snap.debug.delivery), bl.kit || COL.kit, bl.cap || COL.helmet, true, null, 1, bl.skin);
   drawStumps(ctx, cam, 0, snap.stumpsBrokenMs);
   if (prefs.showPitchSpot) { ctx.globalAlpha = 0.85; drawPitchSpot(ctx, cam, snap); ctx.globalAlpha = 1; }
   if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
