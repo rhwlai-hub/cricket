@@ -4,7 +4,7 @@
 // from the saved copy, with or without a connection. A new build changes this
 // file (its cache name), so the phone fetches it, saves the new version and
 // deletes the old: the update shows the next time the game is opened.
-const CACHE = 'cricket-4722cd859033';
+const CACHE = 'cricket-fa989f82d3e3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 // The page's font, saved the first time it loads (the game falls back to a
 // system font until then).

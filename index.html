@@ -73,6 +73,7 @@ body.posing #start-panel { visibility: hidden; }
   background: rgba(14, 35, 24, 0.72); border-radius: 6px; text-align: center; padding: 12px;
 }
 #start-panel p { margin: 0; max-width: 30ch; color: var(--chalk); font-size: 0.9rem; }
+#start-panel #start-ground { color: var(--gold); max-width: 34ch; }
 #start { font: 800 1.5rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; background: var(--gold); color: var(--ground); border: 0; padding: 12px 26px; border-radius: 10px; }
 body.fullview .app { padding-left: 0; padding-right: 0; padding-bottom: 0; gap: 6px; }
 body.fullview .bar { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -272,6 +273,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <canvas id="view" aria-label="View down the pitch from behind the batter"></canvas>
     <div id="start-panel">
       <button id="start">Tap to bat</button>
+      <p id="start-ground" hidden></p>
       <p id="start-help">Swipe the way you want to hit it. Time it so the bat meets the ball at the crease.</p>
     </div>
     <div id="break-card" class="card" hidden role="status">
@@ -302,6 +304,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <label>Swing time <output id="swing-out"></output><input type="range" id="swing" min="100" max="450" step="10"></label>
       <label>Camera depth <output id="depth-out"></output><input type="range" id="depth" min="2.5" max="8" step="0.1"></label>
       <label>Camera height <output id="height-out"></output><input type="range" id="height" min="1.6" max="4.5" step="0.1"></label>
+      <label>Pitch <select id="pitch"></select></label>
       <label>Quality (bad balls) <select id="quality"></select></label>
       <label>Delivery <select id="delivery"><option value="">Any</option></select></label>
       <label>Wicket <select id="wicket"><option value="">Either (each bowler's mix)</option><option value="over">Over the wicket</option><option value="round">Round the wicket</option></select></label>
@@ -380,7 +383,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 96</p>
+  <p id="game-version">Version 97</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -601,6 +604,7 @@ const PREFS = {
   controls: 'six',
   speakerSound: 'auto',
   batterHand: 'right',
+  netsPitch: 'standard',
   battingTeam: 'india',
   showPitchSpot: false,
   overlay: false,
@@ -1587,6 +1591,7 @@ const WORLD_CUP = {
   id: 'worldcup',
   name: 'World Cup',
   teams: ['india', 'newzealand', 'southafrica', 'pakistan', 'australia', 'england', 'afghanistan', 'srilanka', 'bangladesh', 'westindies'],
+  hosts: ['india', 'newzealand', 'southafrica', 'pakistan', 'australia', 'england', 'srilanka', 'bangladesh', 'westindies'],
   points: { won: 2, tied: 1, lost: 0 },
   semiFinals: [[1, 4], [2, 3]],
   knockoutTie: 'higher-placed',
@@ -1712,6 +1717,95 @@ const CAREER = {
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
   partner: { spreadMs: 45, wrongSide: 0.15 },
 };
+const PITCHES = {
+  standard: {
+    name: 'Standard',
+    report: 'A good cricket pitch: something for everyone.',
+    bounce: 1, pace: 1, seam: 1, spin: 1, spinEdge: 0, uneven: 0,
+    look: { colour: '#c9b37a', worn: '#b9a065' },
+  },
+  green: {
+    name: 'Green seamer',
+    report: 'Grass on it: the quicks will seam it, so watch the edge.',
+    bounce: 1.03, pace: 1, seam: 2.3, spin: 0.8, spinEdge: 0, uneven: 0,
+    look: { colour: '#a8b46e', worn: '#9fa565', marks: 'grass' },
+  },
+  bouncy: {
+    name: 'Hard and bouncy',
+    report: 'Hard and fast: the ball comes on quickly and climbs.',
+    bounce: 1.08, pace: 1.02, seam: 1.5, spin: 0.9, spinEdge: 0, uneven: 0,
+    look: { colour: '#d8c690', worn: '#c8b57d', marks: 'shine' },
+  },
+  road: {
+    name: 'Flat road',
+    report: 'Flat and true: little in it for the bowlers.',
+    bounce: 1, pace: 0.99, seam: 0.6, spin: 0.7, spinEdge: 0, uneven: 0,
+    look: { colour: '#dccfa2', worn: '#cdbf8f' },
+  },
+  turner: {
+    name: 'Dusty turner',
+    report: 'Dry and dusty: the spinners will turn it, and it can take the edge.',
+    bounce: 0.95, pace: 0.97, seam: 0.8, spin: 1.6, spinEdge: 0.1, uneven: 0.03,
+    look: { colour: '#c4a066', worn: '#ad8a55', marks: 'cracks' },
+  },
+  slow: {
+    name: 'Slow and low',
+    report: 'Slow and low: the ball stops on you and keeps low. Keep the bat down.',
+    bounce: 0.92, pace: 0.96, seam: 1.2, spin: 1.2, spinEdge: 0, uneven: 0.06,
+    look: { colour: '#b9a877', worn: '#a8956a', marks: 'patches' },
+  },
+};
+const STANDARD_PITCH = 'standard';
+const PITCH_LIMITS = {
+  maxGrip: 0.97,
+  uneven: [0.6, 1.4],
+};
+const PITCHES_DATA = { PITCHES, STANDARD_PITCH, PITCH_LIMITS };
+const SMALL_GROUNDS = { share: 0.2 };
+const aGround = (id, name, home, boundary, pitches, stand = '#3b4552') => ({ id, name, home, boundary, pitches, look: { stand } });
+const GROUNDS = [
+  aGround('mcg', 'Melbourne Cricket Ground', 'australia', 72, { standard: 50, road: 30, bouncy: 20 }, '#3d4a5c'),
+  aGround('scg', 'Sydney Cricket Ground', 'australia', 68, { standard: 50, turner: 30, road: 20 }, '#4a5a48'),
+  aGround('adelaide', 'Adelaide Oval', 'australia', 69, { road: 50, standard: 40, turner: 10 }, '#5a5048'),
+  aGround('perth', 'Perth Stadium', 'australia', 71, { bouncy: 60, green: 20, standard: 20 }, '#4a4a58'),
+  aGround('gabba', 'The Gabba', 'australia', 70, { bouncy: 40, standard: 40, green: 20 }, '#5a3d48'),
+  aGround('lords', "Lord's", 'england', 67, { green: 40, standard: 50, road: 10 }, '#3d4a3d'),
+  aGround('oval', 'The Oval', 'england', 70, { standard: 50, road: 30, turner: 20 }, '#3b4552'),
+  aGround('headingley', 'Headingley', 'england', 66, { green: 60, standard: 40 }, '#4a4a4a'),
+  aGround('oldtrafford', 'Old Trafford', 'england', 68, { standard: 50, green: 30, turner: 20 }, '#4a3d52'),
+  aGround('edgbaston', 'Edgbaston', 'england', 67, { standard: 50, green: 30, road: 20 }, '#3d4552'),
+  aGround('wankhede', 'Wankhede Stadium', 'india', 65, { road: 50, turner: 30, bouncy: 20 }, '#3d4a5c'),
+  aGround('eden', 'Eden Gardens', 'india', 68, { road: 40, turner: 40, standard: 20 }, '#5a4a3d'),
+  aGround('chinnaswamy', 'M. Chinnaswamy Stadium', 'india', 64, { road: 70, standard: 30 }, '#4a3d3d'),
+  aGround('chepauk', 'M. A. Chidambaram Stadium', 'india', 67, { turner: 70, slow: 30 }, '#5a523d'),
+  aGround('ahmedabad', 'Narendra Modi Stadium', 'india', 71, { road: 50, turner: 30, standard: 20 }, '#3d4a5c'),
+  aGround('gaddafi', 'Gaddafi Stadium', 'pakistan', 69, { road: 50, standard: 30, turner: 20 }, '#3d523d'),
+  aGround('karachi', 'National Stadium, Karachi', 'pakistan', 69, { road: 40, slow: 30, turner: 30 }, '#4a4a3d'),
+  aGround('pindi', 'Rawalpindi Cricket Stadium', 'pakistan', 66, { road: 70, standard: 30 }, '#3d4a4a'),
+  aGround('edenpark', 'Eden Park', 'newzealand', 64, { standard: 50, green: 30, road: 20 }, '#3b4552'),
+  aGround('hagley', 'Hagley Oval', 'newzealand', 67, { green: 60, standard: 40 }, '#3d5240'),
+  aGround('seddon', 'Seddon Park', 'newzealand', 65, { standard: 50, green: 30, road: 20 }, '#3d4a3d'),
+  aGround('bayoval', 'Bay Oval', 'newzealand', 65, { road: 50, standard: 40, green: 10 }, '#4a5240'),
+  aGround('wanderers', 'The Wanderers', 'southafrica', 66, { bouncy: 50, green: 30, standard: 20 }, '#4a3d3d'),
+  aGround('newlands', 'Newlands', 'southafrica', 68, { green: 40, standard: 40, road: 20 }, '#3d4a3d'),
+  aGround('kingsmead', 'Kingsmead', 'southafrica', 67, { green: 40, bouncy: 30, standard: 30 }, '#3d4552'),
+  aGround('centurion', 'SuperSport Park', 'southafrica', 67, { bouncy: 50, green: 30, standard: 20 }, '#3d4a5c'),
+  aGround('premadasa', 'R. Premadasa Stadium', 'srilanka', 68, { turner: 50, slow: 30, standard: 20 }, '#3d4a5c'),
+  aGround('galle', 'Galle International Stadium', 'srilanka', 67, { turner: 80, slow: 20 }, '#4a523d'),
+  aGround('pallekele', 'Pallekele International Stadium', 'srilanka', 69, { standard: 40, turner: 40, green: 20 }, '#3d523d'),
+  aGround('mirpur', 'Sher-e-Bangla National Stadium', 'bangladesh', 68, { slow: 50, turner: 50 }, '#3d5240'),
+  aGround('chattogram', 'Chittagong Divisional Stadium', 'bangladesh', 67, { road: 50, turner: 50 }, '#4a4a3d'),
+  aGround('kensington', 'Kensington Oval', 'westindies', 66, { standard: 50, bouncy: 30, road: 20 }, '#3d4a5c'),
+  aGround('sabina', 'Sabina Park', 'westindies', 67, { bouncy: 50, standard: 50 }, '#52483d'),
+  aGround('queenspark', "Queen's Park Oval", 'westindies', 68, { slow: 50, turner: 30, standard: 20 }, '#3d4a3d'),
+  aGround('providence', 'Providence Stadium', 'westindies', 69, { slow: 60, turner: 40 }, '#4a3d48'),
+  aGround('sharjah', 'Sharjah Cricket Stadium', 'afghanistan', 64, { slow: 40, turner: 40, road: 20 }, '#5a523d'),
+  aGround('abudhabi', 'Sheikh Zayed Stadium', 'afghanistan', 70, { road: 40, turner: 40, slow: 20 }, '#3d4a5c'),
+  aGround('riverside', 'Riverside Oval', 'riverside', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
+  aGround('redgum', 'Red Gum Flat Reserve', 'redgum', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
+  aGround('harbour', 'Harbour Heights Park', 'harbour', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
+];
+const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -1737,6 +1831,55 @@ function makeRng(seed) {
       return items[items.length - 1];
     },
   };
+}
+const GROUND_SALT = 0x6d2b79f5;
+const PITCH_SALT = 0x94d049bb;
+function pitchRecord(id, pitchesData) {
+  const P = pitchesData.PITCHES;
+  return P[id] || P[pitchesData.STANDARD_PITCH];
+}
+function activePitch(id, pitchesData) {
+  const p = pitchRecord(id, pitchesData);
+  if (!p) return null;
+  const plain = p.bounce === 1 && p.pace === 1 && p.seam === 1 && p.spin === 1 && !p.spinEdge && !p.uneven;
+  return plain ? null : { ...p, id: id in pitchesData.PITCHES ? id : pitchesData.STANDARD_PITCH, limits: pitchesData.PITCH_LIMITS };
+}
+function groundById(id, groundsData) {
+  return groundsData.GROUNDS.find((x) => x.id === id) || null;
+}
+function homeGrounds(teamId, groundsData) {
+  return groundsData.GROUNDS.filter((x) => x.home === teamId);
+}
+function byWeight(entries, u) {
+  const total = entries.reduce((s, [, w]) => s + w, 0);
+  let x = u * total;
+  for (const [k, w] of entries) { if (x < w) return k; x -= w; }
+  return entries[entries.length - 1][0];
+}
+function pickPitch(ground, seed, pitchesData) {
+  const entries = Object.entries(ground.pitches || {}).filter(([k, w]) => w > 0 && pitchesData.PITCHES[k]);
+  if (!entries.length) return pitchesData.STANDARD_PITCH;
+  return byWeight(entries, makeRng((seed ^ PITCH_SALT) >>> 0).next());
+}
+function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null }) {
+  let ground = groundId ? groundById(groundId, groundsData) : null;
+  if (!ground) {
+    const home = homeGrounds(teamId, groundsData);
+    if (!home.length) return null;
+    ground = home[Math.floor(makeRng((seed ^ GROUND_SALT) >>> 0).next() * home.length)];
+  }
+  return { id: ground.id, pitch: pickPitch(ground, seed, pitchesData) };
+}
+function smallGroundLimit(groundsData) {
+  const list = groundsData.GROUNDS.map((x) => x.boundary).sort((a, b) => a - b);
+  if (!list.length) return -Infinity;
+  const n = Math.max(1, Math.round(list.length * groundsData.SMALL_GROUNDS.share));
+  return list[n - 1];
+}
+function groundFeel(feel, groundState, groundsData, small = smallGroundLimit(groundsData)) {
+  const ground = groundState ? groundById(groundState.id, groundsData) : null;
+  if (!ground) return feel;
+  return { ...feel, boundary: ground.boundary, ...(ground.boundary <= small ? { loftFourIsSix: true } : {}) };
 }
 function airSegment(t0, p, v, g, swingA = 0, swingT = 1) {
   return { kind: 'air', t0, p, v, g, swingA, swingT };
@@ -1807,6 +1950,7 @@ const RELEASE_Z = 18.6;
 const FULL_TOSS = 'Full toss';
 const FULL_TOSS_SALT = 0x3c6ef372;
 const BAD_BALL_SALT = 0x6a09e667;
+const UNEVEN_SALT = 0x2f6b1c3d;
 function badBallChance(accuracy, line) {
   if (!line) return 0;
   const u = (accuracy - line.atBest) / (line.atWorst - line.atBest);
@@ -1886,7 +2030,22 @@ function roundPitchX(xpOver, releaseO, releaseR, zp, zh) {
   const u = (zr - zh) / (zr - zp);
   return xpOver + ((releaseO - releaseR) * (1 - u)) / u;
 }
-function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right') {
+function pitchAimShift(d, pitch, zp, zh, spinner = false) {
+  if (!pitch || zp <= zh) return 0;
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const turn = d.turnDeg || 0, cut = d.cutDeg || 0;
+  const usual = Math.tan(rad(turn + cut));
+  const onPitch = Math.tan(rad(turn * pitch.spin + cut * (spinner ? 1 : pitch.seam)));
+  if (usual === onPitch) return 0;
+  const r = (zp - zh) / (RELEASE_Z - zp);
+  return (-(zp - zh) * (onPitch - usual)) / (1 + r);
+}
+function unevenShare(seed, pitch) {
+  const [lo, hi] = pitch.limits.uneven;
+  const u = 1 + makeRng((seed ^ UNEVEN_SALT) >>> 0).normal() * pitch.uneven;
+  return Math.min(hi, Math.max(lo, u));
+}
+function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right', pitch = null) {
   const bowler = bowlerForHand(bowlerAsSet, hand);
   const rng = makeRng(seed);
   const ftRng = makeRng((seed ^ FULL_TOSS_SALT) >>> 0);
@@ -1918,21 +2077,25 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   const roundLineSet = !!(meant.round && meant.round.line != null);
   const xpAimed = (fullToss && roundLineSet ? meant.line : d.line) + rng.normal() * bowler.accuracy.line;
   const convert = round && (!roundLineSet || fullToss);
-  const xp = convert
+  const xpLine = convert
     ? roundPitchX(xpAimed, releaseSideX(bowler, 'over'), release[0], zp, feel.hitPlaneZ)
     : xpAimed;
+  const xp = pitch && !fullToss ? xpLine + pitchAimShift(d, pitch, zp, feel.hitPlaneZ, bowler.type === 'spin') : xpLine;
   const swing = (d.swingCm || 0) / 100;
   const t1 = (release[2] - zp) / v;
   const swingA = (6 * swing) / (t1 * t1);
   const vx = (xp - release[0] - swing) / t1;
   const vy = (-release[1] + 0.5 * gAir * t1 * t1) / t1;
   const first = airSegment(0, release, [vx, vy, -v], gAir, swingA, t1);
-  const bounceKept = (d.bounce ?? bowler.bounce) * (feel.pitchBounce ?? 1);
-  const grip = d.grip ?? bowler.grip;
+  const uneven = pitch && pitch.uneven && !fullToss ? unevenShare(seed, pitch) : 1;
+  const bounceKept = (d.bounce ?? bowler.bounce) * (feel.pitchBounce ?? 1) * (pitch ? pitch.bounce * uneven : 1);
+  const gripSet = d.grip ?? bowler.grip;
+  const grip = pitch ? Math.min(pitch.limits.maxGrip, gripSet * pitch.pace) : gripSet;
   const seamDrawn = (d.cutDeg || 0) + rng.normal() * (d.seamSdDeg ?? bowler.seamSdDeg ?? 0);
   const spinDrawn = (d.turnDeg || 0) + (d.turnSdDeg ? rng.normal() * d.turnSdDeg : 0);
-  const seamDeg = fullToss ? 0 : seamDrawn;
-  const spinDeg = fullToss ? 0 : spinDrawn;
+  const seamDeg = fullToss ? 0 : seamDrawn * (pitch && bowler.type !== 'spin' ? pitch.seam : 1);
+  const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1);
+  const spinEdgeDeg = pitch && pitch.spinEdge ? spinDeg * pitch.spinEdge : 0;
   const turnDeg = spinDeg + seamDeg;
   const vIn = segVel(first, t1);
   const vz2 = vIn[2] * grip;
@@ -1978,6 +2141,8 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     bounceTime: t1,
     turnDeg,
     seamDeg,
+    ...(pitch ? { pitchType: pitch.id } : {}),
+    ...(spinEdgeDeg ? { spinEdgeDeg } : {}),
     seamCmAtStumps: Math.abs(Math.tan((seamDeg * Math.PI) / 180)) * zp * 100,
     swingCm: d.swingCm || 0,
     offSideMisses: !fullToss && !!d.offSideMisses,
@@ -2030,7 +2195,8 @@ function ballAtDepth(delivery, z) {
 function seamMoveCm(delivery, z) {
   if (!delivery.pitch) return 0;
   const dist = Math.max(0, delivery.pitch[2] - z);
-  return Math.abs(Math.tan(((delivery.seamDeg || 0) * Math.PI) / 180)) * dist * 100;
+  const deg = Math.abs(delivery.seamDeg || 0) + Math.abs(delivery.spinEdgeDeg || 0);
+  return Math.tan((deg * Math.PI) / 180) * dist * 100;
 }
 function seamEdgeChance(shot, cm, shotsData) {
   const S = shotsData.SEAM_EDGE;
@@ -2216,7 +2382,7 @@ function loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delive
     if (lr.next() < L.skierCaughtNets) return { ...o, kind: 'caught', runs: 0, text: 'Skied, caught', tone: 'out', out: true };
     return { ...o, kind: 'hit', runs: L.skierRuns, text: `Skied · ${L.skierRuns}`, tone: 'plain' };
   }
-  if (result === 6) return { ...base, loftKind: 'six', kind: 'hit', runs: 6, text: named ? `${named} · SIX!` : 'SIX!', tone: 'boundary', angleDeg: aimDeg, loftRuns: 6 };
+  if (result === 6 || (result === 4 && feel.loftFourIsSix)) return { ...base, loftKind: 'six', kind: 'hit', runs: 6, text: named ? `${named} · SIX!` : 'SIX!', tone: 'boundary', angleDeg: aimDeg, loftRuns: 6 };
   const clean = result === 4 && errorMs <= L.cleanLateMs * feel.timingScale;
   const head = named ? `Lofted ${named.toLowerCase()}` : 'Lofted';
   const text = result === 4 ? `${head} · FOUR` : `${head} · ${result} runs`;
@@ -2581,10 +2747,10 @@ function sectorCover(field, F, feel, shotsData) {
   });
 }
 const CONTACT_KINDS = new Set(['hit', 'edge', 'caught', 'block']);
-function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right' }) {
+function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null }) {
   const gs = () => feel.gameSpeed;
   const simT = (fromMs, t) => ((t - fromMs) * gs()) / 1000;
-  const delivery = planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand);
+  const delivery = planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch);
   const foot0 = autoFootworkOn(feel) ? chooseFoot(delivery, feel) : null;
   const pad0 = padCheck(delivery, foot0, false, feel);
   const samples = [];
@@ -2908,12 +3074,14 @@ function withQuality(bowler, feel) {
   const acc = B && B.quality ? B.quality[feel.badBallQuality] : null;
   return acc == null ? bowler : { ...bowler, badBallChance: badBallChance(acc, B.chance) };
 }
-function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right' }) {
+function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pitchesData = null, pitch = null }) {
   const master = makeRng(seed);
   let choice = 'mixed';
   let forcedDelivery = null;
   let forcedWicket = null;
   let batterHand = hand === 'left' ? 'left' : 'right';
+  let pitchId = pitch;
+  let pitchNow = pitchesData && pitch ? activePitch(pitch, pitchesData) : null;
   let last = null;
   let replayNext = false;
   const tally = { balls: 0, runs: 0, fours: 0, sixes: 0, outs: 0, bowled: 0, caught: 0, lbw: 0 };
@@ -2932,7 +3100,7 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right' }) 
       seedB = master.int();
     }
     last = { bowlerId: bowler.id, seed: seedB };
-    return createBall({ bowler: withQuality(bowler, feel), seed: seedB, feel, shotsData, now, forcedDelivery, forcedWicket, hand: batterHand });
+    return createBall({ bowler: withQuality(bowler, feel), seed: seedB, feel, shotsData, now, forcedDelivery, forcedWicket, hand: batterHand, pitch: pitchNow });
   }
   const run = createRunner({ feel, newBall });
   function addToTally(r) {
@@ -2973,6 +3141,8 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right' }) 
     replay() { replayNext = true; },
     setHand(h) { batterHand = h === 'left' ? 'left' : 'right'; },
     get hand() { return batterHand; },
+    setPitch(id) { pitchId = id || null; pitchNow = pitchesData && pitchId ? activePitch(pitchId, pitchesData) : null; },
+    get pitch() { return pitchId || (pitchesData ? pitchesData.STANDARD_PITCH : null); },
     get phase() { return run.phase; },
   };
 }
@@ -3110,7 +3280,7 @@ function autoPlayBall(ball, seed, how, feel) {
   throw new Error('autoPlayBall: the ball never settled');
 }
 const TARGET_SALT = 0x27d4eb2f;
-const MATCH_STATE_VERSION = 3;
+const MATCH_STATE_VERSION = 4;
 function fillFeel(feel, defaults) {
   for (const k of Object.keys(defaults)) {
     const d = defaults[k];
@@ -3125,12 +3295,13 @@ function freezeFeel(feel) {
 function migrateMatchState(state, feelDefaults) {
   if (!state || typeof state !== 'object') return null;
   if (state.version === MATCH_STATE_VERSION) return state.feel && typeof state.feel === 'object' ? state : null;
-  if (state.version === 2) return state.feel && typeof state.feel === 'object' ? { ...state, version: MATCH_STATE_VERSION, batting: null } : null;
+  if (state.version === 3) return state.feel && typeof state.feel === 'object' ? { ...state, version: MATCH_STATE_VERSION, ground: null } : null;
+  if (state.version === 2) return state.feel && typeof state.feel === 'object' ? { ...state, version: MATCH_STATE_VERSION, batting: null, ground: null } : null;
   if (state.version === 1 && state.tuning && typeof state.tuning === 'object') {
     const { tuning, ...rest } = state;
     const feel = {};
     for (const k of Object.keys(feelDefaults)) if (k in tuning) feel[k] = freezeFeel(tuning[k]);
-    return { ...rest, version: MATCH_STATE_VERSION, feel, batting: null };
+    return { ...rest, version: MATCH_STATE_VERSION, feel, batting: null, ground: null };
   }
   return null;
 }
@@ -3192,7 +3363,7 @@ function ballSeed(matchSeed, n) {
 function teamBowlers(team, types) {
   return team.bowlers.map((p, i) => playerBowler(p, types, `${team.id}-${i}`));
 }
-function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null }) {
+function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null, grounds = null, groundId = null }) {
   if (team.bowlers.length < rules.bowlersPerSide) throw new Error(`newMatch: ${team.name} has ${team.bowlers.length} bowlers; a match needs ${rules.bowlersPerSide} (MATCH.bowlersPerSide)`);
   const rng = makeRng((seed ^ TARGET_SALT) >>> 0);
   const [lo, hi] = targetRange(team, rules);
@@ -3212,7 +3383,15 @@ function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers
     ballLog: [],
     result: null,
     feel: freezeFeel(feel),
+    ground: grounds ? chooseGround({ teamId: team.id, seed, groundsData: grounds.groundsData, pitchesData: grounds.pitchesData, groundId }) : null,
   };
+}
+function groundInfo(state, grounds) {
+  if (!state.ground || !grounds) return null;
+  const g = groundById(state.ground.id, grounds.groundsData);
+  if (!g) return null;
+  const p = pitchRecord(state.ground.pitch, grounds.pitchesData);
+  return { id: g.id, name: g.name, boundary: g.boundary, look: g.look || null, pitch: state.ground.pitch, pitchName: p.name, report: p.report, pitchLook: p.look || null };
 }
 function targetRange(team, rules) {
   const scale = rules.overs / (rules.targetOvers || rules.overs);
@@ -3336,9 +3515,11 @@ function battingCard(state, rules) {
     fall,
   };
 }
-function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDefaults = null, handFor = batterHand }) {
-  const feel = state.feel;
-  if (feelDefaults) fillFeel(feel, feelDefaults);
+function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDefaults = null, handFor = batterHand, grounds = null }) {
+  if (feelDefaults) fillFeel(state.feel, feelDefaults);
+  const atGround = !!(grounds && state.ground && groundById(state.ground.id, grounds.groundsData));
+  const feel = atGround ? groundFeel(state.feel, state.ground, grounds.groundsData, smallGroundLimit(grounds.groundsData)) : state.feel;
+  const pitch = atGround ? activePitch(state.ground.pitch, grounds.pitchesData) : null;
   const bowlers = teamBowlers(state.team, types);
   let ballPlan = null;
   const covers = {};
@@ -3373,7 +3554,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     return createBall({
       bowler: bowlers[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
       feel: strikerFeel(state, feel, bowlers[plan.bowlerIndex]), shotsData, now, forcedWicket: ballPlan.wicket,
-      field, fielding: field ? fieldsData.FIELDING : null, hand,
+      field, fielding: field ? fieldsData.FIELDING : null, hand, pitch,
     });
   }
   const autoStriker = () => {
@@ -3390,7 +3571,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const ballFeel = strikerFeel(state, feel, bowlers[plan.bowlerIndex]);
       const ball = createBall({
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
-        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand,
+        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch,
       });
       applyBall(state, autoPlayBall(ball, seed, state.career.partner, ballFeel), rules);
       state.ballLog[state.ballLog.length - 1].auto = true;
@@ -3507,6 +3688,19 @@ const SALT = 0x5bd1e995;
 const mix = (seed, n, salt) => makeRng((seed ^ Math.imul(n + 1, 0x9e3779b1) ^ salt) >>> 0).int();
 const fixtureRng = (state, n) => makeRng(mix(state.seed, n, SALT));
 function matchSeed(state, n) { return mix(state.seed, n, 0x2545f491) >>> 0; }
+const HOST_SALT = 0x68e31da4;
+const VENUE_SALT = 0x51a7e2c9;
+function cupHost(state, comp) {
+  const hosts = comp.hosts || [];
+  if (!hosts.length) return null;
+  return hosts[Math.floor(makeRng((state.seed ^ HOST_SALT) >>> 0).next() * hosts.length)];
+}
+function cupGround(state, n, comp, groundsData) {
+  const host = cupHost(state, comp);
+  const list = host ? groundsData.GROUNDS.filter((g) => g.home === host) : [];
+  if (!list.length) return null;
+  return list[Math.floor(makeRng(mix(state.seed, n, VENUE_SALT)).next() * list.length)].id;
+}
 function roundRobin(teams) {
   const ids = [...teams];
   const rounds = [];
@@ -4819,7 +5013,7 @@ function line3(ctx, cam, a, b, width, color) {
   ctx.stroke();
 }
 const SIGHT = { halfW: 5, h: 5, frame: 0.2, shadow: 0.8 };
-function drawBackground(ctx, cam, feel) {
+function drawBackground(ctx, cam, feel, ground = null) {
   const W = cam.width, H = cam.height;
   const horizon = cam.project(0, 0, 2000);
   const hy = horizon ? horizon.y : H * 0.2;
@@ -4831,7 +5025,7 @@ function drawBackground(ctx, cam, feel) {
   ctx.fillStyle = COL.grassA;
   ctx.fillRect(0, hy, W, H - hy);
   for (let z = -10; z < 110; z += 10) poly(ctx, cam, [[-90, 0, z], [90, 0, z], [90, 0, z + 5], [-90, 0, z + 5]], COL.grassB);
-  const C = [0, 0, 10.06], R = 70;
+  const C = [0, 0, 10.06], R = 70 + ((feel.boundary || 67) - 67);
   ctx.strokeStyle = COL.rope;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -4847,7 +5041,7 @@ function drawBackground(ctx, cam, feel) {
   for (let a = -96; a < 96; a += 6) {
     const r0 = (a * Math.PI) / 180, r1 = ((a + 6) * Math.PI) / 180;
     const P = (r, rad, h) => [C[0] + rad * Math.sin(r), h, C[2] + rad * Math.cos(r)];
-    poly(ctx, cam, [P(r0, R0, 0), P(r1, R0, 0), P(r1, R1, 16), P(r0, R1, 16)], COL.stand);
+    poly(ctx, cam, [P(r0, R0, 0), P(r1, R0, 0), P(r1, R1, 16), P(r0, R1, 16)], (ground && ground.stand) || COL.stand);
     poly(ctx, cam, [P(r0, R1, 16), P(r1, R1, 16), P(r1, R1, 19), P(r0, R1, 19)], COL.roof);
   }
   let s = 7;
@@ -4862,17 +5056,49 @@ function drawBackground(ctx, cam, feel) {
   }
   drawSightScreen(ctx, cam, feel.boundary);
 }
+const MARK_COL = { grass: 'rgba(78,128,52,0.45)', cracks: 'rgba(90,62,30,0.7)', shine: 'rgba(250,245,225,0.35)', patches: 'rgba(150,128,80,0.55)' };
+function drawPitchMarks(ctx, cam, marks, W) {
+  let s = 11;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const col = MARK_COL[marks];
+  if (!col) return;
+  if (marks === 'grass') {
+    for (let i = 0; i < 26; i++) {
+      const x = -W + 0.1 + rnd() * (2 * W - 0.2), z = 1 + rnd() * 18, len = 1.5 + rnd() * 3;
+      line3(ctx, cam, [x, 0, z], [x, 0, Math.min(20.5, z + len)], 0.06, col);
+    }
+  } else if (marks === 'cracks') {
+    for (let i = 0; i < 14; i++) {
+      let x = -W + rnd() * 0.4, z = 2 + rnd() * 16;
+      const end = W - rnd() * 0.4;
+      while (x < end) {
+        const nx = Math.min(end, x + 0.2 + rnd() * 0.3), nz = z + (rnd() - 0.5) * 0.35;
+        line3(ctx, cam, [x, 0, z], [nx, 0, nz], 0.025, col);
+        x = nx; z = nz;
+      }
+    }
+  } else if (marks === 'shine') {
+    for (const z of [3.5, 8, 12.5]) poly(ctx, cam, [[-W, 0, z], [W, 0, z], [W, 0, z + 1.6], [-W, 0, z + 1.6]], col);
+  } else if (marks === 'patches') {
+    for (let i = 0; i < 9; i++) {
+      const x = -W + 0.2 + rnd() * (2 * W - 0.8), z = 2.5 + rnd() * 14, w = 0.3 + rnd() * 0.4, h = 0.6 + rnd() * 1.2;
+      poly(ctx, cam, [[x, 0, z], [x + w, 0, z], [x + w, 0, z + h], [x, 0, z + h]], col);
+    }
+  }
+}
 function drawSightScreen(ctx, cam, z) {
   const { halfW: w, h, frame: f, shadow: d } = SIGHT;
   poly(ctx, cam, [[-w, 0, z - d], [w, 0, z - d], [w, 0, z], [-w, 0, z]], COL.sightShadow);
   poly(ctx, cam, [[-w, 0, z], [w, 0, z], [w, h, z], [-w, h, z]], COL.sightFrame);
   poly(ctx, cam, [[-w + f, 0, z], [w - f, 0, z], [w - f, h - f, z], [-w + f, h - f, z]], COL.sightScreen);
 }
-function drawPitch(ctx, cam) {
+function drawPitch(ctx, cam, look = null) {
   const P = PITCH, W = P.halfWidth;
-  poly(ctx, cam, [[-W, 0, -1.4], [W, 0, -1.4], [W, 0, 21.5], [-W, 0, 21.5]], COL.pitch);
-  poly(ctx, cam, [[-0.6, 0, 0.3], [0.6, 0, 0.3], [0.6, 0, 2.6], [-0.6, 0, 2.6]], COL.pitchWorn);
-  poly(ctx, cam, [[-0.6, 0, 17.5], [0.6, 0, 17.5], [0.6, 0, 19.8], [-0.6, 0, 19.8]], COL.pitchWorn);
+  poly(ctx, cam, [[-W, 0, -1.4], [W, 0, -1.4], [W, 0, 21.5], [-W, 0, 21.5]], (look && look.colour) || COL.pitch);
+  if (look && look.marks) drawPitchMarks(ctx, cam, look.marks, W);
+  const worn = (look && look.worn) || COL.pitchWorn;
+  poly(ctx, cam, [[-0.6, 0, 0.3], [0.6, 0, 0.3], [0.6, 0, 2.6], [-0.6, 0, 2.6]], worn);
+  poly(ctx, cam, [[-0.6, 0, 17.5], [0.6, 0, 17.5], [0.6, 0, 19.8], [-0.6, 0, 19.8]], worn);
   const w = 0.05;
   const C = P.creaseToStumps, R = P.returnCreaseX;
   for (const [zp, zb, dir] of [[C, 0, 1], [BOWLERS_CREASE_Z, P.length, -1]]) {
@@ -5116,8 +5342,8 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
     drawStumps(ctx, cam, 0, null);
     return;
   }
-  drawBackground(ctx, cam, feel);
-  drawPitch(ctx, cam);
+  drawBackground(ctx, cam, feel, looks && looks.ground);
+  drawPitch(ctx, cam, looks && looks.pitch);
   if (snap.match) drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
   if (snap.match && !(snap.match.batters && snap.match.batters.length === 1)) drawNonStriker(ctx, cam, snap.bowler, view.nonStriker, looks && looks.nonStriker);
@@ -6123,7 +6349,7 @@ function migrateSettings(saved) {
 }
 const REMEMBERED = {
   feel: ['gameSpeed', 'timingScale', 'swingMs', 'autoFootwork', 'badBallQuality'],
-  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound'],
+  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch'],
   view: ['cameraBack', 'cameraHeight'],
 };
 function settingsFromOld(old) {
@@ -6133,7 +6359,7 @@ function settingsFromOld(old) {
   if (old.controlsPicked && typeof old.controls === 'string') { out.prefs.controls = currentControls(old.controls); out.controlsPicked = true; }
   return out;
 }
-const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id) } };
+const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id), netsPitch: Object.keys(PITCHES) } };
 const settingAllowed = (group, k, v) => !(SETTING_VALUES[group] && SETTING_VALUES[group][k]) || SETTING_VALUES[group][k].includes(v);
 function applySettings(saved, live) {
   if (!saved || typeof saved !== 'object') return false;
@@ -6171,7 +6397,7 @@ function saveSettings(live, controlsPicked) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); } catch (e) {  }
 }
 const $n = (id) => document.getElementById(id);
-function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamera, onAutoFoot, setPoseView, onHand = () => {} }) {
+function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamera, onAutoFoot, setPoseView, onHand = () => {}, pitches = null, onPitch = () => {} }) {
   const bowlerSel = $n('bowler');
   for (const b of bowlers) bowlerSel.add(new Option(b.name, b.id));
   bowlerSel.addEventListener('change', () => { getNets().setBowler(bowlerSel.value); fillDeliveries(); });
@@ -6209,6 +6435,17 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
     saveSettings();
     onHand();
   });
+  const pitchSel = $n('pitch');
+  if (pitches) {
+    for (const [id, p] of Object.entries(pitches.PITCHES)) pitchSel.add(new Option(p.name, id));
+    pitchSel.value = live.prefs.netsPitch in pitches.PITCHES ? live.prefs.netsPitch : pitches.STANDARD_PITCH;
+    pitchSel.addEventListener('change', () => {
+      live.prefs.netsPitch = pitchSel.value;
+      getNets().setPitch(pitchSel.value);
+      saveSettings();
+      onPitch();
+    });
+  }
   const wicketSel = $n('wicket');
   wicketSel.value = '';
   wicketSel.addEventListener('change', () => getNets().setWicket(wicketSel.value || null));
@@ -6292,7 +6529,7 @@ function battersText(batters, html = false) {
 }
 const cardName = (r) => `${r.name}${r.captain ? ' (c)' : ''}${r.keeper ? ' †' : ''}`;
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-function setupMatchPage({ rules, boundary }) {
+function setupMatchPage({ rules, boundary, ground = () => null }) {
   const board = $m('scoreboard');
   const card = $m('break-card');
   const mapCanvas = $m('bc-map');
@@ -6307,7 +6544,7 @@ function setupMatchPage({ rules, boundary }) {
     const ctx = mapCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    drawFieldMap(ctx, size / 2, size / 2, size / 2 - 2, next.field, { boundary, cover: next.cover, labels: true, dot: 4, font: 10, kit: colours && colours.kit, mirror: hand === 'left' });
+    drawFieldMap(ctx, size / 2, size / 2, size / 2 - 2, next.field, { boundary: boundary(), cover: next.cover, labels: true, dot: 4, font: 10, kit: colours && colours.kit, mirror: hand === 'left' });
   }
   function show(snap) {
     const m = snap.match;
@@ -6352,7 +6589,8 @@ function setupMatchPage({ rules, boundary }) {
     $m('rs-head').className = state.result || '';
     $m('rs-margin').textContent = margin;
     const card = battingCard(state, rules);
-    $m('rs-line').textContent = `${state.team.name} made ${state.target - 1}. ${state.batting ? state.batting.name : 'You'} ${card && card.allOut ? `were all out for ${s.runs}` : `made ${scoreText(s.runs, s.wickets)}`} in ${card ? card.overs : s.overs} overs: ${s.fours} fours, ${s.sixes} sixes.`;
+    const g = ground();
+    $m('rs-line').textContent = `${g ? `At ${g.name} (${g.pitchName.toLowerCase()} pitch): ` : ''}${state.team.name} made ${state.target - 1}. ${state.batting ? state.batting.name : 'You'} ${card && card.allOut ? `were all out for ${s.runs}` : `made ${scoreText(s.runs, s.wickets)}`} in ${card ? card.overs : s.overs} overs: ${s.fours} fours, ${s.sixes} sixes.`;
     $m('rs-card').hidden = !card;
     $m('rs-old').hidden = !!card;
     if (card) {
@@ -6424,7 +6662,9 @@ function setupCupPage({ comp, rules }) {
       const opp = TEAMS.find((x) => x.id === opponentOf(cup, next));
       const what = next.stage === 'group' ? `Group game ${groupGames.indexOf(next) + 1}` : next.stage === 'semi' ? 'Semi-final' : 'Final';
       $c('cup-next-what').textContent = `${what}: ${me} v ${opp.name}`;
-      $c('cup-next-detail').textContent = resume || `${opp.name} bat first; you chase. Target ${targetRange(opp, rules).join('–')}.`;
+      const gid = cupGround(cup, next.n, comp, GROUNDS_DATA);
+      const at = gid ? GROUNDS_DATA.GROUNDS.find((x) => x.id === gid) : null;
+      $c('cup-next-detail').textContent = resume || `${at ? `At ${at.name}. ` : ''}${opp.name} bat first; you chase. Target ${targetRange(opp, rules).join('–')}.`;
       $c('cup-play').textContent = resume ? 'Resume' : 'Play';
     }
     $c('cup-new').hidden = !(cup.stage === 'done' || cup.out);
@@ -6684,9 +6924,10 @@ const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
 let controlsPicked = loadSettings(LIVE);
+const PLACES = { groundsData: GROUNDS_DATA, pitchesData: PITCHES_DATA };
 function saveSettingsNow() { saveSettings(LIVE, controlsPicked); }
 let mode = 'title';
-const nets = createNets({ feel: FEEL, bowlers: BOWLERS, shotsData: SHOTS_DATA, seed: (Date.now() % 100000) + 1, hand: PREFS.batterHand });
+const nets = createNets({ feel: FEEL, bowlers: BOWLERS, shotsData: SHOTS_DATA, seed: (Date.now() % 100000) + 1, hand: PREFS.batterHand, pitchesData: PITCHES_DATA, pitch: PREFS.netsPitch });
 let netsStarted = false;
 let match = null;
 let matchStarted = false;
@@ -6737,7 +6978,19 @@ const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart ==
 const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
 const LOOK_TEAMS = [...TEAMS, ...careerTeams(CAREER)];
+const groundLook = () => {
+  if (mode === 'match' && match) {
+    const g = groundInfo(match.state, PLACES);
+    return g ? { pitch: g.pitchLook, ground: g.look } : null;
+  }
+  return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null } : null;
+};
 const lookOfMatch = (snap) => {
+  const place = groundLook();
+  const people = lookOfPeople(snap);
+  return place || people ? { ...(people || {}), ...(place || {}) } : null;
+};
+const lookOfPeople = (snap) => {
   if (mode !== 'match' || !match || !snap.match) return null;
   const st = match.state, pair = snap.match.batters || [];
   const on = pair.find((b) => b.striker), off = pair.find((b) => !b.striker);
@@ -6752,8 +7005,10 @@ const netsPage = setupNetsPage({
   onCamera: () => view.resize(), onAutoFoot: () => applyControls(),
   setPoseView: (pv) => view.setPoseView(pv),
   onHand: () => applyControls(),
+  pitches: PITCHES_DATA,
+  onPitch: () => showPitchReport(),
 });
-const matchPage = setupMatchPage({ rules: MATCH, boundary: FEEL.boundary });
+const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: () => (match ? groundInfo(match.state, PLACES) : null) });
 const inputMode = () => PREFS.controls;
 let lastHalfTap = null;
 function onHalf(half, t, loft, point) {
@@ -6820,6 +7075,7 @@ function applyControls() {
   lastButtonTap = null;
   const left = mode === 'nets' ? PREFS.batterHand === 'left' : !!match && batterHand(match.state) === 'left';
   const [lSide, rSide] = left ? ['off', 'leg'] : ['leg', 'off'];
+  showPitchReport();
   $('start-help').textContent = (mode === 'match' && match
     ? `${match.state.batting ? `${match.state.batting.name}, chasing` : 'Chasing'} ${match.state.target} to beat ${match.state.team.name} in ${MATCH.overs} overs. `
     : '') + (mode === 'match' && match && match.state.career ? 'You bat only your own balls: your partner\'s are played for you (shown in brackets in the over), and once you are out the rest of the game is played for you. ' : '')
@@ -6907,6 +7163,18 @@ function savedMatch() {
   const s = loadMatch();
   return s && s.version === MATCH_STATE_VERSION ? s : null;
 }
+function showPitchReport() {
+  const el = $('start-ground');
+  let html = '';
+  const g = mode === 'match' && match ? groundInfo(match.state, PLACES) : null;
+  if (g) html = `<b>${esc(g.name)}</b> · ${esc(g.pitchName)}<br>${esc(g.report)}`;
+  else if (mode === 'nets' && nets.pitch !== PITCHES_DATA.STANDARD_PITCH) {
+    const p = pitchRecord(nets.pitch, PITCHES_DATA);
+    html = `<b>Pitch: ${esc(p.name)}</b><br>${esc(p.report)}`;
+  }
+  el.innerHTML = html;
+  el.hidden = !html;
+}
 function enterGame() {
   $('title').hidden = true;
   document.body.dataset.mode = mode;
@@ -6923,7 +7191,7 @@ function showNets() {
 function startMatch(state, game = null, careerN = null) {
   cupGame = game; careerGame = careerN;
   try {
-    match = createMatch({ state, rules: MATCH, types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel });
+    match = createMatch({ state, rules: MATCH, types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, grounds: PLACES });
   } catch (e) {
     console.warn('That match could not be resumed:', e);
     match = null;
@@ -6948,7 +7216,7 @@ const ownTeam = () => BATTING_TEAMS.find((t) => t.id === PREFS.battingTeam) || B
 function newMatchAgainst(team, batting = ownTeam()) {
   if (team.id === batting.id) return;
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  startMatch(newMatch({ team, batting, rules: MATCH, seed, feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS }));
+  startMatch(newMatch({ team, batting, rules: MATCH, seed, feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS, grounds: PLACES }));
 }
 $('start').addEventListener('click', () => {
   startAudio();
@@ -7028,7 +7296,7 @@ function cupMatchState(next) {
   if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) return saved;
   const opp = TEAMS.find((t) => t.id === opponentOf(cup, next));
   const own = TEAMS.find((t) => t.id === cup.player);
-  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS });
+  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS, grounds: PLACES, groundId: cupGround(cup, next.n, WORLD_CUP, GROUNDS_DATA) });
   state.cupFixture = next.n;
   return state;
 }
