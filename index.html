@@ -390,7 +390,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 103</p>
+  <p id="game-version">Version 104</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1736,6 +1736,14 @@ const FIELDS_DATA = {
     lowCatchY: 0.6,
     lowCatchFactor: 0.5,
     diveCatch: [0.6, 0.15],
+    drop: {
+      clean: 1,
+      lowFactor: 0.5,
+      dive: [0.5, 0],
+      pop: { speed: [1, 3], up: [1, 2.5], spreadDeg: 70, rollKeep: 0.5, rollDecel: 4 },
+      fumbleS: 0.3,
+      handsOnHeadS: 1.2,
+    },
     stopClean: 1,
     stopDive: 0.7,
     stopRuns: [
@@ -2779,15 +2787,35 @@ function chances(path, fielders, F, boundary) {
   }
   return out.sort((a, b) => a.t - b.t);
 }
+const diveShare = (a, F) => Math.min(1, Math.max(0, (a.gap - a.reach) / F.dive));
+const between = (r, k) => r[0] + (r[1] - r[0]) * k;
 function takeChance(a, F) {
   if (a.kind === 'catch') {
-    let p = a.dived
-      ? F.diveCatch[0] + (F.diveCatch[1] - F.diveCatch[0]) * Math.min(1, Math.max(0, (a.gap - a.reach) / F.dive))
-      : F.catchClean;
+    let p = a.dived ? between(F.diveCatch, diveShare(a, F)) : F.catchClean;
     if (a.p[1] < F.lowCatchY) p *= F.lowCatchFactor;
     return p;
   }
   return a.dived ? F.stopDive : F.stopClean;
+}
+function dropShare(a, F) {
+  const D = F.drop;
+  if (!D || a.kind !== 'catch') return 0;
+  let s = a.dived ? between(D.dive, diveShare(a, F)) : D.clean;
+  if (a.p[1] < F.lowCatchY) s *= D.lowFactor;
+  return Math.max(0, Math.min(1, s));
+}
+function dropPath(flight, a, deg, rng, F, feel) {
+  const P = F.drop.pop;
+  const g = feel.gravity;
+  const ang = ((deg + rng.range(-P.spreadDeg, P.spreadDeg)) * Math.PI) / 180;
+  const dir = [Math.sin(ang), 0, Math.cos(ang)];
+  const vh = rng.pickRange(P.speed), vy = rng.pickRange(P.up);
+  const y0 = Math.max(0.05, a.p[1]);
+  const tLand = (vy + Math.sqrt(vy * vy + 2 * g * y0)) / g;
+  const landing = [a.p[0] + dir[0] * vh * tLand, 0, a.p[2] + dir[2] * vh * tLand];
+  const speed = vh * P.rollKeep;
+  const segments = [...flight.segments.filter((s) => s.t0 < a.t), airSegment(a.t, [a.p[0], y0, a.p[2]], [dir[0] * vh, vy, dir[2] * vh], g), rollSegment(a.t + tLand, landing, dir, speed, P.rollDecel)];
+  return { segments, endTime: a.t + tLand + speed / P.rollDecel };
 }
 function stopRuns(a, unfielded, F) {
   const d = flat(a.p);
@@ -2852,6 +2880,7 @@ function loftText(loft, d, named = null) {
     return `${head} · ${caughtBy(f)}!`;
   }
   const dive = d.dived ? 'a diving ' : '';
+  if (d.how === 'dropped') return `${head} · dropped by ${dive}${f.label}! · ${runs}`;
   if (loft === 'skier' || loft === 'top') {
     if (d.how === 'through') return d.runs === 4 ? `${head} · FOUR ${d.gap}` : `${head} · drops safe · ${runText(d.runs)}`;
     return `${head} · drops safe · ${runs}`;
@@ -2871,6 +2900,7 @@ function hitText(kind, d) {
   if (d.how === 'caught') return caughtLine(d.fielder);
   const by = d.fielder ? d.fielder.label : '';
   const dive = d.dived ? 'a diving ' : '';
+  if (d.how === 'dropped') return `${kind === 'edge' ? 'Edged · dropped' : 'Dropped'} by ${dive}${by}! · ${d.runs === 0 ? 'no run' : d.runs}`;
   if (d.how === 'stopped') return `${kind === 'edge' ? 'Edged · ' : ''}Stopped by ${dive}${by} · ${d.runs === 0 ? 'no run' : d.runs}`;
   if (d.how === 'cut off') return `Cut off by ${dive}${by} · ${d.runs}`;
   const past = d.beaten ? ` · past ${d.beaten.role === 'keeper' || d.beaten.role === 'bowler' ? '' : 'a diving '}${d.beaten.label}` : '';
@@ -2887,14 +2917,16 @@ function fieldShot({ outcome, path, from, delivery, field, F, feel }) {
   const flight = isEdge ? planEdgeFlight(outcome, from, delivery, rng, F, feel) : loft ? { segments: path.segments, endTime: path.endTime } : path;
   const unfielded = isEdge || loft === 'top' ? edgeRuns(flight, F, boundary) : loft ? outcome.loftRuns : outcome.runs;
   const all = chances(flight, field.fielders, F, boundary);
-  let taken = null, beaten = null;
+  let taken = null, beaten = null, dropped = false;
   for (const a of all) {
-    if (rng.next() < takeChance(a, F)) { taken = a; break; }
+    const u = rng.next(), p = takeChance(a, F);
+    if (u < p) { taken = a; break; }
+    if (u < p + (1 - p) * dropShare(a, F)) { taken = a; dropped = true; break; }
     if (!beaten) beaten = a.fielder;
   }
   const deg = isEdge ? flight.edgeDeg : outcome.angleDeg;
   const edgeLike = isEdge || loft === 'top';
-  const attempts = all.filter((a) => !taken || a.t <= taken.t).map((a) => ({ id: a.fielder.id, to: [a.p[0], a.p[2]], t: a.t, dived: a.dived }));
+  const attempts = all.filter((a) => !taken || a.t <= taken.t).map((a) => ({ id: a.fielder.id, to: [a.p[0], a.p[2]], t: a.t, dived: a.dived, ...(dropped && a === taken ? { dropped: true } : {}) }));
   const detail = { fielder: null, how: 'through', runs: unfielded, atS: null, at: null, dived: false, beaten, gap: gapName(deg, F), attempts };
   let newPath = flight;
   if (taken) {
@@ -2904,14 +2936,20 @@ function fieldShot({ outcome, path, from, delivery, field, F, feel }) {
     detail.atS = taken.t;
     detail.at = [taken.p[0], taken.p[2]];
     detail.dived = taken.dived;
-    if (taken.kind === 'catch') {
-      detail.how = 'caught';
-      detail.runs = 0;
-    } else {
+    if (dropped) {
+      detail.how = 'dropped';
       detail.runs = stopRuns(taken, unfielded, F);
-      detail.how = deep && unfielded >= 4 ? 'cut off' : 'stopped';
+      newPath = dropPath(flight, taken, deg, rng, F, feel);
+    } else {
+      if (taken.kind === 'catch') {
+        detail.how = 'caught';
+        detail.runs = 0;
+      } else {
+        detail.runs = stopRuns(taken, unfielded, F);
+        detail.how = deep && unfielded >= 4 ? 'cut off' : 'stopped';
+      }
+      newPath = { segments: flight.segments, endTime: taken.t, caughtAt: taken.t };
     }
-    newPath = { segments: flight.segments, endTime: taken.t, caughtAt: taken.t };
   }
   if (loft && (loft === 'clean' || loft === 'mid') && !taken) detail.over = wentOver(flight, field.fielders, field.circle, F);
   const caught = detail.how === 'caught';
@@ -2950,7 +2988,13 @@ function fieldersAt(field, detail, st, F) {
     const need = Math.max(0, dist - F.reach * F.stopShortOfReach);
     const go = Math.min(need, runDistance(Math.min(st, a.t) - reactionOf(f, F), F));
     const k = dist > 0 ? go / dist : 0;
-    return { id: f.id, short: f.short, role: f.role, x: f.x + dx * k, z: f.z + dz * k, moving: go > 0 && go < need && st < a.t, dived: a.dived && st >= a.t };
+    const out = { id: f.id, short: f.short, role: f.role, x: f.x + dx * k, z: f.z + dz * k, moving: go > 0 && go < need && st < a.t, dived: a.dived && st >= a.t };
+    if (a.dropped && st >= a.t && F.drop) {
+      const since = st - a.t;
+      if (since < F.drop.fumbleS) out.fumble = 'grab';
+      else if (since < F.drop.fumbleS + F.drop.handsOnHeadS) out.fumble = 'head';
+    }
+    return out;
   });
 }
 function sectorCover(field, F, feel, shotsData) {
@@ -5904,7 +5948,7 @@ function drawFielders(ctx, cam, field, kit, cap, now, skin = null) {
       : {
         head: [0, 1.58, 0], neck: [0, 1.42, 0], hip: [0, 0.88, 0],
         kneeF: [0.12, 0.46, 0.08 + s * 0.2], footF: [0.16, 0, 0.12 + s * 0.4], kneeB: [-0.12, 0.46, 0.08 - s * 0.2], footB: [-0.16, 0, 0.12 - s * 0.4],
-        hands: f.moving ? [0.1, 1.05, s * 0.3] : [0, 0.9, 0.3], tip: [0, 0, 0],
+        hands: f.fumble === 'grab' ? [0, 2.0, 0] : f.fumble === 'head' ? [0, 1.72, 0] : f.moving ? [0.1, 1.05, s * 0.3] : [0, 0.9, 0.3], tip: [0, 0, 0],
       };
     drawFigure(ctx, cam, [f.x, 0, f.z], J, kit, cap, false, null, 1, skin);
   }
