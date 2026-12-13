@@ -402,7 +402,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 108</p>
+  <p id="game-version">Version 109</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -6899,11 +6899,6 @@ function createView(canvas, settings) {
         ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + r.h / 2, 3, 0, Math.PI * 2); ctx.fill();
       }
     }
-    const y = cssH - deadPx() - 14;
-    ctx.font = '600 13px "Barlow Condensed", "Arial Narrow", sans-serif';
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242, 240, 230, 0.45)';
-    ctx.fillText('TAP A BUTTON TO HIT, ELSEWHERE STRAIGHT · TWICE TO LOFT', cssW / 2, y);
-    ctx.textAlign = 'start';
     const b = snap.batter;
     if (!lastButton || !b || !b.aim || b.swipeDeg == null) return;
     const g = { x0: cssW / 2, y0: cssH - deadPx() - V.keyArrowAbovePx };
