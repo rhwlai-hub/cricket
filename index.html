@@ -289,7 +289,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <div id="start-panel">
       <button id="start">Tap to bat</button>
       <p id="start-ground" hidden></p>
-      <p id="start-help">Swipe the way you want to hit it. Time it so the bat meets the ball at the crease.</p>
+      <p id="start-help">Tap a button where you want to hit it. Tap anywhere else to drive it straight or block. Tap the same place twice to loft it.</p>
     </div>
     <div id="break-card" class="card" hidden role="status">
       <h2 id="bc-title">End of over</h2>
@@ -311,7 +311,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <label>Bat sound <select id="speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
       <label>Silent switch <select id="silent"><option value="mute">Mutes the game</option><option value="play">Game plays anyway (pauses music)</option></select></label>
       <label>Controls <select id="controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
-      <label class="row"><input type="checkbox" id="autofoot"> Automatic footwork: the batter moves to the ball, and you time it to where the bat meets it</label>
       <label class="row"><input type="checkbox" id="pitchspot"> Show where the ball will pitch (play-testing): a cross and its distance from your stumps, during the run-up</label>
       <label class="row"><input type="checkbox" id="overlay"> Show the tuning overlay (path, height, timing)</label>
       <label>Game speed <output id="speed-out"></output><input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
@@ -402,7 +401,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 109</p>
+  <p id="game-version">Version 110</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1907,11 +1906,11 @@ const CAREER = {
   },
   levels: [
     {
-      id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 20, to: 'state' },
+      id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 25, to: 'state' },
       grounds: { home: 'wattlepark', pitch: 'standard' },
     },
     {
-      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' },
+      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' }, crowd: 0.08,
       grounds: {
         home: 'waca',
         away: { newsouthwales: 'scg', victoria: 'mcg', queensland: 'gabba', southaustralia: 'adelaide', tasmania: 'bellerive' },
@@ -2058,13 +2057,13 @@ const SMALL_GROUNDS = { share: 0.2 };
 const aGround = (id, name, home, boundary, pitches, stand = '#3b4552') => ({ id, name, home, boundary, pitches, look: { stand } });
 const aClubGround = (...args) => ({ ...aGround(...args), club: true });
 const aStateGround = (...args) => ({ ...aGround(...args), state: true });
-const GROUNDS = [
+const GROUNDS_LIST = [
   aGround('mcg', 'Melbourne Cricket Ground', 'australia', 72, { standard: 50, road: 30, bouncy: 20 }, '#3d4a5c'),
   aGround('scg', 'Sydney Cricket Ground', 'australia', 68, { standard: 50, turner: 30, road: 20 }, '#4a5a48'),
   aGround('adelaide', 'Adelaide Oval', 'australia', 69, { road: 50, standard: 40, turner: 10 }, '#5a5048'),
   aGround('perth', 'Perth Stadium', 'australia', 71, { bouncy: 60, green: 20, standard: 20 }, '#4a4a58'),
   aGround('gabba', 'The Gabba', 'australia', 70, { bouncy: 40, standard: 40, green: 20 }, '#5a3d48'),
-  aGround('lords', "Lord's", 'england', 67, { green: 40, standard: 50, road: 10 }, '#3d4a3d'),
+  aGround('lords', "Lord's", 'england', 67, { green: 40, standard: 50, road: 10 }, '#4e5a52'),
   aGround('oval', 'The Oval', 'england', 70, { standard: 50, road: 30, turner: 20 }, '#3b4552'),
   aGround('headingley', 'Headingley', 'england', 66, { green: 60, standard: 40 }, '#4a4a4a'),
   aGround('oldtrafford', 'Old Trafford', 'england', 68, { standard: 50, green: 30, turner: 20 }, '#4a3d52'),
@@ -2103,6 +2102,85 @@ const GROUNDS = [
   aStateGround('waca', 'WACA Ground', 'westernaustralia', 68, { bouncy: 60, green: 20, standard: 20 }, '#4a4a58'),
   aStateGround('bellerive', 'Bellerive Oval', 'tasmania', 66, { green: 60, standard: 30, slow: 10 }, '#3d4a48'),
 ];
+const lookTower = (a, R, h, extra = {}) => ({ kind: 'tower', a, R, h, ...extra });
+const CLUB_LOOK = (trees, carsFrom) => ({ club: true, trees, crowd: 0, features: [{ kind: 'clubhouse', a: -14, R: 84 }, { kind: 'cars', from: carsFrom, R: 80, n: 4 }] });
+const GROUND_LOOKS = {
+  lords: {
+    stand: '#4e5a52', roof: '#eef0ee', crowd: 1.4,
+    crowdCols: ['#c9c2b0', '#2f3b4f', '#e8e4da', '#7a8c9a', '#b23a3a', '#d8b64a', '#5a6e5a'],
+    slope: { fall: 2.5, show: 1.5 },
+    ends: {
+      far: { features: [{ kind: 'lordsPavilion', a: 0, R: 84 }], highSide: 1 },
+      near: { features: [{ kind: 'mediaCentre', a: 0, R: 84 }], highSide: -1 },
+    },
+  },
+  mcg: { standH: 21, crowd: 1.5, features: [lookTower(-11, 106, 9, { base: 23, head: [10, 5] }), lookTower(8, 106, 9, { base: 23, head: [10, 5] })] },
+  scg: { stand: '#4a5a48', features: [{ kind: 'scgPavilion', a: -7, R: 86, k: 0.55 }] },
+  adelaide: { stand: '#5a5048', hills: [[-30, 30]], features: [
+    { kind: 'cathedral', a: 5, R: 420, k: 1.1 },
+    { kind: 'treeLine', from: -30, to: 30, R: 120 },
+    { kind: 'fig', a: 2, R: 97, w: 8, h: 14 }, { kind: 'fig', a: 11, R: 99, w: 9, h: 14 }, { kind: 'fig', a: 20, R: 97, w: 8, h: 13 },
+    { kind: 'adelaideScoreboard', a: -8, R: 92, k: 0.6 },
+  ] },
+  perth: { standH: 20, stand: '#6a5a4a', roof: '#f4f4f0', roofStyle: 'wave', crowd: 1.3 },
+  gabba: { standH: 20, stand: '#5a3d48', roof: '#e4e8ec', roofStyle: 'lights', crowd: 1.3 },
+  waca: { standH: 9, hills: [[-30, -6]], features: [lookTower(-10, 112, 30, { head: [9, 6] }), lookTower(8, 112, 30, { head: [9, 6] })] },
+  bellerive: { standH: 10, features: [{ kind: 'mountain', colour: '#6f8396', mast: [-8, 11.2], peaks: [[-60, 1], [-40, 3], [-26, 6], [-16, 9.5], [-8, 11.2], [-2, 10.6], [6, 8], [14, 6.2], [24, 4.6], [40, 2.4], [60, 1]] }] },
+  oval: { standH: 14, features: [{ kind: 'gasholder', a: -8, R: 230, r: 17, h: 54 }, { kind: 'gasholder', a: 4, R: 250, r: 14, h: 50 }] },
+  headingley: { standH: 8, features: [{ kind: 'treeLine', from: 6, to: 34, R: 118, seed: 89 }, { kind: 'tudorHouses', a: 9, R: 104, n: 5, k: 1.6 }, { kind: 'headingleyPavilion', a: -4, R: 88, k: 0.46 }] },
+  oldtrafford: { features: [{ kind: 'block', a: -1, R: 104, w: 18, h: 33, slant: 8, colour: '#9e2a2b', glass: '#5a1e22' }, { kind: 'block', a: -13, R: 106, w: 18, h: 37, colour: '#d8d4cc', glass: '#4a6274', cap: '#9aa0a4' }] },
+  edgbaston: { features: [{ kind: 'mast', a: -12, R: 104, h: 31, split: 0.8 }, { kind: 'mast', a: 10, R: 104, h: 31, split: 0.8 }, { kind: 'edgbastonEnd', a: -7, R: 88, k: 0.55 }] },
+  wankhede: { stand: '#3d4a5c', roof: '#f6f6f2', roofStyle: 'tent', crowd: 1.6 },
+  eden: { standH: 22, roofStyle: 'lights', crowd: 2 },
+  chinnaswamy: { standH: 18, roofStyle: 'solar', crowd: 1.6 },
+  chepauk: { stand: '#5a523d', roof: '#eef2f4', roofStyle: 'wave', crowd: 1.5 },
+  ahmedabad: { standH: 26, roof: '#d9dde0', roofStyle: 'ring', crowd: 2 },
+  gaddafi: { stand: '#a65a40', arches: '#3a2a22', crowd: 1.4 },
+  karachi: { standH: 8, stand: '#34508a', roof: '#e8dcc0', roofStyle: 'scallop', features: [{ kind: 'mast', a: -13, R: 108, h: 30, colour: '#eef0f0', top: '#eef0f0' }, { kind: 'mast', a: 11, R: 108, h: 30, colour: '#eef0f0', top: '#eef0f0' }, { kind: 'karachiBlock', a: -1, R: 90, k: 0.62 }] },
+  pindi: { standH: 7, stand: '#2f6a44', roof: '#d9dde0', roofStyle: 'open', stars: '#f4f4f0', crowd: 0.8, features: [
+    { kind: 'mountain', colour: '#5a6e86', peaks: [[-60, 4.6], [-40, 6.2], [-28, 7.2], [-18, 6.8], [-10, 7.6], [-2, 8.4], [6, 7.4], [14, 7.9], [24, 7.0], [36, 6.0], [60, 4.4]] },
+    { kind: 'treeLine', from: -40, to: 40, R: 108, seed: 101, k: 0.55 },
+    { kind: 'mast', a: -12, R: 104, h: 26, split: 0.5, colour: '#d8dcde', top: '#d8dcde' }, { kind: 'mast', a: 10, R: 104, h: 26, split: 0.5, colour: '#d8dcde', top: '#d8dcde' },
+    { kind: 'pindiPavilion', a: -5, R: 90, k: 0.62 }] },
+  edenpark: { standH: 26, stand: '#2f3338', roofStyle: 'lights', crowd: 1.5 },
+  hagley: { hills: [[-96, 96]], features: [
+    { kind: 'mountain', colour: '#86978c', peaks: [[-60, 2], [-36, 5], [-20, 7.6], [-8, 9.2], [4, 8.4], [18, 9.4], [34, 6], [60, 2]] },
+    { kind: 'treeLine', from: -40, to: -14, R: 112 }, { kind: 'treeLine', from: 14, to: 40, R: 112, seed: 33 }, { kind: 'clubhouse', a: -9, R: 92, wall: '#f4f1e8', roof: '#4a4f55' }] },
+  seddon: { hills: [[-96, 96]], features: [{ kind: 'treeLine', from: -40, to: 40, R: 106, seed: 37 }] },
+  bayoval: { hills: [[-96, 96]], features: [
+    { kind: 'mountain', colour: '#4f6e4a', peaks: [[-8, 0.4], [-4, 2.4], [-1, 6], [2, 7.6], [5, 7.2], [8, 4.4], [12, 1.4], [16, 0.4]] },
+    { kind: 'treeLine', from: -40, to: -10, R: 112, seed: 47 }, { kind: 'treeLine', from: 18, to: 40, R: 112, seed: 49 }] },
+  wanderers: { standH: 28, crowd: 1.8 },
+  newlands: { standH: 10, features: [{ kind: 'mountain', colour: '#7a8b99', peaks: [[-50, 1], [-34, 3], [-24, 6], [-19, 9], [-16, 12], [-13, 9], [-9, 10.2], [-7, 10.6], [8, 10.8], [11, 10.4], [14, 8], [20, 5.5], [30, 3.5], [50, 1]] }] },
+  kingsmead: { standH: 7, crowd: 0.9, gaps: [[6, 96]], features: [
+    { kind: 'mast', a: -10, R: 104, h: 30, split: 0.5, colour: '#c9ced4', top: '#c9ced4' }, { kind: 'mast', a: 9, R: 104, h: 30, split: 0.5, colour: '#c9ced4', top: '#c9ced4' },
+    { kind: 'fig', a: 15, R: 99, w: 8, h: 15 },
+    { kind: 'kingsmeadStand', a: -3, R: 90, k: 0.62 }] },
+  centurion: { hills: [[-60, 60]], crowd: 1.3, features: [{ kind: 'treeLine', from: -40, to: 40, R: 112, seed: 59 }] },
+  premadasa: { standH: 10, stand: '#34405e', roof: '#1f2a4a', roofStyle: 'slant', crowdCols: ['#e8b832', '#2f5aa8', '#e07a2e', '#f2f2ee', '#c8352e', '#e8b832'], features: [
+    { kind: 'mast', a: -11, R: 108, h: 27, split: 0.5, colour: '#e8ecef', top: '#e8ecef' }, { kind: 'mast', a: 10, R: 108, h: 27, split: 0.5, colour: '#e8ecef', top: '#e8ecef' },
+    { kind: 'premadasaTower', a: -2, R: 92, k: 0.85 }] },
+  galle: { standH: 6, features: [{ kind: 'fort', a: -6, R: 98, w: 44, k: 0.75 }, { kind: 'palms', from: 6, to: 30, R: 104 }] },
+  pallekele: { hills: [[-40, 40]], features: [{ kind: 'mountain', colour: '#3f6044', peaks: [[-60, 1.5], [-40, 4], [-22, 7.5], [-10, 6], [2, 8.5], [14, 6.4], [28, 7.8], [44, 3.6], [60, 1.5]] }] },
+  kensington: { standH: 9, features: [
+    { kind: 'treeLine', from: 8, to: 40, R: 116, seed: 109, k: 0.7 },
+    { kind: 'mast', a: -12, R: 108, h: 28, split: 0.5, colour: '#eef0f0', top: '#eef0f0' }, { kind: 'mast', a: 11, R: 108, h: 28, split: 0.5, colour: '#eef0f0', top: '#eef0f0' },
+    { kind: 'kensingtonStand', a: -2, R: 90, k: 0.62 }] },
+  sabina: { standH: 12, features: [{ kind: 'mountain', colour: '#5f7690', peaks: [[-60, 1.5], [-40, 4.5], [-24, 8.5], [-12, 11], [-4, 10], [8, 12.5], [20, 9], [36, 5], [60, 1.5]] }] },
+  queenspark: { standH: 10, features: [{ kind: 'mountain', colour: '#55704f', peaks: [[-60, 2], [-40, 5], [-26, 7], [-12, 9.5], [0, 8.2], [12, 10], [26, 7.4], [42, 4.4], [60, 2]] }] },
+  providence: { standH: 8, stand: '#a8442e', crowd: 0.6, features: [
+    { kind: 'treeLine', from: -40, to: 40, R: 130, seed: 113, k: 0.5 },
+    { kind: 'providencePavilion', a: -4, R: 90, k: 0.85 }] },
+  sharjah: { standH: 8, stand: '#3b4552', roof: '#3f6a5a', roofStyle: 'pagoda', crowd: 1.3, features: [
+    { kind: 'minaret', a: 6, R: 220, h: 42 },
+    { kind: 'billboard', a: -12, R: 99, base: 13, w: 7, h: 6, colour: '#6a3fa8' }, { kind: 'billboard', a: -2, R: 99, base: 14, w: 6, h: 5, colour: '#2f5aa8' }, { kind: 'billboard', a: 9, R: 99, base: 14, w: 7, h: 5, colour: '#3a3a3a' }] },
+  abudhabi: { standH: 14, hills: [[-96, -30], [30, 96]], features: [{ kind: 'canopy', a: -1, R: 92, w: 90, base: 17, h: 9, k: 0.8 }] },
+  riverside: CLUB_LOOK('mixed', 10),
+  redgum: CLUB_LOOK('gum', 12),
+  harbour: CLUB_LOOK('mixed', 8),
+  wattlepark: CLUB_LOOK('gum', 10),
+};
+const GROUNDS = GROUNDS_LIST.map((g) => (GROUND_LOOKS[g.id] ? { ...g, look: { ...g.look, ...GROUND_LOOKS[g.id] } } : g));
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -5791,6 +5869,677 @@ function drawTimingBarAcross(ctx, box, zones, errorMs, alpha) {
   ctx.strokeText(label, mx, y - 9); ctx.fillText(label, mx, y - 9);
   ctx.restore();
 }
+const LM_DEG = Math.PI / 180;
+function lmPoly(ctx, cam, pts, fill) {
+  const p = pts.map((q) => cam.project(...q));
+  if (p.some((q) => !q)) return;
+  ctx.beginPath();
+  ctx.moveTo(p[0].x, p[0].y);
+  for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+function lmLine(ctx, cam, a, b, width, color) {
+  const p = cam.project(...a), q = cam.project(...b);
+  if (!p || !q) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1, width * (p.scale + q.scale) / 2);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(q.x, q.y);
+  ctx.stroke();
+}
+function lmRng(seed) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+const LM_C = [0, 0, 10.06];
+const lmAt = (a, R, h) => [LM_C[0] + R * Math.sin(a * LM_DEG), h, LM_C[2] + R * Math.cos(a * LM_DEG)];
+function lmFacade(ctx, cam, a, R, k = 1) {
+  const t = [Math.cos(a * LM_DEG), 0, -Math.sin(a * LM_DEG)];
+  const F = (pts, fill, dr = 0) => {
+    const B = lmAt(a, R + dr, 0);
+    lmPoly(ctx, cam, pts.map(([u, v]) => [B[0] + k * u * t[0], k * v, B[2] + k * u * t[2]]), fill);
+  };
+  F.line = (p, q, w, col, dr = 0) => {
+    const B = lmAt(a, R + dr, 0);
+    const P = ([u, v]) => [B[0] + k * u * t[0], k * v, B[2] + k * u * t[2]];
+    lmLine(ctx, cam, P(p), P(q), w * k, col);
+  };
+  return F;
+}
+function lmEllipse(cx, cy, rx, ry, n = 16, from = 0, to = 360) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = (from + ((to - from) * i) / n) * LM_DEG;
+    pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]);
+  }
+  return pts;
+}
+const LM_CROWD = ['#d9534f', '#f0ad4e', '#5bc0de', '#f7f7f7', '#9b59b6', '#5cb85c', '#e8c547'];
+function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
+  const cam = camIn.mirrored ? { ...camIn, project: (x, y, z) => camIn.project(-x, y, z) } : camIn;
+  const base = ground || {};
+  const G = { ...base, ...((base.ends && base.ends[base.end || 'far']) || {}) };
+  const W = cam.width, H = cam.height;
+  const tilt = G.slope ? (G.slope.fall * (G.slope.show || 1) / 130) * (G.highSide || 1) : 0;
+  const bg = tilt ? { ...cam, project: (x, y, z) => cam.project(x, y + tilt * x, z) } : cam;
+  const standH = G.standH || 16;
+  const rl = cam.project(...lmAt(-30, 96, standH)), rr = cam.project(...lmAt(30, 96, standH));
+  const shear = rl && rr ? (rr.y - rl.y) / (rr.x - rl.x) : 0;
+  const st = { ...cam, project: (x, y, z) => {
+    const p = cam.project(x, y + tilt * x * Math.max(0, 1 - y / standH), z);
+    return p && { ...p, y: p.y - shear * (p.x - W / 2) * Math.min(1, y / standH) };
+  } };
+  const horizon = cam.project(0, 0, 2000);
+  const hy = horizon ? horizon.y : H * 0.2;
+  const sky = ctx.createLinearGradient(0, 0, 0, hy);
+  sky.addColorStop(0, defaults.skyTop);
+  sky.addColorStop(1, defaults.skyLow);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+  for (const f of G.features || []) if (LM_BACKDROPS[f.kind]) LM_BACKDROPS[f.kind](ctx, cam, f);
+  ctx.fillStyle = defaults.grassA;
+  ctx.fillRect(0, hy, W, H - hy);
+  for (let z = -10; z < 110; z += 10) lmPoly(ctx, bg, [[-90, 0, z], [90, 0, z], [90, 0, z + 5], [-90, 0, z + 5]], defaults.grassB);
+  const R = 70 + ((feel.boundary || 67) - 67);
+  ctx.strokeStyle = defaults.rope;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  let started = false;
+  for (let a = -100; a <= 100; a += 4) {
+    const p = bg.project(...lmAt(a, R, 0));
+    if (!p) continue;
+    if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+  }
+  ctx.stroke();
+  const fs = (G.features || []).filter((f) => LM_FEATURES[f.kind]).sort((a, b) => (b.R || 0) - (a.R || 0));
+  for (const f of fs.filter((x) => (x.R || 0) >= 100)) LM_FEATURES[f.kind](ctx, cam, f, G);
+  const crowdN = Math.round(900 * (G.crowd || 1) * (G.crowdScale == null ? 1 : G.crowdScale));
+  const crowdCols = G.crowdCols || LM_CROWD;
+  const R0 = 80, R1 = 96;
+  const inHill = (a) => (G.hills || []).some(([a0, a1]) => a >= a0 && a < a1) || (G.gaps || []).some(([a0, a1]) => a >= a0 && a < a1);
+  if (G.club) {
+    drawClubTrees(ctx, bg, G);
+  } else {
+    for (let a = -96; a < 96; a += 6) {
+      if (inHill(a + 3)) continue;
+      const P0 = lmAt(a, R0, 0), P1 = lmAt(a + 6, R0, 0), Q1 = lmAt(a + 6, R1, standH), Q0 = lmAt(a, R1, standH);
+      lmPoly(ctx, st, [P0, P1, Q1, Q0], G.stand || defaults.stand);
+      if (G.stars && ((a + 96) / 6) % 2 === 0) {
+        const c = lmAt(a + 3, R0 + 4, standH * 0.32), pts = [];
+        for (let i = 0; i < 10; i++) {
+          const t = (i * 36 - 90) * LM_DEG, r = i % 2 ? 0.55 : 1.4;
+          pts.push([c[0] + r * Math.cos(t), c[1] - r * Math.sin(t), c[2]]);
+        }
+        lmPoly(ctx, st, pts, G.stars);
+      }
+      if (G.arches) {
+        for (let i = 0; i < 3; i++) {
+          const u0 = a + 0.4 + i * 2, u1 = u0 + 1.3;
+          lmPoly(ctx, st, [lmAt(u0, R0 + 0.8, 0.5), lmAt(u1, R0 + 0.8, 0.5), lmAt(u1, R0 + 0.8, 2.6), lmAt((u0 + u1) / 2, R0 + 0.8, 3.4), lmAt(u0, R0 + 0.8, 2.6)], G.arches);
+        }
+      }
+      drawRoof(ctx, st, G, a, R1, standH, defaults);
+    }
+    const rnd = lmRng(7);
+    for (let i = 0; i < crowdN; i++) {
+      const ad = rnd() * 186 - 93, f = rnd();
+      if (inHill(ad)) continue;
+      const p = st.project(...lmAt(ad, R0 + (R1 - R0) * f, 0.5 + f * (standH - 1)));
+      if (!p) continue;
+      ctx.fillStyle = crowdCols[i % crowdCols.length];
+      ctx.fillRect(p.x, p.y, Math.max(1, p.scale * 0.5), Math.max(1, p.scale * 0.5));
+    }
+  }
+  for (const [a0, a1] of G.hills || []) {
+    for (let a = a0; a < a1; a += 3) lmPoly(ctx, bg, [lmAt(a, R0, 0), lmAt(a + 3, R0, 0), lmAt(a + 3, R1, 6), lmAt(a, R1, 6)], G.hillColour || '#3a7a30');
+    const rnd = lmRng(17);
+    const n = Math.round(crowdN * (a1 - a0) / 186);
+    for (let i = 0; i < n; i++) {
+      const a = a0 + rnd() * (a1 - a0), f = rnd();
+      const p = bg.project(...lmAt(a, R0 + (R1 - R0) * f, 0.3 + f * 6));
+      if (!p) continue;
+      ctx.fillStyle = crowdCols[i % crowdCols.length];
+      ctx.fillRect(p.x, p.y, Math.max(1, p.scale * 0.5), Math.max(1, p.scale * 0.5));
+    }
+  }
+  for (const f of fs.filter((x) => (x.R || 0) < 100)) LM_FEATURES[f.kind](ctx, cam, f, G);
+}
+function drawRoof(ctx, st, G, a, R1, standH, defaults) {
+  const Q0 = lmAt(a, R1, standH), Q1 = lmAt(a + 6, R1, standH);
+  const roof = G.roof || defaults.roof;
+  if (G.roofStyle === 'wave') {
+    const m = lmAt(a + 3, R1 - 3, standH + 6);
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 2), m, lmAt(a, R1, standH + 2)], roof);
+    return;
+  }
+  if (G.roofStyle === 'tent') {
+    const m = lmAt(a + 3, R1 - 4, standH + 9);
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 2), m, lmAt(a, R1, standH + 2)], roof);
+    lmLine(ctx, st, m, lmAt(a + 3, R1 - 4, standH + 13), 0.35, '#9aa0a4');
+    return;
+  }
+  if (G.roofStyle === 'slant') {
+    for (let i = 0; i < 3; i++) {
+      const u0 = a + i * 2 + 0.2, u1 = u0 + 1.6;
+      lmPoly(ctx, st, [lmAt(u0, R1 - 0.3, standH - 3), lmAt(u1, R1 - 0.3, standH - 3), lmAt(u1, R1 - 0.3, standH), lmAt(u0, R1 - 0.3, standH)], '#eef0f2');
+      lmPoly(ctx, st, [lmAt(u0 + 0.3, R1 - 0.4, standH - 2.6), lmAt(u1 - 0.3, R1 - 0.4, standH - 2.6), lmAt(u1 - 0.3, R1 - 0.4, standH - 0.4), lmAt(u0 + 0.3, R1 - 0.4, standH - 0.4)], '#3b4a66');
+    }
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1 + 3, standH + 4), lmAt(a, R1 + 3, standH + 4)], roof);
+    return;
+  }
+  if (G.roofStyle === 'pagoda') {
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 1), lmAt(a, R1, standH + 1)], '#5d6670');
+    for (let i = 0; i < 2; i++) {
+      const u0 = a + i * 3;
+      lmPoly(ctx, st, [lmAt(u0 + 0.2, R1, standH + 1), lmAt(u0 + 2.8, R1, standH + 1), lmAt(u0 + 1.5, R1 - 1, standH + 4)], roof);
+    }
+    return;
+  }
+  if (G.roofStyle === 'open') {
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 0.6), lmAt(a, R1, standH + 0.6)], roof);
+    return;
+  }
+  if (G.roofStyle === 'scallop') {
+    for (let i = 0; i < 3; i++) {
+      const u0 = a + i * 2, pts = [];
+      for (let j = 0; j <= 8; j++) { const t = j / 8; pts.push(lmAt(u0 + 2 * t, R1, standH + 1 + 2.2 * Math.sin(Math.PI * t))); }
+      lmPoly(ctx, st, [lmAt(u0, R1, standH), lmAt(u0 + 2, R1, standH), ...pts.reverse()], roof);
+    }
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 1), lmAt(a, R1, standH + 1)], '#5d6670');
+    return;
+  }
+  if (G.roofStyle === 'ring') {
+    lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 6), lmAt(a, R1, standH + 6)], roof);
+    lmPoly(ctx, st, [lmAt(a, R1 - 0.2, standH + 0.6), lmAt(a + 6, R1 - 0.2, standH + 0.6), lmAt(a + 6, R1 - 0.2, standH + 1.6), lmAt(a, R1 - 0.2, standH + 1.6)], '#fffbe0');
+    return;
+  }
+  lmPoly(ctx, st, [Q0, Q1, lmAt(a + 6, R1, standH + 3), lmAt(a, R1, standH + 3)], roof);
+  if (G.roofStyle === 'solar') {
+    lmPoly(ctx, st, [lmAt(a + 0.3, R1, standH + 3), lmAt(a + 5.7, R1, standH + 3), lmAt(a + 5.7, R1 + 1, standH + 5), lmAt(a + 0.3, R1 + 1, standH + 5)], '#2c4a7a');
+    lmLine(ctx, st, lmAt(a + 3, R1, standH + 3), lmAt(a + 3, R1 + 1, standH + 5), 0.15, '#8fb0d8');
+  }
+  if (G.roofStyle === 'lights' && ((a + 96) / 6) % 3 === 1) {
+    const c = a + 3;
+    lmLine(ctx, st, lmAt(c, R1, standH + 3), lmAt(c, R1, standH + 4), 0.3, '#555');
+    lmPoly(ctx, st, [lmAt(c - 1.6, R1, standH + 3), lmAt(c + 1.6, R1, standH + 3), lmAt(c + 1.6, R1, standH + 6), lmAt(c - 1.6, R1, standH + 6)], '#2b2f33');
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+      const u = c - 1.2 + i * 1.1, v = standH + 3.6 + j * 1.2;
+      lmPoly(ctx, st, [lmAt(u, R1 - 0.2, v), lmAt(u + 0.7, R1 - 0.2, v), lmAt(u + 0.7, R1 - 0.2, v + 0.8), lmAt(u, R1 - 0.2, v + 0.8)], '#fff6c8');
+    }
+  }
+}
+function drawClubTrees(ctx, cam, G) {
+  const rnd = lmRng(G.trees === 'gum' ? 29 : 41);
+  const gum = G.trees === 'gum';
+  const greens = gum ? ['#6f8a5c', '#7d9668', '#5f7a52', '#8a9e74'] : ['#3f6b35', '#4d7d3c', '#335c2e', '#5a8743', '#6f8f4a'];
+  const trees = [];
+  for (let a = -70; a < 70; a += 2.2 + rnd() * 3) {
+    if (rnd() < 0.15) continue;
+    trees.push({ a, R: 92 + rnd() * 22, h: 10 + rnd() * 9, r: 3 + rnd() * 3, col: greens[Math.floor(rnd() * greens.length)] });
+  }
+  for (let a = -80; a < 80; a += 2.5) {
+    const p = cam.project(...lmAt(a, 150, 8 + 3 * Math.sin(a * 1.7)));
+    if (!p) continue;
+    ctx.fillStyle = gum ? '#9aae8e' : '#6a9160';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 4 * p.scale, 5 * p.scale, 0, 0, Math.PI * 2); ctx.fill();
+    const q = cam.project(...lmAt(a, 150, 0));
+    if (q) ctx.fillRect(p.x - 4 * p.scale, p.y, 8 * p.scale, q.y - p.y);
+  }
+  trees.sort((x, y) => y.R - x.R);
+  for (const t of trees) {
+    const b = lmAt(t.a, t.R, 0), top = lmAt(t.a, t.R, t.h * 0.75);
+    lmLine(ctx, cam, b, top, 0.6, gum ? '#e8e2d6' : '#5a4632');
+    const p = cam.project(...lmAt(t.a, t.R, t.h * 0.78));
+    if (!p) continue;
+    const rr = t.r * p.scale;
+    ctx.fillStyle = t.col;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(p.x + (i - 1.5) * rr * 0.55, p.y - (i % 2) * rr * 0.4, rr * 0.7, rr * (gum ? 0.45 : 0.6), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+const LM_BACKDROPS = {
+  mountain(ctx, cam, f) {
+    const D = 3000;
+    const pts = (f.peaks || []).map(([u, v]) => [D * Math.tan(u * LM_DEG), D * Math.tan(v * LM_DEG), LM_C[2] + D]);
+    if (pts.length < 2) return;
+    lmPoly(ctx, cam, [[pts[0][0], 0, pts[0][2]], ...pts, [pts[pts.length - 1][0], 0, pts[0][2]]], f.colour || '#7d8c99');
+    if (f.mast) {
+      const [u, v] = f.mast;
+      lmLine(ctx, cam, [D * Math.tan(u * LM_DEG), D * Math.tan(v * LM_DEG), LM_C[2] + D], [D * Math.tan(u * LM_DEG), D * Math.tan((v + 0.6) * LM_DEG), LM_C[2] + D], 4, '#e8ecef');
+    }
+  },
+};
+const LM_FEATURES = {
+  tower(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, 1);
+    const b = f.base || 0, h = f.h || 40, [hw, hh] = f.head || [9, 6];
+    const col = f.colour || '#d9dcdc';
+    F([[-1.8, b], [1.8, b], [0.7, b + h], [-0.7, b + h]], col);
+    for (let y = b + 3; y < b + h - 2; y += 4) {
+      const w0 = 1.8 - 1.1 * ((y - b) / h), w1 = 1.8 - 1.1 * ((y + 4 - b) / h);
+      F.line([-w0, y], [w1, y + 4], 0.15, '#9aa0a3', -0.1);
+      F.line([w0, y], [-w1, y + 4], 0.15, '#9aa0a3', -0.1);
+    }
+    const y0 = b + h - 1;
+    F([[-hw / 2, y0], [hw / 2, y0 + 1], [hw / 2, y0 + 1 + hh], [-hw / 2, y0 + hh]], '#3a3f44', -0.3);
+    const nx = Math.max(3, Math.round(hw / 1.6)), ny = Math.max(2, Math.round(hh / 1.6));
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const u = -hw / 2 + 0.4 + i * (hw - 0.8) / nx, v = y0 + 0.5 + (u + hw / 2) / hw + j * (hh - 0.8) / ny;
+      F([[u, v], [u + 0.9, v], [u + 0.9, v + 0.9], [u, v + 0.9]], '#fff4c2', -0.4);
+    }
+  },
+  lordsPavilion(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a || 0, f.R || 84, f.k || 0.7);
+    const brick = '#a65a42', cream = '#efe6cf', dark = '#3a2e29', slate = '#5d6b68';
+    const hw = 27;
+    F([[-hw, 0], [hw, 0], [hw, 19], [-hw, 19]], brick);
+    F([[-hw - 1, 19], [hw + 1, 19], [hw - 3, 23], [-hw + 3, 23]], slate, -0.1);
+    const rnd = lmRng(3);
+    for (const [y0, y1] of [[1.5, 4.5], [6.5, 9.5], [11.5, 14]]) {
+      F([[-hw + 7, y0], [hw - 7, y0], [hw - 7, y1], [-hw + 7, y1]], dark, -0.2);
+      for (let i = 0; i < 70; i++) {
+        const x = -hw + 7.5 + rnd() * (2 * hw - 15), y = y0 + 0.4 + rnd() * (y1 - y0 - 0.9);
+        F([[x, y], [x + 0.6, y], [x + 0.6, y + 0.6], [x, y + 0.6]], rnd() < 0.5 ? '#c8352e' : '#e8b832', -0.3);
+      }
+      F([[-hw + 7, y0], [hw - 7, y0], [hw - 7, y0 + 0.6], [-hw + 7, y0 + 0.6]], cream, -0.4);
+      F([[-hw + 7, y1], [hw - 7, y1], [hw - 7, y1 + 0.5], [-hw + 7, y1 + 0.5]], cream, -0.4);
+    }
+    for (let x = -hw + 8; x < hw - 8; x += 3) F([[x, 15.2], [x + 1.6, 15.2], [x + 1.6, 17.2], [x + 0.8, 18], [x, 17.2]], cream, -0.2);
+    for (const cx of [-hw + 3.5, hw - 3.5]) {
+      F([[cx - 4, 0], [cx + 4, 0], [cx + 4, 27], [cx - 4, 27]], brick, -1);
+      for (let y = 2; y < 26; y += 5) F([[cx - 1.4, y], [cx + 1.4, y], [cx + 1.4, y + 2.6], [cx, y + 3.4], [cx - 1.4, y + 2.6]], cream, -1.1);
+      F([[cx - 4, 0], [cx - 3.3, 0], [cx - 3.3, 27], [cx - 4, 27]], cream, -1.1);
+      F([[cx + 3.3, 0], [cx + 4, 0], [cx + 4, 27], [cx + 3.3, 27]], cream, -1.1);
+      F([[cx - 4.6, 26.5], [cx + 4.6, 26.5], [cx + 4.6, 27.5], [cx - 4.6, 27.5]], cream, -1.1);
+      F([[cx - 4.4, 27.5], [cx + 4.4, 27.5], [cx + 1, 32], [cx - 1, 32]], slate, -1.1);
+      F.line([cx, 32], [cx, 34], 0.2, '#d9c27a', -1.1);
+    }
+    F.line([0, 23], [0, 29], 0.18, '#e8e8e2');
+    F([[0, 26.5], [3, 26.5], [3, 28.5], [0, 28.5]], '#c8352e', -0.1);
+    F([[0, 26.5], [3, 26.5], [3, 27.5], [0, 27.5]], '#e8b832', -0.2);
+  },
+  mediaCentre(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a || 0, f.R || 84, f.k || 0.75);
+    const hw = 24, mid = 30;
+    const top = (x) => mid + 3.2 * Math.sqrt(Math.max(0, 1 - (x / hw) ** 2));
+    const bot = (x) => mid - 10 * Math.pow(Math.max(0, 1 - (x / hw) ** 2), 0.8);
+    F([[-hw - 18, 0], [hw + 18, 0], [hw + 18, 12], [-hw - 18, 12]], '#4e5a52', -2);
+    const rnd = lmRng(5);
+    const cols = ['#c9c2b0', '#2f3b4f', '#e8e4da', '#7a8c9a', '#b23a3a', '#d8b64a'];
+    for (let i = 0; i < 260; i++) {
+      const x = -hw - 17 + rnd() * (2 * hw + 34), y = 0.6 + rnd() * 10.5;
+      F([[x, y], [x + 0.6, y], [x + 0.6, y + 0.6], [x, y + 0.6]], cols[i % cols.length], -2.1);
+    }
+    F([[-hw - 18, 12], [hw + 18, 12], [hw + 18, 13.2], [-hw - 18, 13.2]], '#eef0ee', -2.1);
+    for (const cx of [-9, 9]) F([[cx - 2.2, 0], [cx + 2.2, 0], [cx + 2.2, bot(cx) + 1], [cx - 2.2, bot(cx) + 1]], '#c9ccc8', 1);
+    const pts = [];
+    for (let x = -hw; x <= hw; x += 1) pts.push([x, top(x)]);
+    for (let x = hw; x >= -hw; x -= 1) pts.push([x, bot(x)]);
+    F(pts, '#f6f7f5');
+    const g = [];
+    for (let x = -hw + 3; x <= hw - 3; x += 1) g.push([x, top(x) - 0.9]);
+    for (let x = hw - 3; x >= -hw + 3; x -= 1) g.push([x, top(x) - 4.2]);
+    F(g, '#2d4152', -0.2);
+    const h = [];
+    for (let x = -hw + 4; x <= hw - 4; x += 1) h.push([x, top(x) - 1.3]);
+    for (let x = hw - 4; x >= -hw + 4; x -= 1) h.push([x, top(x) - 2]);
+    F(h, 'rgba(160,190,210,0.45)', -0.3);
+  },
+  scgPavilion(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const cream = '#efe6cf', green = '#3d6a48', iron = '#f7f5ee', shade = '#5b5246';
+    const hw = 22;
+    F([[-hw, 0], [hw, 0], [hw, 11], [-hw, 11]], cream);
+    const rnd = lmRng(13);
+    for (const [y0, y1] of [[1, 4.6], [5.8, 9.4]]) {
+      F([[-hw + 2, y0], [hw - 2, y0], [hw - 2, y1], [-hw + 2, y1]], shade, -0.2);
+      for (let i = 0; i < 45; i++) {
+        const x = -hw + 2.5 + rnd() * (2 * hw - 5), y = y0 + 0.3 + rnd() * (y1 - y0 - 1);
+        F([[x, y], [x + 0.6, y], [x + 0.6, y + 0.6], [x, y + 0.6]], ['#e8e4da', '#2f3b4f', '#a8c4dc', '#c8352e'][i % 4], -0.3);
+      }
+      for (let x = -hw + 2; x <= hw - 2; x += 2.2) F.line([x, y0], [x, y1], 0.12, iron, -0.4);
+      F([[-hw + 2, y0], [hw - 2, y0], [hw - 2, y0 + 0.5], [-hw + 2, y0 + 0.5]], iron, -0.4);
+      F([[-hw + 2, y1 - 0.4], [hw - 2, y1 - 0.4], [hw - 2, y1], [-hw + 2, y1]], iron, -0.4);
+    }
+    F([[-hw - 1, 11], [hw + 1, 11], [hw - 3, 16], [-hw + 3, 16]], green, -0.1);
+    for (let x = -hw + 4; x < hw - 4; x += 5) F([[x, 11.5], [x + 2, 11.5], [x + 2, 13.6], [x + 1, 14.6], [x, 13.6]], cream, -0.2);
+    F([[-3, 11], [3, 11], [3, 20], [-3, 20]], cream, -0.5);
+    F(lmEllipse(0, 17.2, 1.7, 1.7), '#fbfaf5', -0.6);
+    F.line([0, 17.2], [0, 18.4], 0.18, '#222', -0.7);
+    F.line([0, 17.2], [0.8, 17.2], 0.18, '#222', -0.7);
+    F([[-3.6, 20], [3.6, 20], [0, 26]], green, -0.5);
+    F.line([0, 26], [0, 29], 0.15, '#ddd', -0.5);
+    F([[0, 27.4], [2.2, 27.4], [2.2, 28.8], [0, 28.8]], '#d23b3b', -0.5);
+    for (const cx of [-hw + 1.5, hw - 1.5]) {
+      F([[cx - 2, 9], [cx + 2, 9], [cx + 2, 14], [cx - 2, 14]], cream, -0.4);
+      F([[cx - 2.4, 14], [cx + 2.4, 14], [cx, 19]], green, -0.4);
+    }
+  },
+  adelaideScoreboard(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const cream = '#ece4cf', board = '#1f3d2b', roof = '#8a3b2e';
+    const hw = 16;
+    F([[-hw, 0], [hw, 0], [hw, 15], [-hw, 15]], cream);
+    F([[-hw + 1.5, 3], [hw - 1.5, 3], [hw - 1.5, 13.5], [-hw + 1.5, 13.5]], board, -0.1);
+    const rnd = lmRng(23);
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) {
+      if (rnd() < 0.3) continue;
+      const u = -hw + 2.5 + c * 3.2, v = 4 + r * 1.35;
+      F([[u, v], [u + (rnd() < 0.5 ? 1.2 : 2.2), v], [u + (rnd() < 0.5 ? 1.2 : 2.2), v + 0.8], [u, v + 0.8]], '#f5f2e6', -0.2);
+    }
+    F([[-3.5, 15], [3.5, 15], [3.5, 21], [-3.5, 21]], cream, -0.3);
+    F(lmEllipse(0, 18, 2.2, 2.2), '#fbfaf5', -0.4);
+    F.line([0, 18], [0, 19.6], 0.2, '#222', -0.5);
+    F.line([0, 18], [1.1, 18.6], 0.2, '#222', -0.5);
+    F([[-4.2, 21], [4.2, 21], [0, 24.5]], roof, -0.3);
+    F.line([0, 24.5], [0, 27.5], 0.15, '#ddd', -0.3);
+    for (const cx of [-hw + 0.5, hw - 0.5]) {
+      F.line([cx, 15], [cx, 21], 0.12, '#ddd', -0.2);
+      F([[cx, 19.6], [cx + (cx < 0 ? 2.2 : -2.2), 19.6], [cx + (cx < 0 ? 2.2 : -2.2), 21], [cx, 21]], cx < 0 ? '#1f3a8a' : '#c8352e', -0.2);
+    }
+  },
+  fig(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, 1);
+    F([[-1, 0], [1, 0], [0.8, 6], [-0.8, 6]], '#5a4a3a');
+    const w = f.w || 9, h = f.h || 14;
+    F(lmEllipse(0, h * 0.62, w, h * 0.38, 20), '#2f5a2c', 0.2);
+    F(lmEllipse(-w * 0.45, h * 0.7, w * 0.55, h * 0.3, 16), '#3b6b35', -0.1);
+    F(lmEllipse(w * 0.4, h * 0.55, w * 0.5, h * 0.28, 16), '#356330', -0.2);
+  },
+  cathedral(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const stone = '#9c8f7c', dark = '#7d7262';
+    F([[-14, 0], [14, 0], [14, 22], [0, 30], [-14, 22]], dark, 1);
+    for (const cx of [-9, 9]) {
+      F([[cx - 3.5, 0], [cx + 3.5, 0], [cx + 3.5, 34], [cx - 3.5, 34]], stone);
+      F([[cx - 3.5, 34], [cx + 3.5, 34], [cx, 62]], stone);
+      F.line([cx - 3.5, 34], [cx - 3.5, 37], 0.6, stone);
+      F.line([cx + 3.5, 34], [cx + 3.5, 37], 0.6, stone);
+      F([[cx - 1, 22], [cx + 1, 22], [cx + 1, 28], [cx, 29.5], [cx - 1, 28]], '#4a4238', -0.1);
+    }
+  },
+  treeLine(ctx, cam, f) {
+    const rnd = lmRng(f.seed || 31);
+    for (let a = f.from; a < f.to; a += 2 + rnd() * 2) {
+      const F = lmFacade(ctx, cam, a, f.R + rnd() * 10, f.k || 1);
+      F([[-0.4, 0], [0.4, 0], [0.4, 8], [-0.4, 8]], '#5a4a3a');
+      F(lmEllipse(0, 11, 4 + rnd() * 2, 4 + rnd() * 2, 14), ['#3f6b35', '#4d7d3c', '#335c2e'][Math.floor(rnd() * 3)], 0.1);
+    }
+  },
+  clubhouse(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, 1);
+    const wall = f.wall || '#f1ede2', roof = f.roof || '#3f6e4e';
+    F([[-8, 0], [8, 0], [8, 4.2], [-8, 4.2]], wall);
+    for (let y = 0.6; y < 4.2; y += 0.6) F.line([-8, y], [8, y], 0.05, '#cfc9b8', -0.1);
+    F([[-6, 0.3], [-3.5, 0.3], [-3.5, 2.4], [-6, 2.4]], '#4a5a66', -0.1);
+    F([[3.5, 0.3], [6, 0.3], [6, 2.4], [3.5, 2.4]], '#4a5a66', -0.1);
+    F([[-1, 0], [1, 0], [1, 2.6], [-1, 2.6]], '#7a5232', -0.1);
+    F([[-9.2, 4.2], [9.2, 4.2], [0, 7.4]], roof, -0.2);
+    F([[-9.5, 3.6], [9.5, 3.6], [9.5, 4.3], [-9.5, 4.3]], roof, -2.5);
+    for (const x of [-9, -4.5, 0, 4.5, 9]) F.line([x, 0], [x, 3.6], 0.15, '#f7f5ee', -2.5);
+    const rnd = lmRng(43);
+    for (let i = 0; i < 9; i++) { const x = -8 + rnd() * 16; F([[x, 0], [x + 0.5, 0], [x + 0.5, 1.6], [x, 1.6]], LM_CROWD[i % LM_CROWD.length], -3); }
+    F([[11, 0], [11.4, 0], [11.4, 4], [11, 4]], '#6b5a44');
+    F([[15.6, 0], [16, 0], [16, 4], [15.6, 4]], '#6b5a44');
+    F([[10.6, 2.6], [16.4, 2.6], [16.4, 5.6], [10.6, 5.6]], '#1f2a24', -0.1);
+    for (let i = 0; i < 4; i++) F([[11.2 + i * 1.3, 3.1], [12.1 + i * 1.3, 3.1], [12.1 + i * 1.3, 4.9], [11.2 + i * 1.3, 4.9]], '#f5f2e6', -0.2);
+  },
+  gasholder(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, 1);
+    const r = f.r || 18, h = f.h || 40, col = f.colour || '#5a6d7a';
+    for (let i = 0; i <= 8; i++) { const u = -r + (2 * r * i) / 8; F.line([u, 0], [u, h], 0.7, col); }
+    for (let y = h / 4; y <= h; y += h / 4) F([[-r, y - 0.6], [r, y - 0.6], [r, y + 0.6], [-r, y + 0.6]], col);
+    for (let y = h / 4; y < h; y += h / 4) for (let i = 0; i < 8; i++) {
+      const u = -r + (2 * r * i) / 8;
+      F.line([u, y], [u + (2 * r) / 8, y + h / 4], 0.25, col);
+    }
+  },
+  block(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const w = f.w || 20, h = f.h || 30, s = f.slant || 0;
+    F([[-w / 2, 0], [w / 2, 0], [w / 2, h - s], [-w / 2, h]], f.colour || '#8a2f2f');
+    if (f.glass) for (let y = 2; y < h - s - 1; y += 2.4) F([[-w / 2 + 1, y], [w / 2 - 1, y], [w / 2 - 1, y + 1.2], [-w / 2 + 1, y + 1.2]], f.glass, -0.1);
+    if (f.cap) F([[-w / 2 - 0.5, h - 0.8], [w / 2 + 0.5, h - s - 0.8], [w / 2 + 0.5, h - s + 0.6], [-w / 2 - 0.5, h + 0.6]], f.cap, -0.2);
+  },
+  bigStand(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const w = f.w || 50, h = f.h || 20;
+    F([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], f.colour || '#3d4552');
+    const rnd = lmRng(61);
+    for (let i = 0; i < 180; i++) { const u = -w / 2 + 1 + rnd() * (w - 2), v = 1 + rnd() * (h - 3); F([[u, v], [u + 0.6, v], [u + 0.6, v + 0.6], [u, v + 0.6]], LM_CROWD[i % LM_CROWD.length], -0.1); }
+    const pts = [];
+    for (let i = 0; i <= 20; i++) { const u = -w / 2 - 2 + ((w + 4) * i) / 20; pts.push([u, h + 2 + 4 * Math.sin((Math.PI * i) / 20)]); }
+    F([[-w / 2 - 2, h - 0.5], [w / 2 + 2, h - 0.5], ...pts.reverse()], f.roof || '#f4f4f0', -0.2);
+  },
+  palms(ctx, cam, f) {
+    const rnd = lmRng(f.seed || 71);
+    for (let a = f.from; a < f.to; a += (f.step || 4) + rnd() * 3) {
+      const F = lmFacade(ctx, cam, a, f.R + rnd() * 8, f.k || 1);
+      const h = 12 + rnd() * 8, lean = (rnd() - 0.5) * 3;
+      F([[-0.35, 0], [0.35, 0], [lean + 0.25, h], [lean - 0.25, h]], '#7a6248');
+      for (let i = 0; i < 7; i++) {
+        const t = (i / 6) * Math.PI, dx = Math.cos(t) * 5, dy = Math.sin(t) * 2.2 - 1.6;
+        F([[lean, h], [lean + dx * 0.5, h + dy + 0.9], [lean + dx, h + dy], [lean + dx * 0.5, h + dy + 0.2]], i % 2 ? '#3d7a35' : '#4d8a3e', -0.1);
+      }
+    }
+  },
+  fort(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const stone = '#a39a86', dark = '#7f7766', hw = f.w || 40;
+    F([[-hw, 0], [hw, 0], [hw, 7], [-hw, 7]], stone);
+    for (let u = -hw; u < hw; u += 2.4) F([[u, 7], [u + 1.4, 7], [u + 1.4, 8], [u, 8]], stone);
+    F([[-hw, 3.5], [hw, 3.5], [hw, 3.9], [-hw, 3.9]], dark, -0.1);
+    F([[-8, 0], [6, 0], [4, 9], [-6, 9]], stone, -3);
+    F([[10, 7], [14, 7], [14, 24], [10, 24]], '#e8e2d2', -0.5);
+    F(lmEllipse(12, 20, 1.4, 1.4), '#fbfaf5', -0.6);
+    F.line([12, 20], [12, 21.1], 0.15, '#222', -0.7);
+    F([[9.6, 24], [14.4, 24], [12, 27.5]], '#8a3b2e', -0.5);
+  },
+  screen(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const w = f.w || 22, h = f.h || 10, b = f.base || 12;
+    F([[-w / 2 + 2, 0], [-w / 2 + 3, 0], [-w / 2 + 3, b], [-w / 2 + 2, b]], '#6a6e72');
+    F([[w / 2 - 3, 0], [w / 2 - 2, 0], [w / 2 - 2, b], [w / 2 - 3, b]], '#6a6e72');
+    F([[-w / 2, b], [w / 2, b], [w / 2, b + h], [-w / 2, b + h]], '#1d2226', -0.1);
+    F([[-w / 2 + 0.6, b + 0.6], [w / 2 - 0.6, b + 0.6], [w / 2 - 0.6, b + h - 0.6], [-w / 2 + 0.6, b + h - 0.6]], f.glow || '#2f5d8a', -0.2);
+    F([[-w / 2 + 2, b + h * 0.55], [w / 2 - 2, b + h * 0.55], [w / 2 - 2, b + h * 0.75], [-w / 2 + 2, b + h * 0.75]], '#f0e9c8', -0.3);
+  },
+  canopy(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const w = f.w || 40, b = f.base || 16, h = f.h || 8;
+    const top = [], bot = [];
+    for (let i = 0; i <= 24; i++) {
+      const u = -w / 2 + (w * i) / 24, t = i / 24;
+      top.push([u, b + h * Math.sin(Math.PI * t) + 1.5]);
+      bot.push([u, b + h * 0.6 * Math.sin(Math.PI * t)]);
+    }
+    F([...top, ...bot.reverse()], f.colour || '#f6f6f2');
+  },
+  headingleyPavilion(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const green = '#3f8a5a', greenD = '#2c6a44', greenL = '#6fb08a', glass = '#2a3a44', floor = '#e8ece8';
+    const hw = 34, b = 6, top = 28;
+    F([[-hw - 4, 0], [hw + 4, 0], [hw + 4, b], [-hw - 4, b]], '#3b4552');
+    const rnd = lmRng(67);
+    for (let i = 0; i < 160; i++) { const u = -hw - 3.5 + rnd() * (2 * hw + 7), v = 0.4 + rnd() * (b - 1); F([[u, v], [u + 0.6, v], [u + 0.6, v + 0.6], [u, v + 0.6]], LM_CROWD[i % LM_CROWD.length], -0.1); }
+    F([[-hw - 4, b], [hw + 4, b], [hw + 4, b + 1], [-hw - 4, b + 1]], floor, -0.1);
+    F([[-hw, b + 1], [hw, b + 1], [hw, top - 3], [-hw, top - 3]], glass);
+    for (const y of [b + 5, b + 10, b + 15]) F([[-hw, y], [hw, y], [hw, y + 0.8], [-hw, y + 0.8]], floor, -0.1);
+    for (let u = -hw + 3; u < hw; u += 4.5) F.line([u, b + 1], [u, top - 3], 0.12, '#7d8e96', -0.15);
+    F([[-11, b + 6], [11, b + 6], [11, b + 14.5], [-11, b + 14.5]], '#1a2328', -0.2);
+    F([[-9, b + 16], [9, b + 16], [9, b + 17.5], [-9, b + 17.5]], floor, -0.2);
+    F([[-14, b - 3], [14, b - 3], [14, b + 1], [-14, b + 1]], '#f2f2ee', -1.5);
+    F([[-hw - 3, top - 3], [hw + 3, top - 3], [hw + 1, top + 1.5], [-hw - 1, top + 1.5]], greenD, -0.3);
+    for (let u = -hw - 2, i = 0; u < hw + 2; u += 4, i++) F(i % 2 ? [[u, top - 3], [u + 4, top - 3], [u + 2, top + 1.5]] : [[u, top + 1.5], [u + 4, top + 1.5], [u + 2, top - 3]], i % 2 ? greenL : green, -0.4);
+    for (const sgn of [-1, 1]) {
+      const x0 = sgn * hw, x1 = sgn * (hw + 6);
+      F([[x0, b + 1], [x1, b + 3], [sgn * (hw + 4), top + 1], [x0, top - 2]], green, -0.5);
+      for (let y = b + 2; y < top - 2; y += 4) {
+        F([[x0, y], [sgn * (hw + 5), y + 2], [x0, y + 4]], greenL, -0.6);
+        F([[sgn * (hw + 5), y + 2], [x0, y + 4], [sgn * (hw + 4.6), y + 6]], greenD, -0.6);
+      }
+    }
+  },
+  tudorHouses(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    for (let i = 0; i < (f.n || 5); i++) {
+      const x = i * 8;
+      F([[x, 0], [x + 7.6, 0], [x + 7.6, 7], [x, 7]], '#efe9dc');
+      F([[x - 0.3, 7], [x + 7.9, 7], [x + 3.8, 11.5]], '#5a3a2c', -0.1);
+      F([[x + 1.6, 7.4], [x + 6, 7.4], [x + 3.8, 10]], '#efe9dc', -0.2);
+      F.line([x + 3.8, 7.4], [x + 3.8, 10], 0.25, '#2a2522', -0.3);
+      for (const u of [0.2, 3.8, 7.4]) F.line([x + u, 0], [x + u, 7], 0.3, '#2a2522', -0.2);
+      F.line([x, 3.5], [x + 7.6, 3.5], 0.3, '#2a2522', -0.2);
+      F([[x + 1, 4.2], [x + 2.8, 4.2], [x + 2.8, 6.2], [x + 1, 6.2]], '#4a5a66', -0.2);
+      F([[x + 4.8, 4.2], [x + 6.6, 4.2], [x + 6.6, 6.2], [x + 4.8, 6.2]], '#4a5a66', -0.2);
+    }
+  },
+  mast(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, 1);
+    const h = f.h || 50, split = h * (f.split || 0.45);
+    F([[-0.9, 0], [0.9, 0], [0.7, split], [-0.7, split]], f.colour || '#3d8fd0');
+    F([[-0.7, split], [0.7, split], [0.45, h], [-0.45, h]], f.top || '#f2f4f5');
+    F([[-3.5, h - 0.5], [3.5, h], [3.5, h + 3], [-3.5, h + 2.5]], '#3a3f44', -0.2);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const u = -3 + i * 1.6, v = h + 0.2 + j * 1.2 + (u + 3.5) / 14; F([[u, v], [u + 1, v], [u + 1, v + 0.8], [u, v + 0.8]], '#fff4c2', -0.3); }
+  },
+  edgbastonEnd(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.6);
+    const seats = '#3b4552', white = '#eef0f0', glass = '#4a6a86', blue = '#1f4fa0';
+    const rnd = lmRng(97);
+    for (const [y0, y1, w] of [[0, 8, 36], [9, 16, 34], [17, 23, 32]]) {
+      F([[-w, y0], [w, y0], [w, y1], [-w, y1]], seats);
+      for (let i = 0; i < 120; i++) { const u = -w + 0.5 + rnd() * (2 * w - 1), v = y0 + 0.4 + rnd() * (y1 - y0 - 1); F([[u, v], [u + 0.7, v], [u + 0.7, v + 0.7], [u, v + 0.7]], LM_CROWD[i % LM_CROWD.length], -0.1); }
+      F([[-w - 1, y1], [w + 1, y1], [w + 1, y1 + 1], [-w - 1, y1 + 1]], white, -0.2);
+    }
+    F([[-10, 9], [10, 9], [10, 23], [-10, 23]], white, -0.3);
+    F([[-9, 10.5], [9, 10.5], [9, 15], [-9, 15]], glass, -0.4);
+    F([[-9, 17], [9, 17], [9, 21.5], [-9, 21.5]], glass, -0.4);
+    F([[-6, 3.5], [6, 3.5], [6, 6.5], [-6, 6.5]], white, -0.3);
+    F([[36, 0], [56, 0], [56, 22], [36, 25]], blue, -0.5);
+    F([[40, 14], [52, 14], [52, 21], [40, 21]], '#14181c', -0.6);
+    F([[41, 15], [51, 15], [51, 20], [41, 20]], '#2f5d8a', -0.7);
+    F([[43, 17], [49, 17], [49, 18.4], [43, 18.4]], '#f0e9c8', -0.8);
+  },
+  karachiBlock(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.7);
+    const hw = 22, white = '#f3f3ef';
+    F([[-hw, 0], [hw, 0], [hw, 18], [-hw, 18]], white);
+    F([[hw - 1.5, 0], [hw, 0], [hw, 18], [hw - 1.5, 18]], '#9fb4c8', -0.1);
+    const banners = ['#c8352e', '#2f5aa8', '#e8b832', '#2f8a5a'];
+    for (let fl = 0; fl < 4; fl++) {
+      const y = 4 + fl * 3.4;
+      F([[-hw + 1, y], [hw - 2, y], [hw - 2, y + 2], [-hw + 1, y + 2]], '#3a4650', -0.1);
+      for (let u = -hw + 1, i = 0; u < hw - 3; u += 3.3, i++) F([[u, y], [u + 2.6, y], [u + 2.6, y + 0.7], [u, y + 0.7]], banners[(i + fl) % 4], -0.2);
+    }
+    F([[-hw, 0], [hw, 0], [hw, 3.4], [-hw, 3.4]], '#22272c', -0.2);
+    F([[-hw + 4, 0.4], [-4, 0.4], [-4, 2.8], [-hw + 4, 2.8]], '#3d6fc0', -0.3);
+    F([[4, 0.4], [hw - 4, 0.4], [hw - 4, 2.8], [4, 2.8]], '#3d6fc0', -0.3);
+    F.line([hw - 6, 18], [hw - 6, 21], 0.12, '#ddd');
+    F([[hw - 6, 19.6], [hw - 3.8, 19.6], [hw - 3.8, 21], [hw - 6, 21]], '#1f2a5a', -0.1);
+  },
+  pindiPavilion(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    F([[-10, 0], [10, 0], [10, 15], [-10, 15]], '#f3f3ef');
+    F([[-8.6, 1.2], [8.6, 1.2], [8.6, 13.4], [-8.6, 13.4]], '#2f7a48', -0.1);
+    F([[-8.6, 7.4], [8.6, 7.4], [8.6, 8.2], [-8.6, 8.2]], '#e8ece8', -0.2);
+    F([[-7.6, 8.8], [7.6, 8.8], [7.6, 12.6], [-7.6, 12.6]], '#1f3a2c', -0.2);
+    F([[-3.4, 1.2], [3.4, 1.2], [3.4, 6.8], [-3.4, 6.8]], '#24302a', -0.2);
+    F([[-10.6, 15], [10.6, 15], [10.6, 16], [-10.6, 16]], '#d9dde0', -0.2);
+  },
+  kingsmeadStand(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const hw = 26, dark = '#2c333c', rail = '#c9ced4';
+    F([[-hw, 0], [hw, 0], [hw, 15], [-hw, 15]], dark);
+    const rnd = lmRng(103);
+    for (const [y0, y1] of [[0.6, 4], [5, 8.2], [9.2, 12]]) {
+      for (let i = 0; i < 70; i++) { const u = -hw + 0.6 + rnd() * (2 * hw - 1.2), v = y0 + 0.3 + rnd() * (y1 - y0 - 0.9); F([[u, v], [u + 0.6, v], [u + 0.6, v + 0.6], [u, v + 0.6]], LM_CROWD[i % LM_CROWD.length], -0.1); }
+      F([[-hw, y1], [hw, y1], [hw, y1 + 0.5], [-hw, y1 + 0.5]], rail, -0.2);
+    }
+    F([[-8, 5], [8, 5], [8, 12], [-8, 12]], '#4a6a86', -0.3);
+    F([[-hw - 1, 12.5], [hw + 1, 12.5], [hw + 1, 15.5], [-hw - 1, 15.5]], '#1c2126', -0.3);
+    for (const [u, w] of [[-21, 9], [-6, 12], [11, 9]]) F([[u, 13.5], [u + w, 13.5], [u + w, 14.4], [u, 14.4]], '#e8e4da', -0.4);
+    F(lmEllipse(-2, 15.5, 2.4, 1.8, 12, 0, 180), '#f2f2ee', -0.3);
+    F([[-6, 0], [6, 0], [6, 3], [-6, 3]], '#3d6fc0', -0.4);
+  },
+  premadasaTower(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    F([[-6, 0], [6, 0], [6, 20], [-6, 20]], '#2a3038');
+    for (let y = 4; y < 19; y += 3.2) for (let u = -5; u < 5; u += 2.5) F([[u, y], [u + 1.9, y], [u + 1.9, y + 2], [u, y + 2]], '#e8ecef', -0.1);
+    for (let y = 4; y < 19; y += 3.2) for (let u = -5; u < 5; u += 2.5) F([[u + 0.3, y + 0.3], [u + 1.6, y + 0.3], [u + 1.6, y + 1.7], [u + 0.3, y + 1.7]], '#4a6a86', -0.2);
+    F([[-6.5, 20], [6.5, 20], [6.5, 21], [-6.5, 21]], '#d9dde0', -0.2);
+  },
+  kensingtonStand(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const hw = 26, b = 11, h = 9, r = 4.5;
+    const rnd = lmRng(107);
+    F([[-hw + 2, 0], [hw - 2, 0], [hw - 2, b - 1], [-hw + 2, b - 1]], '#3b4552');
+    for (let i = 0; i < 140; i++) { const u = -hw + 2.5 + rnd() * (2 * hw - 5), v = 0.4 + rnd() * (b - 2.2); F([[u, v], [u + 0.6, v], [u + 0.6, v + 0.6], [u, v + 0.6]], LM_CROWD[i % LM_CROWD.length], -0.1); }
+    F([[-8, 0], [8, 0], [8, b], [-8, b]], '#f2f2ee', -0.2);
+    F([[-2.6, 2.5], [2.6, 2.5], [2.6, 5], [-2.6, 5]], '#c8352e', -0.3);
+    const outline = (inset) => {
+      const pts = [], w = hw - inset, y0 = b + inset * 0.6, y1 = b + h - inset * 0.6, rr = r - inset * 0.5;
+      for (let i = 0; i <= 8; i++) { const t = (90 + 180 * i / 8) * LM_DEG; pts.push([-w + rr + rr * Math.cos(t), (y0 + y1) / 2 + ((y1 - y0) / 2) * Math.sin(t)]); }
+      for (let i = 0; i <= 8; i++) { const t = (270 + 180 * i / 8) * LM_DEG; pts.push([w - rr + rr * Math.cos(t), (y0 + y1) / 2 + ((y1 - y0) / 2) * Math.sin(t)]); }
+      return pts;
+    };
+    F(outline(0), '#f4f5f4', -0.4);
+    F(outline(1.2), '#2a3038', -0.5);
+    for (let i = 0; i < 110; i++) { const u = -hw + 4 + rnd() * (2 * hw - 8), v = b + 1.5 + rnd() * (h - 4.5); F([[u, v], [u + 0.6, v], [u + 0.6, v + 0.6], [u, v + 0.6]], LM_CROWD[i % LM_CROWD.length], -0.6); }
+    F([[-hw + 3, b + h * 0.45], [hw - 3, b + h * 0.45], [hw - 3, b + h * 0.45 + 0.6], [-hw + 3, b + h * 0.45 + 0.6]], '#f4f5f4', -0.6);
+    F([[-hw + 1, b + h - 0.8], [hw - 1, b + h - 0.8], [hw - 2, b + h + 0.6], [-hw + 2, b + h + 0.6]], '#f4f5f4', -0.7);
+  },
+  providencePavilion(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 0.8);
+    const wall = '#efe6b8', roof = '#6d8a84', dark = '#2a2e30', rail = '#a8442e', band = '#e8b832';
+    for (const cx of [-16, 0, 16]) {
+      F([[cx - 8, 0], [cx + 8, 0], [cx + 8, 15], [cx - 8, 15]], wall);
+      for (const y of [6.5, 10.5]) {
+        F([[cx - 7, y], [cx + 7, y], [cx + 7, y + 3], [cx - 7, y + 3]], '#4a4036', -0.1);
+        F([[cx - 7, y], [cx + 7, y], [cx + 7, y + 0.9], [cx - 7, y + 0.9]], rail, -0.2);
+      }
+      F([[cx - 8, 5.4], [cx + 8, 5.4], [cx + 8, 6.3], [cx - 8, 6.3]], band, -0.2);
+      F([[cx - 8.6, 15], [cx + 8.6, 15], [cx + 6, 19], [cx - 6, 19]], roof, -0.1);
+    }
+    F([[-8, 0], [8, 0], [8, 5.4], [-8, 5.4]], dark, -0.2);
+    F([[-1.2, 19], [1.2, 19], [1.2, 21.4], [-1.2, 21.4]], '#3a3f40', -0.2);
+    F([[-1.6, 21.4], [1.6, 21.4], [0, 22.8]], '#3a3f40', -0.2);
+  },
+  billboard(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const b = f.base || 14, w = f.w || 8, h = f.h || 6;
+    F([[-0.4, 0], [0.4, 0], [0.4, b], [-0.4, b]], '#6a6e72');
+    F([[-w / 2, b], [w / 2, b], [w / 2, b + h], [-w / 2, b + h]], f.colour || '#2f5aa8', -0.1);
+    F([[-w / 2 + 0.8, b + h * 0.35], [w / 2 - 0.8, b + h * 0.35], [w / 2 - 0.8, b + h * 0.6], [-w / 2 + 0.8, b + h * 0.6]], '#f2f2ee', -0.2);
+  },
+  minaret(ctx, cam, f) {
+    const F = lmFacade(ctx, cam, f.a, f.R, f.k || 1);
+    const h = f.h || 40;
+    F([[-1.6, 0], [1.6, 0], [1.4, h], [-1.4, h]], '#ece8de');
+    F([[-2.4, h * 0.8], [2.4, h * 0.8], [2.4, h * 0.84], [-2.4, h * 0.84]], '#d9d4c8', -0.1);
+    F([[-1.4, h], [1.4, h], [0, h + 4]], '#d9d4c8');
+  },
+  cars(ctx, cam, f) {
+    const rnd = lmRng(f.seed || 53);
+    const cols = ['#c8352e', '#f2f2f0', '#2f4f7a', '#3a3a3a', '#a8acb0', '#e0b030'];
+    for (let i = 0; i < (f.n || 5); i++) {
+      const F = lmFacade(ctx, cam, f.from + i * (f.step || 4) + rnd(), f.R, 1);
+      const c = cols[Math.floor(rnd() * cols.length)];
+      F([[-2.2, 0.3], [2.2, 0.3], [2.2, 1.1], [-2.2, 1.1]], c);
+      F([[-1.3, 1.1], [1.4, 1.1], [1, 1.7], [-1, 1.7]], c);
+      F([[-1.1, 1.15], [1.2, 1.15], [0.9, 1.6], [-0.9, 1.6]], '#9fb4c4', -0.05);
+      F(lmEllipse(-1.4, 0.35, 0.4, 0.4, 8), '#1d1d1d', -0.1);
+      F(lmEllipse(1.4, 0.35, 0.4, 0.4, 8), '#1d1d1d', -0.1);
+    }
+  },
+};
+const LANDMARK_KINDS = [...Object.keys(LM_FEATURES), ...Object.keys(LM_BACKDROPS)];
+const ROOF_STYLES = ['flat', 'wave', 'tent', 'ring', 'solar', 'lights', 'slant', 'open', 'scallop', 'pagoda'];
 const COL = {
   skyTop: '#7fb2dc', skyLow: '#cfe3ef',
   stand: '#3b4552', standTop: '#2b333d', roof: '#e4e8ec',
@@ -5828,46 +6577,7 @@ function line3(ctx, cam, a, b, width, color) {
 }
 const SIGHT = { halfW: 5, h: 5, frame: 0.2, shadow: 0.8 };
 function drawBackground(ctx, cam, feel, ground = null) {
-  const W = cam.width, H = cam.height;
-  const horizon = cam.project(0, 0, 2000);
-  const hy = horizon ? horizon.y : H * 0.2;
-  const sky = ctx.createLinearGradient(0, 0, 0, hy);
-  sky.addColorStop(0, COL.skyTop);
-  sky.addColorStop(1, COL.skyLow);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = COL.grassA;
-  ctx.fillRect(0, hy, W, H - hy);
-  for (let z = -10; z < 110; z += 10) poly(ctx, cam, [[-90, 0, z], [90, 0, z], [90, 0, z + 5], [-90, 0, z + 5]], COL.grassB);
-  const C = [0, 0, 10.06], R = 70 + ((feel.boundary || 67) - 67);
-  ctx.strokeStyle = COL.rope;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  let started = false;
-  for (let a = -100; a <= 100; a += 4) {
-    const r = (a * Math.PI) / 180;
-    const p = cam.project(C[0] + R * Math.sin(r), 0, C[2] + R * Math.cos(r));
-    if (!p) continue;
-    if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
-  }
-  ctx.stroke();
-  const R0 = 80, R1 = 96;
-  for (let a = -96; a < 96; a += 6) {
-    const r0 = (a * Math.PI) / 180, r1 = ((a + 6) * Math.PI) / 180;
-    const P = (r, rad, h) => [C[0] + rad * Math.sin(r), h, C[2] + rad * Math.cos(r)];
-    poly(ctx, cam, [P(r0, R0, 0), P(r1, R0, 0), P(r1, R1, 16), P(r0, R1, 16)], (ground && ground.stand) || COL.stand);
-    poly(ctx, cam, [P(r0, R1, 16), P(r1, R1, 16), P(r1, R1, 19), P(r0, R1, 19)], COL.roof);
-  }
-  let s = 7;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const crowd = ['#d9534f', '#f0ad4e', '#5bc0de', '#f7f7f7', '#9b59b6', '#5cb85c', '#e8c547'];
-  for (let i = 0; i < 900; i++) {
-    const a = ((rnd() * 186 - 93) * Math.PI) / 180, f = rnd();
-    const p = cam.project(C[0] + lerp(R0, R1, f) * Math.sin(a), 0.5 + f * 15, C[2] + lerp(R0, R1, f) * Math.cos(a));
-    if (!p) continue;
-    ctx.fillStyle = crowd[i % crowd.length];
-    ctx.fillRect(p.x, p.y, Math.max(1, p.scale * 0.5), Math.max(1, p.scale * 0.5));
-  }
+  drawGroundBackground(ctx, cam, feel, ground, COL);
   drawSightScreen(ctx, cam, feel.boundary);
 }
 const MARK_COL = { grass: 'rgba(78,128,52,0.45)', cracks: 'rgba(90,62,30,0.7)', shine: 'rgba(250,245,225,0.35)', patches: 'rgba(150,128,80,0.55)' };
@@ -7237,7 +7947,7 @@ function migrateSettings(saved) {
   return { ...saved, version: SETTINGS_VERSION, prefs };
 }
 const REMEMBERED = {
-  feel: ['gameSpeed', 'timingScale', 'swingMs', 'autoFootwork', 'badBallQuality'],
+  feel: ['gameSpeed', 'timingScale', 'swingMs', 'badBallQuality'],
   prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch', 'silentSwitch'],
   view: ['cameraBack', 'cameraHeight'],
 };
@@ -7286,7 +7996,7 @@ function saveSettings(live, controlsPicked) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); } catch (e) {  }
 }
 const $n = (id) => document.getElementById(id);
-function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamera, onAutoFoot, setPoseView, onHand = () => {}, pitches = null, onPitch = () => {} }) {
+function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamera, setPoseView, onHand = () => {}, pitches = null, onPitch = () => {} }) {
   const bowlerSel = $n('bowler');
   for (const b of bowlers) bowlerSel.add(new Option(b.name, b.id));
   bowlerSel.addEventListener('change', () => { getNets().setBowler(bowlerSel.value); fillDeliveries(); });
@@ -7380,9 +8090,6 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
   function closePoseView() { poseBar.hidden = true; document.body.classList.remove('posing'); setPoseView(null); }
   $n('pv-open').addEventListener('click', () => { sheet.hidden = true; poseBar.hidden = false; document.body.classList.add('posing'); showPose(); });
   $n('pv-done').addEventListener('click', closePoseView);
-  const autoFootBox = $n('autofoot');
-  autoFootBox.checked = live.feel.autoFootwork;
-  autoFootBox.addEventListener('change', () => { live.feel.autoFootwork = autoFootBox.checked; onAutoFoot(); saveSettings(); });
   const pitchSpotBox = $n('pitchspot');
   pitchSpotBox.checked = live.prefs.showPitchSpot;
   pitchSpotBox.addEventListener('change', () => { live.prefs.showPitchSpot = pitchSpotBox.checked; saveSettings(); });
@@ -7994,10 +8701,16 @@ const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedT
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
 const LOOK_TEAMS = [...TEAMS, ...careerTeams(CAREER)];
 const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
+const groundEnd = () => ((match.state.seed >>> 0) % 2 ? 'near' : 'far');
+const crowdScale = () => {
+  if (careerGame == null || !career) return null;
+  const L = careerLevel(CAREER, career.level);
+  return L && L.crowd != null ? L.crowd : null;
+};
 const groundLook = () => {
   if (mode === 'match' && match) {
     const g = matchGround();
-    return g ? { pitch: g.pitchLook, ground: g.look } : null;
+    return g ? { pitch: g.pitchLook, ground: g.look && { ...g.look, end: groundEnd(), crowdScale: crowdScale() } } : null;
   }
   return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null } : null;
 };
@@ -8022,7 +8735,7 @@ const viewWrap = $('view').parentElement;
 document.body.classList.add('fullview');
 const netsPage = setupNetsPage({
   live: LIVE, defaults: DEFAULTS, bowlers: BOWLERS, getNets: () => nets, saveSettings: saveSettingsNow,
-  onCamera: () => view.resize(), onAutoFoot: () => applyControls(),
+  onCamera: () => view.resize(),
   setPoseView: (pv) => view.setPoseView(pv),
   onHand: () => applyControls(),
   pitches: PITCHES_DATA,
@@ -8100,14 +8813,11 @@ function applyControls() {
   $('start-help').textContent = (st && testGame
     ? (st.target < 1e8 ? `${st.batting.name} need ${Math.max(0, st.target - st.runs)} to win. ` : '')
     : st ? `${st.batting ? `${st.batting.name}, chasing` : 'Chasing'} ${st.target} to beat ${st.team.name} in ${matchRules(st, MATCH).overs} overs. `
-      : '') + (mode === 'match' && match && match.state.career ? 'You bat only your own balls: your partner\'s are played for you (shown in brackets in the over), and once you are out the rest of the game is played for you. ' : '')
-    + (left ? 'Batting left-handed. ' : '') + {
+      : '') + {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
-    six: `Tap a button where you want to hit it: three on the left for the ${lSide} side, three on the right for the ${rSide} side, from in front of square at the top to behind square at the bottom. Tap in the thin gaps between the buttons to block, anywhere else to drive it straight. Tap the same place twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard the number pad's 7 4 1 and 9 6 3 are the buttons and 8 is straight; press one twice, or with Shift, to loft.`,
+    six: 'Tap a button where you want to hit it. Tap anywhere else to drive it straight or block. Tap the same place twice to loft it.',
     swipe: `Swipe the way you want to hit it: up for straight, left for the ${lSide} side, right for the ${rSide} side. Tap to leave. Flick hard to loft it over the ring (a catch is the risk). On a keyboard the number pad aims too, each key the way it sits: ${numpadHelp(SHOTS_DATA.AIM, left ? 'left' : 'right')}; 2 leaves; hold Shift to loft.`,
-  }[P.controls] + (autoFootworkOn(activeFeel())
-    ? ' The batter steps forward or back to the ball by itself: time it so the bat meets the ball where they have moved to.'
-    : ' Time it so the bat meets the ball at the crease.') + ' Your finger touching down is the timing.';
+  }[P.controls];
   view.resize();
 }
 function pickControls(controls) {
