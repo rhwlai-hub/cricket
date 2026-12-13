@@ -224,6 +224,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #tc-bat th:first-child, #tc-bat td:first-child, #tc-bowl th:first-child, #tc-bowl td:first-child { text-align: left; }
 #tc-bat td:first-child { line-height: 1.2; }
 #tc-bat td small { display: block; color: var(--muted); font-size: 0.8rem; }
+#tc-bat td.xd, #rs-bat td.xd { text-align: left; color: var(--muted); font-size: 0.8rem; }
+#tc-bowl td small, #rs-figs td small { margin-left: 6px; color: var(--muted); font-size: 0.78rem; }
 #tc-bat tr.notout td:first-child b { color: var(--gold); }
 #tc-bat tr.mine td:first-child b { text-decoration: underline; text-underline-offset: 2px; }
 #tc-bat tr.total td { font-weight: 800; border-bottom: 0; }
@@ -471,7 +473,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 118</p>
+  <p id="game-version">Version 119</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -816,6 +818,7 @@ const VIEW = {
   viewExtraAbove: 0.6,
   ballDrawScale: 3.5,
   umpire: { behindM: 1.6, sideM: 0.2, reactMs: 250, raiseMs: 180, holdMs: 1300 },
+  extras: { noBallStepM: 0.45, guidelineWidthM: 0.04, labelFrac: 0.085, labelHeightM: 3.6, noBallColour: '#ff9a3c', freeHitColour: '#ffd23f' },
   nonStriker: { sideM: 1.1, behindCreaseM: 0.25, backUpM: 1.6, startT: 0.75, startShare: 0.4, backUpMs: 900, returnAtMs: 2300, returnMs: 900 },
   running: {
     startAfterContactMs: 350, doneBeforeEndMs: 350, slowestRunMs: 1800, turnEase: 0.5,
@@ -1455,6 +1458,48 @@ const SHOTS_DATA = {
     catchY: 1.2,
     settleMs: 400,
   },
+  STUMPING: {
+    advanced: { base: 0.42, perDeg: 0.028, max: 0.95 },
+    dragged: { base: 0.04, perDeg: 0.01, max: 0.2 },
+    loftGoesDown: true,
+    downAfterPressS: 0.18,
+    bailsAfterMs: 120,
+    gloveS: 0.03,
+  },
+};
+const EXTRAS = {
+  penalty: 1,
+  skill: { atBest: 0.85, atWorst: 1.25 },
+  wide: { best: 0.010, worst: 0.035 },
+  noBall: { best: 0.002, worst: 0.010 },
+  types: {
+    swing: { noBall: 1.5 },
+    inswing: { noBall: 1.5 },
+    leftswing: { noBall: 1.5 },
+    leftout: { noBall: 1.5 },
+    sling: { noBall: 1.8, wide: 1.2 },
+    short: { noBall: 2.5, wide: 1.4 },
+    leftshort: { noBall: 2.5, wide: 1.4 },
+    tall: { noBall: 1.5 },
+    death: { noBall: 1.2 },
+    offspin: { noBall: 0.2, wide: 0.7 },
+    leftspin: { noBall: 0.2, wide: 0.7 },
+    legspin: { noBall: 0.3, wide: 1.2 },
+    leftwrist: { noBall: 0.3, wide: 1.2 },
+  },
+  groups: {
+    club: { wide: 1.3, noBall: 1.3 },
+  },
+  formats: {
+    limited: {
+      wide: 1, noBall: 1, freeHit: true, guideline: 0.89,
+      off: [0.95, 1.25], leg: [-0.75, -1.05], legShare: 0.5,
+    },
+    test: {
+      wide: 0.25, noBall: 1.6, freeHit: false, guideline: null,
+      off: [1.3, 1.6], leg: [-0.95, -1.25], legShare: 0.3,
+    },
+  },
 };
 const MATCH = {
   overs: 10,
@@ -1473,6 +1518,8 @@ const MATCH = {
     { toShare: 1, maxOutside: 5 },
   ],
   fieldCircle: { radius: 27.43, ends: [0, PITCH.length] },
+  extras: EXTRAS,
+  extrasFormat: 'limited',
   endShowMs: 1700,
 };
 const TEAM_EDITS = {};
@@ -1976,6 +2023,7 @@ const WORLD_CUP = {
 const COMPETITIONS = [WORLD_CUP];
 const TEST = {
   side: 'australia',
+  extras: 'test',
   series: { tests: 3, longer: { england: 5, india: 5, southafrica: 4 } },
   plan: [
     { home: 'newzealand', away: ['india', 'england'] },
@@ -2797,6 +2845,36 @@ const OVERCAST_CHANCE = {
   others: 0.2,
 };
 const WEATHER_DATA = { WEATHER, FINE, OVERCAST, OVERCAST_CHANCE };
+const DAY_NIGHT = {
+  worldCupShare: 1 / 3,
+  report: 'Day-night match: dew expected.',
+  sky: [
+    { at: 0, top: '#5f7fae', low: '#f0b47e' },
+    { at: 0.4, top: '#2a3764', low: '#8c6688' },
+    { at: 0.8, top: '#0a1330', low: '#1b2a4c' },
+  ],
+  overcastSky: [
+    { at: 0, top: '#7a8494', low: '#c4b2a2' },
+    { at: 0.4, top: '#323c58', low: '#6c6474' },
+    { at: 0.8, top: '#0e1530', low: '#20294a' },
+  ],
+  lights: [{ at: 0, on: 0.3 }, { at: 0.4, on: 0.7 }, { at: 0.8, on: 1 }],
+  grass: { a: '#5c9f4e', b: '#68ad5a' },
+  stand: '#5b6675',
+  backdropFade: 0.75,
+  towers: [{ a: -17, R: 135 }, { a: 4, R: 135 }, { a: -160, R: 135 }, { a: 160, R: 135 }],
+  tower: { height: 26, headW: 9, headH: 5, glowM: 14, mast: '#20242c', lamp: '#fffbe8', glow: 'rgba(255,248,220,0.55)' },
+  shadows: { length: 1.6, width: 0.3, alpha: 0.11, colour: '10,20,10' },
+  dew: { from: 0.5, full: 0.8, spin: 0.75, pace: 1.03 },
+  earlySwing: { until: 0.3, swing: 1.15, swingEdge: 0.5 },
+};
+const WHITE_BALL = {
+  inWorldCup: true,
+  inMatch: true,
+  ball: '#f7f7f2', hi: '#ffffff', edge: 'rgba(60,60,60,0.55)',
+  sightScreen: '#2f3338', sightFrame: '#474c53',
+};
+const DAY_NIGHT_DATA = { DAY_NIGHT, WHITE_BALL };
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -2924,6 +3002,45 @@ function weatherPitch(pitch, pitchId, weatherId, pitchesData, weatherData) {
   if ((w.swing ?? 1) === 1 && (w.seam ?? 1) === 1 && !w.swingEdge) return pitch;
   const base = pitch || { ...pitchRecord(pitchId, pitchesData), id: pitchId in pitchesData.PITCHES ? pitchId : pitchesData.STANDARD_PITCH, limits: pitchesData.PITCH_LIMITS };
   return { ...base, seam: base.seam * (w.seam ?? 1), swing: (base.swing ?? 1) * (w.swing ?? 1), swingEdge: w.swingEdge || 0, weather: weatherId };
+}
+const LIGHTS_SALT = 0x1f83d9ab;
+function cupLights(cupSeed, n, share) {
+  return makeRng((cupSeed ^ LIGHTS_SALT ^ Math.imul(n + 1, 0x85ebca6b)) >>> 0).next() < share;
+}
+function chaseShare(state, rules) {
+  const total = rules.overs * rules.ballsPerOver;
+  return total > 0 ? Math.min(1, (state.over * rules.ballsPerOver + state.ballInOver) / total) : 0;
+}
+function eveningAt(points, share, key) {
+  const blend = typeof key === 'function' ? key : (a, b, t) => a[key] + (b[key] - a[key]) * t;
+  if (share <= points[0].at) return blend(points[0], points[0], 0);
+  for (let i = 1; i < points.length; i++) {
+    if (share <= points[i].at) return blend(points[i - 1], points[i], (share - points[i - 1].at) / (points[i].at - points[i - 1].at));
+  }
+  const last = points[points.length - 1];
+  return blend(last, last, 0);
+}
+function dewAt(share, D) {
+  const { from, full } = D.dew;
+  return Math.max(0, Math.min(1, (share - from) / (full - from)));
+}
+function lightsPitch(pitch, pitchId, share, pitchesData, dayNightData) {
+  const D = dayNightData.DAY_NIGHT;
+  const dew = dewAt(share, D);
+  const early = share < D.earlySwing.until;
+  if (!dew && !early) return pitch;
+  const base = pitch || { ...pitchRecord(pitchId, pitchesData), id: pitchId in pitchesData.PITCHES ? pitchId : pitchesData.STANDARD_PITCH, limits: pitchesData.PITCH_LIMITS };
+  const out = { ...base, lights: true };
+  if (dew) {
+    out.spin = base.spin * (1 + (D.dew.spin - 1) * dew);
+    out.pace = base.pace * (1 + (D.dew.pace - 1) * dew);
+    out.dew = dew;
+  }
+  if (early) {
+    out.swing = (base.swing ?? 1) * D.earlySwing.swing;
+    out.swingEdge = Math.max(base.swingEdge || 0, D.earlySwing.swingEdge);
+  }
+  return out;
 }
 function airSegment(t0, p, v, g, swingA = 0, swingT = 1) {
   return { kind: 'air', t0, p, v, g, swingA, swingT };
@@ -3101,7 +3218,7 @@ function unevenShare(seed, pitch) {
   const u = 1 + makeRng((seed ^ UNEVEN_SALT) >>> 0).normal() * pitch.uneven;
   return Math.min(hi, Math.max(lo, u));
 }
-function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right', pitch = null, ballWear = null) {
+function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right', pitch = null, ballWear = null, aim = null) {
   const bowler = bowlerForHand(bowlerAsSet, hand);
   const spinner = bowler.type === 'spin';
   const weatherSwing = pitch && pitch.swing != null ? pitch.swing : 1;
@@ -3117,7 +3234,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   let bad = null;
   if (forcedName === FULL_TOSS) bad = menu.find((b) => b.fullToss) || null;
   else if (forcedName) bad = menu.find((b) => !b.fullToss && b.name === forcedName && !bowler.deliveries.some((x) => x.name === forcedName)) || null;
-  else {
+  else if (!(aim && aim.fair)) {
     const bbRng = makeRng((seed ^ BAD_BALL_SALT) >>> 0);
     if (menu.length && bbRng.next() < bowlerBadBallChance(bowler)) bad = bbRng.weighted(menu);
   }
@@ -3146,9 +3263,10 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     : xpAimed;
   const aimFor = ballWear ? { spin: (pitch ? pitch.spin : 1) * ballSpin, seam: (pitch ? pitch.seam : 1) * ballSeam } : pitch;
   const swungCm = swingMoved ? (d.swingCm || 0) * swingShare : d.swingCm || 0;
-  const xp = aimFor && !fullToss
+  const xpAll = aimFor && !fullToss
     ? xpLine + pitchAimShift(d, aimFor, zp, feel.hitPlaneZ, spinner) + (swingMoved ? swingAimShift((swungCm - (d.swingCm || 0)) / 100, zp, feel.hitPlaneZ) : 0)
     : xpLine;
+  const xp = aim && aim.lineShift ? xpAll + aim.lineShift : xpAll;
   const swing = swungCm / 100;
   const t1 = (release[2] - zp) / v;
   const swingA = (6 * swing) / (t1 * t1);
@@ -3294,6 +3412,17 @@ function blockEdgeChance(delivery, c, errorMs, shotsData) {
   const L = B.late;
   if (L && errorMs > L.fromMs) p *= 1 + L.gain * Math.min(1, (errorMs - L.fromMs) / (L.toMs - L.fromMs));
   return Math.min(B.max, p);
+}
+function stumpingChance(delivery, o, S, keeperSkill = 1) {
+  if (!S || !o || o.kind !== 'miss' || o.playedOn || delivery.bowlerType !== 'spin') return null;
+  const turn = Math.abs(delivery.turnDeg || 0);
+  const advanced = o.foot === 'down' || !!o.loft;
+  const dragged = !advanced && o.rating !== 'no' && o.band === 'miss' && o.foot === 'front' && o.cls && o.cls.line === 'off';
+  if (!advanced && !dragged) return null;
+  const R = advanced ? S.advanced : S.dragged;
+  if (!R) return null;
+  const chance = Math.min(R.max ?? 1, (R.base + R.perDeg * turn) * keeperSkill);
+  return chance > 0 ? { chance, how: advanced ? 'advanced' : 'dragged' } : null;
 }
 function aimSector(swipeDeg, shotsData) {
   const A = shotsData.AIM;
@@ -3893,13 +4022,70 @@ function sectorCover(field, F, feel, shotsData) {
     return { name: s.name, deg: s.deg, state, by: a1 ? a1.fielder.id : null };
   });
 }
+const EXTRA_SALT = 0x3ad1f7e5;
+function extrasRules(rules) {
+  const E = rules && rules.extras;
+  const key = rules && rules.extrasFormat;
+  const F = E && key && E.formats ? E.formats[key] : null;
+  return F ? { E, F, key } : null;
+}
+function extrasChances(bowler, X) {
+  if (!X) return { wide: 0, noBall: 0 };
+  const { E, F } = X;
+  const q = bowler.quality ?? 1;
+  const u = Math.min(1, Math.max(0, (q - E.skill.atBest) / (E.skill.atWorst - E.skill.atBest)));
+  const line = (r) => r.best + (r.worst - r.best) * u;
+  const t = (E.types && E.types[bowler.typeId || bowler.id]) || {};
+  const g = (E.groups && bowler.group && E.groups[bowler.group]) || {};
+  return {
+    wide: line(E.wide) * (t.wide ?? 1) * (g.wide ?? 1) * (F.wide ?? 1),
+    noBall: line(E.noBall) * (t.noBall ?? 1) * (g.noBall ?? 1) * (F.noBall ?? 1),
+  };
+}
+function drawExtra(seed, bowler, X) {
+  if (!X) return null;
+  const c = extrasChances(bowler, X);
+  if (!c.wide && !c.noBall) return null;
+  const rng = makeRng((seed ^ EXTRA_SALT) >>> 0);
+  const r = rng.next();
+  if (r < c.wide) {
+    const leg = rng.next() < X.F.legShare;
+    return { kind: 'wide', x: rng.pickRange(leg ? X.F.leg : X.F.off) };
+  }
+  if (r < c.wide + c.noBall) return { kind: 'noBall' };
+  return null;
+}
+function planWide(bowler, seed, feel, x, forcedWicket, hand, pitch, ballWear) {
+  const plan = (s) => planDelivery(bowler, seed, feel, null, forcedWicket, hand, pitch, ballWear, { lineShift: s, fair: true });
+  let s0 = 0, d0 = plan(s0);
+  let s1 = x - d0.hit.x, d1 = plan(s1);
+  for (let i = 0; i < 4 && Math.abs(d1.hit.x - x) > 0.01 && d1.hit.x !== d0.hit.x; i++) {
+    const s2 = s1 + ((x - d1.hit.x) * (s1 - s0)) / (d1.hit.x - d0.hit.x);
+    s0 = s1; d0 = d1; s1 = s2; d1 = plan(s1);
+  }
+  return d1;
+}
+function freeHitDue(log, X) {
+  if (!X || !X.F.freeHit) return false;
+  for (let i = log.length - 1; i >= 0 && log[i].extra; i--) if (log[i].extra === 'noBall') return true;
+  return false;
+}
+const EXTRA_NAMES = { wide: 'Wide', noBall: 'No ball' };
+const STUMP_SALT = 0x2d1b5a49;
 const CONTACT_KINDS = new Set(['hit', 'edge', 'caught', 'block']);
-function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null }) {
+function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null, extras = null, freeHit = false, keeperSkill = 1 }) {
   const gs = () => feel.gameSpeed;
   const simT = (fromMs, t) => ((t - fromMs) * gs()) / 1000;
-  const delivery = planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch, ballWear);
+  const extra = forcedDelivery ? null : drawExtra(seed, bowler, extras);
+  const planned = extra && extra.kind === 'wide'
+    ? planWide(bowler, seed, feel, extra.x, forcedWicket, hand, pitch, ballWear)
+    : planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch, ballWear);
+  const delivery = extra ? { ...planned, extra: extra.kind } : planned;
+  const wide = !!extra && extra.kind === 'wide';
+  const shielded = !!extra && extra.kind === 'noBall' ? 'noBall' : freeHit ? 'freeHit' : null;
+  const penalty = extra ? extras.E.penalty : 0;
   const foot0 = autoFootworkOn(feel) ? chooseFoot(delivery, feel) : null;
-  const pad0 = padCheck(delivery, foot0, false, feel);
+  const pad0 = wide ? null : padCheck(delivery, foot0, false, feel);
   const samples = [];
   for (let t = 0; t <= delivery.stumps.t + 0.06; t += 0.01) samples.push(positionAt(delivery.path, t));
   const ball = {
@@ -3914,19 +4100,24 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
   let result = null;
   function makeResult() {
     const o = ball.outcome;
-    const dismissal = ball.stumpsBrokenAt ? 'bowled' : ball.lbwOut ? 'lbw' : o && o.out ? 'caught' : null;
-    const runs = !dismissal && o && CONTACT_KINDS.has(o.kind) ? o.runs : 0;
+    const howOut = ball.stumpsBrokenAt ? 'bowled' : ball.lbwOut ? 'lbw' : ball.stumpedAt ? 'stumped' : o && o.out ? 'caught' : null;
+    const dismissal = shielded ? null : howOut;
+    const bat = !howOut && o && CONTACT_KINDS.has(o.kind) ? o.runs : 0;
+    const runs = bat + penalty;
     return {
       runs,
       dismissal,
+      ...(extra ? { extra: extra.kind, extras: penalty } : {}),
+      ...(freeHit ? { freeHit: true } : {}),
+      ...(shielded && howOut ? { notOut: howOut } : {}),
       shot: o ? o.shot : null,
       kind: o ? o.kind : null,
       text: ball.text,
       tone: ball.tone,
       band: o ? o.band : null,
       contact: !!o && CONTACT_KINDS.has(o.kind),
-      four: !dismissal && runs === 4,
-      six: !dismissal && runs === 6,
+      four: !dismissal && bat === 4,
+      six: !dismissal && bat === 6,
       bodyBlow: ball.bodyBlow,
       bowlerId: bowler.id,
       bowlerName: bowler.name,
@@ -3936,16 +4127,26 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       wicket: delivery.wicket,
       lbwReason: ball.pad && ball.padHitAt ? ball.pad.decision.reason : null,
       loft: o && o.loft ? o.loftKind : null,
+      ...(ball.stumpedAt ? { stumped: ball.stumping } : {}),
       ...(field ? { fielding: fieldingRecord(ball.fielding) } : {}),
     };
   }
   function signalOf(o) {
     if (!ball.text) return {};
     if (ball.tone === 'out') return { signal: 'out' };
-    if (!o || !CONTACT_KINDS.has(o.kind) || o.out || ball.stumpsBrokenAt || ball.lbwOut) return {};
-    return o.runs === 6 ? { signal: 'six' } : o.runs === 4 ? { signal: 'four' } : {};
+    const ex = extra ? { signal: extra.kind } : {};
+    if (!o || !CONTACT_KINDS.has(o.kind) || o.out || ball.stumpsBrokenAt || ball.lbwOut) return ex;
+    return o.runs === 6 ? { signal: 'six' } : o.runs === 4 ? { signal: 'four' } : ex;
   }
-  function say(text, tone) { ball.text = text; ball.tone = tone; }
+  const OUT_WORD = { bowled: 'bowled', lbw: 'LBW', caught: 'caught', stumped: 'stumped' };
+  function say(text, tone) {
+    if (shielded && tone === 'out') {
+      const how = ball.stumpsBrokenAt ? 'bowled' : ball.lbwOut ? 'lbw' : 'caught';
+      text = `${shielded === 'noBall' ? 'No ball' : 'Free hit'} · ${OUT_WORD[how]}, not out`;
+      tone = 'plain';
+    } else if (shielded === 'noBall') text = text === 'No shot' ? 'No ball' : `No ball · ${text}`;
+    ball.text = text; ball.tone = tone;
+  }
   function finish(t, text, tone) {
     if (!ball.text) say(text, tone);
     ball.resultAt = t;
@@ -3973,8 +4174,11 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         ball.padHitAt = t;
         ball.lbwOut = ball.pad.decision.out;
         say(ball.pad.decision.reason, ball.lbwOut ? 'out' : 'plain');
+      } else if (ts >= stopT && !ball.text && wide) {
+        say('Wide', 'plain');
       } else if (ts >= stopT && !ball.text) {
         if (d.stumps.hits) { ball.stumpsBrokenAt = t; say(o && o.kind === 'leave' ? 'Bowled, shouldering arms!' : o && o.playedOn ? o.text : 'BOWLED', 'out'); }
+        else if (ball.stumping) { ball.stumpedAt = t; say('STUMPED', 'out'); }
         else if (d.hit.y > B.minHeight && Math.abs(d.hit.x) < B.maxSide && !(o && o.shot === 'Duck')) { ball.bodyBlow = true; say('Hit on the body', 'plain'); }
         else say(o ? o.reason === 'missed' ? 'Beaten' : o.text : 'No shot', 'plain');
       }
@@ -4009,18 +4213,32 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     ball.beforePress = { pad: ball.pad, padDrop: ball.padDrop };
     ball.press = { key, ms: pressMs, at: t, swipeDeg };
     let o = judgeShot(d, key, pressMs, feel, shotsData, swipeDeg, loft);
+    if (wide && o.kind !== 'leave') {
+      const { loft: _l, loftKind: _k, playedOn: _p, named: _n, ...rest } = o;
+      o = { ...rest, kind: 'miss', runs: 0, out: false, text: 'Wide', tone: 'plain', reason: 'wide', verdict: null };
+    }
     ball.outcome = o;
+    ball.stumping = null;
+    ball.downAt = null;
+    const sc = shotsData.STUMPING && !wide && !shielded ? stumpingChance(d, o, shotsData.STUMPING, keeperSkill) : null;
+    if (sc && makeRng((d.seed ^ STUMP_SALT) + Math.round(pressMs)).next() < sc.chance) ball.stumping = sc.how;
     if (o.playedOn) {
       ball.pad = null;
       ball.padDrop = null;
     } else if (o.kind === 'miss' || o.kind === 'leave') {
-      const fw = o.foot ? { foot: o.foot, contactZ: o.contactZ, side: o.side } : null;
-      const moved = padCheck(d, fw, o.kind === 'miss', feel);
+      let fw = o.foot ? { foot: o.foot, contactZ: o.contactZ, side: o.side } : null;
+      const S = shotsData.STUMPING;
+      if (S && S.loftGoesDown && o.loft && o.kind === 'miss' && d.bowlerType === 'spin' && o.foot && o.foot !== 'down' && feel.autoFoot) {
+        const A = feel.autoFoot;
+        fw = { foot: 'down', contactZ: Math.max(A.downMinZ ?? 0, Math.min(d.pitch[2], A.downMaxZ)), side: o.side };
+        ball.downAt = { t, contactZ: fw.contactZ };
+      }
+      const moved = wide ? null : padCheck(d, fw, o.kind === 'miss', feel);
       const pressT = simT(ball.releaseWall, t);
       if (!moved || moved.impact.t > pressT) {
         ball.pad = moved;
         ball.padDrop = moved ? padDropPath(d, moved.impact, feel) : null;
-      } else if (ball.pad) {
+      } else if (ball.pad && !wide) {
         ball.pad = padCheck(d, ball.baseFoot, o.kind === 'miss', feel) || ball.pad;
         ball.padDrop = padDropPath(d, ball.pad.impact, feel);
       }
@@ -4094,6 +4312,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     if (!ball.press && waitingForSwipe(t)) ts = Math.min(ts, stopTime());
     if (ball.padHitAt && ts >= ball.pad.impact.t) return positionAt(ball.padDrop, ts - ball.pad.impact.t);
     if (ball.stumpsBrokenAt) ts = Math.min(ts, d.stumps.t);
+    if (ball.stumpedAt) ts = Math.min(ts, d.stumps.t + (shotsData.STUMPING.gloveS ?? 0));
     return positionAt(d.path, ts);
   }
   function leftPathBefore(ts) {
@@ -4117,6 +4336,11 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       const own = o && o.foot === ball.foot.foot;
       const contactZ = own ? o.contactZ : ball.foot.contactZ;
       footwork = { ...ball.foot, contactZ, side: own ? o.side : null, arriveMs: (ballAtDepth(d, contactZ).t / gs()) * 1000 };
+      if (ball.downAt) {
+        const S = shotsData.STUMPING;
+        const k = Math.max(0, Math.min(1, (t - ball.downAt.t) / ((S.downAfterPressS * 1000) / gs())));
+        footwork.thenDown = { contactZ: ball.downAt.contactZ, k };
+      }
     }
     return {
       ...(hand === 'left' ? { hand: 'left' } : {}),
@@ -4130,7 +4354,10 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         releaseHeight: ball.bowler.releaseHeight,
         runT: Math.min(1, (t - ball.runupStart) / ball.bowler.runUpMs),
         sinceReleaseMs: released ? t - ball.releaseWall : null,
+        ...(extra && extra.kind === 'noBall' ? { noBall: true } : {}),
       },
+      ...(extra && extra.kind === 'noBall' && released ? { call: 'noBall' } : {}),
+      ...(freeHit ? { freeHit: true } : {}),
       ball: ballPos,
       trail,
       bounce: ts >= d.bounceTime && sessionPhase !== 'pause' && !leftPathBefore(d.bounceTime) ? [d.pitch[0], d.pitch[2]] : null,
@@ -4139,6 +4366,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         ? { key: ball.press.key, shot: o.shot, kind: o.kind, side: o.side, sincePressMs: t - ball.press.at, swingMs: feel.swingMs, angleDeg: o.angleDeg ?? 0, contact: ball.contactPos || null, verdict: o.verdict, errorMs: o.errorMs, foot: o.foot, aim: o.aim, swipeDeg: o.swipeDeg }
         : null,
       stumpsBrokenMs: ball.stumpsBrokenAt ? t - ball.stumpsBrokenAt : null,
+      ...(ball.stumpedAt ? { stumpedMs: t - ball.stumpedAt >= shotsData.STUMPING.bailsAfterMs ? t - ball.stumpedAt - shotsData.STUMPING.bailsAfterMs : null } : {}),
       padHitMs: ball.padHitAt ? t - ball.padHitAt : null,
       lbwOut: !!ball.lbwOut,
       loft: o && o.loft ? o.loftKind : null,
@@ -4275,7 +4503,7 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
     tally.balls += 1;
     if (r.dismissal) {
       tally.outs += 1;
-      tally[r.dismissal] += 1;
+      tally[r.dismissal] = (tally[r.dismissal] || 0) + 1;
     } else {
       tally.runs += r.runs;
       if (r.four) tally.fours += 1;
@@ -4331,6 +4559,7 @@ function playerBowler(player, types, id = null) {
     typeName: base.name,
     speedKmh: [base.speedKmh[0] + pace, base.speedKmh[1] + pace],
     accuracy: { length: base.accuracy.length * acc, line: base.accuracy.line * acc },
+    quality: acc,
     roundChance: player.roundChance ?? base.roundChance,
     roundChanceLeft: player.roundChanceLeft ?? base.roundChanceLeft,
     ...(base.badBall ? { badBallChance: player.badBall ?? badBallChance(acc, base.badBall.chance) } : {}),
@@ -4464,14 +4693,18 @@ function testIntent(d, rng, how) {
   if (d.hit.x >= how.offX && !d.stumps.hits) return r < how.leave ? 'leave' : 'attack';
   return r < (d.badBall ? how.attackBad : how.attack) ? 'attack' : 'block';
 }
+const isFair = (b) => !b.extra;
+const batRuns = (b) => b.runs - (b.extras || 0);
+const fairBalls = (log) => log.reduce((n, b) => n + (b.extra ? 0 : 1), 0);
+const wasFaced = (b) => b.extra !== 'wide';
 function walkCrease(log, n, ballInOver, onBall) {
   let striker = 0, nonStriker = 1, nextIn = 2;
   for (let i = 0; i < log.length && striker != null; i++) {
     const b = log[i];
     onBall(b, i, striker, nonStriker);
     if (b.dismissal) striker = nextIn < n ? nextIn++ : null;
-    else if (b.runs % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
-    const endsOver = i + 1 < log.length ? log[i + 1].over !== b.over : ballInOver === 0;
+    else if (batRuns(b) % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
+    const endsOver = i + 1 < log.length ? log[i + 1].over !== b.over : ballInOver === 0 && !b.extra;
     if (endsOver && striker != null) [striker, nonStriker] = [nonStriker, striker];
   }
   return { striker, nonStriker, nextIn };
@@ -4481,7 +4714,7 @@ function standsOf(log, n, me, ballInOver = 0) {
   const out = [];
   const close = (striker, nonStriker, open = false) => { if ((striker === me || nonStriker === me) && (cur.balls || cur.runs)) out.push({ partner: striker === me ? nonStriker : striker, ...cur, ...(open ? { open: true } : {}) }); cur = { runs: 0, balls: 0 }; };
   const end = walkCrease(log, n, ballInOver, (b, i, striker, nonStriker) => {
-    cur.runs += b.runs; cur.balls += 1;
+    cur.runs += b.runs; if (!b.extra) cur.balls += 1;
     if (b.dismissal) close(striker, nonStriker);
   });
   if (end.striker != null) close(end.striker, end.nonStriker, true);
@@ -4539,7 +4772,7 @@ function milestoneOf(state, entry) {
   if (!entry || entry.auto || !entry.runs || !state.career || !state.batting) return null;
   const who = state.batting.xi[entry.batter];
   if (!who || !who.career) return null;
-  const now = crease(state).batters[entry.batter].runs, before = now - entry.runs;
+  const now = crease(state).batters[entry.batter].runs, before = now - batRuns(entry);
   return [100, 50].find((x) => before < x && now >= x) || null;
 }
 function standOf(state, entry) {
@@ -4562,7 +4795,8 @@ function crease(state) {
   const batters = state.batting.xi.map(() => ({ runs: 0, balls: 0, fours: 0, sixes: 0, out: null, batted: false }));
   const { striker, nonStriker, nextIn } = walkCrease(state.ballLog, batters.length, state.ballInOver, (b, i, s) => {
     const f = batters[s];
-    f.balls += 1; f.runs += b.runs;
+    if (wasFaced(b)) f.balls += 1;
+    f.runs += batRuns(b);
     if (b.four) f.fours += 1;
     if (b.six) f.sixes += 1;
     if (b.dismissal) f.out = i;
@@ -4600,14 +4834,15 @@ function ballSeed(matchSeed, n) {
   return makeRng((matchSeed ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0).int();
 }
 function teamBowlers(team, types) {
-  return team.bowlers.map((p, i) => playerBowler(p, types, `${team.id}-${i}`));
+  return team.bowlers.map((p, i) => ({ ...playerBowler(p, types, `${team.id}-${i}`), ...(team.group ? { group: team.group } : {}) }));
 }
 function scoutedBowlers(state, types) {
   const scout = state.career && state.career.scout;
   if (!scout) return null;
-  return state.team.bowlers.map((p, i) => playerBowler({ ...p, variation: scout[i] || p.variation }, types, `${state.team.id}-${i}`));
+  const group = state.team.group ? { group: state.team.group } : {};
+  return state.team.bowlers.map((p, i) => ({ ...playerBowler({ ...p, variation: scout[i] || p.variation }, types, `${state.team.id}-${i}`), ...group }));
 }
-function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null, grounds = null, groundId = null }) {
+function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null, grounds = null, groundId = null, lights = false }) {
   if (team.bowlers.length < rules.bowlersPerSide) throw new Error(`newMatch: ${team.name} has ${team.bowlers.length} bowlers; a match needs ${rules.bowlersPerSide} (MATCH.bowlersPerSide)`);
   const rng = makeRng((seed ^ TARGET_SALT) >>> 0);
   const [lo, hi] = targetRange(team, rules);
@@ -4628,6 +4863,7 @@ function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers
     result: null,
     feel: freezeFeel(feel),
     ground: grounds ? chooseGround({ teamId: team.id, seed, groundsData: grounds.groundsData, pitchesData: grounds.pitchesData, groundId, standard: rules.standardPitch ?? null }) : null,
+    ...(lights ? { lights: true } : {}),
   };
 }
 function groundInfo(state, grounds) {
@@ -4637,7 +4873,8 @@ function groundInfo(state, grounds) {
   const p = pitchRecord(state.ground.pitch, grounds.pitchesData);
   const weather = matchWeather(state.seed, state.ground, grounds);
   const w = grounds.weatherData ? weatherRecord(weather, grounds.weatherData) : null;
-  return { id: g.id, name: g.name, boundary: g.boundary, look: g.look || null, pitch: state.ground.pitch, pitchName: p.name, report: p.report, pitchLook: p.look || null, weather, weatherName: w ? w.name : 'Fine', weatherReport: w ? w.report : '', sky: w ? w.sky : null };
+  const lit = !!(state.lights && grounds.dayNightData);
+  return { id: g.id, name: g.name, boundary: g.boundary, look: g.look || null, pitch: state.ground.pitch, pitchName: p.name, report: p.report, pitchLook: p.look || null, weather, weatherName: w ? w.name : 'Fine', weatherReport: w ? w.report : '', sky: w ? w.sky : null, lights: lit, lightsReport: lit ? grounds.dayNightData.DAY_NIGHT.report : '' };
 }
 function matchRules(state, rules) {
   return state && state.overs && state.overs !== rules.overs ? { ...rules, overs: state.overs } : rules;
@@ -4658,7 +4895,7 @@ function isHatTrick(ballLog, i) {
   if (!b || !b.dismissal) return false;
   let found = 0;
   for (let j = i - 1; j >= 0 && found < 2; j--) {
-    if (ballLog[j].bowlerIndex !== b.bowlerIndex) continue;
+    if (ballLog[j].bowlerIndex !== b.bowlerIndex || ballLog[j].extra) continue;
     if (!ballLog[j].dismissal) return false;
     found += 1;
   }
@@ -4672,6 +4909,9 @@ function applyBall(state, r, rules) {
     over: state.over, ball: state.ballInOver + 1, bowlerIndex: plan.bowlerIndex, wicket: r.wicket || plan.wicket,
     ...(c ? { batter: c.striker } : {}),
     runs: r.runs, dismissal: r.dismissal || null, four: !!r.four, six: !!r.six,
+    ...(r.extra ? { extra: r.extra, extras: r.extras } : {}),
+    ...(r.freeHit ? { freeHit: true } : {}),
+    ...(r.notOut ? { notOut: r.notOut } : {}),
     text: r.text, shot: r.shot || null, kind: r.kind || null, delivery: r.delivery || null, kmh: r.kmh ?? null,
     badBall: !!r.badBall,
     fielder: r.fielding ? r.fielding.fielder : null, fielderLabel: r.fielding ? r.fielding.label : null,
@@ -4682,7 +4922,7 @@ function applyBall(state, r, rules) {
   if (isHatTrick(state.ballLog, state.ballLog.length - 1)) state.ballLog[state.ballLog.length - 1].hatTrick = true;
   state.runs += r.runs;
   if (r.dismissal) state.wickets += 1;
-  state.ballInOver += 1;
+  if (!r.extra) state.ballInOver += 1;
   if (state.ballInOver >= rules.ballsPerOver) { state.over += 1; state.ballInOver = 0; }
   state.ballLog[state.ballLog.length - 1].score = `${state.runs}/${state.wickets}`;
   const allOut = state.wickets >= rules.wickets || (!!state.batting && state.wickets >= state.batting.xi.length - 1);
@@ -4691,21 +4931,29 @@ function applyBall(state, r, rules) {
   else if (finished) state.result = rules.ties === 'tie' && state.runs === state.target - 1 ? 'tied' : 'lost';
   return state;
 }
+function ballMark(b) {
+  if (b.dismissal) return 'W';
+  if (b.extra === 'wide') return b.runs > 1 ? `${b.runs}wd` : 'wd';
+  if (b.extra === 'noBall') { const bat = batRuns(b); return bat ? `nb${bat}` : 'nb'; }
+  return String(b.runs);
+}
 function oversText(balls, rules) {
   return `${Math.floor(balls / rules.ballsPerOver)}.${balls % rules.ballsPerOver}`;
 }
 const ballOfOver = (b) => `${b.over}.${b.ball}`;
 function bowlingFigures(state, rules) {
-  const figs = state.team.bowlers.map((p) => ({ name: p.name, balls: 0, runs: 0, wickets: 0, maidens: 0 }));
+  const figs = state.team.bowlers.map((p) => ({ name: p.name, balls: 0, runs: 0, wickets: 0, maidens: 0, wides: 0, noBalls: 0 }));
   const overRuns = {};
   for (const b of state.ballLog) {
     const f = figs[b.bowlerIndex];
-    f.balls += 1;
+    if (!b.extra) f.balls += 1;
     f.runs += b.runs;
     if (b.dismissal) f.wickets += 1;
+    if (b.extra === 'wide') f.wides += 1;
+    if (b.extra === 'noBall') f.noBalls += 1;
     const k = `${b.over}`;
     overRuns[k] = overRuns[k] || { i: b.bowlerIndex, runs: 0, balls: 0 };
-    overRuns[k].runs += b.runs; overRuns[k].balls += 1;
+    overRuns[k].runs += b.runs; if (!b.extra) overRuns[k].balls += 1;
   }
   for (const o of Object.values(overRuns)) if (o.balls === rules.ballsPerOver && o.runs === 0) figs[o.i].maidens += 1;
   return figs.map((f) => ({ ...f, overs: oversText(f.balls, rules), economy: f.balls ? (f.runs * rules.ballsPerOver) / f.balls : null }));
@@ -4713,6 +4961,7 @@ function bowlingFigures(state, rules) {
 function howOut(b, bowlerName) {
   if (b.dismissal === 'bowled') return `b ${bowlerName}`;
   if (b.dismissal === 'lbw') return `lbw b ${bowlerName}`;
+  if (b.dismissal === 'stumped') return `st keeper b ${bowlerName}`;
   if (b.dismissal === 'caught') {
     if (b.fielderRole === 'bowler') return `c & b ${bowlerName}`;
     if (!b.fielder || b.fielderRole === 'keeper') return `c keeper b ${bowlerName}`;
@@ -4734,7 +4983,21 @@ function inningsSummary(state, rules) {
       });
     }
   });
-  return { runs: state.runs, wickets: state.wickets, balls: state.ballLog.length, overs: oversText(state.ballLog.length, rules), fours, sixes, fall };
+  const balls = fairBalls(state.ballLog);
+  return { runs: state.runs, wickets: state.wickets, balls, overs: oversText(balls, rules), fours, sixes, fall, extras: extrasOf(state.ballLog) };
+}
+function extrasOf(log) {
+  const x = { total: 0, wides: 0, noBalls: 0, wideCount: 0, noBallCount: 0 };
+  for (const b of log) {
+    if (!b.extra) continue;
+    x.total += b.extras || 0;
+    if (b.extra === 'wide') { x.wides += b.extras || 0; x.wideCount += 1; } else { x.noBalls += b.extras || 0; x.noBallCount += 1; }
+  }
+  return x;
+}
+function extrasText(x) {
+  const parts = [x.wides ? `w ${x.wides}` : null, x.noBalls ? `nb ${x.noBalls}` : null].filter(Boolean);
+  return parts.length ? `${x.total} (${parts.join(', ')})` : String(x.total);
 }
 function battingCard(state, rules) {
   const c = crease(state);
@@ -4757,10 +5020,11 @@ function battingCard(state, rules) {
     runs += b.runs;
     if (b.dismissal) fall.push({ wicket: fall.length + 1, runs, batter: xi[b.batter] ? xi[b.batter].name : null, overs: ballOfOver(b) });
   });
-  const balls = state.ballLog.length;
+  const balls = fairBalls(state.ballLog);
+  const ex = extrasOf(state.ballLog);
   return {
     rows, didNotBat: rows.filter((r) => !r.batted).map((r) => r.name),
-    extras: 0, runs: state.runs, wickets: state.wickets, balls,
+    extras: ex.total, extrasDetail: ex, runs: state.runs, wickets: state.wickets, balls,
     overs: balls % rules.ballsPerOver ? oversText(balls, rules) : String(balls / rules.ballsPerOver),
     allOut: state.wickets >= Math.min(rules.wickets, xi.length - 1),
     fall,
@@ -4773,9 +5037,13 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
   const atGround = !!(grounds && state.ground && groundById(state.ground.id, grounds.groundsData));
   const feel = atGround ? groundFeel(state.feel, state.ground, grounds.groundsData, smallGroundLimit(grounds.groundsData)) : state.feel;
   const groundPitch = atGround ? weatherPitch(activePitch(state.ground.pitch, grounds.pitchesData), state.ground.pitch, matchWeather(state.seed, state.ground, grounds), grounds.pitchesData, grounds.weatherData) : null;
-  const pitchNow = () => (hooks && hooks.pitch ? hooks.pitch() : groundPitch);
+  const lit = !!(state.lights && grounds && grounds.dayNightData && grounds.pitchesData);
+  const pitchNow = () => (hooks && hooks.pitch ? hooks.pitch()
+    : lit ? lightsPitch(groundPitch, state.ground ? state.ground.pitch : grounds.pitchesData.STANDARD_PITCH, chaseShare(state, rules), grounds.pitchesData, grounds.dayNightData)
+      : groundPitch);
   const ballNow = () => (hooks && hooks.ballWear ? hooks.ballWear() : null);
   const bowlers = teamBowlers(state.team, types);
+  const extras = extrasRules(rules);
   const myBowlers = scoutedBowlers(state, types) || bowlers;
   let ballPlan = null;
   const covers = {};
@@ -4812,6 +5080,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       bowler: (state.career ? myBowlers : bowlers)[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
       feel: strikerFeel(state, feel, bowlers[plan.bowlerIndex]), shotsData, now, forcedWicket: ballPlan.wicket,
       field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
+      extras, freeHit: freeHitDue(state.ballLog, extras),
     });
   }
   const autoStriker = () => {
@@ -4837,6 +5106,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const ball = createBall({
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
         forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
+        extras, freeHit: freeHitDue(state.ballLog, extras),
       });
       const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.partner, ballFeel), rules);
@@ -4891,7 +5161,9 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
         field: state.fields && state.fields[state.over] ? state.fields[state.over] : null,
         cover: coverOf(state.over),
       } : null,
-      thisOver: state.ballLog.filter((b) => b.over === (shown === ballPlan && ballPlan ? ballPlan.over : state.over)).map((b) => { const x = b.dismissal ? 'W' : String(b.runs); return b.auto ? `(${x})` : x; }),
+      thisOver: state.ballLog.filter((b) => b.over === (shown === ballPlan && ballPlan ? ballPlan.over : state.over)).map((b) => { const x = ballMark(b); return b.auto ? `(${x})` : x; }),
+      ...(freeHitDue(state.ballLog, extras) && !state.result ? { freeHit: true } : {}),
+      ...(extras && extras.F.guideline ? { wideLine: extras.F.guideline } : {}),
       result: state.result,
       ...(hooks && hooks.board ? { test: { ...hooks.board(), stumps: pendingStumps } } : {}),
       ...(state.career && state.career.eyeIn ? eyeInBoard() : {}),
@@ -5084,7 +5356,7 @@ function recordPlayerMatch(state, n, match, { comp, teams, rules, conceded = fal
   const result = conceded ? 'lost' : match.result;
   const scores = {
     [opp]: { runs: match.target - 1, wickets: pickInt(rng, comp.sim.wicketsFirst), balls: full },
-    [state.player]: { runs: match.runs, wickets: match.wickets, balls: conceded ? full : match.ballLog.length },
+    [state.player]: { runs: match.runs, wickets: match.wickets, balls: conceded ? full : fairBalls(match.ballLog) },
   };
   let winner = result === 'won' ? state.player : result === 'lost' ? opp : null;
   if (winner == null && f.stage !== 'group') winner = higherPlaced(state, comp, rules, f.a, f.b);
@@ -5178,14 +5450,15 @@ function recordMatch(rec, state, { part, key, conceded = false }) {
   const g = rec[part];
   g.played += 1; g[result] += 1;
   for (const b of state.ballLog) {
-    g.balls += 1; g.runs += b.runs;
+    if (wasFaced(b)) g.balls += 1;
+    g.runs += batRuns(b);
     if (b.four) g.fours += 1;
     if (b.six) g.sixes += 1;
     if (b.dismissal) g.outs += 1;
   }
   const vs = state.team ? state.team.name : null;
   const side = state.batting ? state.batting.name : null;
-  const total = { runs: state.runs, wickets: state.wickets, balls: state.ballLog.length, side, vs, result };
+  const total = { runs: state.runs, wickets: state.wickets, balls: fairBalls(state.ballLog), side, vs, result };
   if (betterTotal(total, g.bestTotal)) g.bestTotal = total;
   const c = crease(state);
   if (c) {
@@ -5353,7 +5626,7 @@ function testGroundInfo(test, ctx) {
   return { name: g.name, pitchName: p.name, report: p.report, wear: (row && row.report) || '', weatherReport: sky ? sky.report : '', sky: sky ? sky.sky : null };
 }
 function inningsRules(rules, T, overs) {
-  return { ...rules, overs: Math.max(1, overs), fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
+  return { ...rules, overs: Math.max(1, overs), fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }], ...testExtras(T) };
 }
 function testTotals(test) {
   const t = { [test.home]: 0, [test.away]: 0 };
@@ -5408,7 +5681,7 @@ function testField(inn, R, bowler, hand, ctx) {
 function playBall(test, inn, ctx) {
   const { types, shotsData, T } = ctx;
   const s = inn.state;
-  const R = { ...ctx.rules, overs: s.overs, fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
+  const R = testInningsRules(inn, ctx);
   const bowlers = ctx.bowlersOf(s.team, types);
   const plan = s.bowlingPlan[s.over];
   const bowler = bowlers[plan.bowlerIndex];
@@ -5421,6 +5694,7 @@ function playBall(test, inn, ctx) {
   const ball = createBall({
     bowler: scouted ? scouted[plan.bowlerIndex] : bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
     field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: testPitch(test, ctx), ballWear: testBallWear(test, ctx),
+    extras: extrasRules(R), freeHit: freeHitDue(s.ballLog, extrasRules(R)),
   });
   const r = autoPlayBall(ball, seed, T.autoBat, feel);
   applyBall(s, r, R);
@@ -5505,7 +5779,7 @@ function testNextInnings(test, ctx) {
   startInnings(test, ctx, { followOn });
   return test;
 }
-const BALL_KEEP = ['over', 'ball', 'bowlerIndex', 'wicket', 'batter', 'runs', 'dismissal', 'four', 'six', 'badBall', 'fielder', 'fielderLabel', 'fielderRole', 'how', 'auto', 'hatTrick'];
+const BALL_KEEP = ['over', 'ball', 'bowlerIndex', 'wicket', 'batter', 'runs', 'dismissal', 'four', 'six', 'badBall', 'fielder', 'fielderLabel', 'fielderRole', 'how', 'auto', 'hatTrick', 'extra', 'extras', 'freeHit', 'notOut'];
 function compactInnings(inn) {
   delete inn.state.fields;
   inn.state.ballLog = inn.state.ballLog.map((b) => Object.fromEntries(BALL_KEEP.filter((k) => b[k] != null && b[k] !== false).map((k) => [k, b[k]])));
@@ -5530,7 +5804,8 @@ function playTest(test, ctx, { maxBalls = Infinity, untilPlayer = false } = {}) 
   }
   return test;
 }
-const testInningsRules = (inn, ctx) => ({ ...ctx.rules, overs: inn.state.overs, fieldRestrictions: [{ toShare: 1, maxOutside: ctx.T.fields.maxOutside }] });
+const testInningsRules = (inn, ctx) => ({ ...ctx.rules, overs: inn.state.overs, fieldRestrictions: [{ toShare: 1, maxOutside: ctx.T.fields.maxOutside }], ...testExtras(ctx.T) });
+function testExtras(T) { return T.extras ? { extrasFormat: T.extras } : {}; }
 function testHooks(test, ctx) {
   ctx = testContext(ctx);
   const inn = test.innings[test.innings.length - 1];
@@ -6277,11 +6552,12 @@ function careerInnings(state, types) {
     if (b.batter !== me) continue;
     const bw = state.team.bowlers[b.bowlerIndex];
     const x = bowlers[bw.name] || (bowlers[bw.name] = { balls: 0, runs: 0 });
-    x.balls += 1; x.runs += b.runs;
+    const n = wasFaced(b) ? 1 : 0, runs = batRuns(b);
+    x.balls += n; x.runs += runs;
     const type = types.find((t) => t.id === bw.type);
-    if (type && type.type === 'spin') { spin.balls += 1; spin.runs += b.runs; }
-    if (!b.runs) continue;
-    if (type) gained[type.type] = (gained[type.type] || 0) + b.runs;
+    if (type && type.type === 'spin') { spin.balls += n; spin.runs += runs; }
+    if (!runs) continue;
+    if (type) gained[type.type] = (gained[type.type] || 0) + runs;
   }
   const outBall = f.out != null ? state.ballLog[f.out] : null;
   const outBowler = outBall ? state.team.bowlers[outBall.bowlerIndex] : null;
@@ -7343,23 +7619,40 @@ const MOVES = {
 };
 const combine = (pose, mv) => (pose * mv > 0 ? (Math.abs(pose) > Math.abs(mv) ? pose : mv) : pose + mv);
 function moveStance(J, move) {
-  if (!move || move.m <= 0) return J;
-  const M = MOVES[move.fw.foot] ? MOVES[move.fw.foot](move.fw, move.feel) : null;
-  if (!M) return J;
-  const m = move.m;
-  const mf = M.steps ? ease(m / 0.7) : m, mb = M.steps ? ease((m - 0.3) / 0.7) : m;
-  const lift = (k) => (M.steps ? 0.1 * Math.sin(Math.PI * k) : 0);
-  const shift = (joint, d, k, y = 0) => {
+  if (!move) return J;
+  const D = footworkMove(move);
+  if (!D) return J;
+  const shift = (joint, d, y = 0) => {
     const j = J[joint];
-    return [j[0] + d[0] * k, j[1] + y, STANCE[joint][2] + combine(j[2] - STANCE[joint][2], d[1] * k)];
+    return [j[0] + d[0], j[1] + y, STANCE[joint][2] + combine(j[2] - STANCE[joint][2], d[1])];
   };
   const out = { ...J };
-  for (const k of ['hip', 'neck', 'head', 'hands', 'tip']) out[k] = shift(k, M.body, m);
-  out.footF = shift('footF', M.front, mf, lift(mf));
-  out.kneeF = shift('kneeF', [M.front[0], (M.front[1] + M.body[1]) / 2], mf, lift(mf));
-  out.footB = shift('footB', M.back, mb, lift(mb));
-  out.kneeB = shift('kneeB', [M.back[0], (M.back[1] + M.body[1]) / 2], mb, lift(mb));
+  for (const k of ['hip', 'neck', 'head', 'hands', 'tip']) out[k] = shift(k, D.body);
+  out.footF = shift('footF', D.front, D.liftF);
+  out.kneeF = shift('kneeF', [D.front[0], (D.front[1] + D.body[1]) / 2], D.liftF);
+  out.footB = shift('footB', D.back, D.liftB);
+  out.kneeB = shift('kneeB', [D.back[0], (D.back[1] + D.body[1]) / 2], D.liftB);
   return out;
+}
+function footworkMove(move) {
+  const fw = move.fw;
+  const M = MOVES[fw.foot] ? MOVES[fw.foot](fw, move.feel) : null;
+  const m = move.m;
+  const td = fw.thenDown && fw.thenDown.k > 0 ? fw.thenDown : null;
+  if ((!M || m <= 0) && !td) return null;
+  const zero = { front: [0, 0], back: [0, 0], body: [0, 0] };
+  const A = M || zero;
+  const mf = A.steps ? ease(m / 0.7) : m, mb = A.steps ? ease((m - 0.3) / 0.7) : m;
+  const lift = (k) => (A.steps ? 0.1 * Math.sin(Math.PI * k) : 0);
+  const at = (v, k) => [v[0] * k, v[1] * k];
+  let D = { front: at(A.front, Math.max(0, mf)), back: at(A.back, Math.max(0, mb)), body: at(A.body, Math.max(0, m)), liftF: lift(mf), liftB: lift(mb) };
+  if (td) {
+    const Dn = MOVES.down({ contactZ: td.contactZ });
+    const kf = ease(td.k / 0.7), kb = ease((td.k - 0.3) / 0.7);
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    D = { front: mix(D.front, Dn.front, kf), back: mix(D.back, Dn.back, kb), body: mix(D.body, Dn.body, td.k), liftF: 0.1 * Math.sin(Math.PI * kf), liftB: 0.1 * Math.sin(Math.PI * kb) };
+  }
+  return D;
 }
 function poseName(b, delivery) {
   if (b.kind !== 'block') return b.shot;
@@ -7463,7 +7756,8 @@ const UMP_COL = {
   hat: '#ece6cf', hatBand: '#2a2e36', edge: 'rgba(60,70,80,0.55)', shoe: '#0c0d10',
 };
 function umpireSignal(snap) {
-  if (!snap || !snap.text) return null;
+  if (!snap) return null;
+  if (!snap.text) return snap.call || (snap.freeHit && snap.phase === 'runup' ? 'freeHit' : null);
   return snap.signal || null;
 }
 function umpSignalAmount(ms, U) {
@@ -7486,6 +7780,19 @@ function umpArms(kind, ms, rx) {
       R: { sh: R.sh, el: [rx * 1.2, 1.76, -0.02], hand: [rx * 1.28, 2.08, -0.03] },
       L: { sh: L.sh, el: [lx * 1.2, 1.76, -0.02], hand: [lx * 1.28, 2.08, -0.03] },
     };
+  }
+  if (kind === 'wide') {
+    return {
+      R: { sh: R.sh, el: [rx * 2.3, 1.45, -0.02], hand: [rx * 3.6, 1.46, -0.03] },
+      L: { sh: L.sh, el: [lx * 2.3, 1.45, -0.02], hand: [lx * 3.6, 1.46, -0.03] },
+    };
+  }
+  if (kind === 'noBall') {
+    return { R: { sh: R.sh, el: [rx * 2.3, 1.45, -0.02], hand: [rx * 3.6, 1.46, -0.03] }, L };
+  }
+  if (kind === 'freeHit') {
+    const a = (2 * Math.PI * Math.max(0, ms)) / 700;
+    return { R: { sh: R.sh, el: [rx * 1.15, 1.78, -0.02], hand: [rx * 1.1 + 0.12 * Math.cos(a), 2.06, -0.03 + 0.12 * Math.sin(a)] }, L };
   }
   if (kind === 'four') {
     const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * Math.max(0, ms)) / 520);
@@ -7694,6 +8001,44 @@ function lmEllipse(cx, cy, rx, ry, n = 16, from = 0, to = 360) {
   }
   return pts;
 }
+function mixColour(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  const ch = (c, i) => parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const v = [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k));
+  return `#${v.map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+}
+function lmTowers(ctx, cam, L) {
+  const T = L.tower;
+  for (const t of L.towers) {
+    const foot = cam.project(...lmAt(t.a, t.R, 0)), top = cam.project(...lmAt(t.a, t.R, T.height));
+    if (!foot || !top || top.depth <= 0) continue;
+    lmLine(ctx, cam, lmAt(t.a, t.R, 0), lmAt(t.a, t.R, T.height), 1.1, T.mast);
+    const F = lmFacade(ctx, cam, t.a, t.R);
+    const w = T.headW / 2, y0 = T.height, y1 = T.height + T.headH;
+    F([[-w, y0], [w, y0], [w, y1], [-w, y1]], T.mast);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) {
+      const u = -w + 0.5 + j * ((2 * w - 1) / 6), v = y0 + 0.5 + i * ((T.headH - 1) / 4);
+      F([[u, v], [u + (2 * w - 1) / 6 - 0.35, v], [u + (2 * w - 1) / 6 - 0.35, v + (T.headH - 1) / 4 - 0.3], [u, v + (T.headH - 1) / 4 - 0.3]], T.lamp, -0.1);
+    }
+  }
+}
+function lmGlows(ctx, cam, L) {
+  const T = L.tower;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const t of L.towers) {
+    const c = cam.project(...lmAt(t.a, t.R, T.height + T.headH / 2));
+    if (!c || c.depth <= 0) continue;
+    const r = Math.max(4, T.glowM * c.scale);
+    const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r);
+    g.addColorStop(0, T.glow);
+    g.addColorStop(1, 'rgba(255,248,220,0)');
+    ctx.globalAlpha = Math.max(0, Math.min(1, L.on));
+    ctx.fillStyle = g;
+    ctx.fillRect(c.x - r, c.y - r, 2 * r, 2 * r);
+  }
+  ctx.restore();
+}
 const LM_CROWD = ['#d9534f', '#f0ad4e', '#5bc0de', '#f7f7f7', '#9b59b6', '#5cb85c', '#e8c547'];
 function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
   const cam = camIn.mirrored ? { ...camIn, project: (x, y, z) => camIn.project(-x, y, z) } : camIn;
@@ -7717,6 +8062,8 @@ function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
   for (const f of G.features || []) if (LM_BACKDROPS[f.kind]) LM_BACKDROPS[f.kind](ctx, cam, f);
+  const lit = defaults.lit || null;
+  const fs = (G.features || []).filter((f) => LM_FEATURES[f.kind]).sort((a, b) => (b.R || 0) - (a.R || 0));
   ctx.fillStyle = defaults.grassA;
   ctx.fillRect(0, hy, W, H - hy);
   for (let z = -10; z < 110; z += 10) lmPoly(ctx, bg, [[-90, 0, z], [90, 0, z], [90, 0, z + 5], [-90, 0, z + 5]], defaults.grassB);
@@ -7731,8 +8078,14 @@ function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
     if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
   }
   ctx.stroke();
-  const fs = (G.features || []).filter((f) => LM_FEATURES[f.kind]).sort((a, b) => (b.R || 0) - (a.R || 0));
   for (const f of fs.filter((x) => (x.R || 0) >= 100)) LM_FEATURES[f.kind](ctx, cam, f, G);
+  if (lit) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, lit.fade * lit.on));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, hy);
+    ctx.globalAlpha = 1;
+    lmTowers(ctx, cam, lit);
+  }
   const crowdN = Math.round(900 * (G.crowd || 1) * (G.crowdScale == null ? 1 : G.crowdScale));
   const crowdCols = G.crowdCols || LM_CROWD;
   const R0 = 80, R1 = 96;
@@ -7743,7 +8096,7 @@ function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
     for (let a = -96; a < 96; a += 6) {
       if (inHill(a + 3)) continue;
       const P0 = lmAt(a, R0, 0), P1 = lmAt(a + 6, R0, 0), Q1 = lmAt(a + 6, R1, standH), Q0 = lmAt(a, R1, standH);
-      lmPoly(ctx, st, [P0, P1, Q1, Q0], G.stand || defaults.stand);
+      lmPoly(ctx, st, [P0, P1, Q1, Q0], lit ? mixColour(G.stand || defaults.stand, lit.stand, lit.on) : G.stand || defaults.stand);
       if (G.stars && ((a + 96) / 6) % 2 === 0) {
         const c = lmAt(a + 3, R0 + 4, standH * 0.32), pts = [];
         for (let i = 0; i < 10; i++) {
@@ -7783,6 +8136,7 @@ function drawGroundBackground(ctx, camIn, feel, ground, defaults) {
     }
   }
   for (const f of fs.filter((x) => (x.R || 0) < 100)) LM_FEATURES[f.kind](ctx, cam, f, G);
+  if (lit) lmGlows(ctx, cam, lit);
 }
 function drawRoof(ctx, st, G, a, R1, standH, defaults) {
   const Q0 = lmAt(a, R1, standH), Q1 = lmAt(a + 6, R1, standH);
@@ -8442,9 +8796,33 @@ function line3(ctx, cam, a, b, width, color) {
   ctx.stroke();
 }
 const SIGHT = { halfW: 5, h: 5, frame: 0.2, shadow: 0.8 };
-function drawBackground(ctx, cam, feel, ground = null, sky = null) {
-  drawGroundBackground(ctx, cam, feel, ground, sky ? { ...COL, skyTop: sky.top, skyLow: sky.low } : COL);
-  drawSightScreen(ctx, cam, feel.boundary);
+function drawBackground(ctx, cam, feel, ground = null, sky = null, evening = null, whiteBall = null) {
+  let col = sky ? { ...COL, skyTop: sky.top, skyLow: sky.low } : COL;
+  if (evening) col = { ...col, skyTop: evening.sky.top, skyLow: evening.sky.low, grassA: evening.grassA, grassB: evening.grassB, lit: evening };
+  drawGroundBackground(ctx, cam, feel, ground, col);
+  drawSightScreen(ctx, cam, feel.boundary, whiteBall);
+}
+function eveningLook(evening) {
+  const D = evening.data, t = evening.share;
+  const sky = eveningAt(evening.overcast ? D.overcastSky : D.sky, t, (a, b, k) => ({ top: mixColour(a.top, b.top, k), low: mixColour(a.low, b.low, k) }));
+  const on = eveningAt(D.lights, t, 'on');
+  return {
+    sky, on,
+    grassA: mixColour(COL.grassA, D.grass.a, on), grassB: mixColour(COL.grassB, D.grass.b, on),
+    stand: D.stand, fade: D.backdropFade, towers: D.towers, tower: D.tower, shadows: D.shadows,
+  };
+}
+let floodlit = null;
+function drawFloodShadows(ctx, cam, x, z) {
+  const S = floodlit.shadows, a = S.alpha * floodlit.on;
+  if (a <= 0) return;
+  ctx.fillStyle = `rgba(${S.colour},${a.toFixed(3)})`;
+  for (const T of floodlit.towers) {
+    const tx = T.R * Math.sin(T.a * Math.PI / 180), tz = PITCH.length / 2 + T.R * Math.cos(T.a * Math.PI / 180);
+    const dx = x - tx, dz = z - tz, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+    const w0 = S.width / 2, w1 = S.width * 0.3, L = S.length;
+    poly(ctx, cam, [[x - uz * w0, 0, z + ux * w0], [x + uz * w0, 0, z - ux * w0], [x + ux * L + uz * w1, 0, z + uz * L - ux * w1], [x + ux * L - uz * w1, 0, z + uz * L + ux * w1]], ctx.fillStyle);
+  }
 }
 const MARK_COL = { grass: 'rgba(78,128,52,0.45)', cracks: 'rgba(90,62,30,0.7)', shine: 'rgba(250,245,225,0.35)', patches: 'rgba(150,128,80,0.55)' };
 function drawPitchMarks(ctx, cam, marks, W) {
@@ -8476,13 +8854,13 @@ function drawPitchMarks(ctx, cam, marks, W) {
     }
   }
 }
-function drawSightScreen(ctx, cam, z) {
+function drawSightScreen(ctx, cam, z, whiteBall = null) {
   const { halfW: w, h, frame: f, shadow: d } = SIGHT;
   poly(ctx, cam, [[-w, 0, z - d], [w, 0, z - d], [w, 0, z], [-w, 0, z]], COL.sightShadow);
-  poly(ctx, cam, [[-w, 0, z], [w, 0, z], [w, h, z], [-w, h, z]], COL.sightFrame);
-  poly(ctx, cam, [[-w + f, 0, z], [w - f, 0, z], [w - f, h - f, z], [-w + f, h - f, z]], COL.sightScreen);
+  poly(ctx, cam, [[-w, 0, z], [w, 0, z], [w, h, z], [-w, h, z]], whiteBall ? whiteBall.sightFrame : COL.sightFrame);
+  poly(ctx, cam, [[-w + f, 0, z], [w - f, 0, z], [w - f, h - f, z], [-w + f, h - f, z]], whiteBall ? whiteBall.sightScreen : COL.sightScreen);
 }
-function drawPitch(ctx, cam, look = null) {
+function drawPitch(ctx, cam, look = null, wideLine = null, wideW = 0.04) {
   const P = PITCH, W = P.halfWidth;
   poly(ctx, cam, [[-W, 0, -1.4], [W, 0, -1.4], [W, 0, 21.5], [-W, 0, 21.5]], (look && look.colour) || COL.pitch);
   if (look && look.marks) drawPitchMarks(ctx, cam, look.marks, W);
@@ -8496,8 +8874,9 @@ function drawPitch(ctx, cam, look = null) {
     line3(ctx, cam, [-R, 0, zb], [R, 0, zb], w, COL.crease);
     for (const x of [-R, R]) line3(ctx, cam, [x, 0, zb - dir * C], [x, 0, zp + dir * C], w, COL.crease);
   }
+  if (wideLine) for (const x of [-wideLine, wideLine]) line3(ctx, cam, [x, 0, 0], [x, 0, C], wideW, COL.crease);
 }
-function drawStumps(ctx, cam, z, broken) {
+function drawStumps(ctx, cam, z, broken, stumped = null) {
   const xs = [-0.0953, 0, 0.0953];
   const t = broken == null ? 0 : broken / 1000;
   xs.forEach((x, i) => {
@@ -8506,8 +8885,9 @@ function drawStumps(ctx, cam, z, broken) {
     line3(ctx, cam, [x, 0, z], [x + lean, PITCH.stumpHeight, z + back], 0.04, COL.stumpEdge);
     line3(ctx, cam, [x, 0, z], [x + lean, PITCH.stumpHeight, z + back], 0.028, COL.stump);
   });
+  const tb = broken != null ? t : stumped != null ? stumped / 1000 : null;
   for (const dx of [-0.05, 0.05]) {
-    const fly = broken == null ? [0, 0, 0] : [dx * 6 * t, 2.2 * t - 4.9 * t * t, -1.6 * t];
+    const fly = tb == null ? [0, 0, 0] : broken != null ? [dx * 6 * tb, 2.2 * tb - 4.9 * tb * tb, -1.6 * tb] : [dx * 4 * tb + 0.8 * tb, 1.6 * tb - 4.9 * tb * tb, 0.4 * tb];
     const y = Math.max(0, PITCH.stumpHeight + 0.01 + fly[1]);
     line3(ctx, cam, [dx - 0.05 + fly[0], y, z + fly[2]], [dx + 0.05 + fly[0], y, z + fly[2]], 0.025, COL.stump);
   }
@@ -8538,6 +8918,10 @@ function drawBlade(ctx, cam, from, to, face) {
 }
 function drawFigure(ctx, cam, base, J, kit, cap, withBat, edge = null, mirror = 1, skin = null) {
   const at = (j) => [base[0] + j[0], base[1] + j[1], base[2] + j[2]];
+  if (floodlit) {
+    const fx = J.footF && J.footB ? (J.footF[0] + J.footB[0]) / 2 : 0, fz = J.footF && J.footB ? (J.footF[2] + J.footB[2]) / 2 : 0;
+    drawFloodShadows(ctx, cam, base[0] + fx, base[2] + fz);
+  }
   if (J.elF) { drawBatter(ctx, cam, at, J, kit, cap, withBat, edge, skin); return; }
   for (const pass of edge ? [0, 1] : [1]) {
     const L = (a, b, w, c) => line3(ctx, cam, at(a), at(b), pass ? w : w + 0.05, pass ? c : edge);
@@ -8595,7 +8979,7 @@ function drawBatter(ctx, cam, at, J, kit, cap, withBat, edge, skin) {
     else L(p.a, p.b, p.w, kit);
   }
 }
-function drawBowler(ctx, cam, bw, colours = null, skin = null) {
+function drawBowler(ctx, cam, bw, colours = null, skin = null, noBallStep = 0) {
   if (!bw) return;
   const t = bw.runT;
   const m = bw.arm === 'left' ? -1 : 1;
@@ -8610,6 +8994,7 @@ function drawBowler(ctx, cam, bw, colours = null, skin = null) {
     stride = Math.sin(f * 6) * (1 - f);
     arm = Math.PI * 1.6 + f * Math.PI * 0.4;
   }
+  if (bw.noBall && noBallStep) z -= noBallStep * (bw.sinceReleaseMs != null ? 1 : Math.max(0, (t - 0.8) / 0.2));
   const s = 0.32 * stride;
   const J = {
     head: [0, 1.66, 0], neck: [0, 1.5, 0], hip: [0, 0.95, 0],
@@ -8635,7 +9020,7 @@ function drawNonStriker(ctx, cam, bw, N, look, atCrease = false) {
   const l = look || {};
   drawFigure(ctx, cam, [side * N.sideM, 0, z], J, l.kit || COL.kit, l.cap || COL.helmet, true, null, side, l.skin);
 }
-function drawBall(ctx, cam, snap, view) {
+function drawBall(ctx, cam, snap, view, whiteBall = null) {
   const b = snap.ball;
   if (!b) return;
   ctx.lineCap = 'round';
@@ -8651,10 +9036,11 @@ function drawBall(ctx, cam, snap, view) {
   const p = cam.project(...b);
   if (!p) return;
   const r = Math.max(1.6, PITCH.ballRadius * view.ballDrawScale * p.scale);
-  ctx.fillStyle = COL.ball;
+  ctx.fillStyle = whiteBall ? whiteBall.ball : COL.ball;
   ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+  if (whiteBall) { ctx.strokeStyle = whiteBall.edge; ctx.lineWidth = Math.max(0.6, r * 0.18); ctx.stroke(); }
   if (r > 3) {
-    ctx.fillStyle = COL.ballHi;
+    ctx.fillStyle = whiteBall ? whiteBall.hi : COL.ballHi;
     ctx.beginPath(); ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.35, 0, Math.PI * 2); ctx.fill();
   }
 }
@@ -8743,28 +9129,35 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
     drawStumps(ctx, cam, 0, null);
     return;
   }
-  drawBackground(ctx, cam, feel, looks && looks.ground, looks && looks.sky);
-  drawPitch(ctx, cam, looks && looks.pitch);
+  const evening = looks && looks.evening ? eveningLook(looks.evening) : null;
+  const whiteBall = (looks && looks.whiteBall) || null;
+  drawBackground(ctx, cam, feel, looks && looks.ground, looks && looks.sky, evening, whiteBall);
+  drawPitch(ctx, cam, looks && looks.pitch, snap.match && snap.match.wideLine, view.extras ? view.extras.guidelineWidthM : 0.04);
+  floodlit = evening;
+  try { drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running }, now, whiteBall); } finally { floodlit = null; }
+}
+function drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running }, now, whiteBall) {
   if (snap.match) drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
   const runners = running && running.striker ? running : null;
   if (snap.match && !(runners && runners.other) && !(snap.match.batters && snap.match.batters.length === 1)) drawNonStriker(ctx, cam, snap.bowler, view.nonStriker, looks && looks.nonStriker, !!(running && running.settled));
   drawBounceMark(ctx, cam, snap);
   const move = snap.footwork ? { fw: snap.footwork, m: moveProgress(snap, feel), feel } : null;
-  const bodyZ = move && MOVES[move.fw.foot] ? MOVES[move.fw.foot](move.fw, feel).body[1] * move.m : 0;
+  const moved = move ? footworkMove(move) : null;
+  const bodyZ = moved ? moved.body[1] : 0;
   const ballFar = snap.ball && snap.padHitMs == null && snap.ball[2] > BATTER_SPOT[2] + bodyZ + 0.3;
   if (snap.field) {
     const colours = (snap.match && snap.match.colours) || {};
     drawFielders(ctx, cam, snap.field, colours.kit || COL.kit, colours.cap || COL.helmet, now, looks && looks.fielders && looks.fielders.skin);
   }
-  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin);
-  if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
+  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin, view.extras ? view.extras.noBallStepM : 0);
+  if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view, whiteBall); }
   const bl = (looks && looks.batter) || {};
   if (runners) drawRunners(ctx, cam, runners, view.running);
   else drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter || leftAlone(snap, feel, view), move, snap.debug && snap.debug.delivery), bl.kit || COL.kit, bl.cap || COL.helmet, true, null, 1, bl.skin);
-  drawStumps(ctx, cam, 0, snap.stumpsBrokenMs);
+  drawStumps(ctx, cam, 0, snap.stumpsBrokenMs, snap.stumpedMs);
   if (prefs.showPitchSpot && view.pitchSpot) { ctx.globalAlpha = view.pitchSpot.alpha; drawPitchSpot(ctx, cam, snap, view.pitchSpot); ctx.globalAlpha = 1; }
-  if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
+  if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view, whiteBall); }
 }
 const MAP_SQUEEZE = 0.72;
 const MAP_COL = {
@@ -9162,7 +9555,7 @@ function playRecorded(name, gain = 1, rate = 1, cut = null) {
   }
   return src;
 }
-const CHEER = { gain: 0.075, short: { len: 2, fade: 0.5 } };
+const CHEER = { gain: 0.0375, short: { len: 2, fade: 0.5 } };
 let cheering = null;
 function cheer(short) {
   stopCheer();
@@ -9397,11 +9790,12 @@ function soundsFor(snap) {
   if (snap.bounce && !prevSounds.bounce) sound('bounce');
   if (contact && !prevSounds.contact) sound(contactSound(snap.batter.kind, snap.band));
   if (snap.stumpsBrokenMs != null && prevSounds.stumps == null) sound('stumps');
+  if (snap.stumpedMs != null && prevSounds.stumped == null) { sound('stumps'); sound('howzat'); }
   if (snap.padHitMs != null && prevSounds.pad == null) {
     sound('pad');
     if (snap.lbwOut) sound('howzat');
   }
-  prevSounds = { bounce: snap.bounce, contact, stumps: snap.stumpsBrokenMs, pad: snap.padHitMs };
+  prevSounds = { bounce: snap.bounce, contact, stumps: snap.stumpsBrokenMs, pad: snap.padHitMs, stumped: snap.stumpedMs ?? null };
 }
 function liveBall(log, from) {
   for (let i = log.length - 1; i >= from; i--) if (!log[i].auto) return log[i];
@@ -9572,10 +9966,12 @@ function createView(canvas, settings) {
   }
   let poseView = null;
   let umpireSig = null;
+  let umpirePhase = null;
   function umpireFor(snap, now) {
-    if (snap.phase === 'runup') umpireSig = null;
+    if (snap.phase === 'runup' && umpirePhase !== 'runup') umpireSig = null;
+    umpirePhase = snap.phase;
     const kind = umpireSignal(snap);
-    if (kind && !umpireSig) umpireSig = { kind, at: now };
+    if (kind && (!umpireSig || (umpireSig.call && (kind !== umpireSig.kind || !!snap.text)))) umpireSig = { kind, at: now, call: !snap.text };
     return umpireSig ? { kind: umpireSig.kind, ms: now - umpireSig.at - V.umpire.reactMs } : null;
   }
   let runState = null;
@@ -9675,6 +10071,21 @@ function createView(canvas, settings) {
       ctx.fillStyle = '#ff5a3c';
       ctx.fillText(snap.flash, cssW / 2, fy);
       ctx.globalAlpha = 1; ctx.textAlign = 'start';
+    }
+    const X = V.extras;
+    const call = !X || snap.flash ? null
+      : snap.call === 'noBall' && !snap.text ? { text: 'NO BALL', colour: X.noBallColour }
+        : snap.match && snap.match.freeHit && snap.phase !== 'result' && snap.phase !== 'done' ? { text: 'FREE HIT', colour: X.freeHitColour } : null;
+    if (call) {
+      ctx.font = `800 ${Math.round(cssW * X.labelFrac)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+      ctx.textAlign = 'center';
+      const up = cam.project(0, X.labelHeightM, PITCH.length + V.umpire.behindM);
+      const cy = up ? up.y : resultY() - Math.round(cssW * 0.3);
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(10,30,18,0.9)';
+      ctx.strokeText(call.text, cssW / 2, cy);
+      ctx.fillStyle = call.colour;
+      ctx.fillText(call.text, cssW / 2, cy);
+      ctx.textAlign = 'start';
     }
     const b = snap.batter;
     if (b && b.verdict && b.verdict !== 'good') {
@@ -10147,7 +10558,7 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
     showStrip(snap) {
       if (snap.info) $n('info').textContent = ballDetails(snap.info, snap.phase);
       const tl = snap.tally;
-      $n('tally').textContent = `${tl.runs} runs · ${tl.balls} balls · ${tl.fours}×4 · ${tl.sixes}×6 · out: ${tl.bowled} b, ${tl.caught} c, ${tl.lbw} lbw`;
+      $n('tally').textContent = `${tl.runs} runs · ${tl.balls} balls · ${tl.fours}×4 · ${tl.sixes}×6 · out: ${tl.bowled} b, ${tl.caught} c, ${tl.lbw} lbw${tl.stumped ? `, ${tl.stumped} st` : ''}`;
     },
     closeSheet() { sheet.hidden = true; closePoseView(); },
   };
@@ -10169,6 +10580,13 @@ function battersText(batters, html = false) {
     const name = `${b.name}${b.striker ? '*' : ''}`;
     return `${html && b.striker ? `<b>${esc(name)}</b>` : html ? esc(name) : name} ${b.runs} (${b.balls})`;
   }).join(' · ');
+}
+function extrasBreakdown(card) {
+  const x = card.extrasDetail || {};
+  return [x.wides ? `w ${x.wides}` : null, x.noBalls ? `nb ${x.noBalls}` : null].filter(Boolean).join(', ');
+}
+function bowlerExtrasText(f) {
+  return [f.wides ? `${f.wides}w` : null, f.noBalls ? `${f.noBalls}nb` : null].filter(Boolean).join(' ');
 }
 const cardName = (r) => `${r.name}${r.captain ? ' (c)' : ''}${r.keeper ? ' †' : ''}`;
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -10204,7 +10622,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
     if (bl !== battersShown) { battersShown = bl; sbBatters.innerHTML = bl; sbBatters.hidden = !bl; if (bl) fitWidth(sbBatters); }
     if (snap.info) setText($m('info'), ballDetails(snap.info, snap.phase, { round: false, bowlerAtEnd: false }));
     else setText($m('info'), `${m.bowler} to bowl`);
-    const eye = m.nineties ? ' · the nervous nineties' : m.eyeIn != null && m.eyeIn < 1 ? ' · getting your eye in' : '';
+    const eye = (m.nineties ? ' · the nervous nineties' : m.eyeIn != null && m.eyeIn < 1 ? ' · getting your eye in' : '');
     setText($m('tally'), (m.thisOver.length ? `This over: ${m.thisOver.join(' ')}` : 'New over') + eye);
     const showCard = snap.phase === 'break' && m.next;
     if (showCard) {
@@ -10245,7 +10663,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
       const sr = (r) => (r.strikeRate == null ? '-' : r.strikeRate.toFixed(1));
       $m('rs-bat').innerHTML = '<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'
         + card.rows.filter((r) => r.batted).map((r) => `<tr${r.how === 'not out' ? ' class="notout"' : ''}><td><b>${esc(cardName(r))}</b><small>${esc(r.how)}</small></td><td>${cardRunsHtml(r)}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td><td>${sr(r)}</td></tr>`).join('')
-        + `<tr><td>Extras</td><td>${card.extras}</td><td colspan="4"></td></tr>`
+        + `<tr><td>Extras</td><td>${card.extras}</td><td colspan="4" class="xd">${esc(extrasBreakdown(card))}</td></tr>`
         + `<tr class="total"><td>Total</td><td colspan="5">${card.allOut ? `all out ${card.runs}` : scoreText(card.runs, card.wickets)} (${card.overs} overs)</td></tr>`;
       $m('rs-dnb').innerHTML = card.didNotBat.length ? `<b>Did not bat:</b> ${esc(card.didNotBat.map((n) => cardName(card.rows.find((r) => r.name === n))).join(', '))}` : '';
       $m('rs-fow').innerHTML = card.fall.length ? `<b>Fall of wickets:</b> ${card.fall.map((f) => `<span class="nw">${esc(`${f.wicket}-${f.runs} (${f.batter}, ${f.overs} ov)`)}</span>`).join(', ')}` : '';
@@ -10255,7 +10673,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
         : '<li>None: not out</li>';
     }
     $m('rs-figs').innerHTML = '<tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr>'
-      + figs.map((f) => `<tr><td>${esc(f.name)}</td><td>${f.overs}</td><td>${f.maidens}</td><td>${f.runs}</td><td>${f.wickets}</td><td>${f.economy == null ? '-' : f.economy.toFixed(1)}</td></tr>`).join('');
+      + figs.map((f) => `<tr><td>${esc(f.name)}${bowlerExtrasText(f) ? `<small>${esc(bowlerExtrasText(f))}</small>` : ''}</td><td>${f.overs}</td><td>${f.maidens}</td><td>${f.runs}</td><td>${f.wickets}</td><td>${f.economy == null ? '-' : f.economy.toFixed(1)}</td></tr>`).join('');
     $m('result-screen').hidden = false;
   }
   return {
@@ -10282,7 +10700,7 @@ function resultText(f, rules) {
   if (!r.winner) return `${sides}: tied${r.through ? `; ${teamName(r.through)} through, placed higher` : ''}`;
   return `${sides}: ${teamName(r.winner)} won by ${r.margin}`;
 }
-function setupCupPage({ comp, rules }) {
+function setupCupPage({ comp, rules, dayNight = null }) {
   function show(cup, { resume = null, note = null } = {}) {
     const me = teamName(cup.player);
     const t = cupTable(cup, comp, rules);
@@ -10312,7 +10730,8 @@ function setupCupPage({ comp, rules }) {
       $c('cup-next-what').textContent = `${what}: ${me} v ${opp.name}`;
       const gid = cupGround(cup, next.n, comp, GROUNDS_DATA);
       const at = gid ? GROUNDS_DATA.GROUNDS.find((x) => x.id === gid) : null;
-      $c('cup-next-detail').textContent = resume || `${at ? `At ${at.name}. ` : ''}${opp.name} bat first; you chase. Target ${targetRange(opp, rules).join('–')}.`;
+      const lit = dayNight && cupLights(cup.seed, next.n, dayNight.worldCupShare);
+      $c('cup-next-detail').textContent = resume || `${at ? `At ${at.name}${lit ? ', day-night' : ''}. ` : lit ? 'Day-night. ' : ''}${opp.name} bat first; you chase${lit ? ' under lights' : ''}. Target ${targetRange(opp, rules).join('–')}.`;
       $c('cup-play').textContent = resume ? 'Resume' : 'Play';
     }
     $c('cup-new').hidden = !(cup.stage === 'done' || cup.out);
@@ -10716,13 +11135,13 @@ function setupScorecard({ ctx, nameOf }) {
         const cls = [r.how === 'not out' ? 'notout' : '', r.career ? 'mine' : ''].filter(Boolean).join(' ');
         return `<tr${cls ? ` class="${cls}"` : ''}><td><b>${esc(tcName(r))}</b><small>${esc(r.how)}</small></td><td>${cardRunsHtml(r)}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td>${S.strikeRate ? `<td>${sr(r)}</td>` : ''}</tr>`;
       }).join('')
-      + `<tr><td>Extras</td><td>${c.extras}</td><td colspan="${cols - 2}"></td></tr>`
+      + `<tr><td>Extras</td><td>${c.extras}</td><td colspan="${cols - 2}" class="xd">${esc(extrasBreakdown(c))}</td></tr>`
       + `<tr class="total"><td>Total</td><td colspan="${cols - 1}">${cardScore(inn)} (${c.overs} over${c.overs === '1' ? '' : 's'})</td></tr>`;
     const dnb = c.didNotBat.map((n) => tcName(c.rows.find((r) => r.name === n)));
     $t('tc-dnb').innerHTML = dnb.length ? `<b>${inn.inProgress ? 'Yet to bat' : 'Did not bat'}:</b> ${esc(dnb.join(', '))}` : '';
     $t('tc-fow').innerHTML = c.fall.length ? `<b>Fall of wickets:</b> ${c.fall.map((f) => `<span class="nw">${esc(`${f.wicket}-${f.runs} (${f.batter}, ${f.overs} ov)`)}</span>`).join(', ')}` : '';
     $t('tc-bowl').innerHTML = `<tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th>${S.economy ? '<th>Econ</th>' : ''}</tr>`
-      + inn.bowling.map((f) => `<tr><td>${esc(f.name)}</td><td>${f.balls % ctx.rules.ballsPerOver ? f.overs : f.balls / ctx.rules.ballsPerOver}</td><td>${f.maidens}</td><td>${f.runs}</td><td>${f.wickets}</td>${S.economy ? `<td>${f.economy == null ? '-' : f.economy.toFixed(2)}</td>` : ''}</tr>`).join('');
+      + inn.bowling.map((f) => `<tr><td>${esc(f.name)}${bowlerExtrasText(f) ? `<small>${esc(bowlerExtrasText(f))}</small>` : ''}</td><td>${f.balls % ctx.rules.ballsPerOver ? f.overs : f.balls / ctx.rules.ballsPerOver}</td><td>${f.maidens}</td><td>${f.runs}</td><td>${f.wickets}</td>${S.economy ? `<td>${f.economy == null ? '-' : f.economy.toFixed(2)}</td>` : ''}</tr>`).join('');
   }
   return {
     show(test, what, onDone, button = 'Continue') {
@@ -10927,7 +11346,7 @@ const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
 let controlsPicked = loadSettings(LIVE);
-const PLACES = { groundsData: GROUNDS_DATA, pitchesData: PITCHES_DATA, weatherData: WEATHER_DATA };
+const PLACES = { groundsData: GROUNDS_DATA, pitchesData: PITCHES_DATA, weatherData: WEATHER_DATA, dayNightData: DAY_NIGHT_DATA };
 function saveSettingsNow() { saveSettings(LIVE, controlsPicked); }
 let mode = 'title';
 const nets = createNets({ feel: FEEL, bowlers: BOWLERS, shotsData: SHOTS_DATA, seed: (Date.now() % 100000) + 1, hand: PREFS.batterHand, pitchesData: PITCHES_DATA, pitch: PREFS.netsPitch, weatherData: WEATHER_DATA, weather: PREFS.netsWeather });
@@ -11000,7 +11419,11 @@ const groundLook = () => {
     const g = matchGround();
     const tg = testGame && test ? testGroundInfo(test, TEST_CTX) : null;
     const sky = tg ? tg.sky : g ? g.sky : null;
-    return g ? { pitch: g.pitchLook, ground: g.look && { ...g.look, end: groundEnd(), crowdScale: crowdScale() }, sky } : null;
+    const WB = DAY_NIGHT_DATA.WHITE_BALL;
+    const white = cupGame != null ? WB.inWorldCup : careerGame == null && !testGame && WB.inMatch;
+    const cupLook = white ? { whiteBall: WB } : {};
+    const evening = g && g.lights ? { evening: { share: chaseShare(match.state, MATCH), overcast: !!g.sky, data: DAY_NIGHT_DATA.DAY_NIGHT } } : {};
+    return g ? { pitch: g.pitchLook, ground: g.look && { ...g.look, end: groundEnd(), crowdScale: crowdScale() }, sky, ...cupLook, ...evening } : null;
   }
   return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null, sky: weatherRecord(nets.weather, WEATHER_DATA).sky } : null;
 };
@@ -11213,7 +11636,7 @@ function showPitchReport() {
   const tg = mode === 'match' && match && testGame && test ? testGroundInfo(test, TEST_CTX) : null;
   const sky = (line) => (line ? `<br>${esc(line)}` : '');
   if (tg) html = `<b>${esc(tg.name)}</b> · ${esc(tg.pitchName)}<br>${esc(tg.wear || tg.report)}${sky(tg.weatherReport)}`;
-  else if (g) html = `<b>${esc(g.name)}</b> · ${esc(g.pitchName)}<br>${esc(g.report)}${sky(g.weatherReport)}`;
+  else if (g) html = `<b>${esc(g.name)}</b> · ${esc(g.pitchName)}<br>${esc(g.report)}${sky(g.weatherReport)}${sky(g.lightsReport)}`;
   else if (mode === 'nets') {
     const p = pitchRecord(nets.pitch, PITCHES_DATA);
     const w = weatherRecord(nets.weather, WEATHER_DATA);
@@ -11327,7 +11750,7 @@ $('rec-reset-yes').addEventListener('click', () => { recordPage.show(resetRecord
 const sheetPage = setupSheetPage();
 $('go-sheets').addEventListener('click', () => { $('title').hidden = true; sheetPage.show(PREFS.battingTeam); });
 $('sheet-title').addEventListener('click', () => { sheetPage.hide(); showTitle(); });
-const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH });
+const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH, dayNight: DAY_NIGHT_DATA.DAY_NIGHT });
 function showCup(note = null) {
   if (!cup) return;
   const saved = loadCup().match;
@@ -11344,7 +11767,7 @@ function cupMatchState(next) {
   if (saved && saved.version === MATCH_STATE_VERSION && saved.cupFixture === next.n) return saved;
   const opp = TEAMS.find((t) => t.id === opponentOf(cup, next));
   const own = TEAMS.find((t) => t.id === cup.player);
-  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS, grounds: PLACES, groundId: cupGround(cup, next.n, WORLD_CUP, GROUNDS_DATA) });
+  const state = newMatch({ team: opp, batting: own, rules: MATCH, seed: matchSeed(cup, next.n), feel: FEEL, types: BOWLERS, battingTiers: BATTING_TIERS, grounds: PLACES, groundId: cupGround(cup, next.n, WORLD_CUP, GROUNDS_DATA), lights: cupLights(cup.seed, next.n, DAY_NIGHT_DATA.DAY_NIGHT.worldCupShare) });
   state.cupFixture = next.n;
   return state;
 }
@@ -11594,9 +12017,9 @@ function startTestInnings() {
 function finishTestInnings() {
   const inn = testOnward();
   const at = playerIndex(inn);
-  const me = at >= 0 ? inn.state.ballLog.filter((b) => b.batter === at) : [];
+  const me = at >= 0 ? inn.state.ballLog.filter((b) => b.batter === at && wasFaced(b)) : [];
   const out = at >= 0 && inn.state.ballLog.some((b) => b.batter === at && b.dismissal);
-  const runs = me.reduce((a, b) => a + b.runs, 0);
+  const runs = inn.state.ballLog.filter((b) => b.batter === at).reduce((a, b) => a + batRuns(b), 0);
   match = null; testGame = false;
   showTitle();
   showTest(me.length ? `This innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null);
