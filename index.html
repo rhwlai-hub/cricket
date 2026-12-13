@@ -143,6 +143,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #rs-bat td small { display: block; color: var(--muted); font-size: 0.8rem; }
 #rs-bat tr.notout td:first-child b { color: var(--gold); }
 #rs-bat tr.total td { font-weight: 800; border-bottom: 0; }
+#rs-bat .duck-score { vertical-align: -0.15em; }
 #result-screen .card-note { margin: 0; font-size: 0.88rem; color: var(--chalk); }
 #result-screen .card-note b { color: var(--muted); font-weight: 600; }
 #result-screen .card-note .nw { white-space: nowrap; }
@@ -205,6 +206,29 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #test-screen [hidden] { display: none; }
 #tt-day { font: 800 1.2rem/1.2 var(--display); letter-spacing: 0.03em; color: var(--gold); }
 #tt-result { color: var(--gold); font-weight: 700; }
+#test-card { gap: 10px; }
+#test-card h1 { font-size: 2.2rem; margin-top: 2vh; }
+#test-card p { margin: 0; }
+#test-card [hidden] { display: none; }
+#tc-result { text-align: center; font: 800 1.15rem/1.2 var(--display); letter-spacing: 0.03em; color: var(--gold); }
+#tc-line { text-align: center; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+#tc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#tc-tabs button { min-height: 44px; padding: 4px 6px; border-radius: 8px; font: 700 0.85rem/1.2 var(--body); text-align: center; }
+#tc-tabs button small { display: block; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+#tc-tabs button.on { background: var(--gold); color: var(--ground); border-color: var(--gold); }
+#tc-tabs button.on small { color: var(--ground); }
+#test-card h2 { font: 800 1.05rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 4px 0 0; color: var(--muted); }
+#tc-bat, #tc-bowl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+#tc-bat th, #tc-bat td, #tc-bowl th, #tc-bowl td { padding: 4px 4px; text-align: right; border-bottom: 1px solid var(--board); }
+#tc-bat th:first-child, #tc-bat td:first-child, #tc-bowl th:first-child, #tc-bowl td:first-child { text-align: left; }
+#tc-bat td:first-child { line-height: 1.2; }
+#tc-bat td small { display: block; color: var(--muted); font-size: 0.8rem; }
+#tc-bat tr.notout td:first-child b { color: var(--gold); }
+#tc-bat tr.mine td:first-child b { text-decoration: underline; text-underline-offset: 2px; }
+#tc-bat tr.total td { font-weight: 800; border-bottom: 0; }
+#test-card .card-note { font-size: 0.88rem; color: var(--chalk); }
+#test-card .card-note b { color: var(--muted); font-weight: 600; }
+#test-card .card-note .nw { white-space: nowrap; }
 #career-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 0; color: var(--muted); }
 #career-screen p { margin: 0; }
 #car-stage { font: 600 1.2rem var(--display); color: var(--chalk); }
@@ -410,7 +434,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 112</p>
+  <p id="game-version">Version 113</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -453,9 +477,25 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="tt-result" class="sub" hidden></p>
   <p id="tt-me" class="note"></p>
   <button id="tt-play" class="big gold">Bat</button>
+  <button id="tt-card" class="big">Scorecard</button>
   <button id="tt-back" class="big">Career</button>
   <button id="tt-quit">Abandon this Test</button>
   <p id="tt-note" class="note">A trial Test: it doesn't count in your career. You open for Australia; everyone else's balls are played for you. Five days of 90 overs, less what the weather takes.</p>
+</div>
+
+<div id="test-card" class="screen" hidden>
+  <h1 id="tc-head">Stumps</h1>
+  <p id="tc-sub" class="sub"></p>
+  <p id="tc-result" hidden></p>
+  <p id="tc-line"></p>
+  <div id="tc-tabs"></div>
+  <h2 id="tc-bat-head">Batting</h2>
+  <table id="tc-bat"></table>
+  <p id="tc-dnb" class="card-note"></p>
+  <p id="tc-fow" class="card-note"></p>
+  <h2>Bowling</h2>
+  <table id="tc-bowl"></table>
+  <button id="tc-next" class="big gold">Continue</button>
 </div>
 
 <div id="career-screen" class="screen" hidden>
@@ -689,7 +729,7 @@ const VIEW = {
   loftTapMinMs: 40,
   loftTapMaxMs: 250,
   bottomDeadPx: 20,
-  sixButtons: { edgeFrac: 0.03, widthFrac: 0.19, topFrac: 0.534, bottomFrac: 0.768, gapPx: 2, show: 'outline' },
+  sixButtons: { edgeFrac: 0.03, widthFrac: 0.19, topFrac: 0.534, bottomFrac: 0.768, gapPx: 2, show: 'outline', blockLineZ: 1.22 },
   keyArrowAbovePx: 90,
   hatTrickBlinkMs: 250,
   camera: { pos: [0.45, 2.92, -5.96], yawDeg: -3.6, pitchDeg: 14.6, rollDeg: 1.1, focal: 1.622 },
@@ -1255,6 +1295,15 @@ const SHOTS_DATA = {
     max: 0.45,
     shots: ['Drive', 'Off-drive', 'Back-foot drive', 'Cover drive', 'Back-foot punch', 'Cut', 'Square drive', 'Steer', 'Upper cut'],
   },
+  BLOCK_EDGE: {
+    pace: { minKmh: 125, awayPerCm: 0.003, inPerCm: 0.001 },
+    spin: { awayPerCm: 0.0006, inPerCm: 0.0004 },
+    swingShare: 0.3,
+    minX: -0.1, maxX: 0.45,
+    fend: { minKmh: 125, minY: 0.95, maxY: 1.5, chance: 0.03 },
+    late: { fromMs: 0, toMs: 120, gain: 0.5 },
+    max: 0.05,
+  },
   AIM: {
     screenScale: 0.85,
     leaveBeyondDeg: 140,
@@ -1299,6 +1348,7 @@ const SHOTS_DATA = {
   NAMED_IN_RESULT: ['Reverse sweep'],
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
+  INSWING: { offSide: 'risky', edgeChance: 0.35, playedOn: true, insideEdgeDeg: -150, lofted: 'no' },
   STRAIGHT_DRIVE: { minX: -0.048, maxHeight: 2 / 3, onStumps: 'block', offStumps: 'no', spinDownPitch: true },
   LOFT: {
     rules: {
@@ -1331,6 +1381,7 @@ const MATCH = {
   ties: 'tie',
   targetOvers: 10,
   targetScale: 0.9,
+  standardPitch: 0.8,
   captainSwaps: 3,
   fieldRestrictions: [
     { toShare: 0.2, maxOutside: 2 },
@@ -1866,6 +1917,7 @@ const TEST = {
     { day: 4, spin: 1.25, uneven: 0.04, pace: 0.96, report: 'The pitch is wearing: more turn, and the odd one keeps low.' },
     { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
   ],
+  scorecard: { atStumps: true, atEnd: true, open: 'latest', strikeRate: true, economy: true },
   days: 5,
   oversPerDay: 90,
   inningsPerSide: 2,
@@ -1947,6 +1999,7 @@ const CAREER = {
     state: { crown: '#1a1a1a', peak: '#0e0e0e', badge: '#e8a317', baggy: false },
     national: { crown: '#1f4a2c', peak: '#163a22', badge: '#d9b03a', baggy: true },
   },
+  duck: { delayMs: 250, walkMs: 3200, size: 0.24, feetFrac: 0.9, stepsPerSec: 4, bobFrac: 0.05, tiltDeg: 7, direction: 'right' },
   testCap: { from: 470, spread: 30 },
   state: {
     id: 'westernaustralia',
@@ -2265,14 +2318,24 @@ function pickPitch(ground, seed, pitchesData, weights = ground.pitches) {
   if (!entries.length) return pitchesData.STANDARD_PITCH;
   return byWeight(entries, makeRng((seed ^ PITCH_SALT) >>> 0).next());
 }
-function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null }) {
+function standardShare(weights, share, pitchesData) {
+  if (share == null) return weights;
+  const std = pitchesData.STANDARD_PITCH;
+  const others = Object.entries(weights || {}).filter(([k, w]) => k !== std && w > 0 && pitchesData.PITCHES[k]);
+  const total = others.reduce((s, [, w]) => s + w, 0);
+  if (!total || share >= 1) return { [std]: 1 };
+  const out = { [std]: share };
+  for (const [k, w] of others) out[k] = (1 - share) * w / total;
+  return out;
+}
+function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null, standard = null }) {
   let ground = groundId ? groundById(groundId, groundsData) : null;
   if (!ground) {
     const home = homeGrounds(teamId, groundsData);
     if (!home.length) return null;
     ground = home[Math.floor(makeRng((seed ^ GROUND_SALT) >>> 0).next() * home.length)];
   }
-  return { id: ground.id, pitch: pickPitch(ground, seed, pitchesData) };
+  return { id: ground.id, pitch: pickPitch(ground, seed, pitchesData, standardShare(ground.pitches, standard, pitchesData)) };
 }
 function smallGroundLimit(groundsData) {
   const list = groundsData.GROUNDS.filter((x) => !x.club && !x.state).map((x) => x.boundary).sort((a, b) => a - b);
@@ -2609,6 +2672,25 @@ function seamEdgeChance(shot, cm, shotsData) {
   if (!S || !S.shots.includes(shot)) return 0;
   return Math.min(S.max, S.perCm * cm);
 }
+function blockEdgeChance(delivery, c, errorMs, shotsData) {
+  const B = shotsData.BLOCK_EDGE;
+  if (!B || delivery.fullToss || !delivery.pitch) return 0;
+  const spin = delivery.bowlerType === 'spin';
+  const rule = spin ? B.spin : B.pace;
+  const x = c.at.x, y = c.at.y;
+  let p = 0;
+  if (x >= B.minX && x <= B.maxX && (spin || delivery.speedKmh >= (rule.minKmh ?? 0))) {
+    const dist = Math.max(0, delivery.pitch[2] - c.z);
+    const offPitchCm = Math.tan(((delivery.turnDeg || 0) * Math.PI) / 180) * dist * 100;
+    const moveCm = offPitchCm + (delivery.swingCm || 0) * B.swingShare;
+    p += moveCm > 0 ? moveCm * rule.awayPerCm : -moveCm * rule.inPerCm;
+  }
+  const F = B.fend;
+  if (F && !spin && delivery.speedKmh >= F.minKmh && y >= F.minY && y <= F.maxY && x >= B.minX && x <= B.maxX) p += F.chance;
+  const L = B.late;
+  if (L && errorMs > L.fromMs) p *= 1 + L.gain * Math.min(1, (errorMs - L.fromMs) / (L.toMs - L.fromMs));
+  return Math.min(B.max, p);
+}
 function aimSector(swipeDeg, shotsData) {
   const A = shotsData.AIM;
   if (swipeDeg == null || Math.abs(swipeDeg) > A.leaveBeyondDeg) return null;
@@ -2682,9 +2764,15 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   if (lofted) step(loftRating(rating, cls, c.side, slow, delivery.fullToss, L), 'loft');
   const againstTurn = lofted && loftAgainstTurn(delivery, sector, c.side, L);
   if (againstTurn && rating === 'good') step('risky', 'againstTurn');
-  if (delivery.offSideMisses && rating !== 'leave' && c.side === 'off') step('no', 'inswing');
+  const IS = shotsData.INSWING;
+  let inswing = false;
+  if (delivery.offSideMisses && rating !== 'leave' && c.side === 'off') {
+    const hits = rating === 'good' || rating === 'risky';
+    if (IS && hits && !lofted && IS.offSide !== 'no') { step(IS.offSide, 'inswing'); inswing = true; why = 'inswing'; }
+    else step(IS && lofted ? IS.lofted : 'no', 'inswing');
+  }
   const skyChance = !lofted ? null : againstTurn ? L.againstTurn.chance : !slow && cls.height === 'high' && c.side === 'on' && L.shortOnChance != null ? L.shortOnChance : null;
-  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}) };
+  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}) };
 }
 function shotName(r, c, delivery, feel) {
   const { entry, cls, slow } = r;
@@ -2737,9 +2825,9 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const rng = makeRng((delivery.seed ^ SHOT_SALT) + Math.round(pressMs));
   const sector = key === 'aim' ? aimSector(swipeDeg, shotsData) : null;
   const { c, r, shot } = ratePress(delivery, key, sector, feel, shotsData, loft);
-  const { rating, why, lofted, cls, skyChance } = r;
+  const { rating, why, lofted, cls, skyChance, inswing } = r;
   const errorMs = pressMs + feel.swingMs - arrivalMs(delivery, feel, c.at);
-  const beatenByInswing = why === 'inswing';
+  const beatenByInswing = why === 'inswing' && (rating === 'no' || inswing);
   const named = (shotsData.NAMED_IN_RESULT || []).includes(shot) ? shot : null;
   const band = timingBand(errorMs, feel, delivery.fullToss);
   const contactMs = pressMs + feel.swingMs;
@@ -2751,19 +2839,32 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   if (rating === 'leave') return { ...base, kind: 'leave', runs: 0, text: shot === 'Duck' ? 'Ducked' : 'Left alone', tone: 'plain', reason: shot === 'Duck' ? 'duck' : 'leave' };
   const notStraight = rating === 'no' && why === 'straightDrive';
   if (rating === 'no' || band === 'miss') return { ...base, kind: 'miss', runs: 0, text: beatenByInswing ? 'Beaten by the inswing' : notStraight ? 'Not one to drive straight' : 'Missed', tone: 'plain', reason: beatenByInswing ? 'inswing' : notStraight ? 'straight' : 'missed' };
-  if (rating === 'block') return { ...base, kind: 'block', runs: 0, text: 'Blocked', tone: 'plain', angleDeg: errorMs * shotsData.TIMING_BEND.blockDegPerMs };
+  if (rating === 'block') {
+    const edgeP = blockEdgeChance(delivery, c, errorMs, shotsData);
+    if (edgeP > 0 && rng.next() < edgeP) {
+      const angleDeg = errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
+      if (rng.next() < feel.edgeCaughtChance) return { ...base, kind: 'caught', runs: 0, text: 'Edged, caught behind', tone: 'out', angleDeg, out: true };
+      return { ...base, kind: 'edge', runs: 1, text: 'Edged for one', tone: 'plain', angleDeg };
+    }
+    return { ...base, kind: 'block', runs: 0, text: 'Blocked', tone: 'plain', angleDeg: errorMs * shotsData.TIMING_BEND.blockDegPerMs };
+  }
   let result = band;
-  let skied = false;
-  if (result !== 'edge' && rating === 'risky' && rng.next() < (skyChance ?? feel.riskyEdgeChance)) { if (lofted) skied = true; else result = 'edge'; }
+  let skied = false, insideEdge = false;
+  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : feel.riskyEdgeChance);
+  if (result !== 'edge' && rating === 'risky' && rng.next() < edgeChance) { if (lofted) skied = true; else { result = 'edge'; insideEdge = !!inswing; } }
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
   if (lofted) return loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delivery, pressMs, feel, shotsData, named });
+  if (insideEdge && shotsData.INSWING.playedOn && delivery.stumps.hits) {
+    return { ...base, kind: 'miss', runs: 0, text: 'Inside edge · BOWLED', tone: 'out', reason: 'playedOn', playedOn: true };
+  }
   if (result === 'edge') {
-    const angleDeg = errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
+    const angleDeg = insideEdge ? shotsData.INSWING.insideEdgeDeg : errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
     if (rng.next() < feel.edgeCaughtChance) {
+      if (insideEdge) return { ...base, kind: 'caught', runs: 0, text: 'Inside edge, caught behind', tone: 'out', angleDeg, out: true, insideEdge: true };
       return { ...base, kind: 'caught', runs: 0, text: 'Edged, caught behind', tone: 'out', angleDeg, out: true };
     }
-    return { ...base, kind: 'edge', runs: 1, text: 'Edged for one', tone: 'plain', angleDeg };
+    return { ...base, kind: 'edge', runs: 1, text: insideEdge ? 'Inside edge for one' : 'Edged for one', tone: 'plain', angleDeg, ...(insideEdge ? { insideEdge: true } : {}) };
   }
   const angleDeg = sector
     ? sector.deg + bend * shotsData.AIM.bendScale
@@ -3269,7 +3370,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         ball.lbwOut = ball.pad.decision.out;
         say(ball.pad.decision.reason, ball.lbwOut ? 'out' : 'plain');
       } else if (ts >= stopT && !ball.text) {
-        if (d.stumps.hits) { ball.stumpsBrokenAt = t; say(o && o.kind === 'leave' ? 'Bowled, shouldering arms!' : 'BOWLED', 'out'); }
+        if (d.stumps.hits) { ball.stumpsBrokenAt = t; say(o && o.kind === 'leave' ? 'Bowled, shouldering arms!' : o && o.playedOn ? o.text : 'BOWLED', 'out'); }
         else if (d.hit.y > B.minHeight && Math.abs(d.hit.x) < B.maxSide && !(o && o.shot === 'Duck')) { ball.bodyBlow = true; say('Hit on the body', 'plain'); }
         else say(o ? o.reason === 'missed' ? 'Beaten' : o.text : 'No shot', 'plain');
       }
@@ -3305,7 +3406,10 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     ball.press = { key, ms: pressMs, at: t, swipeDeg };
     let o = judgeShot(d, key, pressMs, feel, shotsData, swipeDeg, loft);
     ball.outcome = o;
-    if (o.kind === 'miss' || o.kind === 'leave') {
+    if (o.playedOn) {
+      ball.pad = null;
+      ball.padDrop = null;
+    } else if (o.kind === 'miss' || o.kind === 'leave') {
       const fw = o.foot ? { foot: o.foot, contactZ: o.contactZ, side: o.side } : null;
       const moved = padCheck(d, fw, o.kind === 'miss', feel);
       const pressT = simT(ball.releaseWall, t);
@@ -3785,6 +3889,12 @@ function milestoneOf(state, entry) {
   const now = crease(state).batters[entry.batter].runs, before = now - entry.runs;
   return [100, 50].find((x) => before < x && now >= x) || null;
 }
+function careerDuckOf(state, entry) {
+  if (!entry || entry.auto || !entry.dismissal || !state.career || !state.batting) return false;
+  const who = state.batting.xi[entry.batter];
+  if (!who || !who.career) return false;
+  return crease(state).batters[entry.batter].runs === 0;
+}
 function crease(state) {
   if (!state.batting) return null;
   const n = state.batting.xi.length;
@@ -3854,7 +3964,7 @@ function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers
     ballLog: [],
     result: null,
     feel: freezeFeel(feel),
-    ground: grounds ? chooseGround({ teamId: team.id, seed, groundsData: grounds.groundsData, pitchesData: grounds.pitchesData, groundId }) : null,
+    ground: grounds ? chooseGround({ teamId: team.id, seed, groundsData: grounds.groundsData, pitchesData: grounds.pitchesData, groundId, standard: rules.standardPitch ?? null }) : null,
   };
 }
 function groundInfo(state, grounds) {
@@ -3972,6 +4082,7 @@ function battingCard(state, rules) {
       how: !f.batted ? null : out ? howOut(out, state.team.bowlers[out.bowlerIndex].name) : 'not out',
       runs: f.runs, balls: f.balls, fours: f.fours, sixes: f.sixes,
       strikeRate: f.balls ? (100 * f.runs) / f.balls : null,
+      ...(p.career ? { career: true } : {}),
     };
   });
   const fall = [];
@@ -4577,7 +4688,12 @@ function resultAfter(test, ctx) {
   return null;
 }
 function rollDay(test, T) {
+  const day = test.day, played = test.dayOvers > 0;
   while (test.day <= T.days && test.dayOvers >= dayOversOf(test, T, test.day)) { test.day += 1; test.dayOvers = 0; }
+  if (played && test.day !== day && test.day <= T.days) {
+    const last = test.innings[test.innings.length - 1];
+    (test.closes = test.closes || []).push({ day, innings: test.innings.length, balls: last ? last.state.ballLog.length : 0 });
+  }
   return test.day <= T.days;
 }
 const DRAW = { winner: null, how: 'draw', margin: 0 };
@@ -4663,11 +4779,13 @@ function testBoard(test, ctx) {
   const n = test.innings.filter((i) => i.bat === inn.bat).length;
   const diff = totals[inn.bat] - totals[inn.bowl];
   const last = test.innings.length === 4;
-  const line = last ? `Need ${Math.max(0, inn.state.target - inn.state.runs)} to win`
+  const target = last ? { kind: 'win', runs: Math.max(0, inn.state.target - inn.state.runs) }
+    : test.innings.length === 2 && T.followOn.enforce > 0 && -diff >= T.followOn.lead ? { kind: 'followOn', runs: -diff - T.followOn.lead + 1 } : null;
+  const line = target ? (target.kind === 'win' ? `Need ${target.runs} to win` : `Follow-on: need ${target.runs}`)
     : test.innings.length === 1 ? `Day ${Math.min(test.day, T.days)}` : diff >= 0 ? `Lead by ${diff}` : `Trail by ${-diff}`;
   const w = test.weather[Math.min(test.day, T.days) - 1];
   return {
-    day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line,
+    day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line, target,
     weather: w ? w.name : '', oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers),
   };
 }
@@ -4679,6 +4797,37 @@ function testResultText(test, nameOf = (id) => id) {
   const p = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   if (r.how === 'innings') return `${nameOf(r.winner)} won by an innings and ${p(r.margin, 'run')}`;
   return `${nameOf(r.winner)} won by ${r.how === 'wickets' ? p(r.margin, 'wicket') : p(r.margin, 'run')}`;
+}
+function testScorecard(test, ctx, close = null) {
+  const count = close ? close.innings : test.innings.length;
+  return test.innings.slice(0, count).map((inn, i) => {
+    const full = inn.state;
+    const cut = close && i === count - 1 && close.balls < full.ballLog.length;
+    let s = full;
+    if (cut) {
+      const log = full.ballLog.slice(0, close.balls);
+      s = { ...full, ballLog: log, ballInOver: 0, runs: log.reduce((a, b) => a + b.runs, 0), wickets: log.filter((b) => b.dismissal).length, result: null };
+    }
+    const R = testInningsRules(inn, ctx);
+    const over = !cut && (i < test.innings.length - 1 || !!test.result || inningsOver(inn, ctx));
+    return {
+      bat: inn.bat, bowl: inn.bowl, number: test.innings.slice(0, i + 1).filter((x) => x.bat === inn.bat).length,
+      followOn: !!inn.followOn, declared: !cut && !!inn.declared, inProgress: !over,
+      card: battingCard(s, R), bowling: bowlingFigures(s, R).filter((f) => f.balls > 0),
+    };
+  });
+}
+function testCardsDue(test, T) {
+  const S = T.scorecard || {};
+  const due = [];
+  const closes = test.closes || [];
+  if (S.atStumps) for (let i = test.closesShown || 0; i < closes.length; i++) due.push({ close: closes[i], index: i, day: closes[i].day });
+  if (S.atEnd && test.result && !test.endShown) due.push({ end: true });
+  return due;
+}
+function testCardSeen(test, item) {
+  if (item.close) test.closesShown = Math.max(test.closesShown || 0, item.index + 1);
+  if (item.end) { test.endShown = true; test.closesShown = (test.closes || []).length; }
 }
 const CAREER_STATE_VERSION = 4;
 const CAREER_SALT = 0x4f1bbcdc;
@@ -7154,16 +7303,10 @@ function buttonAt(x, y, rects) {
   const b = rects.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
   return b ? b.id : null;
 }
-function tapAt(x, y, rects) {
+function tapAt(x, y, rects, blockLineY = Infinity) {
   const id = buttonAt(x, y, rects);
   if (id) return id;
-  for (const side of ['L', 'R']) {
-    const col = rects.filter((r) => r.id[0] === side);
-    if (!col.length) continue;
-    const top = Math.min(...col.map((r) => r.y)), bottom = Math.max(...col.map((r) => r.y + r.h));
-    if (x >= col[0].x && x < col[0].x + col[0].w && y >= top && y < bottom) return BLOCK_TAP;
-  }
-  return STRAIGHT_TAP;
+  return y >= blockLineY ? BLOCK_TAP : STRAIGHT_TAP;
 }
 function buttonAim(id, aim, hand = 'right') {
   const sector = aim.sectors.find((x) => x.name === SIX_BUTTONS[id]);
@@ -7229,7 +7372,7 @@ function attachInput(viewEl, onPress, getMode, opts) {
     if (e.clientY > r.bottom - opts.deadPx()) return;
     if (mode === 'six') {
       const x = e.clientX - r.left, y = e.clientY - r.top;
-      const id = tapAt(x, y, opts.buttonRects());
+      const id = tapAt(x, y, opts.buttonRects(), opts.blockLineY ? opts.blockLineY() : Infinity);
       opts.onButton(id, e.timeStamp, false, { x, y });
       return;
     }
@@ -7646,6 +7789,10 @@ function createView(canvas, settings) {
     drawArrow(g, handAim(b.swipeDeg, hand) + pitchDeg, b.aim, snap.loft != null, overlay ? b.swipeDeg : null);
   }
   const buttonRects = () => sixButtonRects(cssW, cssH, V.sixButtons);
+  const blockLineY = () => {
+    const p = cam && cam.project(0, 0, V.sixButtons.blockLineZ);
+    return p ? p.y : Infinity;
+  };
   function drawSix(snap, overlay) {
     if (snap.phase === 'runup') lastButton = null;
     const show = V.sixButtons.show;
@@ -7848,7 +7995,7 @@ function createView(canvas, settings) {
     ctx.textAlign = 'start';
   }
   return {
-    resize, draw, deadPx, buttonRects,
+    resize, draw, deadPx, buttonRects, blockLineY,
     get pitchScreenDeg() { return hand === 'left' ? -pitchScreenDeg : pitchScreenDeg; },
     get hand() { return hand; },
     setSwipe(s) { lastSwipe = s; },
@@ -7863,6 +8010,127 @@ function createView(canvas, settings) {
     setPoseView(pv) { poseView = pv; },
     addSwipeSpeed(v) { swipeSpeeds.push(v); if (swipeSpeeds.length > SWIPE_SPEEDS_KEPT) swipeSpeeds.shift(); },
     get swipeSpeeds() { return swipeSpeeds.slice(); },
+  };
+}
+const DUCK_COLOURS = {
+  body: '#ffd23f', shade: '#e8b21c', beak: '#ff8c1a', feet: '#ff8c1a',
+  eye: '#14231a', shine: '#ffffff', line: 'rgba(10,30,18,0.9)',
+};
+function duckFrame(d, elapsedMs, w, h) {
+  const t = elapsedMs - d.delayMs;
+  if (t < 0 || t > d.walkMs) return null;
+  const size = w * d.size;
+  const along = t / d.walkMs;
+  const facing = d.direction === 'left' ? -1 : 1;
+  const from = -size * 0.7, to = w + size * 0.7;
+  const x = facing === 1 ? from + (to - from) * along : to - (to - from) * along;
+  const step = (t / 1000) * d.stepsPerSec * Math.PI;
+  const bob = Math.abs(Math.sin(step)) * d.bobFrac * size;
+  const tilt = Math.sin(step) * (d.tiltDeg * Math.PI / 180);
+  return { x, y: h * d.feetFrac - bob, size, step, tilt, facing };
+}
+function drawDuck(ctx, { x, y, size, step = 0, tilt = 0, facing = 1 }) {
+  const s = size, C = DUCK_COLOURS;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(facing, 1);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1.5, s * 0.035);
+  const hipY = -s * 0.2, legLen = s * 0.2;
+  for (const side of [1, -1]) {
+    const a = Math.sin(step) * 0.55 * side;
+    const lx = s * 0.02 + side * s * 0.06;
+    const fx = lx + Math.sin(a) * legLen, fy = Math.min(0, hipY + Math.cos(a) * legLen);
+    ctx.beginPath(); ctx.moveTo(lx, hipY); ctx.lineTo(fx, fy);
+    ctx.strokeStyle = C.feet; ctx.lineWidth = Math.max(1.5, s * 0.035); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(fx - s * 0.03, fy); ctx.lineTo(fx + s * 0.11, fy + s * 0.005); ctx.lineTo(fx + s * 0.02, fy - s * 0.05);
+    ctx.closePath();
+    ctx.fillStyle = C.feet; ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = Math.max(1, s * 0.018); ctx.stroke();
+  }
+  ctx.lineWidth = Math.max(1.5, s * 0.035); ctx.strokeStyle = C.line;
+  ctx.rotate(tilt);
+  ctx.beginPath();
+  ctx.moveTo(s * 0.34, -s * 0.42);
+  ctx.bezierCurveTo(s * 0.44, -s * 0.2, s * 0.2, -s * 0.13, -s * 0.05, -s * 0.14);
+  ctx.bezierCurveTo(-s * 0.3, -s * 0.15, -s * 0.42, -s * 0.3, -s * 0.46, -s * 0.56);
+  ctx.bezierCurveTo(-s * 0.34, -s * 0.5, -s * 0.2, -s * 0.52, -s * 0.08, -s * 0.56);
+  ctx.bezierCurveTo(s * 0.08, -s * 0.6, s * 0.26, -s * 0.56, s * 0.34, -s * 0.42);
+  ctx.closePath();
+  ctx.fillStyle = C.body; ctx.fill(); ctx.stroke();
+  const hx = s * 0.22, hy = -s * 0.72, hr = s * 0.17;
+  ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+  ctx.fillStyle = C.body; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(s * 0.2, -s * 0.54, s * 0.09, s * 0.05, 0, 0, Math.PI * 2);
+  ctx.fillStyle = C.body; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(hx + hr * 0.75, hy - hr * 0.05);
+  ctx.quadraticCurveTo(hx + hr * 1.9, hy - hr * 0.2, hx + hr * 1.85, hy + hr * 0.25);
+  ctx.quadraticCurveTo(hx + hr * 1.3, hy + hr * 0.45, hx + hr * 0.75, hy + hr * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = C.beak; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx + hr * 0.35, hy - hr * 0.25, hr * 0.17, 0, Math.PI * 2);
+  ctx.fillStyle = C.eye; ctx.fill();
+  ctx.beginPath(); ctx.arc(hx + hr * 0.4, hy - hr * 0.32, hr * 0.06, 0, Math.PI * 2);
+  ctx.fillStyle = C.shine; ctx.fill();
+  ctx.save();
+  ctx.translate(s * 0.04, -s * 0.4);
+  ctx.rotate(-0.25 + Math.abs(Math.sin(step)) * 0.3);
+  ctx.beginPath();
+  ctx.moveTo(s * 0.12, -s * 0.04);
+  ctx.bezierCurveTo(s * 0.06, s * 0.1, -s * 0.16, s * 0.1, -s * 0.22, -s * 0.04);
+  ctx.bezierCurveTo(-s * 0.1, -s * 0.06, s * 0.04, -s * 0.1, s * 0.12, -s * 0.04);
+  ctx.closePath();
+  ctx.fillStyle = C.shade; ctx.fill();
+  ctx.lineWidth = Math.max(1, s * 0.025); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+}
+const DUCK_SILHOUETTE = '<svg class="duck-score" viewBox="-10 -18.5 22 16.5" width="1.5em" height="1.1em" role="img" aria-label="0, a duck"><title>0, a duck</title>'
+  + '<path fill="currentColor" d="M6.8,-8.4C8.8,-4 4,-2.6 -1,-2.8C-6,-3 -8.4,-6 -9.2,-11.2C-6.8,-10 -4,-10.4 -1.6,-11.2C1.6,-12 5.2,-11.2 6.8,-8.4Z'
+  + 'M7,-14.6Q10.9,-15.1 10.7,-13.6Q8.8,-12.9 7,-13.2Z"/>'
+  + '<circle fill="currentColor" cx="4.4" cy="-14.4" r="3.4"/><ellipse fill="currentColor" cx="4" cy="-10.6" rx="2.2" ry="1.8"/></svg>';
+function cardRunsHtml(r) {
+  return r.career && r.runs === 0 && r.how && r.how !== 'not out' ? DUCK_SILHOUETTE : String(r.runs);
+}
+function createDuckWalk(doc, d, { now = () => performance.now(), frame = (f) => requestAnimationFrame(f) } = {}) {
+  const canvas = doc.createElement('canvas');
+  canvas.id = 'duck-walk';
+  canvas.setAttribute('aria-hidden', 'true');
+  Object.assign(canvas.style, { position: 'fixed', left: '0', top: '0', width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: '1000' });
+  canvas.hidden = true;
+  doc.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let t0 = null;
+  function tick() {
+    if (t0 == null) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const dpr = (doc.defaultView && doc.defaultView.devicePixelRatio) || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const elapsed = now() - t0;
+    const f = duckFrame(d, elapsed, w, h);
+    if (f) drawDuck(ctx, f);
+    if (elapsed > d.delayMs + d.walkMs) { stop(); return; }
+    frame(tick);
+  }
+  function stop() { t0 = null; canvas.hidden = true; }
+  return {
+    start() { const running = t0 != null; t0 = now(); canvas.hidden = false; if (!running) frame(tick); },
+    stop,
+    get walking() { return t0 != null; },
+    showAt(elapsedMs) {
+      t0 = null; canvas.hidden = false;
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = (doc.defaultView && doc.defaultView.devicePixelRatio) || 1;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const f = duckFrame(d, elapsedMs, w, h);
+      if (f) drawDuck(ctx, f);
+    },
   };
 }
 const STORE_KEY = 'cricket-save';
@@ -8247,7 +8515,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
       $m('rs-bat-head').textContent = `${state.batting.name} batting`;
       const sr = (r) => (r.strikeRate == null ? '-' : r.strikeRate.toFixed(1));
       $m('rs-bat').innerHTML = '<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'
-        + card.rows.filter((r) => r.batted).map((r) => `<tr${r.how === 'not out' ? ' class="notout"' : ''}><td><b>${esc(cardName(r))}</b><small>${esc(r.how)}</small></td><td>${r.runs}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td><td>${sr(r)}</td></tr>`).join('')
+        + card.rows.filter((r) => r.batted).map((r) => `<tr${r.how === 'not out' ? ' class="notout"' : ''}><td><b>${esc(cardName(r))}</b><small>${esc(r.how)}</small></td><td>${cardRunsHtml(r)}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td><td>${sr(r)}</td></tr>`).join('')
         + `<tr><td>Extras</td><td>${card.extras}</td><td colspan="4"></td></tr>`
         + `<tr class="total"><td>Total</td><td colspan="5">${card.allOut ? `all out ${card.runs}` : scoreText(card.runs, card.wickets)} (${card.overs} overs)</td></tr>`;
       $m('rs-dnb').innerHTML = card.didNotBat.length ? `<b>Did not bat:</b> ${esc(card.didNotBat.map((n) => cardName(card.rows.find((r) => r.name === n))).join(', '))}` : '';
@@ -8572,6 +8840,78 @@ function testPlayerText(test) {
   }
   return parts.join(' and ');
 }
+function cardScore(inn) {
+  const c = inn.card;
+  return c.allOut ? `${c.runs}` : `${scoreText(c.runs, c.wickets)}${inn.declared ? ' dec' : ''}`;
+}
+function scorecardScores(sc, nameOf) {
+  const sides = [];
+  for (const inn of sc) {
+    let side = sides.find((x) => x.id === inn.bat);
+    if (!side) sides.push(side = { id: inn.bat, scores: [] });
+    side.scores.push(cardScore(inn));
+  }
+  return sides.map((x) => `${nameOf(x.id)} ${x.scores.join(' & ')}`).join(' · ');
+}
+function scorecardState(sc, nameOf) {
+  const last = sc[sc.length - 1];
+  if (!last || sc.length < 2) return '';
+  const total = (id) => sc.filter((i) => i.bat === id).reduce((a, i) => a + i.card.runs, 0);
+  const diff = total(last.bat) - total(last.bowl);
+  if (sc.length === 4) return diff > 0 ? '' : `${nameOf(last.bat)} need ${1 - diff} to win`;
+  return diff > 0 ? `${nameOf(last.bat)} lead by ${diff}` : diff < 0 ? `${nameOf(last.bat)} trail by ${-diff}` : 'Scores level';
+}
+const tcName = (r) => `${r.name}${r.captain ? ' (c)' : ''}${r.keeper ? ' †' : ''}`;
+function setupScorecard({ ctx, nameOf }) {
+  let sc = [];
+  function showInnings(i) {
+    const S = ctx.T.scorecard || {};
+    const inn = sc[i];
+    [...$t('tc-tabs').children].forEach((b, k) => b.classList.toggle('on', k === i));
+    $t('tc-bat-head').textContent = `${nameOf(inn.bat)} ${ORDINAL[inn.number - 1] || ''} innings${inn.followOn ? ' (following on)' : ''}`;
+    const c = inn.card;
+    const sr = (r) => (r.strikeRate == null ? '-' : r.strikeRate.toFixed(1));
+    const cols = S.strikeRate ? 6 : 5;
+    $t('tc-bat').innerHTML = `<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th>${S.strikeRate ? '<th>SR</th>' : ''}</tr>`
+      + c.rows.map((r, k) => ({ r, k })).filter(({ r }) => r.batted).map(({ r, k }) => {
+        const cls = [r.how === 'not out' ? 'notout' : '', inn.mine && k === 0 ? 'mine' : ''].filter(Boolean).join(' ');
+        return `<tr${cls ? ` class="${cls}"` : ''}><td><b>${esc(tcName(r))}</b><small>${esc(r.how)}</small></td><td>${r.runs}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td>${S.strikeRate ? `<td>${sr(r)}</td>` : ''}</tr>`;
+      }).join('')
+      + `<tr><td>Extras</td><td>${c.extras}</td><td colspan="${cols - 2}"></td></tr>`
+      + `<tr class="total"><td>Total</td><td colspan="${cols - 1}">${cardScore(inn)} (${c.overs} over${c.overs === '1' ? '' : 's'})</td></tr>`;
+    const dnb = c.didNotBat.map((n) => tcName(c.rows.find((r) => r.name === n)));
+    $t('tc-dnb').innerHTML = dnb.length ? `<b>${inn.inProgress ? 'Yet to bat' : 'Did not bat'}:</b> ${esc(dnb.join(', '))}` : '';
+    $t('tc-fow').innerHTML = c.fall.length ? `<b>Fall of wickets:</b> ${c.fall.map((f) => `<span class="nw">${esc(`${f.wicket}-${f.runs} (${f.batter}, ${f.overs} ov)`)}</span>`).join(', ')}` : '';
+    $t('tc-bowl').innerHTML = `<tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th>${S.economy ? '<th>Econ</th>' : ''}</tr>`
+      + inn.bowling.map((f) => `<tr><td>${esc(f.name)}</td><td>${f.balls % ctx.rules.ballsPerOver ? f.overs : f.balls / ctx.rules.ballsPerOver}</td><td>${f.maidens}</td><td>${f.runs}</td><td>${f.wickets}</td>${S.economy ? `<td>${f.economy == null ? '-' : f.economy.toFixed(2)}</td>` : ''}</tr>`).join('');
+  }
+  return {
+    show(test, what, onDone, button = 'Continue') {
+      sc = testScorecard(test, ctx, what.close || null);
+      sc.forEach((inn, i) => { inn.mine = playerIndex(test.innings[i]) === 0; });
+      $t('tc-head').textContent = what.close ? `Stumps, day ${what.close.day}` : what.end ? 'Match over' : 'Scorecard';
+      const g = testGroundInfo(test, ctx);
+      $t('tc-sub').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}${g ? ` · ${g.name}` : ''}`;
+      $t('tc-result').hidden = !test.result || !!what.close;
+      $t('tc-result').textContent = test.result ? testResultText(test, nameOf) : '';
+      const state = what.close || !test.result ? scorecardState(sc, nameOf) : '';
+      $t('tc-line').textContent = sc.length ? `${scorecardScores(sc, nameOf)}${state ? `. ${state}.` : ''}` : 'No play yet.';
+      $t('tc-tabs').innerHTML = sc.map((inn) => `<button type="button">${esc(nameOf(inn.bat))} ${ORDINAL[inn.number - 1] || ''}<small>${esc(cardScore(inn))}${inn.inProgress ? '*' : ''}</small></button>`).join('');
+      [...$t('tc-tabs').children].forEach((b, k) => b.addEventListener('click', () => showInnings(k)));
+      $t('tc-tabs').hidden = sc.length < 2;
+      const S = ctx.T.scorecard || {};
+      const has = sc.length > 0;
+      for (const id of ['tc-bat-head', 'tc-bat', 'tc-dnb', 'tc-fow', 'tc-bowl']) $t(id).hidden = !has;
+      $t('tc-bowl').previousElementSibling.hidden = !has;
+      if (has) showInnings(S.open === 'first' ? 0 : sc.length - 1);
+      $t('tc-next').textContent = button;
+      $t('tc-next').onclick = () => { $t('test-card').hidden = true; onDone(); };
+      $t('test-card').hidden = false;
+      $t('test-card').scrollTop = 0;
+    },
+    hide() { $t('test-card').hidden = true; },
+  };
+}
 function setupTestPage({ ctx, nameOf }) {
   let quitArmed = false;
   function show(test, { note = null } = {}) {
@@ -8604,9 +8944,11 @@ function setupTestPage({ ctx, nameOf }) {
     $t('test-screen').hidden = false;
     window.scrollTo(0, 0);
   }
+  const card = setupScorecard({ ctx, nameOf });
   return {
     show,
-    hide() { $t('test-screen').hidden = true; },
+    hide() { $t('test-screen').hidden = true; card.hide(); },
+    showCard(test, what, onDone, button) { card.show(test, what, onDone, button); },
     armQuit(test) {
       if (test.result || quitArmed) return true;
       quitArmed = true;
@@ -8756,6 +9098,8 @@ let careerNets = false;
 let match = null;
 let matchStarted = false;
 let savedBalls = -1;
+const duckWalk = createDuckWalk(document, CAREER.duck);
+window.__duck = duckWalk;
 let cup = loadCup().cup;
 let cupGame = null;
 const CUP_CTX = { comp: WORLD_CUP, teams: TEAMS, rules: MATCH };
@@ -8897,6 +9241,7 @@ attachInput(viewWrap, (key, t, swipeDeg = null, gesture = null, keyAimDeg = unde
   onHalf,
   onButton,
   buttonRects: () => view.buttonRects(),
+  blockLineY: () => view.blockLineY(),
   swipePx: () => VIEW.swipePx,
   loftSpeed: () => VIEW.loftSwipeSpeed,
   deadPx: () => view.deadPx(),
@@ -8916,12 +9261,13 @@ function applyControls() {
   const [lSide, rSide] = left ? ['off', 'leg'] : ['leg', 'off'];
   showPitchReport();
   const st = mode === 'match' && match ? match.state : null;
+  const tt = st && testGame && test ? testBoard(test, TEST_CTX).target : null;
   $('start-help').textContent = (st && testGame
-    ? (st.target < 1e8 ? `${st.batting.name} need ${Math.max(0, st.target - st.runs)} to win. ` : '')
+    ? (tt ? `${st.batting.name} need ${tt.runs} ${tt.kind === 'win' ? 'to win' : 'to avoid the follow-on'}. ` : '')
     : st ? `${st.batting ? `${st.batting.name}, chasing` : 'Chasing'} ${st.target} to beat ${st.team.name} in ${matchRules(st, MATCH).overs} overs. `
       : '') + {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
-    six: 'Tap a button where you want to hit it. Tap anywhere else to drive it straight or block. Tap the same place twice to loft it.',
+    six: 'Tap a button where you want to hit it. Tap anywhere else above the batting crease to drive it straight, below it to block. Tap the same place twice to loft it.',
     swipe: `Swipe the way you want to hit it: up for straight, left for the ${lSide} side, right for the ${rSide} side. Tap to leave. Flick hard to loft it over the ring (a catch is the risk). On a keyboard the number pad aims too, each key the way it sits: ${numpadHelp(SHOTS_DATA.AIM, left ? 'left' : 'right')}; 2 leaves; hold Shift to loft.`,
   }[P.controls];
   view.resize();
@@ -8983,6 +9329,7 @@ window.addEventListener('keydown', (e) => {
   if (!$('options').hidden) closeOptions();
 });
 function showTitle() {
+  duckWalk.stop();
   if (careerNets) endCareerNets();
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
@@ -9296,6 +9643,12 @@ const testPage = setupTestPage({ ctx: TEST_CTX, nameOf: testTeamName });
 function showTest(note = null) {
   if (!test) return;
   $('title').hidden = true; careerPage.hide();
+  const due = testCardsDue(test, TEST);
+  if (due.length) {
+    testPage.hide();
+    testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); showTest(note); });
+    return;
+  }
   testPage.show(test, { note });
 }
 function newTrialTest() {
@@ -9370,6 +9723,11 @@ $('car-test').addEventListener('click', () => {
   showTest();
 });
 $('tt-play').addEventListener('click', startTestInnings);
+$('tt-card').addEventListener('click', () => {
+  if (!test) return;
+  testPage.hide();
+  testPage.showCard(test, {}, () => showTest(), 'Back');
+});
 $('tt-back').addEventListener('click', () => {
   if (test && test.career && test.result) { test = null; saveTest(null); }
   testPage.hide(); showTitle(); showCareer();
@@ -9439,8 +9797,17 @@ function frame() {
       matchPage.show(snap);
       const st = match.state;
       matchSoundsFor(snap.phase, st);
-      if (st.ballLog.length !== savedBalls) { savedBalls = st.ballLog.length; persist(st); }
-      if (snap.phase === 'done' && testGame) {
+      if (st.ballLog.length !== savedBalls) {
+        if (savedBalls >= 0 && st.ballLog.slice(savedBalls).some((b) => careerDuckOf(st, b))) duckWalk.start();
+        savedBalls = st.ballLog.length; persist(st);
+      }
+      const tst = snap.match && snap.match.test;
+      if (testGame && snap.phase === 'break' && tst && tst.stumps && $('test-card').hidden) {
+        const due = testCardsDue(test, TEST).filter((x) => x.close);
+        if (due.length) testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); });
+      }
+      if (snap.phase === 'done' && duckWalk.walking) {
+      } else if (snap.phase === 'done' && testGame) {
         finishTestInnings();
       } else if (snap.phase === 'done' && $('result-screen').hidden && careerGame != null) {
         recordCareerResult(st);
