@@ -470,7 +470,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 115</p>
+  <p id="game-version">Version 116</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -2378,7 +2378,7 @@ const REPUTATION = {
     { id: 'spin', name: 'Good player of spin', words: 'a fine player of spin', when: { spin: { strikeRate: 140, balls: 40 } } },
     { id: 'flat-track', name: 'Flat-track bully', words: 'a flat-track bully', when: { homeAway: { ratio: 2, innings: 3 } } },
     { id: 'stonewaller', name: 'Stonewaller', words: 'a stonewaller', when: { strikeRate: [null, 75] } },
-    { id: 'reliable', name: 'Mr Reliable', words: 'Mr Reliable', when: { twenties: 0.7 } },
+    { id: 'reliable', name: 'Mr Reliable', words: 'Mr Reliable', when: { twenties: { runs: 20, share: 0.7 } } },
   ],
 };
 const RECORDS = {
@@ -2408,6 +2408,7 @@ const TURNOVER = {
   retire: [33, 37],
   newAge: [18, 22],
   accuracy: [0.95, 1.05],
+  leftHanded: 0.25,
   moveUp: true,
   names: {
     initials: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'W'],
@@ -2581,7 +2582,7 @@ const CAREER = {
     ],
   },
   rivals: {
-    count: 2, average: { club: [14, 28], state: [24, 40], national: [30, 46] }, growth: 2, stepDown: 8, notOut: 0.12, seasons: 8,
+    count: 2, average: { club: [14, 28], state: [24, 40], national: [30, 46] }, growth: 2, stepDown: 8, minAverage: 5, notOut: 0.12, seasons: 8,
     initials: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'W'],
     surnames: ['Ashby', 'Brennan', 'Carmody', 'Delahunty', 'Eastwood', 'Fairweather', 'Galloway', 'Haddon', 'Ingram', 'Jessop', 'Kilgour', 'Lockyer', 'Mulvaney', 'Northcott', 'Ormsby', 'Pendlebury', 'Quinlan', 'Rasheed', 'Sutcliffe', 'Tremayne', 'Underwood', 'Vasquez', 'Whitcombe', 'Yardley'],
   },
@@ -4455,21 +4456,27 @@ function testIntent(d, rng, how) {
   if (d.hit.x >= how.offX && !d.stumps.hits) return r < how.leave ? 'leave' : 'attack';
   return r < (d.badBall ? how.attackBad : how.attack) ? 'attack' : 'block';
 }
-function standsOf(log, n, me, ballInOver = 0) {
-  let striker = 0, nonStriker = 1, nextIn = 2, cur = { runs: 0, balls: 0 };
-  const out = [];
-  const close = (open = false) => { if ((striker === me || nonStriker === me) && (cur.balls || cur.runs)) out.push({ partner: striker === me ? nonStriker : striker, ...cur, ...(open ? { open: true } : {}) }); cur = { runs: 0, balls: 0 }; };
+function walkCrease(log, n, ballInOver, onBall) {
+  let striker = 0, nonStriker = 1, nextIn = 2;
   for (let i = 0; i < log.length && striker != null; i++) {
     const b = log[i];
-    cur.runs += b.runs; cur.balls += 1;
-    if (b.dismissal) {
-      close();
-      striker = nextIn < n ? nextIn++ : null;
-    } else if (b.runs % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
+    onBall(b, i, striker, nonStriker);
+    if (b.dismissal) striker = nextIn < n ? nextIn++ : null;
+    else if (b.runs % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
     const endsOver = i + 1 < log.length ? log[i + 1].over !== b.over : ballInOver === 0;
     if (endsOver && striker != null) [striker, nonStriker] = [nonStriker, striker];
   }
-  if (striker != null) close(true);
+  return { striker, nonStriker, nextIn };
+}
+function standsOf(log, n, me, ballInOver = 0) {
+  let cur = { runs: 0, balls: 0 };
+  const out = [];
+  const close = (striker, nonStriker, open = false) => { if ((striker === me || nonStriker === me) && (cur.balls || cur.runs)) out.push({ partner: striker === me ? nonStriker : striker, ...cur, ...(open ? { open: true } : {}) }); cur = { runs: 0, balls: 0 }; };
+  const end = walkCrease(log, n, ballInOver, (b, i, striker, nonStriker) => {
+    cur.runs += b.runs; cur.balls += 1;
+    if (b.dismissal) close(striker, nonStriker);
+  });
+  if (end.striker != null) close(end.striker, end.nonStriker, true);
   return out;
 }
 function standNow(log, n, me, ballInOver = 0) {
@@ -4544,23 +4551,15 @@ function careerDuckOf(state, entry) {
 }
 function crease(state) {
   if (!state.batting) return null;
-  const n = state.batting.xi.length;
-  const batters = state.batting.xi.map((p, i) => ({ runs: 0, balls: 0, fours: 0, sixes: 0, out: null, batted: i < 2 }));
-  let striker = 0, nonStriker = 1, nextIn = 2;
-  const log = state.ballLog;
-  for (let i = 0; i < log.length && striker != null; i++) {
-    const b = log[i], f = batters[striker];
+  const batters = state.batting.xi.map(() => ({ runs: 0, balls: 0, fours: 0, sixes: 0, out: null, batted: false }));
+  const { striker, nonStriker, nextIn } = walkCrease(state.ballLog, batters.length, state.ballInOver, (b, i, s) => {
+    const f = batters[s];
     f.balls += 1; f.runs += b.runs;
     if (b.four) f.fours += 1;
     if (b.six) f.sixes += 1;
-    if (b.dismissal) {
-      f.out = i;
-      striker = nextIn < n ? nextIn++ : null;
-      if (striker != null) batters[striker].batted = true;
-    } else if (b.runs % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
-    const endsOver = i + 1 < log.length ? log[i + 1].over !== b.over : state.ballInOver === 0;
-    if (endsOver && striker != null) [striker, nonStriker] = [nonStriker, striker];
-  }
+    if (b.dismissal) f.out = i;
+  });
+  batters.forEach((f, i) => { f.batted = i < nextIn; });
   return { striker, nonStriker, nextIn, batters };
 }
 function batterHand(state) {
@@ -5528,6 +5527,12 @@ function testHooks(test, ctx) {
     ballWear: () => testBallWear(test, ctx),
   };
 }
+function testWeatherName(test, ctx, w) {
+  const W = ctx.grounds && ctx.grounds.weatherData;
+  if (w.id !== 'fine' || !W) return w.name;
+  const sky = testSky(test, ctx);
+  return sky !== W.FINE ? weatherRecord(sky, W).name : w.name;
+}
 function testBoard(test, ctx) {
   const { T } = ctx;
   const inn = test.innings[test.innings.length - 1];
@@ -5543,7 +5548,7 @@ function testBoard(test, ctx) {
   return {
     day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line, target,
     ball: testBallInfo(test, ctx),
-    weather: w ? (w.id === 'fine' && ctx.grounds && ctx.grounds.weatherData && testSky(test, ctx) !== ctx.grounds.weatherData.FINE ? weatherRecord(testSky(test, ctx), ctx.grounds.weatherData).name : w.name) : '', oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers),
+    weather: w ? testWeatherName(test, ctx, w) : '', oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers),
   };
 }
 function testResultText(test, nameOf = (id) => id) {
@@ -5844,7 +5849,7 @@ function rivalsAfterSeason(career, R, games, mark, nextLevelId) {
   const kept = [], picked = [];
   for (const r of list) {
     const s = rivalSeason(career, r, games, R);
-    if (mark != null && nextLevelId && s.average >= mark) { picked.push(r.name); kept.push({ ...r, level: nextLevelId, average: Math.max(r.average - R.stepDown, 5) }); continue; }
+    if (mark != null && nextLevelId && s.average >= mark) { picked.push(r.name); kept.push({ ...r, level: nextLevelId, average: Math.max(r.average - R.stepDown, R.minAverage) }); continue; }
     if (career.season - r.born + 1 >= R.seasons) continue;
     kept.push({ ...r, average: r.average + R.growth });
   }
@@ -6014,7 +6019,7 @@ function tagFits(when, list) {
     if (home.length < when.homeAway.innings || away.length < when.homeAway.innings) return false;
     if (ave(home) < when.homeAway.ratio * Math.max(1, ave(away))) return false;
   }
-  if (when.twenties != null && list.filter((x) => x.r >= 20).length / list.length < when.twenties) return false;
+  if (when.twenties && list.filter((x) => x.r >= when.twenties.runs).length / list.length < when.twenties.share) return false;
   return true;
 }
 function reputationOf(style, R) {
@@ -6050,7 +6055,7 @@ function squadSeason(squad, { seed, season, side, bowlers, taken, T }) {
     const nAge = turnInt(rng, T.newAge);
     const fresh = bowlers
       ? { ...p, name, accuracy: +((p.accuracy ?? 1) * (T.accuracy[0] + rng.next() * (T.accuracy[1] - T.accuracy[0]))).toFixed(3) }
-      : { name, hand: rng.next() < 0.25 ? 'left' : 'right', tier: p.tier };
+      : { name, hand: rng.next() < T.leftHanded ? 'left' : 'right', tier: p.tier };
     const np = { ...fresh, age: nAge, retire: Math.max(nAge + 1, turnInt(rng, T.retire)), newcomer: season };
     delete np.keeper; delete np.captain;
     out.push(p.name); inn.push(np);
@@ -6163,6 +6168,7 @@ const nextCareerFixture = (career) => career.fixtures.find((f) => !f.result) || 
 function careerMatchSeed(career, n) {
   return makeRng((career.seed ^ Math.imul(career.season * 64 + n + 1, 0x9e3779b1) ^ CAREER_SALT) >>> 0).int() >>> 0;
 }
+const careerOppBase = (C, teams, id) => teams.find((t) => t.id === id) || C.stateSides.find((t) => t.id === id);
 function careerXI(career, C) {
   const xi = [
     { name: career.name, hand: career.hand, career: true, ...(career.skin ? { skin: career.skin } : {}) },
@@ -6197,7 +6203,7 @@ function careerRules(C, levelId, rules) {
 }
 function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds = null }) {
   const f = career.fixtures[n];
-  const found = [...teams, ...C.stateSides].find((t) => t.id === f.opp);
+  const found = careerOppBase(C, teams, f.opp);
   const theirs = found && careerTeamNow(career, C, found);
   if (!theirs) throw new Error(`newCareerMatch: no team ${f.opp}`);
   const ev = careerEvent(career, C, n, teams);
@@ -6254,50 +6260,68 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
   if (f.result) return career;
   const inn = careerInnings(state, types);
   if (conceded && !inn.out) { inn.out = true; inn.how = 'retired out'; }
+  const batted = inn.dnb ? [] : [inn];
+  const asScored = batted.map((x) => ({ ...x }));
   inn.gained = careerLearnt(career, C, inn.gained);
-  const steps = {};
-  for (const s of C.skills) {
-    const before = skillFrom(career.skills[s.id].xp, C).steps;
-    career.skills[s.id].xp += inn.gained[s.id] || 0;
-    steps[s.id] = skillFrom(career.skills[s.id].xp, C).steps - before;
-  }
+  const steps = careerAddRuns(career, C, inn.gained);
   const match = conceded ? 'lost' : state.result;
-  const t = career.totals;
-  const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
   const L = careerLevel(C, career.level);
   const before = [...career.milestones], debut = careerDebutGame(career, C);
-  const marks = [];
-  const mark = (m) => { const x = { ...m, season: career.season, level: career.level }; marks.push(x); career.milestones.push(x); };
+  const { marks, mark } = careerMarker(career);
   const ground = state.ground ? state.ground.id : null;
-  const score = { runs: inn.runs, out: inn.out, opp: f.opp };
-  if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, ...score, ground, host: careerHost(career, C, f) });
-  else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
-  for (const r of C.runMilestones) if (runsBefore < r && runsBefore + inn.runs >= r) mark({ id: 'career-runs', total: r });
-  for (const id of newFeats(career.milestones, C.backPage)) mark({ id: 'feat', feat: id });
-  const batted = inn.dnb ? [] : [inn];
-  for (const e of careerOpponents(career, C, f.opp, batted, types)) mark(e);
-  careerEyeRecord(career, C, f, batted);
-  for (const e of careerStyleRecord(career, C, f, batted)) mark(e);
-  for (const e of careerRecordsRecord(career, C, batted)) mark(e);
-  const brief = careerBriefDone(career, C, state.career && state.career.brief, batted, match);
+  careerInningsMarks(career, C, f, inn, mark, { ground, host: careerHost(career, C, f) });
+  const brief = careerGameRecords(career, C, f, { innings: batted, asScored, match, types, brief: state.career && state.career.brief, mark });
   f.result = { ...inn, steps, match, score: `${state.wickets}/${state.runs}`, target: state.target, ground, ...(brief ? { brief } : {}), ...(conceded ? { conceded: true } : {}), ...(marks.length ? { milestones: marks } : {}) };
-  if (!inn.dnb) {
-    t.innings += 1; t.outs += inn.out ? 1 : 0; t.runs += inn.runs; t.balls += inn.balls; t.fours += inn.fours; t.sixes += inn.sixes;
-    if (inn.runs > t.best || (inn.runs === t.best && t.bestOut && !inn.out)) { t.best = inn.runs; t.bestOut = inn.out; }
-    if (inn.runs >= 100) t.hundreds += 1; else if (inn.runs >= 50) t.fifties += 1;
-  }
-  t.played += 1; t.won += match === 'won' ? 1 : 0;
+  if (!inn.dnb) careerAddInnings(career.totals, inn);
+  careerAddGame(career.totals, match);
   if (f.final && match === 'won') mark({ id: 'title', level: career.level });
   if (!f.final && !nextCareerFixture(career)) {
     const fin = seasonFinal(career, careerLadder(career, C), L, C.season);
     if (fin && fin.opp) career.fixtures.push({ n: career.fixtures.length, opp: fin.opp, home: fin.home, final: true, result: null });
   }
-  if (!inn.dnb) backPage(career, C, n, { innings: [inn], marks, before, match, ground, debut });
+  if (batted.length) backPage(career, C, n, { innings: batted, marks, before, match, ground, debut });
   if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= L.selection.average) {
     career.picked[L.selection.to] = career.season;
     mark({ id: 'picked', to: L.selection.to });
   }
   return career;
+}
+function careerAddRuns(career, C, gained) {
+  const steps = {};
+  for (const s of C.skills) {
+    const before = skillFrom(career.skills[s.id].xp, C).steps;
+    career.skills[s.id].xp += gained[s.id] || 0;
+    steps[s.id] = skillFrom(career.skills[s.id].xp, C).steps - before;
+  }
+  return steps;
+}
+function careerMarker(career) {
+  const marks = [];
+  return { marks, mark: (m) => { const x = { ...m, season: career.season, level: career.level }; marks.push(x); career.milestones.push(x); } };
+}
+function careerInningsMarks(career, C, f, inn, mark, { ground, host, test = false }) {
+  const t = career.totals;
+  const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
+  const score = { runs: inn.runs, out: inn.out, opp: f.opp };
+  if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, ...(test ? { test: true } : {}), ...score, ground, host });
+  else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
+  for (const r of C.runMilestones) if (runsBefore < r && runsBefore + inn.runs >= r) mark({ id: 'career-runs', total: r });
+}
+function careerAddInnings(t, inn) {
+  t.innings += 1; t.outs += inn.out ? 1 : 0; t.runs += inn.runs; t.balls += inn.balls; t.fours += inn.fours; t.sixes += inn.sixes;
+  if (inn.runs > t.best || (inn.runs === t.best && t.bestOut && !inn.out)) { t.best = inn.runs; t.bestOut = inn.out; }
+  if (inn.runs >= 100) t.hundreds += 1; else if (inn.runs >= 50) t.fifties += 1;
+}
+function careerAddGame(t, match) {
+  t.played += 1; t.won += match === 'won' ? 1 : 0;
+}
+function careerGameRecords(career, C, f, { innings, asScored = innings, match, types, brief, mark }) {
+  for (const id of newFeats(career.milestones, C.backPage)) mark({ id: 'feat', feat: id });
+  for (const e of careerOpponents(career, C, f.opp, innings, types)) mark(e);
+  careerEyeRecord(career, C, f, innings);
+  for (const e of careerStyleRecord(career, C, f, innings)) mark(e);
+  for (const e of careerRecordsRecord(career, C, innings)) mark(e);
+  return innings.length ? careerBriefDone(career, C, brief, asScored, match) : null;
 }
 function newCareerTest({ career, n, teams, data: C, T, grounds = null, types = null }) {
   const f = career.fixtures[n];
@@ -6326,42 +6350,24 @@ function recordCareerTest(career, n, test, { types, data: C }) {
   if (f.result || !test.result) return career;
   const side = careerSide(C, 'national').id;
   const innings = test.innings.filter((i) => playerIndex(i) >= 0).map((i) => careerInnings(i.state, types)).filter((r) => r.balls > 0 || r.out);
-  const gained = {};
-  for (const r of innings) for (const [k, v] of Object.entries(r.gained)) gained[k] = (gained[k] || 0) + v;
-  Object.assign(gained, careerLearnt(career, C, gained));
-  const steps = {};
-  for (const s of C.skills) {
-    const before = skillFrom(career.skills[s.id].xp, C).steps;
-    career.skills[s.id].xp += gained[s.id] || 0;
-    steps[s.id] = skillFrom(career.skills[s.id].xp, C).steps - before;
-  }
+  const raw = {};
+  for (const r of innings) for (const [k, v] of Object.entries(r.gained)) raw[k] = (raw[k] || 0) + v;
+  const gained = { ...raw, ...careerLearnt(career, C, raw) };
+  const steps = careerAddRuns(career, C, gained);
   const r = test.result;
   const match = r.how === 'draw' ? 'drawn' : r.how === 'tie' ? 'tied' : r.winner === side ? 'won' : 'lost';
-  const t = career.totals;
   const before = [...career.milestones], debut = careerDebutGame(career, C);
   const ground = test.ground ? test.ground.id : null, host = careerHost(career, C, f);
-  const marks = [];
-  const mark = (m) => { const x = { ...m, season: career.season, level: career.level }; marks.push(x); career.milestones.push(x); };
+  const { marks, mark } = careerMarker(career);
   for (const inn of innings) {
-    const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
-    const score = { runs: inn.runs, out: inn.out, opp: f.opp };
-    if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, test: true, ...score, ground, host });
-    else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
-    for (const m of C.runMilestones) if (runsBefore < m && runsBefore + inn.runs >= m) mark({ id: 'career-runs', total: m });
-    t.innings += 1; t.outs += inn.out ? 1 : 0; t.runs += inn.runs; t.balls += inn.balls; t.fours += inn.fours; t.sixes += inn.sixes;
-    if (inn.runs > t.best || (inn.runs === t.best && t.bestOut && !inn.out)) { t.best = inn.runs; t.bestOut = inn.out; }
-    if (inn.runs >= 100) t.hundreds += 1; else if (inn.runs >= 50) t.fifties += 1;
+    careerInningsMarks(career, C, f, inn, mark, { ground, host, test: true });
+    careerAddInnings(career.totals, inn);
   }
-  t.played += 1; t.won += match === 'won' ? 1 : 0;
-  for (const id of newFeats(career.milestones, C.backPage)) mark({ id: 'feat', feat: id });
-  for (const e of careerOpponents(career, C, f.opp, innings, types)) mark(e);
-  careerEyeRecord(career, C, f, innings);
-  for (const e of careerStyleRecord(career, C, f, innings)) mark(e);
-  for (const e of careerRecordsRecord(career, C, innings)) mark(e);
-  const brief = careerBriefDone(career, C, test.career && test.career.brief, innings, match);
+  careerAddGame(career.totals, match);
+  const brief = careerGameRecords(career, C, f, { innings, match, types, brief: test.career && test.career.brief, mark });
   const sum = (k) => innings.reduce((a, x) => a + x[k], 0);
   f.result = { innings, runs: sum('runs'), balls: sum('balls'), fours: sum('fours'), sixes: sum('sixes'), gained, steps, match, ground, ...(brief ? { brief } : {}), ...(marks.length ? { milestones: marks } : {}) };
-  backPage(career, C, n, { innings, marks, before, match, ground, debut, test: true });
+  if (innings.length) backPage(career, C, n, { innings, marks, before, match, ground, debut, test: true });
   return career;
 }
 function careerLadder(career, C) {
@@ -6375,7 +6381,7 @@ function careerRace(career, C) {
 function careerSituation({ career, n, teams, types, rules = null, data: C, T = null, grounds = null }) {
   const f = career.fixtures[n];
   const L = careerLevel(C, career.level);
-  const oppBase = [...teams, ...C.stateSides].find((t) => t.id === f.opp);
+  const oppBase = careerOppBase(C, teams, f.opp);
   const opp = oppBase && careerTeamNow(career, C, oppBase);
   const kinds = opp ? opp.bowlers.map((p) => (types.find((t) => t.id === p.type) || {}).type) : [];
   let rate = null;
@@ -6508,9 +6514,8 @@ function careerTurnover(career, C, teams) {
 }
 function careerEvent(career, C, n, teams) {
   if (!C.events || careerLevel(C, career.level).test || !career.fixtures[n]) return null;
-  const all = [...teams, ...C.stateSides];
   const seeds = career.fixtures.map((x, i) => careerMatchSeed(career, i));
-  return gameEvent(seeds, n, career.level, (i) => { const t = all.find((x) => x.id === career.fixtures[i].opp); return t && careerTeamNow(career, C, t); }, C.events);
+  return gameEvent(seeds, n, career.level, (i) => { const t = careerOppBase(C, teams, career.fixtures[i].opp); return t && careerTeamNow(career, C, t); }, C.events);
 }
 const careerEventOvers = (overs, ev) => Math.max(1, Math.round(overs * ev.overs));
 function careerLevelGames(career, level) {
@@ -10632,8 +10637,8 @@ function setupScorecard({ ctx, nameOf }) {
     const sr = (r) => (r.strikeRate == null ? '-' : r.strikeRate.toFixed(1));
     const cols = S.strikeRate ? 6 : 5;
     $t('tc-bat').innerHTML = `<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th>${S.strikeRate ? '<th>SR</th>' : ''}</tr>`
-      + c.rows.map((r, k) => ({ r, k })).filter(({ r }) => r.batted).map(({ r, k }) => {
-        const cls = [r.how === 'not out' ? 'notout' : '', inn.mine && k === 0 ? 'mine' : ''].filter(Boolean).join(' ');
+      + c.rows.filter((r) => r.batted).map((r) => {
+        const cls = [r.how === 'not out' ? 'notout' : '', r.career ? 'mine' : ''].filter(Boolean).join(' ');
         return `<tr${cls ? ` class="${cls}"` : ''}><td><b>${esc(tcName(r))}</b><small>${esc(r.how)}</small></td><td>${cardRunsHtml(r)}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td>${S.strikeRate ? `<td>${sr(r)}</td>` : ''}</tr>`;
       }).join('')
       + `<tr><td>Extras</td><td>${c.extras}</td><td colspan="${cols - 2}"></td></tr>`
@@ -10647,7 +10652,6 @@ function setupScorecard({ ctx, nameOf }) {
   return {
     show(test, what, onDone, button = 'Continue') {
       sc = testScorecard(test, ctx, what.close || null);
-      sc.forEach((inn, i) => { inn.mine = playerIndex(test.innings[i]) >= 0; });
       $t('tc-head').textContent = what.close ? `Stumps, day ${what.close.day}` : what.end ? 'Match over' : 'Scorecard';
       const g = testGroundInfo(test, ctx);
       $t('tc-sub').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}${g ? ` · ${g.name}` : ''}`;
