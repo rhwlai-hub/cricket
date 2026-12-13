@@ -34,6 +34,7 @@ body {
 .bar h1 { font: 800 1.35rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; margin: 0; }
 .bar .tools { display: flex; gap: 8px; min-width: 0; }
 .bar select { min-width: 0; }
+#muteBtn.off { color: var(--gold); border-color: var(--gold); }
 select, button { font: 600 0.95rem var(--body); color: var(--chalk); background: var(--board); border: 1px solid var(--key-edge); border-radius: 6px; padding: 6px 8px; }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -335,6 +336,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <h1 id="mode-name">Nets</h1>
     <div class="tools">
       <button id="menuBtn" aria-label="Back to the main screen">Menu</button>
+      <button id="muteBtn" aria-pressed="false" aria-label="Mute the sound">Sound</button>
       <select id="bowler" aria-label="Bowler"><option value="mixed">Mixed bowlers</option></select>
       <button id="tuneBtn" aria-controls="sheet">Tuning</button>
       <button id="optionsBtn" aria-controls="options">Options</button>
@@ -373,9 +375,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <div class="tune">
       <label>Batter <select id="hand"><option value="right">Right-handed</option><option value="left">Left-handed (from the next ball: the view and the controls mirrored)</option></select></label>
       <label>Bat sound <select id="speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
-      <label>Silent switch <select id="silent"><option value="mute">Mutes the game</option><option value="play">Game plays anyway (pauses music)</option></select></label>
       <label>Controls <select id="controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
-      <label class="row"><input type="checkbox" id="pitchspot"> Show where the ball will pitch (play-testing): a cross and its distance from your stumps, during the run-up</label>
+      <label class="row"><input type="checkbox" id="pitchspot"> Show where the ball will pitch: a cross and its distance from your stumps, from the run-up until it bounces (Options in a match too)</label>
       <label class="row"><input type="checkbox" id="overlay"> Show the tuning overlay (path, height, timing)</label>
       <label>Game speed <output id="speed-out"></output><input type="range" id="speed" min="0.4" max="1" step="0.05"></label>
       <label>Timing window <output id="scale-out"></output><input type="range" id="scale" min="0.5" max="3" step="0.1"></label>
@@ -409,7 +410,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <div class="tune">
       <label>Controls <select id="m-controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
       <label>Bat sound <select id="m-speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
-      <label>Silent switch <select id="m-silent"><option value="mute">Mutes the game</option><option value="play">Game plays anyway (pauses music)</option></select></label>
+      <label class="row"><input type="checkbox" id="m-pitchspot"> Show where the ball will pitch: a cross and its distance from your stumps, from the run-up until it bounces</label>
       <p class="note">The match is paused. Game speed, the timing window and the other feel settings are set in the nets, and stay as they were when the match started.</p>
     </div>
   </div>
@@ -470,7 +471,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 117</p>
+  <p id="game-version">Version 118</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -789,7 +790,7 @@ const FEEL = {
 const PREFS = {
   controls: 'six',
   speakerSound: 'auto',
-  silentSwitch: 'mute',
+  muted: false,
   batterHand: 'right',
   netsPitch: 'standard',
   netsWeather: 'fine',
@@ -804,6 +805,7 @@ const VIEW = {
   loftTapMinMs: 40,
   loftTapMaxMs: 250,
   bottomDeadPx: 20,
+  pitchSpot: { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09, alpha: 0.85, label: true },
   sixButtons: { edgeFrac: 0.03, widthFrac: 0.19, topFrac: 0.534, bottomFrac: 0.768, gapPx: 2, show: 'outline', blockLineZ: 1.22 },
   keyArrowAbovePx: 90,
   hatTrickBlinkMs: 250,
@@ -819,7 +821,7 @@ const VIEW = {
     startAfterContactMs: 350, doneBeforeEndMs: 350, slowestRunMs: 1800, turnEase: 0.5,
     laneM: 1.2, laneInRuns: 0.3,
     stepsPerRun: 9, strideM: 0.42, kneeLiftM: 0.16, bobM: 0.05, leanM: 0.08, armSwingM: 0.22,
-    jogM: 2.5, jogMs: 800, jogStepMs: 160, walkBackMs: 1000, walkStepMs: 260, walkStrideM: 0.25,
+    jogFor: { 4: false, 6: false }, jogM: 2.5, jogMs: 800, jogStepMs: 160, walkBackMs: 1000, walkStepMs: 260, walkStrideM: 0.25,
   },
   celebration: { unitMs: 1000 },
   timingBar: { show: true, widthPx: 16, rightPx: 12, topFrac: 0.36, bottomFrac: 0.76, fadeMs: 500, capMs: 20, across: { widthFrac: 0.62, abovePx: 34 } },
@@ -8337,6 +8339,7 @@ function runnersAt(plan, now, { R, N, side, nsGo = 0 }) {
   const zBowl = nonStrikerZ(0, N), xBowl = side * N.sideM;
   const zNs = nonStrikerZ(nsGo, N);
   const boundary = plan.runs >= 4;
+  if (boundary && !(R.jogFor && R.jogFor[plan.runs])) return null;
   if (boundary) {
     const out = R.jogM * ease(clamp01(s / R.jogMs));
     const backMs = Math.min(R.walkBackMs, Math.max(1, end - R.jogMs));
@@ -8674,8 +8677,7 @@ function drawBounceMark(ctx, cam, snap) {
   ctx.fillStyle = COL.dust;
   ctx.beginPath(); ctx.ellipse(p.x, p.y, 0.16 * p.scale, 0.06 * p.scale, 0, 0, Math.PI * 2); ctx.fill();
 }
-const SPOT = { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09 };
-function drawPitchSpot(ctx, cam, snap) {
+function drawPitchSpot(ctx, cam, snap, SPOT) {
   if (!snap.pitchSpot) return;
   const [x, z] = snap.pitchSpot;
   const a = SPOT.halfX, b = SPOT.halfZ;
@@ -8685,7 +8687,7 @@ function drawPitchSpot(ctx, cam, snap) {
     line3(ctx, cam, [x - a, 0, z - b], [x + a, 0, z + b], w, c);
     line3(ctx, cam, [x - a, 0, z + b], [x + a, 0, z - b], w, c);
   }
-  const p = cam.project(cam.mirrored ? x - a - 0.1 : x + a + 0.1, 0, z);
+  const p = SPOT.label && cam.project(cam.mirrored ? x - a - 0.1 : x + a + 0.1, 0, z);
   if (p) {
     ctx.font = '600 11px system-ui, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -8698,7 +8700,7 @@ function drawPitchSpot(ctx, cam, snap) {
   ctx.restore();
 }
 function drawRunners(ctx, cam, running, R) {
-  const pair = [running.striker, running.other].sort((a, b) => b.z - a.z);
+  const pair = [running.striker, running.other].filter(Boolean).sort((a, b) => b.z - a.z);
   for (const r of pair) {
     const l = r.look || {};
     if (r.celebrate) drawFigure(ctx, cam, [r.x, 0, r.z], poseAt(r.celebrate.name, r.celebrate.p), l.kit || COL.kit, l.cap || COL.helmet, true, null, 1, l.skin);
@@ -8746,7 +8748,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   if (snap.match) drawUmpire(ctx, cam, snap, umpire, view.umpire);
   drawStumps(ctx, cam, PITCH.length, null);
   const runners = running && running.striker ? running : null;
-  if (snap.match && !runners && !(snap.match.batters && snap.match.batters.length === 1)) drawNonStriker(ctx, cam, snap.bowler, view.nonStriker, looks && looks.nonStriker, !!(running && running.settled));
+  if (snap.match && !(runners && runners.other) && !(snap.match.batters && snap.match.batters.length === 1)) drawNonStriker(ctx, cam, snap.bowler, view.nonStriker, looks && looks.nonStriker, !!(running && running.settled));
   drawBounceMark(ctx, cam, snap);
   const move = snap.footwork ? { fw: snap.footwork, m: moveProgress(snap, feel), feel } : null;
   const bodyZ = move && MOVES[move.fw.foot] ? MOVES[move.fw.foot](move.fw, feel).body[1] * move.m : 0;
@@ -8761,7 +8763,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   if (runners) drawRunners(ctx, cam, runners, view.running);
   else drawFigure(ctx, cam, BATTER_SPOT, batterPose(snap.phase === 'pause' ? null : snap.batter || leftAlone(snap, feel, view), move, snap.debug && snap.debug.delivery), bl.kit || COL.kit, bl.cap || COL.helmet, true, null, 1, bl.skin);
   drawStumps(ctx, cam, 0, snap.stumpsBrokenMs);
-  if (prefs.showPitchSpot) { ctx.globalAlpha = 0.85; drawPitchSpot(ctx, cam, snap); ctx.globalAlpha = 1; }
+  if (prefs.showPitchSpot && view.pitchSpot) { ctx.globalAlpha = view.pitchSpot.alpha; drawPitchSpot(ctx, cam, snap, view.pitchSpot); ctx.globalAlpha = 1; }
   if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view); }
 }
 const MAP_SQUEEZE = 0.72;
@@ -9130,13 +9132,20 @@ function recordedStatus() {
 }
 let speaker = 'auto';
 function setSpeaker(mode) { speaker = mode; }
-let silentSwitch = 'mute';
-function setSilentSwitch(mode) { silentSwitch = mode; applyAudioSession(); }
 function applyAudioSession() {
   try {
     const s = typeof navigator !== 'undefined' && navigator.audioSession;
-    if (s) s.type = silentSwitch === 'play' ? 'playback' : 'auto';
+    if (s) s.type = 'playback';
   } catch (e) {  }
+}
+let muted = false;
+function setMuted(on) {
+  muted = !!on;
+  if (muted) stopCheer();
+}
+function stopCheer() {
+  try { if (cheering) cheering.stop(); } catch (e) {  }
+  cheering = null;
 }
 const phoneSpeaker = () => speaker === 'phone' || (speaker === 'auto' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 function playRecorded(name, gain = 1, rate = 1, cut = null) {
@@ -9153,10 +9162,10 @@ function playRecorded(name, gain = 1, rate = 1, cut = null) {
   }
   return src;
 }
-const CHEER = { gain: 0.15, short: { len: 2, fade: 0.5 } };
+const CHEER = { gain: 0.075, short: { len: 2, fade: 0.5 } };
 let cheering = null;
 function cheer(short) {
-  try { if (cheering) cheering.stop(); } catch (e) { cheering = null; }
+  stopCheer();
   cheering = playRecorded('cheer', CHEER.gain, 1, short ? CHEER.short : null) || null;
 }
 const CRACK_RECORDED = {
@@ -9191,6 +9200,7 @@ function remakeAudio() {
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = old; return; }
   try { old.close(); } catch (e) {  }
   if (Object.keys(recorded).length + recordedFailed.size < Object.keys(RECORDED_FILES).length) loadRecorded();
+  applyAudioSession();
   unlockAudio();
 }
 function voice() {
@@ -9367,7 +9377,7 @@ const SOUNDS = {
   cheer: () => cheer(false), cheerShort: () => cheer(true),
 };
 function sound(kind) {
-  if (audio && SOUNDS[kind]) SOUNDS[kind]();
+  if (audio && !muted && SOUNDS[kind]) SOUNDS[kind]();
 }
 function testSound(kind) {
   startAudio();
@@ -9582,10 +9592,11 @@ function createView(canvas, settings) {
       };
     }
     const r = runnersAt(plan, now, { R: V.running, N: V.nonStriker, side: runState.side, nsGo: runState.nsGo });
-    if (!r) return runState.ran ? { settled: true } : null;
-    runState.ran = true;
     const from = plan.settleAt + plan.showMs - V.running.doneBeforeEndMs;
     const name = plan.milestone && POSE_CELEBRATIONS[plan.milestone];
+    if (!r && name && plan.runs >= 4 && now >= from) return { striker: { x: BATTER_SPOT[0], z: BATTER_SPOT[2], celebrate: { name, p: (now - from) / V.celebration.unitMs }, look: runState.a } };
+    if (!r) return runState.ran ? { settled: true } : null;
+    runState.ran = true;
     const celebrate = name && r.done && now >= from ? { name, p: (now - from) / V.celebration.unitMs } : null;
     return { striker: { ...r.striker, look: runState.a, ...(celebrate ? { celebrate } : {}) }, other: { ...r.other, look: runState.b }, done: r.done };
   }
@@ -9976,7 +9987,7 @@ function migrateSettings(saved) {
 }
 const REMEMBERED = {
   feel: ['gameSpeed', 'timingScale', 'swingMs', 'badBallQuality'],
-  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch', 'netsWeather', 'silentSwitch'],
+  prefs: ['showPitchSpot', 'batterHand', 'battingTeam', 'speakerSound', 'netsPitch', 'netsWeather', 'muted'],
   view: ['cameraBack', 'cameraHeight'],
 };
 function settingsFromOld(old) {
@@ -9986,7 +9997,7 @@ function settingsFromOld(old) {
   if (old.controlsPicked && typeof old.controls === 'string') { out.prefs.controls = currentControls(old.controls); out.controlsPicked = true; }
   return out;
 }
-const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], silentSwitch: ['mute', 'play'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id), netsPitch: Object.keys(PITCHES), netsWeather: Object.keys(WEATHER) } };
+const SETTING_VALUES = { prefs: { speakerSound: ['auto', 'phone', 'full'], batterHand: ['right', 'left'], battingTeam: TEAMS.filter((t) => Array.isArray(t.battingOrder)).map((t) => t.id), netsPitch: Object.keys(PITCHES), netsWeather: Object.keys(WEATHER) } };
 const settingAllowed = (group, k, v) => !(SETTING_VALUES[group] && SETTING_VALUES[group][k]) || SETTING_VALUES[group][k].includes(v);
 function applySettings(saved, live) {
   if (!saved || typeof saved !== 'object') return false;
@@ -10129,9 +10140,6 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
   function closePoseView() { poseBar.hidden = true; document.body.classList.remove('posing'); setPoseView(null); }
   $n('pv-open').addEventListener('click', () => { sheet.hidden = true; poseBar.hidden = false; document.body.classList.add('posing'); showPose(); });
   $n('pv-done').addEventListener('click', closePoseView);
-  const pitchSpotBox = $n('pitchspot');
-  pitchSpotBox.checked = live.prefs.showPitchSpot;
-  pitchSpotBox.addEventListener('change', () => { live.prefs.showPitchSpot = pitchSpotBox.checked; saveSettings(); });
   const overlayBox = $n('overlay');
   overlayBox.checked = live.prefs.overlay;
   overlayBox.addEventListener('change', () => { live.prefs.overlay = overlayBox.checked; });
@@ -11118,14 +11126,21 @@ function applySpeaker() {
 }
 for (const sel of speakerSels) sel.addEventListener('change', () => { PREFS.speakerSound = sel.value; applySpeaker(); saveSettingsNow(); });
 applySpeaker();
-const silentSels = [$('silent'), $('m-silent')];
-function applySilent() {
-  if (!['mute', 'play'].includes(PREFS.silentSwitch)) PREFS.silentSwitch = 'mute';
-  for (const sel of silentSels) sel.value = PREFS.silentSwitch;
-  setSilentSwitch(PREFS.silentSwitch);
+const muteBtn = $('muteBtn');
+function applyMute() {
+  PREFS.muted = !!PREFS.muted;
+  setMuted(PREFS.muted);
+  muteBtn.textContent = PREFS.muted ? 'Muted' : 'Sound';
+  muteBtn.setAttribute('aria-pressed', String(PREFS.muted));
+  muteBtn.setAttribute('aria-label', PREFS.muted ? 'Sound is off: turn it on' : 'Mute the sound');
+  muteBtn.classList.toggle('off', PREFS.muted);
 }
-for (const sel of silentSels) sel.addEventListener('change', () => { PREFS.silentSwitch = sel.value; applySilent(); saveSettingsNow(); });
-applySilent();
+muteBtn.addEventListener('click', () => { PREFS.muted = !PREFS.muted; applyMute(); saveSettingsNow(); });
+applyMute();
+const pitchSpotBoxes = [$('pitchspot'), $('m-pitchspot')];
+function applyPitchSpot() { for (const box of pitchSpotBoxes) box.checked = !!PREFS.showPitchSpot; }
+for (const box of pitchSpotBoxes) box.addEventListener('change', () => { PREFS.showPitchSpot = box.checked; applyPitchSpot(); saveSettingsNow(); });
+applyPitchSpot();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, wakeAudio, true);
 window.addEventListener('pageshow', () => wakeAudio());
 {
