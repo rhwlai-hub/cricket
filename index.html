@@ -470,7 +470,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 116</p>
+  <p id="game-version">Version 117</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -2337,7 +2337,7 @@ const EVENTS = {
   chance: 0.15,
   rest: 4,
   rows: [
-    { id: 'rain', name: 'Rain', when: { level: ['club', 'state'] }, weight: 3, overs: 0.7,
+    { id: 'rain', name: 'Rain', when: { level: ['club', 'state'] }, weight: 3, overs: 0.7, targetPower: 0.75,
       words: 'Rain before the start: {overs} overs a side, and the target cut to suit.' },
     { id: 'sweated', name: 'A sweaty pitch', when: { level: ['club', 'state'] }, weight: 2, pitch: 'green',
       words: 'The covers were on all night: the pitch is green and sweaty, and the seamers will love it.' },
@@ -2420,8 +2420,8 @@ const TURNOVER = {
 const POSITIONS = [
   { slot: 0, name: 'Opener', text: 'Face the new ball from the first over.' },
   { slot: 2, name: 'Number 3', text: 'In at the first wicket: early against the new ball, or late against the spinners.' },
-  { slot: 3, name: 'Number 4', text: 'In at the second wicket: more spin, an older ball, and the game half made.' },
-  { slot: 4, name: 'Number 5', text: 'In at the third wicket: a rescue or a finish, and some days no bat at all.' },
+  { slot: 3, name: 'Number 4', text: 'In at the second wicket: more spin, an older ball, and the game half made.', levels: ['state', 'national'] },
+  { slot: 4, name: 'Number 5', text: 'In at the third wicket: a rescue or a finish, and some days no bat at all.', levels: ['state', 'national'] },
 ];
 const CAREER = {
   skills: [
@@ -2582,6 +2582,7 @@ const CAREER = {
     ],
   },
   rivals: {
+    beatMargin: 5,
     count: 2, average: { club: [14, 28], state: [24, 40], national: [30, 46] }, growth: 2, stepDown: 8, minAverage: 5, notOut: 0.12, seasons: 8,
     initials: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'W'],
     surnames: ['Ashby', 'Brennan', 'Carmody', 'Delahunty', 'Eastwood', 'Fairweather', 'Galloway', 'Haddon', 'Ingram', 'Jessop', 'Kilgour', 'Lockyer', 'Mulvaney', 'Northcott', 'Ormsby', 'Pendlebury', 'Quinlan', 'Rasheed', 'Sutcliffe', 'Tremayne', 'Underwood', 'Vasquez', 'Whitcombe', 'Yardley'],
@@ -2594,6 +2595,11 @@ const CAREER = {
       { id: 'good', length: { fast: [5, 7.75], seam: [5, 7.75], spin: [3.6, 5.5] }, words: 'They\'ve done their homework: expect a nagging good length.' },
       { id: 'short', length: { fast: [7.75, null], seam: [7.75, null], spin: [5.5, null] }, words: 'They\'ve done their homework: expect it short.' },
     ],
+  },
+  order: {
+    innings: 3,
+    down: { club: 12, state: 15, national: 20 },
+    up: { club: 40, state: 45, national: 50 },
   },
 };
 const PITCHES = {
@@ -4594,6 +4600,11 @@ function ballSeed(matchSeed, n) {
 function teamBowlers(team, types) {
   return team.bowlers.map((p, i) => playerBowler(p, types, `${team.id}-${i}`));
 }
+function scoutedBowlers(state, types) {
+  const scout = state.career && state.career.scout;
+  if (!scout) return null;
+  return state.team.bowlers.map((p, i) => playerBowler({ ...p, variation: scout[i] || p.variation }, types, `${state.team.id}-${i}`));
+}
 function newMatch({ team, batting = null, rules, seed, feel, types, battingTiers = null, grounds = null, groundId = null }) {
   if (team.bowlers.length < rules.bowlersPerSide) throw new Error(`newMatch: ${team.name} has ${team.bowlers.length} bowlers; a match needs ${rules.bowlersPerSide} (MATCH.bowlersPerSide)`);
   const rng = makeRng((seed ^ TARGET_SALT) >>> 0);
@@ -4630,7 +4641,8 @@ function matchRules(state, rules) {
   return state && state.overs && state.overs !== rules.overs ? { ...rules, overs: state.overs } : rules;
 }
 function targetRange(team, rules) {
-  const scale = (rules.overs / (rules.targetOvers || rules.overs)) * (rules.targetScale ?? 1);
+  const rain = rules.rainOvers ? Math.pow(rules.overs / rules.rainOvers, rules.rainPower ?? 1) * (rules.rainOvers / rules.overs) : 1;
+  const scale = (rules.overs / (rules.targetOvers || rules.overs)) * rain * (rules.targetScale ?? 1);
   return scale === 1 ? team.target : team.target.map((x) => Math.round(x * scale));
 }
 function needed(state, rules) {
@@ -4762,6 +4774,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
   const pitchNow = () => (hooks && hooks.pitch ? hooks.pitch() : groundPitch);
   const ballNow = () => (hooks && hooks.ballWear ? hooks.ballWear() : null);
   const bowlers = teamBowlers(state.team, types);
+  const myBowlers = scoutedBowlers(state, types) || bowlers;
   let ballPlan = null;
   const covers = {};
   const handOf = (f) => (f && f.hand === 'left' ? 'left' : 'right');
@@ -4794,7 +4807,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     ballPlan = { over: state.over, ...plan, wicket: wicketIn(state.over, hand) };
     const field = ensureField(hand);
     return createBall({
-      bowler: bowlers[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
+      bowler: (state.career ? myBowlers : bowlers)[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
       feel: strikerFeel(state, feel, bowlers[plan.bowlerIndex]), shotsData, now, forcedWicket: ballPlan.wicket,
       field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
     });
@@ -5367,7 +5380,7 @@ function startInnings(test, ctx, { followOn = false } = {}) {
   const p = test.player;
   if (p && bat === p.side) {
     state.batting.xi[p.slot || 0] = { name: p.name, hand: p.hand, ...(p.skin ? { skin: p.skin } : {}), career: true };
-    state.career = { test: true, skills: { ...p.skills }, eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), partner: { ...T.autoBat } };
+    state.career = { test: true, ...(p.scout ? { scout: p.scout.map((v) => ({ ...v })) } : {}), skills: { ...p.skills }, eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), partner: { ...T.autoBat } };
   }
   test.innings.push({ bat, bowl: other(bat), state, declared: false, followOn });
 }
@@ -5402,8 +5415,9 @@ function playBall(test, inn, ctx) {
   const field = ctx.fieldsData ? testField(inn, R, bowler, hand, ctx) : null;
   const seed = ballSeed(s.seed, s.ballLog.length);
   const feel = strikerFeel(s, s.feel, bowler);
+  const scouted = c && s.batting.xi[c.striker].career ? scoutedBowlers(s, types) : null;
   const ball = createBall({
-    bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
+    bowler: scouted ? scouted[plan.bowlerIndex] : bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
     field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: testPitch(test, ctx), ballWear: testBallWear(test, ctx),
   });
   const r = autoPlayBall(ball, seed, T.autoBat, feel);
@@ -6179,8 +6193,31 @@ function careerXI(career, C) {
   return xi;
 }
 function careerSlot(career, C) {
-  const P = C.positions;
-  return P && P.some((p) => p.slot === career.position) ? career.position : 0;
+  const ok = careerPositions(career, C).map((p) => p.slot);
+  if (ok.includes(career.position)) return career.position;
+  if (!(C.positions || []).some((p) => p.slot === career.position)) return 0;
+  return ok.filter((x) => x <= career.position).pop() ?? 0;
+}
+const careerPositions = (career, C) => (C.positions || []).filter((p) => !p.levels || p.levels.includes(career.level)).sort((a, b) => a.slot - b.slot);
+function careerOrderMove(career, C, latest) {
+  const O = C.order, P = careerPositions(career, C);
+  if (!O || P.length < 2) return null;
+  const list = [];
+  for (const f of career.fixtures) if (f.result) for (const i of (f.result.innings || [f.result])) if (!i.dnb) list.push(i);
+  for (const i of latest) if (!i.dnb) list.push(i);
+  const moved = career.orderMoved && career.orderMoved.season === career.season ? career.orderMoved.at : 0;
+  const run = list.slice(moved).slice(-O.innings);
+  if (run.length < O.innings) return null;
+  const outs = run.filter((i) => i.out).length, runs = run.reduce((a, i) => a + i.runs, 0);
+  const at = P.findIndex((p) => p.slot === careerSlot(career, C));
+  const down = O.down[career.level] != null && run.every((i) => i.runs < O.down[career.level]);
+  const up = !down && O.up[career.level] != null && (outs ? runs / outs : runs) >= O.up[career.level];
+  const to = down ? P[at + 1] : up ? P[at - 1] : null;
+  if (!to) return null;
+  const from = P[at].slot;
+  career.position = to.slot;
+  career.orderMoved = { season: career.season, at: list.length };
+  return { id: 'order', from, to: to.slot, down };
 }
 function careerNetsFeel(career, C, feel, bowler) {
   const s = careerSkills(career, C).find((k) => k.id === bowler.type);
@@ -6207,9 +6244,8 @@ function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds
   const theirs = found && careerTeamNow(career, C, found);
   if (!theirs) throw new Error(`newCareerMatch: no team ${f.opp}`);
   const ev = careerEvent(career, C, n, teams);
-  const team = eventTeam(careerScouted(career, C, theirs, types), ev);
-  let R = careerRules(C, career.level, rules);
-  if (ev && ev.overs) R = { ...R, overs: careerEventOvers(R.overs, ev) };
+  const team = eventTeam(theirs, ev);
+  const R = careerEventRules(careerRules(C, career.level, rules), ev);
   const seed = careerMatchSeed(career, n);
   const state = newMatch({ team, rules: R, seed, feel, types });
   state.ground = fixtureGround({ C, T: null, levelId: career.level, f, seed, grounds });
@@ -6225,6 +6261,7 @@ function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds
     ...(eye.nineties ? { nineties: eye.nineties } : {}),
     partner: { ...C.partner },
     ...(ev ? { event: { id: ev.id, name: ev.name } } : {}),
+    ...careerScoutField(career, C, team, types),
     ...(C.records ? { stands: [...C.records.stands] } : {}),
     brief: careerBrief({ career, n, teams, types, rules, data: C, grounds }),
   };
@@ -6271,6 +6308,8 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
   const ground = state.ground ? state.ground.id : null;
   careerInningsMarks(career, C, f, inn, mark, { ground, host: careerHost(career, C, f) });
   const brief = careerGameRecords(career, C, f, { innings: batted, asScored, match, types, brief: state.career && state.career.brief, mark });
+  const moved = careerOrderMove(career, C, [inn]);
+  if (moved) mark(moved);
   f.result = { ...inn, steps, match, score: `${state.wickets}/${state.runs}`, target: state.target, ground, ...(brief ? { brief } : {}), ...(conceded ? { conceded: true } : {}), ...(marks.length ? { milestones: marks } : {}) };
   if (!inn.dnb) careerAddInnings(career.totals, inn);
   careerAddGame(career.totals, match);
@@ -6280,7 +6319,7 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
     if (fin && fin.opp) career.fixtures.push({ n: career.fixtures.length, opp: fin.opp, home: fin.home, final: true, result: null });
   }
   if (batted.length) backPage(career, C, n, { innings: batted, marks, before, match, ground, debut });
-  if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= L.selection.average) {
+  if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= careerSelectionMark(career, C).mark) {
     career.picked[L.selection.to] = career.season;
     mark({ id: 'picked', to: L.selection.to });
   }
@@ -6326,7 +6365,7 @@ function careerGameRecords(career, C, f, { innings, asScored = innings, match, t
 function newCareerTest({ career, n, teams, data: C, T, grounds = null, types = null }) {
   const f = career.fixtures[n];
   const mine = teams.find((t) => t.id === careerSide(C, 'national').id), found = teams.find((t) => t.id === f.opp);
-  const opp = found && types ? careerScouted(career, C, found, types) : found;
+  const opp = found;
   if (!mine || !opp) throw new Error(`newCareerTest: no team ${mine ? f.opp : C.national.id}`);
   const atHome = fixtureHome(C, 'national', f);
   const eye = careerEye(career, C, n, T);
@@ -6335,7 +6374,7 @@ function newCareerTest({ career, n, teams, data: C, T, grounds = null, types = n
   const ground = fixtureGround({ C, T, levelId: 'national', f, seed, grounds, of: career.fixtures.length });
   const test = newTest({
     home: atHome ? mine : opp, away: atHome ? opp : mine, seed, T, ground, playerSide: mine.id,
-    player: { name: career.name, hand: career.hand, ...(career.skin ? { skin: career.skin } : {}), skills, slot: careerSlot(career, C), eyeIn: eye.eyeIn, ...(eye.nineties ? { nineties: eye.nineties } : {}), ...(C.records ? { stands: [...C.records.stands] } : {}) },
+    player: { name: career.name, hand: career.hand, ...(career.skin ? { skin: career.skin } : {}), skills, slot: careerSlot(career, C), ...(types && opp ? careerScoutField(career, C, opp, types) : {}), eyeIn: eye.eyeIn, ...(eye.nineties ? { nineties: eye.nineties } : {}), ...(C.records ? { stands: [...C.records.stands] } : {}) },
   });
   test.career = { season: career.season, fixture: n, of: f.of ?? career.fixtures.length, k: f.k ?? n, home: atHome };
   const brief = types ? careerBrief({ career, n, teams, types, data: C, T, grounds }) : null;
@@ -6365,6 +6404,8 @@ function recordCareerTest(career, n, test, { types, data: C }) {
   }
   careerAddGame(career.totals, match);
   const brief = careerGameRecords(career, C, f, { innings, match, types, brief: test.career && test.career.brief, mark });
+  const moved = careerOrderMove(career, C, innings);
+  if (moved) mark(moved);
   const sum = (k) => innings.reduce((a, x) => a + x[k], 0);
   f.result = { innings, runs: sum('runs'), balls: sum('balls'), fours: sum('fours'), sixes: sum('sixes'), gained, steps, match, ground, ...(brief ? { brief } : {}), ...(marks.length ? { milestones: marks } : {}) };
   if (innings.length) backPage(career, C, n, { innings, marks, before, match, ground, debut, test: true });
@@ -6377,6 +6418,13 @@ function careerRace(career, C) {
   if (!C.rivals) return [];
   const games = seasonFigures(career).innings;
   return careerRivals(career, C.rivals).map((r) => ({ ...r, ...rivalSeason(career, r, games, C.rivals) }));
+}
+function careerSelectionMark(career, C) {
+  const L = careerLevel(C, career.level);
+  if (!L.selection) return null;
+  const mine = seasonFigures(career).average;
+  const better = careerRace(career, C).filter((r) => r.innings && r.average > mine).sort((a, b) => b.average - a.average)[0];
+  return better && C.rivals.beatMargin ? { mark: L.selection.average + C.rivals.beatMargin, rival: better.name } : { mark: L.selection.average, rival: null };
 }
 function careerSituation({ career, n, teams, types, rules = null, data: C, T = null, grounds = null }) {
   const f = career.fixtures[n];
@@ -6412,6 +6460,10 @@ function careerScouted(career, C, team, types) {
   const S = C.scouting;
   if (!S || !S.levels.includes(career.level)) return team;
   return scoutedTeam(team, scoutedBand(career, S), types, S);
+}
+function careerScoutField(career, C, team, types) {
+  const scouted = careerScouted(career, C, team, types);
+  return scouted === team ? {} : { scout: scouted.bowlers.map((p) => ({ ...(p.variation || {}) })) };
 }
 function careerOpponents(career, C, opp, innings, types) {
   const events = addHeadToHead(career, opp, innings, C.nemesis);
@@ -6518,6 +6570,10 @@ function careerEvent(career, C, n, teams) {
   return gameEvent(seeds, n, career.level, (i) => { const t = careerOppBase(C, teams, career.fixtures[i].opp); return t && careerTeamNow(career, C, t); }, C.events);
 }
 const careerEventOvers = (overs, ev) => Math.max(1, Math.round(overs * ev.overs));
+function careerEventRules(R, ev) {
+  if (!ev || !ev.overs) return R;
+  return { ...R, overs: careerEventOvers(R.overs, ev), ...(ev.targetPower != null && ev.targetPower !== 1 ? { rainOvers: R.overs, rainPower: ev.targetPower } : {}) };
+}
 function careerLevelGames(career, level) {
   const past = career.past.filter((p) => p.level === level).reduce((a, p) => a + (p.played || 0), 0);
   return past + (career.level === level ? career.fixtures.filter((x) => x.result).length : 0);
@@ -6672,6 +6728,7 @@ function careerMilestoneText(m, C, nameOf = (id) => id) {
   if (m.id === 'hundred') return `${m.count === 1 ? 'First hundred' : `Hundred number ${m.count}`}: ${score()}`;
   if (m.id === 'career-runs') return `${m.total.toLocaleString('en-AU')} career runs`;
   if (m.id === 'picked') return `Picked for ${levelSide(m.to)}`;
+  if (m.id === 'order') return `Moved ${m.down ? 'down' : 'up'} the order: ${((C.positions || []).find((p) => p.slot === m.to) || { name: `number ${m.to + 1}` }).name}`;
   if (m.id === 'retired') return `Retired at ${m.age}`;
   if (m.id === 'title') return `Champions: ${careerSide(C, m.level).name} win the ${(careerLevel(C, m.level).finals || {}).name || 'final'}`;
   if (m.id === 'award') return `${((C.season && C.season.awards.find((a) => a.id === m.award)) || { name: m.award }).name}, ${careerLevel(C, m.level).name}`;
@@ -10325,7 +10382,9 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     const played = career.fixtures.filter((f) => f.result);
     const season = seasonFigures(career);
     const L = careerLevel(data, career.level), side = careerSide(data, career.level);
-    const mark = L.selection ? L.selection.average : null;
+    const sel = careerSelectionMark(career, data);
+    const mark = sel ? sel.mark : null;
+    const rivalWords = sel && sel.rival ? ` ${sel.rival} ${next ? 'is having the better season so far' : 'had the better season'}, so they want ${mark} from you, not ${L.selection.average}.` : '';
     const up = nextLevel(data, career.level);
     const upName = L.selection ? (up ? careerSide(data, up.id).name : data.unbuilt[L.selection.to] || L.selection.to) : null;
     const pickedUp = L.selection && career.picked[L.selection.to] != null;
@@ -10361,14 +10420,21 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
       else $k('car-next-what').textContent = next.test ? `${ORDINALS[k] || `Test ${k + 1}`}${ORDINALS[k] ? ' Test' : ''} of ${of}: ${home ? `${side.name} v ${opp.name}` : `${opp.name} v ${side.name}`}`
         : `${gameWord(next)} ${next.n + 1}: ${side.name} v ${opp.name}${home ? '' : ' (away)'}`;
       const ev = next.test ? null : careerEvent(career, data, next.n, TEAMS);
-      let R = careerRules(data, career.level, rules);
-      if (ev && ev.overs) R = { ...R, overs: careerEventOvers(R.overs, ev) };
+      const R = careerEventRules(careerRules(data, career.level, rules), ev);
       const slot = careerSlot(career, data);
       const youBat = slot ? `you bat at ${slot + 1}` : 'you open';
+      const offered = careerPositions(career, data);
+      const movedNow = career.orderMoved && career.orderMoved.season === career.season;
       $k('car-position-row').hidden = !!resume || !data.positions;
-      if (data.positions) $k('car-position').value = String(slot);
+      if (data.positions) {
+        const pick = $k('car-position');
+        pick.replaceChildren(...offered.map((p) => new Option(p.name, String(p.slot))));
+        pick.value = String(slot);
+        pick.disabled = !!movedNow;
+      }
       $k('car-position-text').hidden = !!resume || !data.positions;
-      if (data.positions) $k('car-position-text').textContent = (data.positions.find((p) => p.slot === slot) || data.positions[0]).text;
+      if (data.positions) $k('car-position-text').textContent = movedNow ? `The selectors have moved you ${[...(career.milestones || [])].reverse().find((m) => m.id === 'order' && m.season === career.season)?.down ? 'down the order after a run of low scores' : 'up the order on your form'}; you can choose your place again next season.`
+        : (data.positions.find((p) => p.slot === slot) || data.positions[0]).text;
       $k('car-next-detail').textContent = resume || (next.test ? `${home ? `A home series against ${opp.name}` : `On tour in ${opp.name}`}. ${atText}Five days of 90 overs, less what the weather takes; ${youBat}, and everyone else's balls are played for you.`
         : `${atText}${opp.blurb && !(ev && (ev.bowler || ev.pitch)) ? `${opp.blurb}. ` : ''}They bat first; ${slot ? `${youBat} in` : 'you open'} the chase. Target ${targetRange(opp, R).join('–')}${R.overs !== rules.overs ? ` in ${R.overs} overs` : ''}.`);
       $k('car-next-event').hidden = !ev;
@@ -10416,7 +10482,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
       $k('car-season-end').textContent = climax + (!L.selection ? `A season average of ${careerAveText(season)}.`
         : pickedNow ? `A season average of ${careerAveText(season)}: the selectors for ${upName} have picked you!${up ? ` Next season you play in the ${up.name}.` : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
           : pickedUp ? `A season average of ${careerAveText(season)}.${up ? '' : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name}.`}`
-            : `A season average of ${careerAveText(season)}. The selectors for ${upName} want ${mark}.`);
+            : sel.rival ? `A season average of ${careerAveText(season)}. ${sel.rival} had the better season, and the selectors for ${upName} wanted ${mark} from you to pick you instead.`
+              : `A season average of ${careerAveText(season)}. The selectors for ${upName} want ${mark}.`);
     }
     const ladder = careerLadder(career, data);
     $k('car-ladder-head').hidden = !ladder; $k('car-ladder').hidden = !ladder;
@@ -10461,7 +10528,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     $k('car-table').innerHTML = '<tr><th></th><th>Season</th><th>Career</th></tr>' + rows.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
     $k('car-select').textContent = !L.selection ? ''
       : pickedUp ? `Picked for ${upName} after season ${career.picked[L.selection.to]}.${up ? '' : ` ${capFirst(upName)} isn't built yet.`}`
-        : `The selectors for ${upName} want a season average of ${mark} (runs for each time out).${season.innings ? ` Yours is ${careerAveText(season)}.` : ''}`;
+        : `The selectors for ${upName} want a season average of ${L.selection.average} (runs for each time out).${season.innings ? ` Yours is ${careerAveText(season)}.` : ''}${rivalWords}`;
     const miles = [...(career.milestones || [])].reverse();
     $k('car-miles-head').hidden = !miles.length;
     $k('car-miles').innerHTML = miles.map((m) => `<li><b>Season ${m.season}</b> ${esc(milestoneText(m, data))}</li>`).join('');
@@ -11392,7 +11459,6 @@ $('car-nets').addEventListener('click', () => {
   careerPage.hide();
   showNets();
 });
-for (const p of CAREER.positions) $('car-position').append(new Option(p.name, String(p.slot)));
 $('car-position').addEventListener('change', () => {
   career.position = Number($('car-position').value);
   saveCareer(career, null);
