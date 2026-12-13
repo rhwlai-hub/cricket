@@ -226,6 +226,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #tc-bat tr.notout td:first-child b { color: var(--gold); }
 #tc-bat tr.mine td:first-child b { text-decoration: underline; text-underline-offset: 2px; }
 #tc-bat tr.total td { font-weight: 800; border-bottom: 0; }
+#tc-bat .duck-score { vertical-align: -0.15em; }
 #test-card .card-note { font-size: 0.88rem; color: var(--chalk); }
 #test-card .card-note b { color: var(--muted); font-weight: 600; }
 #test-card .card-note .nw { white-space: nowrap; }
@@ -257,6 +258,26 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #car-confirm h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
 #car-confirm p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 #car-confirm button { min-height: 44px; }
+#car-paper { background: #f1ead8; color: #1d1b17; border-radius: 6px; padding: 10px 12px 11px; display: grid; gap: 4px; }
+#car-paper .kicker { font: 800 0.72rem/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #8a2a1f; border-bottom: 1px solid #c9bea3; padding-bottom: 5px; }
+#car-paper-head { font: 700 1.35rem/1.12 Georgia, 'Times New Roman', serif; }
+#car-paper-text { font: 400 0.95rem/1.3 Georgia, 'Times New Roman', serif; color: #3a352c; }
+#honours-screen h1 { font-size: 2.4rem; margin-top: 3vh; }
+#honours-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 0; color: var(--muted); }
+#honours-screen p { margin: 0; }
+#honours-screen[hidden], #honours-screen [hidden] { display: none; }
+.hon-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hon-feats li { background: var(--board); border-radius: 10px; padding: 10px 12px; display: grid; gap: 3px; }
+.hon-feats b { font-weight: 700; }
+.hon-feats .n { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hon-feats small { color: var(--muted); font-size: 0.8rem; }
+.hon-feats li.done { outline: 2px solid var(--gold); }
+#hon-boards { display: grid; gap: 12px; }
+.hon-board { background: #3b2a1c; border: 3px solid #6b4a2b; border-radius: 8px; padding: 10px 12px 12px; color: #f0d58a; }
+.hon-board h3 { margin: 0 0 6px; font: 800 1.05rem/1.1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; text-align: center; color: #f6e2a4; border-bottom: 1px solid #6b4a2b; padding-bottom: 6px; }
+.hon-board ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font: 400 0.92rem/1.25 Georgia, 'Times New Roman', serif; }
+.hon-board li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; }
+.hon-board .r { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 #farewell-screen h1, #hall-screen h1 { font-size: 2.4rem; margin-top: 3vh; }
 #farewell-screen p, #hall-screen p { margin: 0; }
 #farewell-screen[hidden], #hall-screen[hidden] { display: none; }
@@ -434,7 +455,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 113</p>
+  <p id="game-version">Version 114</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -503,6 +524,11 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="car-stage" class="sub"></p>
   <p id="car-note" class="note" hidden></p>
   <div id="car-last" class="car-box" hidden>
+    <div id="car-paper" hidden>
+      <p class="kicker">The back page</p>
+      <p id="car-paper-head"></p>
+      <p id="car-paper-text"></p>
+    </div>
     <p id="car-last-what"></p>
     <p id="car-last-match" class="note"></p>
     <p id="car-last-gain" class="note"></p>
@@ -520,6 +546,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p class="note">A skill is your timing window against that kind of bowling, as a multiple of the nets' window (×1.00). Runs you score off it widen it, up to ×1.20.</p>
   <button id="car-test" class="big">Trial Test match<small>Open for Australia in a five-day Test (not counted yet)</small></button>
   <button id="car-nets" class="big">Nets practice<small>At your skills; runs there count half towards them</small></button>
+  <button id="car-honours" class="big">Honours boards<small>Your hundreds at each ground, and feats to chase</small></button>
   <h2>Figures</h2>
   <table id="car-table"></table>
   <p id="car-select" class="note"></p>
@@ -557,6 +584,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <button id="fw-hall-go" class="big gold">Hall of fame</button>
   <button id="fw-new" class="big">New career</button>
   <button id="fw-title">Main screen</button>
+</div>
+<div id="honours-screen" class="screen" hidden>
+  <h1>Honours boards</h1>
+  <p id="hon-sub" class="sub"></p>
+  <h2>Feats</h2>
+  <ul id="hon-feats" class="hon-feats"></ul>
+  <h2>The boards</h2>
+  <p id="hon-empty" class="note" hidden>No hundreds yet. Every hundred you make goes up on the board at that ground.</p>
+  <div id="hon-boards"></div>
+  <button id="hon-back" class="big gold">Career</button>
 </div>
 <div id="hall-screen" class="screen" hidden>
   <h1>Hall of fame</h1>
@@ -1911,11 +1948,11 @@ const TEST = {
     3: ['perth', 'mcg', 'scg'],
   },
   wear: [
-    { day: 1, spin: 1, uneven: 0, pace: 1, report: '' },
-    { day: 2, spin: 1, uneven: 0, pace: 1, report: '' },
-    { day: 3, spin: 1.1, uneven: 0.02, pace: 0.98, report: 'The pitch is starting to wear.' },
-    { day: 4, spin: 1.25, uneven: 0.04, pace: 0.96, report: 'The pitch is wearing: more turn, and the odd one keeps low.' },
-    { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
+    { day: 1, spin: 1, uneven: 0, pace: 1, dry: 0, report: '' },
+    { day: 2, spin: 1, uneven: 0, pace: 1, dry: 0.05, report: '' },
+    { day: 3, spin: 1.1, uneven: 0.02, pace: 0.98, dry: 0.1, report: 'The pitch is starting to wear.' },
+    { day: 4, spin: 1.25, uneven: 0.04, pace: 0.96, dry: 0.2, report: 'The pitch is wearing: more turn, and the odd one keeps low.' },
+    { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, dry: 0.3, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
   ],
   scorecard: { atStumps: true, atEnd: true, open: 'latest', strikeRate: true, economy: true },
   days: 5,
@@ -1934,7 +1971,50 @@ const TEST = {
       { lead: 200, oversLeft: 70 },
     ],
   },
-  fields: { maxOutside: 9, newBallOvers: 12, newBallAfter: 80, newBatterBalls: 12 },
+  fields: { maxOutside: 9, newBallOvers: 12, newBatterBalls: 12 },
+  ball: {
+    newBallAfter: 80,
+    byHost: { england: 'dukes', westindies: 'dukes', india: 'sg' },
+    others: 'kookaburra',
+    reverseMinKmh: 135,
+    dryWithoutGround: 0.5,
+    swingRuleCm: 15,
+    types: {
+      kookaburra: {
+        name: 'Kookaburra',
+        curve: [
+          { over: 0, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
+          { over: 10, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
+          { over: 25, swing: 0.5, seam: 0.7, pace: 0.97, bounce: 0.98, spin: 1, reverse: 0 },
+          { over: 45, swing: 0.2, seam: 0.5, pace: 0.94, bounce: 0.96, spin: 1.08, reverse: 0 },
+          { over: 60, swing: 0.15, seam: 0.45, pace: 0.93, bounce: 0.95, spin: 1.12, reverse: 0.7 },
+          { over: 80, swing: 0.15, seam: 0.4, pace: 0.92, bounce: 0.95, spin: 1.15, reverse: 0.9 },
+        ],
+      },
+      dukes: {
+        name: 'Dukes',
+        curve: [
+          { over: 0, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
+          { over: 15, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
+          { over: 35, swing: 0.7, seam: 0.85, pace: 0.97, bounce: 0.98, spin: 1, reverse: 0 },
+          { over: 55, swing: 0.45, seam: 0.7, pace: 0.95, bounce: 0.97, spin: 1.05, reverse: 0.8 },
+          { over: 80, swing: 0.35, seam: 0.6, pace: 0.94, bounce: 0.96, spin: 1.08, reverse: 1 },
+        ],
+      },
+      sg: {
+        name: 'SG',
+        curve: [
+          { over: 0, swing: 0.85, seam: 1, pace: 1, bounce: 1, spin: 1, reverse: 0 },
+          { over: 10, swing: 0.85, seam: 1, pace: 1, bounce: 1, spin: 1, reverse: 0 },
+          { over: 30, swing: 0.4, seam: 0.85, pace: 0.97, bounce: 0.98, spin: 1.1, reverse: 0 },
+          { over: 50, swing: 0.2, seam: 0.75, pace: 0.95, bounce: 0.97, spin: 1.2, reverse: 0 },
+          { over: 65, swing: 0.15, seam: 0.7, pace: 0.94, bounce: 0.96, spin: 1.25, reverse: 0.7 },
+          { over: 80, swing: 0.15, seam: 0.65, pace: 0.93, bounce: 0.96, spin: 1.3, reverse: 0.9 },
+        ],
+      },
+    },
+    captain: { openOvers: 8, spinFrom: 25, spinExtra: 1 },
+  },
   autoBat: { spreadMs: 60, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.3, attackBad: 0.9 },
   weather: [
     { id: 'fine', name: 'Fine', chance: 0.765, lost: [0, 0] },
@@ -1942,6 +2022,149 @@ const TEST = {
     { id: 'showers', name: 'Showers', chance: 0.065, lost: [15, 40] },
     { id: 'rain', name: 'Rain', chance: 0.035, lost: [40, 80] },
     { id: 'washout', name: 'Washed out', chance: 0.015, lost: [90, 90] },
+  ],
+};
+const BACK_PAGE = {
+  memory: 12,
+  headlines: [
+    { id: 'feat', priority: 100, when: { feat: true }, lines: [
+      { head: 'One for the honours boards', text: '{name} completes the set: {feat}.' },
+      { head: 'The full set', text: '{runs}{notout} against {opp}, and {name} has done it: {feat}.' },
+      { head: 'Box ticked', text: '{feat}: {name} gets there with {runs}{notout} against {opp}.' },
+    ] },
+    { id: 'double', priority: 95, when: { runs: [200, null] }, lines: [
+      { head: 'Double trouble', text: '{name} piles up {runs}{notout} off {balls} balls. {opp} had no answers.' },
+      { head: 'Two hundred and counting', text: 'A double hundred for {name}: {runs}{notout} at {ground}.' },
+      { head: 'Relentless', text: '{name} bats and bats: {runs}{notout} against {opp}.' },
+    ] },
+    { id: 'twin', priority: 90, when: { hundreds: [2, null] }, lines: [
+      { head: 'A hundred in each innings', text: '{name} does it twice against {opp}. Hundred number {count}.' },
+      { head: 'Twin tons', text: 'Two innings, two hundreds: {name} at {ground}.' },
+      { head: 'Encore', text: 'Not content with one, {name} makes another hundred against {opp}.' },
+    ] },
+    { id: 'debut-hundred', priority: 88, when: { debut: true, runs: [100, null] }, lines: [
+      { head: 'What a start', text: 'A hundred on debut: {name} makes {runs}{notout} against {opp}.' },
+      { head: 'Debut to remember', text: '{name} marks a first game at this level with {runs}{notout}.' },
+      { head: 'Straight in', text: 'No nerves for {name}: {runs}{notout} first up, against {opp}.' },
+    ] },
+    { id: 'first-hundred', priority: 85, when: { firstHundred: true }, lines: [
+      { head: 'The first of many?', text: '{name} raises the bat for a maiden hundred: {runs}{notout} against {opp}.' },
+      { head: 'Three figures at last', text: 'A first hundred for {name}, off {balls} balls at {ground}.' },
+      { head: 'Maiden ton', text: '{runs}{notout} against {opp}: {name} has a first hundred.' },
+    ] },
+    { id: 'ground-hundred', priority: 80, when: { groundHundred: true }, lines: [
+      { head: 'New name on the board', text: '{name} goes up on the honours board at {ground}: {runs}{notout} against {opp}.' },
+      { head: 'Conquers {ground}', text: 'A first hundred at {ground} for {name}, hundred number {count}.' },
+      { head: 'At home at {ground}', text: '{name} adds {ground} to the list: {runs}{notout} against {opp}.' },
+    ] },
+    { id: 'hundred-win', priority: 75, when: { runs: [100, null], match: 'won' }, lines: [
+      { head: 'Match-winner', text: '{name} makes {runs}{notout} and {side} beat {opp}.' },
+      { head: 'Hundred seals it', text: 'Hundred number {count} for {name}, and a win against {opp}.' },
+      { head: 'Leads from the front', text: '{runs}{notout} from {name} sets up victory over {opp}.' },
+    ] },
+    { id: 'hundred', priority: 70, when: { runs: [100, null] }, lines: [
+      { head: 'Another hundred', text: '{name} makes {runs}{notout} against {opp}, hundred number {count}.' },
+      { head: 'Century', text: '{runs}{notout} off {balls} balls: {name} does it again against {opp}.' },
+      { head: 'Three figures again', text: '{name} reaches a hundred off {balls} balls at {ground}.' },
+    ] },
+    { id: 'pair', priority: 68, when: { pair: true }, lines: [
+      { head: 'A pair', text: 'Out for nought in both innings: a Test to forget for {name}.' },
+      { head: 'Spectacles', text: '{name} bags a pair against {opp}.' },
+      { head: 'Two ducks', text: '{opp} get {name} for nought, twice.' },
+    ] },
+    { id: 'golden-duck', priority: 66, when: { goldenDuck: true }, lines: [
+      { head: 'Golden duck', text: 'First ball, gone: {name} is out without scoring against {opp}.' },
+      { head: 'One ball, no runs', text: '{opp} strike first ball. {name} walks back for a golden duck.' },
+      { head: 'Over before it began', text: 'A golden duck for {name} at {ground}.' },
+    ] },
+    { id: 'debut-duck', priority: 64, when: { debut: true, runs: 0, out: true }, lines: [
+      { head: 'Debut nightmare', text: '{name} is out for nought in a first game at this level.' },
+      { head: 'Welcome to the big time', text: '{opp} send {name} back for a duck on debut.' },
+      { head: 'Nerves get the better', text: 'A debut duck for {name} against {opp}.' },
+    ] },
+    { id: 'duck', priority: 62, when: { runs: 0, out: true }, lines: [
+      { head: 'Duck', text: '{name} goes for nought against {opp}.' },
+      { head: 'Not today', text: 'Out without scoring: {name} will want to forget this one.' },
+      { head: 'Back in the hutch', text: '{opp} remove {name} for a duck.' },
+    ] },
+    { id: 'nineties', priority: 60, when: { runs: [90, 99], out: true }, lines: [
+      { head: 'So near', text: '{name} falls for {runs}, a hundred there for the taking.' },
+      { head: 'Nervous nineties', text: 'Out for {runs} against {opp}: {name} will rue that one.' },
+      { head: 'Agonising', text: '{runs} for {name}, and no hundred.' },
+    ] },
+    { id: 'career-runs', priority: 58, when: { careerRuns: [1, null] }, lines: [
+      { head: '{total} up', text: '{name} passes {total} career runs with {runs}{notout} against {opp}.' },
+      { head: 'Milestone man', text: '{total} career runs for {name}, reached at {ground}.' },
+      { head: 'Into the record books', text: '{runs}{notout} against {opp} takes {name} past {total} career runs.' },
+    ] },
+    { id: 'first-fifty', priority: 56, when: { firstFifty: true }, lines: [
+      { head: 'Up and running', text: 'A first fifty for {name}: {runs}{notout} against {opp}.' },
+      { head: 'Half-century', text: '{name} raises the bat for the first time: {runs}{notout}.' },
+      { head: 'Arrived', text: '{runs}{notout} off {balls} balls, a first fifty for {name}.' },
+    ] },
+    { id: 'fifty-win', priority: 54, when: { runs: [50, 99], match: 'won', out: false }, lines: [
+      { head: 'Sees them home', text: '{name} finishes {runs} not out as {side} beat {opp}.' },
+      { head: 'Steady hand', text: 'An unbeaten {runs} from {name} wins it against {opp}.' },
+      { head: 'Job done', text: '{name} is there at the end: {runs} not out.' },
+    ] },
+    { id: 'fifty-fast', priority: 52, when: { runs: [50, 99], sr: [150, null] }, lines: [
+      { head: 'Fireworks', text: '{name} races to {runs}{notout} off {balls} balls.' },
+      { head: 'In a hurry', text: '{runs}{notout} off just {balls} balls from {name}.' },
+      { head: 'Carnage', text: '{opp} have no answer as {name} hits {runs}{notout} off {balls}.' },
+    ] },
+    { id: 'fifty', priority: 50, when: { runs: [50, 99] }, lines: [
+      { head: 'Solid fifty', text: '{name} makes {runs}{notout} against {opp}.' },
+      { head: 'Good knock', text: '{runs}{notout} off {balls} balls from {name} at {ground}.' },
+      { head: 'Fifty up', text: 'Another half-century for {name}: {runs}{notout}.' },
+    ] },
+    { id: 'blitz', priority: 45, when: { runs: [25, 49], sr: [175, null] }, lines: [
+      { head: 'Brief but brutal', text: '{name} smashes {runs}{notout} off {balls} balls.' },
+      { head: 'Cameo', text: 'A quick {runs}{notout} from {name} against {opp}.' },
+      { head: 'Short and sharp', text: '{runs}{notout} off {balls}: {name} means business.' },
+    ] },
+    { id: 'grind', priority: 42, when: { balls: [60, null], sr: [0, 50] }, lines: [
+      { head: 'Hard yakka', text: '{name} grinds out {runs}{notout} off {balls} balls.' },
+      { head: 'Dogged', text: '{balls} balls for {runs}{notout}: {name} digs in against {opp}.' },
+      { head: 'Patience', text: '{name} takes {balls} balls over {runs}{notout} at {ground}.' },
+    ] },
+    { id: 'not-out-win', priority: 40, when: { out: false, match: 'won' }, lines: [
+      { head: 'Not out at the end', text: '{name} finishes {runs} not out as {side} beat {opp}.' },
+      { head: 'Still there', text: '{side} win, with {name} unbeaten on {runs}.' },
+      { head: 'Home and hosed', text: '{name} ({runs} not out) helps {side} past {opp}.' },
+    ] },
+    { id: 'debut', priority: 35, when: { debut: true }, lines: [
+      { head: 'First outing', text: '{name} makes {runs}{notout} in a first game at this level.' },
+      { head: 'Debut done', text: '{runs}{notout} on debut for {name}, against {opp}.' },
+      { head: 'Off the mark', text: 'A first game at this level for {name}: {runs}{notout}.' },
+    ] },
+    { id: 'cheap-loss', priority: 30, when: { runs: [1, 9], out: true, match: 'lost' }, lines: [
+      { head: 'Early exit', text: '{name} goes for {runs} and {side} lose to {opp}.' },
+      { head: 'Tough day', text: 'Out for {runs}: {opp} have the better of {name}.' },
+      { head: 'Back to the nets', text: '{runs} for {name}, and a loss against {opp}.' },
+    ] },
+    { id: 'won', priority: 20, when: { match: 'won' }, lines: [
+      { head: 'Win for {side}', text: '{name} chips in with {runs}{notout} as {side} beat {opp}.' },
+      { head: 'Team effort', text: '{runs}{notout} from {name}, and the points to {side}.' },
+      { head: 'Victory', text: '{side} beat {opp}; {name} makes {runs}{notout}.' },
+    ] },
+    { id: 'drawn', priority: 15, when: { match: ['drawn', 'tied'] }, lines: [
+      { head: 'Honours even', text: '{name} makes {runs}{notout} in a match with no winner.' },
+      { head: 'Stalemate', text: 'No result against {opp}; {name} makes {runs}{notout}.' },
+      { head: 'Shared', text: '{side} and {opp} can\'t be split. {name}: {runs}{notout}.' },
+    ] },
+    { id: 'lost', priority: 0, when: {}, lines: [
+      { head: 'Beaten', text: '{opp} too good for {side}; {name} makes {runs}{notout}.' },
+      { head: 'One that got away', text: '{side} lose to {opp}. {name}: {runs}{notout}.' },
+      { head: 'Regroup', text: '{name} makes {runs}{notout}, but {side} come up short.' },
+    ] },
+  ],
+  feats: [
+    { id: 'club-sides', name: 'A club hundred against every club side', kind: 'opponents', level: 'club', of: ['riverside', 'redgum', 'harbour'] },
+    { id: 'shield-sides', name: 'A Shield hundred against every state', kind: 'opponents', level: 'state', of: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'] },
+    { id: 'shield-grounds', name: 'A Shield hundred at every Shield ground', kind: 'grounds', level: 'state', of: ['waca', 'scg', 'mcg', 'gabba', 'adelaide', 'bellerive'] },
+    { id: 'aus-test-grounds', name: 'A Test hundred at every Australian Test ground', kind: 'grounds', test: true, of: ['perth', 'adelaide', 'gabba', 'mcg', 'scg'] },
+    { id: 'test-nations', name: 'A Test hundred against every Test nation', kind: 'opponents', test: true, of: ['england', 'india', 'southafrica', 'newzealand', 'pakistan', 'srilanka', 'westindies', 'bangladesh', 'afghanistan'] },
+    { id: 'test-countries', name: 'A Test hundred in every Test country', kind: 'hosts', test: true, of: ['australia', 'england', 'india', 'southafrica', 'newzealand', 'pakistan', 'srilanka', 'westindies', 'bangladesh', 'afghanistan'] },
   ],
 };
 const CAREER = {
@@ -2082,42 +2305,43 @@ const CAREER = {
   nets: { rate: 0.5 },
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
   partner: { spreadMs: 45, wrongSide: 0.15 },
+  backPage: BACK_PAGE,
 };
 const PITCHES = {
   standard: {
     name: 'Standard',
     report: 'A good cricket pitch: something for everyone.',
-    bounce: 1, pace: 1, seam: 1, spin: 1, spinEdge: 0, uneven: 0,
+    bounce: 1, pace: 1, seam: 1, spin: 1, spinEdge: 0, uneven: 0, dry: 0.5,
     look: { colour: '#c9b37a', worn: '#b9a065' },
   },
   green: {
     name: 'Green seamer',
     report: 'Grass on it: the quicks will seam it, so watch the edge.',
-    bounce: 1.03, pace: 1, seam: 2.3, spin: 0.8, spinEdge: 0, uneven: 0,
+    bounce: 1.03, pace: 1, seam: 2.3, spin: 0.8, spinEdge: 0, uneven: 0, dry: 0.1,
     look: { colour: '#a8b46e', worn: '#9fa565', marks: 'grass' },
   },
   bouncy: {
     name: 'Hard and bouncy',
     report: 'Hard and fast: the ball comes on quickly and climbs.',
-    bounce: 1.1, pace: 1.1, seam: 1.5, spin: 0.9, spinEdge: 0, uneven: 0,
+    bounce: 1.1, pace: 1.1, seam: 1.5, spin: 0.9, spinEdge: 0, uneven: 0, dry: 0.4,
     look: { colour: '#d8c690', worn: '#c8b57d', marks: 'shine' },
   },
   road: {
     name: 'Flat road',
     report: 'Flat and true: little in it for the bowlers.',
-    bounce: 1, pace: 0.99, seam: 0.6, spin: 0.7, spinEdge: 0, uneven: 0,
+    bounce: 1, pace: 0.99, seam: 0.6, spin: 0.7, spinEdge: 0, uneven: 0, dry: 0.6,
     look: { colour: '#dccfa2', worn: '#cdbf8f' },
   },
   turner: {
     name: 'Dusty turner',
     report: 'Dry and dusty: the spinners will turn it, and it can take the edge.',
-    bounce: 0.95, pace: 0.97, seam: 0.8, spin: 1.6, spinEdge: 0.1, uneven: 0.03,
+    bounce: 0.95, pace: 0.97, seam: 0.8, spin: 1.6, spinEdge: 0.1, uneven: 0.03, dry: 1,
     look: { colour: '#c4a066', worn: '#ad8a55', marks: 'cracks' },
   },
   slow: {
     name: 'Slow and low',
     report: 'Slow and low: the ball stops on you and keeps low. Keep the bat down.',
-    bounce: 0.9, pace: 0.9, seam: 0.8, spin: 1.2, spinEdge: 0, uneven: 0.06,
+    bounce: 0.9, pace: 0.9, seam: 0.8, spin: 1.2, spinEdge: 0, uneven: 0.06, dry: 0.9,
     look: { colour: '#b9a877', worn: '#a8956a', marks: 'patches' },
   },
 };
@@ -2509,13 +2733,30 @@ function pitchAimShift(d, pitch, zp, zh, spinner = false) {
   const r = (zp - zh) / (RELEASE_Z - zp);
   return (-(zp - zh) * (onPitch - usual)) / (1 + r);
 }
+function ballSwingShare(ballWear, bowler) {
+  if (!ballWear || bowler.type === 'spin') return 1;
+  const [lo, hi] = bowler.speedKmh;
+  const quick = (lo + hi) / 2 >= ballWear.reverseMinKmh;
+  return ballWear.swing - (quick ? ballWear.reverse : 0);
+}
+function swingAimShift(ds, zp, zh) {
+  if (!ds || zp <= zh) return 0;
+  const r = (zp - zh) / (RELEASE_Z - zp);
+  return (-2 * ds * r) / (1 + r);
+}
 function unevenShare(seed, pitch) {
   const [lo, hi] = pitch.limits.uneven;
   const u = 1 + makeRng((seed ^ UNEVEN_SALT) >>> 0).normal() * pitch.uneven;
   return Math.min(hi, Math.max(lo, u));
 }
-function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right', pitch = null) {
+function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, hand = 'right', pitch = null, ballWear = null) {
   const bowler = bowlerForHand(bowlerAsSet, hand);
+  const spinner = bowler.type === 'spin';
+  const swingShare = ballSwingShare(ballWear, bowler);
+  const ballSeam = ballWear && !spinner ? ballWear.seam : 1;
+  const ballSpin = ballWear && spinner ? ballWear.spin : 1;
+  const ballPace = ballWear && !spinner ? ballWear.pace : 1;
+  const ballBounce = ballWear && !spinner ? ballWear.bounce : 1;
   const rng = makeRng(seed);
   const ftRng = makeRng((seed ^ FULL_TOSS_SALT) >>> 0);
   const menu = badBallMenu(bowler);
@@ -2549,21 +2790,26 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   const xpLine = convert
     ? roundPitchX(xpAimed, releaseSideX(bowler, 'over'), release[0], zp, feel.hitPlaneZ)
     : xpAimed;
-  const xp = pitch && !fullToss ? xpLine + pitchAimShift(d, pitch, zp, feel.hitPlaneZ, bowler.type === 'spin') : xpLine;
-  const swing = (d.swingCm || 0) / 100;
+  const aimFor = ballWear ? { spin: (pitch ? pitch.spin : 1) * ballSpin, seam: (pitch ? pitch.seam : 1) * ballSeam } : pitch;
+  const swungCm = ballWear ? (d.swingCm || 0) * swingShare : d.swingCm || 0;
+  const xp = aimFor && !fullToss
+    ? xpLine + pitchAimShift(d, aimFor, zp, feel.hitPlaneZ, spinner) + (ballWear ? swingAimShift((swungCm - (d.swingCm || 0)) / 100, zp, feel.hitPlaneZ) : 0)
+    : xpLine;
+  const swing = swungCm / 100;
   const t1 = (release[2] - zp) / v;
   const swingA = (6 * swing) / (t1 * t1);
   const vx = (xp - release[0] - swing) / t1;
   const vy = (-release[1] + 0.5 * gAir * t1 * t1) / t1;
   const first = airSegment(0, release, [vx, vy, -v], gAir, swingA, t1);
   const uneven = pitch && pitch.uneven && !fullToss ? unevenShare(seed, pitch) : 1;
-  const bounceKept = (d.bounce ?? bowler.bounce) * (feel.pitchBounce ?? 1) * (pitch ? pitch.bounce * uneven : 1);
+  const bounceKept = (d.bounce ?? bowler.bounce) * (feel.pitchBounce ?? 1) * (pitch ? pitch.bounce * uneven : 1) * ballBounce;
   const gripSet = d.grip ?? bowler.grip;
-  const grip = pitch ? Math.min(pitch.limits.maxGrip, gripSet * pitch.pace) : gripSet;
+  const gripPitched = pitch ? Math.min(pitch.limits.maxGrip, gripSet * pitch.pace) : gripSet;
+  const grip = ballWear ? gripPitched * ballPace : gripPitched;
   const seamDrawn = (d.cutDeg || 0) + rng.normal() * (d.seamSdDeg ?? bowler.seamSdDeg ?? 0);
   const spinDrawn = (d.turnDeg || 0) + (d.turnSdDeg ? rng.normal() * d.turnSdDeg : 0);
-  const seamDeg = fullToss ? 0 : seamDrawn * (pitch && bowler.type !== 'spin' ? pitch.seam : 1);
-  const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1);
+  const seamDeg = fullToss ? 0 : seamDrawn * (pitch && bowler.type !== 'spin' ? pitch.seam : 1) * ballSeam;
+  const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1) * ballSpin;
   const spinEdgeDeg = pitch && pitch.spinEdge ? spinDeg * pitch.spinEdge : 0;
   const turnDeg = spinDeg + seamDeg;
   const vIn = segVel(first, t1);
@@ -2613,8 +2859,9 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     ...(pitch ? { pitchType: pitch.id } : {}),
     ...(spinEdgeDeg ? { spinEdgeDeg } : {}),
     seamCmAtStumps: Math.abs(Math.tan((seamDeg * Math.PI) / 180)) * zp * 100,
-    swingCm: d.swingCm || 0,
-    offSideMisses: !fullToss && !!d.offSideMisses,
+    swingCm: swungCm,
+    offSideMisses: !fullToss && (ballWear ? swungCm <= -ballWear.swingRuleCm && (!!d.offSideMisses || swingShare < 0) : !!d.offSideMisses),
+    ...(ballWear ? { ballAge: ballWear.age, ...(swingShare < 0 && swungCm ? { reversed: true } : {}) } : {}),
     path,
     hit: { t: tHit, x: atHit[0], y: atHit[1] },
     stumps: { t: tStumps, x: atStumps[0], y: atStumps[1], hits: hitsStumps },
@@ -3290,10 +3537,10 @@ function sectorCover(field, F, feel, shotsData) {
   });
 }
 const CONTACT_KINDS = new Set(['hit', 'edge', 'caught', 'block']);
-function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null }) {
+function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null }) {
   const gs = () => feel.gameSpeed;
   const simT = (fromMs, t) => ((t - fromMs) * gs()) / 1000;
-  const delivery = planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch);
+  const delivery = planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch, ballWear);
   const foot0 = autoFootworkOn(feel) ? chooseFoot(delivery, feel) : null;
   const pad0 = padCheck(delivery, foot0, false, feel);
   const samples = [];
@@ -3748,7 +3995,9 @@ function bowlingOrder(seed, rules) {
   return order;
 }
 function bowlingPlan(seed, rules, bowlers) {
-  const order = bowlingOrder(seed, rules);
+  return planFromOrder(seed, bowlingOrder(seed, rules), bowlers);
+}
+function planFromOrder(seed, order, bowlers) {
   const rng = makeRng((seed ^ WICKET_PLAN_SALT) >>> 0);
   return order.map((bowlerIndex) => {
     const b = bowlers[bowlerIndex];
@@ -4108,6 +4357,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
   const feel = atGround ? groundFeel(state.feel, state.ground, grounds.groundsData, smallGroundLimit(grounds.groundsData)) : state.feel;
   const groundPitch = atGround ? activePitch(state.ground.pitch, grounds.pitchesData) : null;
   const pitchNow = () => (hooks && hooks.pitch ? hooks.pitch() : groundPitch);
+  const ballNow = () => (hooks && hooks.ballWear ? hooks.ballWear() : null);
   const bowlers = teamBowlers(state.team, types);
   let ballPlan = null;
   const covers = {};
@@ -4143,7 +4393,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     return createBall({
       bowler: bowlers[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
       feel: strikerFeel(state, feel, bowlers[plan.bowlerIndex]), shotsData, now, forcedWicket: ballPlan.wicket,
-      field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(),
+      field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
     });
   }
   const autoStriker = () => {
@@ -4168,7 +4418,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const ballFeel = strikerFeel(state, feel, bowlers[plan.bowlerIndex]);
       const ball = createBall({
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
-        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(),
+        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
       });
       const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.partner, ballFeel), rules);
@@ -4538,6 +4788,67 @@ function recordSummary(rec) {
     cups: { ...rec.cups },
   };
 }
+function testBallType(test, T) {
+  const B = T.ball;
+  if (!B) return null;
+  const id = (B.byHost && B.byHost[test.home]) || B.others;
+  return B.types[id] ? id : null;
+}
+const ballAge = (over, B) => over % B.newBallAfter;
+const newBallTaken = (over, B) => over > 0 && ballAge(over, B) === 0;
+const BALL_KEYS = ['swing', 'seam', 'pace', 'bounce', 'spin', 'reverse'];
+function ballCurveAt(curve, age) {
+  const pick = (row) => Object.fromEntries(BALL_KEYS.map((k) => [k, row[k] ?? (k === 'reverse' ? 0 : 1)]));
+  if (age <= curve[0].over) return pick(curve[0]);
+  for (let i = 1; i < curve.length; i++) {
+    const a = curve[i - 1], b = curve[i];
+    if (age <= b.over) {
+      const u = (age - a.over) / (b.over - a.over);
+      const pa = pick(a), pb = pick(b);
+      return Object.fromEntries(BALL_KEYS.map((k) => [k, pa[k] + (pb[k] - pa[k]) * u]));
+    }
+  }
+  return pick(curve[curve.length - 1]);
+}
+function ballCondition(B, typeId, age, dry) {
+  const t = B.types[typeId];
+  const c = ballCurveAt(t.curve, age);
+  return {
+    type: typeId, name: t.name, age, ...c,
+    reverse: c.reverse * Math.max(0, Math.min(1, dry)),
+    reverseMinKmh: B.reverseMinKmh, swingRuleCm: B.swingRuleCm,
+  };
+}
+function testBowlingOrder(overs, rules, bowlers, B) {
+  const C = B.captain;
+  const n = Math.min(rules.bowlersPerSide, bowlers.length);
+  const idx = [...Array(n).keys()];
+  const quicks = idx.filter((i) => bowlers[i].type !== 'spin');
+  if (quicks.length < 2) return null;
+  const credit = idx.map(() => 0);
+  const order = [];
+  for (let o = 0; o < overs; o++) {
+    const age = ballAge(o, B);
+    const prev = order.length ? order[order.length - 1] : -1;
+    let b;
+    if (age < C.openOvers) b = quicks[age % 2];
+    else {
+      const weight = (i) => (bowlers[i].type === 'spin' && age >= C.spinFrom ? 1 + C.spinExtra : 1);
+      for (const i of idx) credit[i] += weight(i);
+      b = -1;
+      for (const i of idx) if (i !== prev && (b < 0 || credit[i] > credit[b])) b = i;
+      const total = idx.reduce((a, i) => a + weight(i), 0);
+      credit[b] -= total;
+    }
+    if (b === prev) b = quicks.find((q) => q !== prev);
+    order.push(b);
+  }
+  return order;
+}
+function testBowlingPlan(seed, rules, bowlers, B) {
+  const order = B && B.captain ? testBowlingOrder(rules.overs, rules, bowlers, B) : null;
+  return order ? planFromOrder(seed, order, bowlers) : null;
+}
 const TEST_STATE_VERSION = 2;
 function migrateTest(t) {
   if (!t || typeof t !== 'object') return null;
@@ -4577,6 +4888,23 @@ function testPitch(test, ctx) {
   const wear = ctx.T.wear || [];
   return wornPitch(test.ground.pitch, wear[Math.min(test.day, wear.length) - 1] || null, ctx.grounds.pitchesData);
 }
+function testBallWear(test, ctx) {
+  const B = ctx.T.ball;
+  const type = testBallType(test, ctx.T);
+  const inn = test.innings[test.innings.length - 1];
+  if (!type || !inn) return null;
+  const wear = ctx.T.wear || [];
+  const row = wear[Math.min(test.day, wear.length) - 1];
+  const pitchDry = test.ground && ctx.grounds ? pitchRecord(test.ground.pitch, ctx.grounds.pitchesData).dry ?? B.dryWithoutGround : B.dryWithoutGround;
+  return ballCondition(B, type, ballAge(inn.state.over, B), pitchDry + ((row && row.dry) || 0));
+}
+function testBallInfo(test, ctx) {
+  const B = ctx.T.ball;
+  const type = testBallType(test, ctx.T);
+  const inn = test.innings[test.innings.length - 1];
+  if (!type || !inn) return null;
+  return { name: B.types[type].name, age: ballAge(inn.state.over, B), newBall: newBallTaken(inn.state.over, B) };
+}
 function testGroundInfo(test, ctx) {
   const g = test.ground && ctx.grounds ? groundById(test.ground.id, ctx.grounds.groundsData) : null;
   if (!g) return null;
@@ -4610,6 +4938,8 @@ function startInnings(test, ctx, { followOn = false } = {}) {
   const totals = testTotals(test);
   state.target = n === 3 ? Math.max(1, totals[other(bat)] - totals[bat] + 1) : NO_TARGET;
   state.overs = R.overs;
+  const plan = testBowlingPlan(seed, R, teamBowlers(team(other(bat)), types), T.ball);
+  if (plan) state.bowlingPlan = plan;
   const p = test.player;
   if (p && bat === p.side) {
     state.batting.xi[0] = { name: p.name, hand: p.hand, ...(p.skin ? { skin: p.skin } : {}), career: true };
@@ -4630,7 +4960,7 @@ const inningsOver = (inn, ctx) => {
 function testField(inn, R, bowler, hand, ctx) {
   const { T, fieldsData } = ctx;
   const s = inn.state;
-  const sinceNew = s.over % T.fields.newBallAfter;
+  const sinceNew = T.ball ? ballAge(s.over, T.ball) : s.over;
   const c = crease(s);
   const newBatter = c && c.striker != null && c.batters[c.striker].balls < T.fields.newBatterBalls;
   const version = sinceNew < T.fields.newBallOvers || newBatter ? 'attacking' : 'standard';
@@ -4650,7 +4980,7 @@ function playBall(test, inn, ctx) {
   const feel = strikerFeel(s, s.feel, bowler);
   const ball = createBall({
     bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
-    field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: testPitch(test, ctx),
+    field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: testPitch(test, ctx), ballWear: testBallWear(test, ctx),
   });
   const r = autoPlayBall(ball, seed, T.autoBat, feel);
   applyBall(s, r, R);
@@ -4770,6 +5100,7 @@ function testHooks(test, ctx) {
     afterBall: (overDone) => testAfterBall(test, ctx, overDone),
     board: () => testBoard(test, ctx),
     pitch: () => testPitch(test, ctx),
+    ballWear: () => testBallWear(test, ctx),
   };
 }
 function testBoard(test, ctx) {
@@ -4786,6 +5117,7 @@ function testBoard(test, ctx) {
   const w = test.weather[Math.min(test.day, T.days) - 1];
   return {
     day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line, target,
+    ball: testBallInfo(test, ctx),
     weather: w ? w.name : '', oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers),
   };
 }
@@ -4828,6 +5160,84 @@ function testCardsDue(test, T) {
 function testCardSeen(test, item) {
   if (item.close) test.closesShown = Math.max(test.closesShown || 0, item.index + 1);
   if (item.end) { test.endShown = true; test.closesShown = (test.closes || []).length; }
+}
+const HEADLINE_SALT = 0x5b3e91d7;
+function backPageFits(want, got) {
+  if (Array.isArray(want)) {
+    if (want.length === 2 && want.every((x) => x === null || typeof x === 'number')) {
+      return typeof got === 'number' && (want[0] == null || got >= want[0]) && (want[1] == null || got <= want[1]);
+    }
+    return want.includes(got);
+  }
+  return want === got;
+}
+function backPageFacts({ innings, marks, before, match, ground, test, home, debut }) {
+  const top = innings.reduce((b, r) => (!b || r.runs > b.runs ? r : b), null) || { runs: 0, balls: 0, out: false };
+  const hundredsHere = (g) => before.some((m) => m.id === 'hundred' && m.ground && m.ground === g);
+  const hundreds = innings.filter((r) => r.runs >= 100).length;
+  const first = marks.some((m) => m.id === 'hundred' && m.count === 1);
+  const runsMark = marks.find((m) => m.id === 'career-runs');
+  return {
+    runs: top.runs, balls: top.balls, out: !!top.out, sr: top.balls ? Math.round((100 * top.runs) / top.balls) : 0,
+    hundreds, match, test: !!test, home: !!home, debut: !!debut,
+    firstHundred: first, firstFifty: marks.some((m) => m.id === 'fifty'),
+    groundHundred: hundreds > 0 && !first && !!ground && !hundredsHere(ground),
+    goldenDuck: top.runs === 0 && !!top.out && top.balls <= 1 && innings.length === 1,
+    pair: innings.length >= 2 && innings.every((r) => r.runs === 0 && r.out),
+    careerRuns: runsMark ? runsMark.total : 0,
+    feat: marks.some((m) => m.id === 'feat'),
+  };
+}
+function pickHeadline(career, facts, seed, BP) {
+  if (!BP || !BP.headlines || !BP.headlines.length) return null;
+  const rows = [...BP.headlines].sort((a, b) => b.priority - a.priority);
+  const row = rows.find((r) => Object.entries(r.when || {}).every(([k, v]) => backPageFits(v, facts[k])));
+  if (!row || !row.lines.length) return null;
+  const recent = career.recentHeadlines || [];
+  const fresh = row.lines.map((_, i) => i).filter((i) => !recent.includes(`${row.id}:${i}`));
+  const pool = fresh.length ? fresh : row.lines.map((_, i) => i);
+  const line = pool[Math.floor(makeRng((seed ^ HEADLINE_SALT) >>> 0).next() * pool.length)];
+  career.recentHeadlines = [...recent, `${row.id}:${line}`].slice(-Math.max(1, BP.memory || 1));
+  return { id: row.id, line };
+}
+function headlineWords(h, BP, names = {}) {
+  if (!h || !BP) return null;
+  const row = BP.headlines.find((r) => r.id === h.id);
+  const line = row && row.lines[h.line];
+  if (!line) return null;
+  const v = h.vars || {};
+  const team = names.team || ((id) => id), ground = names.ground || ((id) => id), feat = (id) => (BP.feats.find((x) => x.id === id) || { name: id }).name;
+  const words = {
+    name: v.name, runs: v.runs, balls: v.balls, count: v.count, notout: v.out ? '' : '*',
+    opp: team(v.opp), side: team(v.side), ground: v.ground ? ground(v.ground) : 'the ground',
+    total: v.total != null ? Number(v.total).toLocaleString('en-AU') : '', feat: v.feat ? feat(v.feat) : '',
+  };
+  const fill = (s) => s.replace(/\{(\w+)\}/g, (all, k) => (words[k] != null ? String(words[k]) : all));
+  return { head: fill(line.head), text: fill(line.text) };
+}
+const featCounts = (feat, m) => m.id === 'hundred' && (feat.test ? !!m.test : true) && (feat.level ? m.level === feat.level : true);
+const featValue = (feat, m) => (feat.kind === 'grounds' ? m.ground : feat.kind === 'hosts' ? m.host : m.opp);
+function featProgress(milestones, BP) {
+  if (!BP || !BP.feats) return [];
+  return BP.feats.map((feat) => {
+    const got = new Set(milestones.filter((m) => featCounts(feat, m)).map((m) => featValue(feat, m)).filter(Boolean));
+    const done = feat.of.filter((x) => got.has(x));
+    return { id: feat.id, name: feat.name, kind: feat.kind, of: feat.of, done, complete: done.length === feat.of.length };
+  });
+}
+function newFeats(milestones, BP) {
+  const had = new Set(milestones.filter((m) => m.id === 'feat').map((m) => m.feat));
+  return featProgress(milestones, BP).filter((p) => p.complete && !had.has(p.id)).map((p) => p.id);
+}
+function honoursBoards(milestones) {
+  const boards = [];
+  for (const m of milestones) {
+    if (m.id !== 'hundred' || !m.ground) continue;
+    let b = boards.find((x) => x.ground === m.ground);
+    if (!b) boards.push((b = { ground: m.ground, hundreds: [] }));
+    b.hundreds.push(m);
+  }
+  return boards;
 }
 const CAREER_STATE_VERSION = 4;
 const CAREER_SALT = 0x4f1bbcdc;
@@ -5000,17 +5410,21 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
   const t = career.totals;
   const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
   const L = careerLevel(C, career.level);
+  const before = [...career.milestones], debut = careerDebutGame(career, C);
   const marks = [];
   const mark = (m) => { const x = { ...m, season: career.season, level: career.level }; marks.push(x); career.milestones.push(x); };
+  const ground = state.ground ? state.ground.id : null;
   const score = { runs: inn.runs, out: inn.out, opp: f.opp };
-  if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, ...score });
+  if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, ...score, ground, host: careerHost(career, C, f) });
   else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
   for (const r of C.runMilestones) if (runsBefore < r && runsBefore + inn.runs >= r) mark({ id: 'career-runs', total: r });
-  f.result = { ...inn, steps, match, score: `${state.wickets}/${state.runs}`, target: state.target, ...(conceded ? { conceded: true } : {}), ...(marks.length ? { milestones: marks } : {}) };
+  for (const id of newFeats(career.milestones, C.backPage)) mark({ id: 'feat', feat: id });
+  f.result = { ...inn, steps, match, score: `${state.wickets}/${state.runs}`, target: state.target, ground, ...(conceded ? { conceded: true } : {}), ...(marks.length ? { milestones: marks } : {}) };
   t.innings += 1; t.outs += inn.out ? 1 : 0; t.runs += inn.runs; t.balls += inn.balls; t.fours += inn.fours; t.sixes += inn.sixes;
   if (inn.runs > t.best || (inn.runs === t.best && t.bestOut && !inn.out)) { t.best = inn.runs; t.bestOut = inn.out; }
   if (inn.runs >= 100) t.hundreds += 1; else if (inn.runs >= 50) t.fifties += 1;
   t.played += 1; t.won += match === 'won' ? 1 : 0;
+  backPage(career, C, n, { innings: [inn], marks, before, match, ground, debut });
   if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= L.selection.average) {
     career.picked[L.selection.to] = career.season;
     mark({ id: 'picked', to: L.selection.to });
@@ -5051,12 +5465,14 @@ function recordCareerTest(career, n, test, { types, data: C }) {
   const r = test.result;
   const match = r.how === 'draw' ? 'drawn' : r.how === 'tie' ? 'tied' : r.winner === side ? 'won' : 'lost';
   const t = career.totals;
+  const before = [...career.milestones], debut = careerDebutGame(career, C);
+  const ground = test.ground ? test.ground.id : null, host = careerHost(career, C, f);
   const marks = [];
   const mark = (m) => { const x = { ...m, season: career.season, level: career.level }; marks.push(x); career.milestones.push(x); };
   for (const inn of innings) {
     const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
     const score = { runs: inn.runs, out: inn.out, opp: f.opp };
-    if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, test: true, ...score });
+    if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, test: true, ...score, ground, host });
     else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
     for (const m of C.runMilestones) if (runsBefore < m && runsBefore + inn.runs >= m) mark({ id: 'career-runs', total: m });
     t.innings += 1; t.outs += inn.out ? 1 : 0; t.runs += inn.runs; t.balls += inn.balls; t.fours += inn.fours; t.sixes += inn.sixes;
@@ -5064,9 +5480,31 @@ function recordCareerTest(career, n, test, { types, data: C }) {
     if (inn.runs >= 100) t.hundreds += 1; else if (inn.runs >= 50) t.fifties += 1;
   }
   t.played += 1; t.won += match === 'won' ? 1 : 0;
+  for (const id of newFeats(career.milestones, C.backPage)) mark({ id: 'feat', feat: id });
   const sum = (k) => innings.reduce((a, x) => a + x[k], 0);
-  f.result = { innings, runs: sum('runs'), balls: sum('balls'), fours: sum('fours'), sixes: sum('sixes'), gained, steps, match, ...(marks.length ? { milestones: marks } : {}) };
+  f.result = { innings, runs: sum('runs'), balls: sum('balls'), fours: sum('fours'), sixes: sum('sixes'), gained, steps, match, ground, ...(marks.length ? { milestones: marks } : {}) };
+  backPage(career, C, n, { innings, marks, before, match, ground, debut, test: true });
   return career;
+}
+function careerHost(career, C, f) {
+  return fixtureHome(C, career.level, f) ? careerSide(C, career.level).id : f.opp;
+}
+function careerDebutGame(career, C) {
+  if (career.fixtures.some((x) => x.result)) return false;
+  if (career.level === C.levels[0].id) return career.season === 1;
+  return career.milestones.some((m) => m.id === 'debut' && m.to === career.level && m.season === career.season);
+}
+function backPage(career, C, n, { innings, marks, before, match, ground, debut, test = false }) {
+  const f = career.fixtures[n];
+  const facts = backPageFacts({ innings, marks, before, match, ground, test, home: fixtureHome(C, career.level, f), debut });
+  const h = pickHeadline(career, facts, careerMatchSeed(career, n), C.backPage);
+  if (!h) return;
+  const top = innings.reduce((b, r) => (!b || r.runs > b.runs ? r : b), null) || { runs: 0, balls: 0, out: false };
+  const feat = marks.find((m) => m.id === 'feat');
+  f.result.headline = {
+    ...h,
+    vars: { name: career.name, runs: top.runs, balls: top.balls, out: !!top.out, opp: f.opp, side: careerSide(C, career.level).id, ground, count: career.totals.hundreds, total: facts.careerRuns || null, feat: feat ? feat.feat : null },
+  };
 }
 function figures(list) {
   const s = { innings: list.length, outs: 0, runs: 0, balls: 0, best: 0, bestOut: true, played: list.length, won: 0 };
@@ -5144,6 +5582,7 @@ function careerMilestoneText(m, C, nameOf = (id) => id) {
   if (m.id === 'career-runs') return `${m.total.toLocaleString('en-AU')} career runs`;
   if (m.id === 'picked') return `Picked for ${levelSide(m.to)}`;
   if (m.id === 'retired') return `Retired at ${m.age}`;
+  if (m.id === 'feat') return `Feat: ${((C.backPage && C.backPage.feats.find((x) => x.id === m.feat)) || { name: m.feat }).name}`;
   if (m.id === 'debut' && m.to === 'national') return `Test debut for ${careerSide(C, 'national').name}${m.cap != null ? `: cap number ${m.cap}` : ''}`;
   if (m.id === 'debut') return `${levelSide(m.to)} debut${m.cap != null ? `: cap number ${m.cap}` : ''}`;
   return m.id;
@@ -7467,7 +7906,7 @@ function playRecorded(name, gain = 1, rate = 1, cut = null) {
   }
   return src;
 }
-const CHEER = { gain: 0.3, short: { len: 2, fade: 0.5 } };
+const CHEER = { gain: 0.15, short: { len: 2, fade: 0.5 } };
 let cheering = null;
 function cheer(short) {
   try { if (cheering) cheering.stop(); } catch (e) { cheering = null; }
@@ -8485,8 +8924,9 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
       const bcBatters = $m('bc-batters');
       setText(bcBatters, m.batters ? battersText(m.batters) : '');
       bcBatters.hidden = !m.batters;
+      const tb = t && t.ball;
       setText($m('bc-next'), `Over ${m.next.over}: ${m.next.bowler}`);
-      setText($m('bc-wicket'), `${m.next.bowlerType}, ${WICKET_TEXT[m.next.wicket]}`);
+      setText($m('bc-wicket'), `${m.next.bowlerType}, ${WICKET_TEXT[m.next.wicket]}${tb ? (tb.newBall ? ' · the new ball' : ` · ball ${tb.age} over${tb.age === 1 ? '' : 's'} old`) : ''}`);
       const f = m.next.field;
       setText($m('bc-field'), f ? `${f.version[0].toUpperCase()}${f.version.slice(1)} field · gold: a gap · faint: cut off in the deep` : '');
     }
@@ -8647,6 +9087,10 @@ function careerGroundName(career, f, data, T, grounds) {
   const x = g && groundById(g.id, grounds.groundsData);
   return x ? x.name : null;
 }
+function careerGroundTitle(id, grounds) {
+  const g = grounds && groundById(id, grounds.groundsData);
+  return g ? g.name : id;
+}
 const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
 function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
   function show(career, { resume = null, note = null } = {}) {
@@ -8667,6 +9111,9 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     $k('car-last').hidden = !last;
     if (last) {
       const r = last.result;
+      const paper = headlineWords(r.headline, data.backPage, { team: (id) => careerTeam(id).name, ground: (id) => careerGroundTitle(id, grounds) });
+      $k('car-paper').hidden = !paper;
+      if (paper) { $k('car-paper-head').textContent = paper.head; $k('car-paper-text').textContent = paper.text; }
       $k('car-last-what').textContent = r.innings ? `Last Test: ${careerInningsText(r)} v ${careerTeam(last.opp).name}` : `Last innings: ${careerInningsText(r)} v ${careerTeam(last.opp).name}, ${r.how}`;
       $k('car-last-match').textContent = r.innings ? `${side.name} ${r.match === 'drawn' ? 'drew' : r.match === 'tied' ? 'tied' : r.match} the Test.` : `${side.name} ${r.match} (${r.score}, chasing ${r.target})${r.conceded ? ': you gave it up' : ''}.`;
       $k('car-last-gain').textContent = gainText(r, career, data);
@@ -8730,6 +9177,23 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     show,
     hide() { $k('career-screen').hidden = true; $k('car-confirm').hidden = true; },
   };
+}
+function showHonours(career, { data = CAREER, grounds = null } = {}) {
+  const ms = career.milestones || [];
+  const name = (kind, id) => (kind === 'grounds' ? careerGroundTitle(id, grounds) : careerTeam(id).name);
+  const feats = featProgress(ms, data.backPage);
+  const done = feats.filter((p) => p.complete).length;
+  $k('hon-sub').textContent = `${career.name}: ${careerPlural(career.totals.hundreds, 'hundred')} · ${done} of ${feats.length} feats`;
+  $k('hon-feats').innerHTML = feats.map((p) => {
+    const left = p.of.filter((x) => !p.done.includes(x)).map((x) => name(p.kind, x));
+    const note = p.complete ? 'Done!' : p.done.length ? `Still to come: ${left.join(', ')}` : '';
+    return `<li${p.complete ? ' class="done"' : ''}><b>${esc(p.name)}</b><span class="n">${p.done.length} of ${p.of.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`;
+  }).join('');
+  const boards = honoursBoards(ms);
+  $k('hon-empty').hidden = !!boards.length;
+  $k('hon-boards').innerHTML = boards.map((b) => `<div class="hon-board"><h3>${esc(careerGroundTitle(b.ground, grounds))}</h3><ol>${b.hundreds.map((m) => `<li><span class="r">${m.runs}${m.out ? '' : '*'}</span><span>${esc(`${careerTeam(m.opp).name}, season ${m.season}${m.test ? ' (Test)' : ''}`)}</span></li>`).join('')}</ol></div>`).join('');
+  $k('honours-screen').hidden = false;
+  window.scrollTo(0, 0);
 }
 function careerSummary(career, data = CAREER) {
   const next = nextCareerFixture(career);
@@ -8875,7 +9339,7 @@ function setupScorecard({ ctx, nameOf }) {
     $t('tc-bat').innerHTML = `<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th>${S.strikeRate ? '<th>SR</th>' : ''}</tr>`
       + c.rows.map((r, k) => ({ r, k })).filter(({ r }) => r.batted).map(({ r, k }) => {
         const cls = [r.how === 'not out' ? 'notout' : '', inn.mine && k === 0 ? 'mine' : ''].filter(Boolean).join(' ');
-        return `<tr${cls ? ` class="${cls}"` : ''}><td><b>${esc(tcName(r))}</b><small>${esc(r.how)}</small></td><td>${r.runs}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td>${S.strikeRate ? `<td>${sr(r)}</td>` : ''}</tr>`;
+        return `<tr${cls ? ` class="${cls}"` : ''}><td><b>${esc(tcName(r))}</b><small>${esc(r.how)}</small></td><td>${cardRunsHtml(r)}</td><td>${r.balls}</td><td>${r.fours}</td><td>${r.sixes}</td>${S.strikeRate ? `<td>${sr(r)}</td>` : ''}</tr>`;
       }).join('')
       + `<tr><td>Extras</td><td>${c.extras}</td><td colspan="${cols - 2}"></td></tr>`
       + `<tr class="total"><td>Total</td><td colspan="${cols - 1}">${cardScore(inn)} (${c.overs} over${c.overs === '1' ? '' : 's'})</td></tr>`;
@@ -8930,7 +9394,7 @@ function setupTestPage({ ctx, nameOf }) {
     } else {
       $t('tt-day').textContent = b ? `Day ${b.day} · ${b.line}` : 'Day 1';
       const w = test.weather[Math.min(test.day, T.days) - 1];
-      $t('tt-weather').textContent = `${w.name}${w.lost ? `: about ${w.lost} overs lost today` : ''}. ${b ? b.oversToday : T.oversPerDay} overs left today.${g && g.wear ? ` ${g.wear}` : ''}`;
+      $t('tt-weather').textContent = `${w.name}${w.lost ? `: about ${w.lost} overs lost today` : ''}. ${b ? b.oversToday : T.oversPerDay} overs left today.${g && g.wear ? ` ${g.wear}` : ''}${b && b.ball ? ` ${b.ball.name} ball, ${b.ball.newBall ? 'new ball just taken' : `${b.ball.age} over${b.ball.age === 1 ? '' : 's'} old`}.` : ''}`;
     }
     $t('tt-inns').innerHTML = test.innings.map((inn, i) => `<li${inn.bat === test.player?.side ? ' class="mine"' : ''}>${esc(testInningsText(test, inn, i, nameOf, R))}</li>`).join('')
       || '<li>No innings yet</li>';
@@ -9334,7 +9798,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null; careerGame = null; testGame = false;
-  cupPage.hide(); careerPage.hide(); testPage.hide(); $('farewell-screen').hidden = true; $('hall-screen').hidden = true; $('promo-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
+  cupPage.hide(); careerPage.hide(); testPage.hide(); $('farewell-screen').hidden = true; $('hall-screen').hidden = true; $('honours-screen').hidden = true; $('promo-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -9635,6 +10099,8 @@ $('fw-hall-go').addEventListener('click', () => hallOfFame(career ? careerRecord
 $('fw-title').addEventListener('click', () => { $('farewell-screen').hidden = true; showTitle(); });
 $('fw-new').addEventListener('click', () => { $('farewell-screen').hidden = true; showCareerNew(); });
 $('car-title').addEventListener('click', () => { careerPage.hide(); showTitle(); });
+$('car-honours').addEventListener('click', () => { if (!career) return; careerPage.hide(); showHonours(career, { data: CAREER, grounds: PLACES }); });
+$('hon-back').addEventListener('click', () => { $('honours-screen').hidden = true; showCareer(); });
 $('car-new').addEventListener('click', () => { $('car-confirm').hidden = false; });
 $('car-new-no').addEventListener('click', () => { $('car-confirm').hidden = true; });
 $('car-new-yes').addEventListener('click', showCareerNew);
