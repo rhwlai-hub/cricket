@@ -148,6 +148,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #result-screen .card-note .nw { white-space: nowrap; }
 #result-screen [hidden] { display: none; }
 #cup-own { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#cup-host-label { display: grid; gap: 4px; color: var(--muted); font-size: 0.9rem; }
+#cup-host { min-height: 44px; font-size: 1.05rem; padding: 6px 10px; border-radius: 8px; box-sizing: border-box; width: 100%; }
 #cup-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
 #cup-screen h1.won { color: var(--gold); }
 #cup-screen h1.lost { color: #ff9a7a; }
@@ -241,6 +243,12 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #hall-table td:nth-child(2), #hall-table th:nth-child(2) { text-align: left; width: 100%; }
 #hall-table td small { display: block; color: var(--muted); font-size: 0.75rem; }
 #hall-table tr.mine td { color: var(--gold); }
+#promo-screen { text-align: center; }
+#promo-screen[hidden] { display: none; }
+#promo-screen h1 { font-size: 2.6rem; margin-top: 4vh; color: var(--gold); }
+#promo-cap { width: min(78vw, 300px); height: min(58vw, 225px); margin: 8px auto 0; display: block; }
+#promo-text { font-size: 1.1rem; margin: 6px 0; }
+#promo-capno { font: 800 1.5rem/1.1 var(--display); letter-spacing: 0.04em; color: var(--gold); margin: 4px 0 10px; }
 #sheet-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
 #sheet-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 6px; color: var(--muted); }
 #sheet-screen .note { margin: 6px 0 0; font-size: 0.8rem; }
@@ -396,12 +404,13 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <div id="cup-pick" class="menu" hidden>
     <p class="sub">Your side in the World Cup</p>
     <div id="cup-own"></div>
-    <p class="note">You play each of the other nine sides once; the top four go to the semi-finals. In every game the other side bats first and you chase its target over 10 overs.</p>
+    <label id="cup-host-label">Host nation <select id="cup-host"><option value="">Drawn at random</option></select></label>
+    <p class="note">You play each of the other nine sides once; the top four go to the semi-finals. In every game the other side bats first and you chase its target over 10 overs. Every game is played at the host nation's grounds.</p>
     <p id="cup-replace-note" class="note" hidden>Starting a new World Cup replaces the one in progress.</p>
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 111</p>
+  <p id="game-version">Version 112</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -492,6 +501,14 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 </div>
 
+<div id="promo-screen" class="screen" hidden>
+  <h1>Congratulations!</h1>
+  <canvas id="promo-cap" role="img" aria-label="Your new cap"></canvas>
+  <p id="promo-text"></p>
+  <p id="promo-capno"></p>
+  <p id="promo-note" class="note"></p>
+  <button id="promo-go" class="big gold">Career</button>
+</div>
 <div id="farewell-screen" class="screen" hidden>
   <h1 id="fw-head">Farewell</h1>
   <p id="fw-sub" class="sub"></p>
@@ -1926,6 +1943,10 @@ const CAREER = {
   ],
   unbuilt: {},
   national: { id: 'australia', name: 'Australia', teammates: [] },
+  promoCaps: {
+    state: { crown: '#1a1a1a', peak: '#0e0e0e', badge: '#e8a317', baggy: false },
+    national: { crown: '#1f4a2c', peak: '#163a22', badge: '#d9b03a', baggy: true },
+  },
   testCap: { from: 470, spread: 30 },
   state: {
     id: 'westernaustralia',
@@ -4166,6 +4187,7 @@ const VENUE_SALT = 0x51a7e2c9;
 function cupHost(state, comp) {
   const hosts = comp.hosts || [];
   if (!hosts.length) return null;
+  if (state.host && hosts.includes(state.host)) return state.host;
   return hosts[Math.floor(makeRng((state.seed ^ HOST_SALT) >>> 0).next() * hosts.length)];
 }
 function cupGround(state, n, comp, groundsData) {
@@ -4185,8 +4207,9 @@ function roundRobin(teams) {
   }
   return rounds;
 }
-function newCup({ comp, player, seed }) {
+function newCup({ comp, player, seed, host = null }) {
   if (!comp.teams.includes(player)) throw new Error(`newCup: ${player} is not in the ${comp.name}`);
+  if (host && !(comp.hosts || []).includes(host)) throw new Error(`newCup: ${host} can't host the ${comp.name}`);
   const rng = makeRng((seed ^ SALT) >>> 0);
   const order = [...comp.teams];
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
@@ -4195,7 +4218,9 @@ function newCup({ comp, player, seed }) {
     games.sort((x, y) => (y.includes(player) ? 1 : 0) - (x.includes(player) ? 1 : 0));
     for (const [a, b] of games) fixtures.push({ n: fixtures.length, stage: 'group', round: round + 1, a, b, result: null });
   });
-  return { version: CUP_STATE_VERSION, id: comp.id, name: comp.name, seed, player, teams: [...comp.teams], fixtures, stage: 'group', out: null, champion: null };
+  const cup = { version: CUP_STATE_VERSION, id: comp.id, name: comp.name, seed, player, teams: [...comp.teams], fixtures, stage: 'group', out: null, champion: null };
+  if (host) cup.host = host;
+  return cup;
 }
 const hasPlayer = (state, f) => f.a === state.player || f.b === state.player;
 function nextFixture(state) {
@@ -8276,7 +8301,8 @@ function setupCupPage({ comp, rules }) {
     else if (next && next.stage === 'semi') stage = `${me} are in the semi-finals!`;
     else if (next && next.stage === 'final') stage = `${me} are in the final!`;
     else stage = '';
-    $c('cup-stage').textContent = stage;
+    const host = cupHost(cup, comp);
+    $c('cup-stage').textContent = host ? `${stage} Hosted by ${teamName(host)}.`.trim() : stage;
     $c('cup-head').className = cup.stage === 'done' && !cup.out ? 'won' : cup.out ? 'lost' : '';
     $c('cup-champion').textContent = cup.champion ? (cup.champion === cup.player ? `${me} won the World Cup.` : `${teamName(cup.champion)} won the World Cup.`) : '';
     $c('cup-champion').hidden = !cup.champion;
@@ -8471,6 +8497,60 @@ function showHall(list, mine = null, data = CAREER) {
   $k('hall-empty').hidden = !!top.length;
   $k('hall-screen').hidden = false;
   window.scrollTo(0, 0);
+}
+function drawCap(canvas, look) {
+  const w = canvas.clientWidth || 300, h = canvas.clientHeight || 225, dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const cx = w / 2, base = h * 0.72, rx = w * 0.34, ry = look.baggy ? h * 0.56 : h * 0.46;
+  const glow = g.createRadialGradient(cx, h * 0.5, 0, cx, h * 0.5, w * 0.48);
+  glow.addColorStop(0, 'rgba(255,240,200,0.30)'); glow.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.fillStyle = look.peak;
+  g.beginPath();
+  g.moveTo(cx - rx * 0.98, base - 4);
+  g.quadraticCurveTo(cx, base + h * 0.30, cx + rx * 0.98, base - 4);
+  g.quadraticCurveTo(cx, base + h * 0.08, cx - rx * 0.98, base - 4);
+  g.fill();
+  g.fillStyle = look.crown;
+  g.beginPath();
+  g.moveTo(cx - rx, base);
+  g.bezierCurveTo(cx - rx * (look.baggy ? 1.12 : 1.02), base - ry, cx + rx * (look.baggy ? 1.12 : 1.02), base - ry, cx + rx, base);
+  g.quadraticCurveTo(cx, base + h * 0.06, cx - rx, base);
+  g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1.5;
+  const top = base - ry * 0.75;
+  for (const k of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(cx + rx * k * 0.25, top); g.quadraticCurveTo(cx + rx * k * 0.9, base - ry * 0.35, cx + rx * k * 1.2, base); g.stroke(); }
+  g.fillStyle = look.crown; g.beginPath(); g.ellipse(cx, top - 2, 7, 4, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.18)'; g.stroke();
+  const bx = cx, by = base - ry * 0.36, bw = w * 0.11, bh = w * 0.13;
+  g.fillStyle = look.badge; g.strokeStyle = look.badge; g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(bx - bw / 2, by - bh / 2); g.lineTo(bx + bw / 2, by - bh / 2); g.lineTo(bx + bw / 2, by);
+  g.quadraticCurveTo(bx + bw / 2, by + bh * 0.4, bx, by + bh / 2);
+  g.quadraticCurveTo(bx - bw / 2, by + bh * 0.4, bx - bw / 2, by); g.closePath();
+  g.stroke();
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? bw * 0.13 : bw * 0.32, a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = bx + r * Math.cos(a), y = by + r * Math.sin(a);
+    if (i) g.lineTo(x, y); else g.moveTo(x, y);
+  }
+  g.closePath(); g.fill();
+}
+function showPromotion(career, level, data = CAREER) {
+  const side = careerSide(data, level), L = careerLevel(data, level);
+  const test = level === 'national';
+  $k('promo-text').textContent = test ? `You've been picked to play Test cricket for ${side.name}.` : `You've been picked for ${side.name} in the ${L.name}.`;
+  const cap = test ? career.caps.test : career.caps.state;
+  $k('promo-capno').textContent = test ? `Your baggy green: Test cap ${cap}` : `${side.name} cap ${cap}`;
+  $k('promo-note').textContent = test ? 'Five-day Tests from this season: a home series, and tours.' : `${L.overs ? `${L.overs}-over games` : 'Games'} against the other states from this season.`;
+  $k('promo-go').textContent = test ? 'On to the Tests' : `On to the ${L.name}`;
+  $k('promo-screen').hidden = false;
+  window.scrollTo(0, 0);
+  drawCap($k('promo-cap'), data.promoCaps[level]);
 }
 const $t = (id) => document.getElementById(id);
 const ORDINAL = ['1st', '2nd'];
@@ -8907,7 +8987,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null; careerGame = null; testGame = false;
-  cupPage.hide(); careerPage.hide(); testPage.hide(); $('farewell-screen').hidden = true; $('hall-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
+  cupPage.hide(); careerPage.hide(); testPage.hide(); $('farewell-screen').hidden = true; $('hall-screen').hidden = true; $('promo-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -9097,6 +9177,12 @@ for (const t of BATTING_TEAMS.filter((x) => WORLD_CUP.teams.includes(x.id))) {
   $('cup-own').appendChild(b);
   cupOwnButtons.push([t, b]);
 }
+for (const id of WORLD_CUP.hosts) {
+  const o = document.createElement('option');
+  o.value = id;
+  o.textContent = (TEAMS.find((t) => t.id === id) || { name: id }).name;
+  $('cup-host').appendChild(o);
+}
 function showCupPick() {
   for (const [t, b] of cupOwnButtons) { b.classList.toggle('on', t.id === cupPick); b.setAttribute('aria-pressed', String(t.id === cupPick)); }
   $('cup-replace-note').hidden = !(cup && !cup.out && cup.stage !== 'done');
@@ -9104,6 +9190,7 @@ function showCupPick() {
 }
 function newCupPick() {
   cupPick = WORLD_CUP.teams.includes(PREFS.battingTeam) ? PREFS.battingTeam : WORLD_CUP.teams[0];
+  $('cup-host').value = '';
   cupPage.hide(); $('title').hidden = false;
   showCupPick();
 }
@@ -9112,7 +9199,7 @@ $('cup-new').addEventListener('click', newCupPick);
 $('cup-pick-back').addEventListener('click', () => { $('cup-pick').hidden = true; if (cup) showCup(); else $('menu').hidden = false; });
 $('cup-start').addEventListener('click', () => {
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  cup = newCup({ comp: WORLD_CUP, player: cupPick, seed });
+  cup = newCup({ comp: WORLD_CUP, player: cupPick, seed, host: $('cup-host').value || null });
   saveCup(cup, null);
   $('cup-pick').hidden = true;
   showCup();
@@ -9173,9 +9260,16 @@ $('car-nets').addEventListener('click', () => {
   showNets();
 });
 $('car-season').addEventListener('click', () => {
+  const was = career.level;
   startNextSeason(career, CAREER); saveCareer(career, null);
-  if (career.retired) farewell(); else showCareer();
+  if (career.retired) farewell();
+  else if (career.level !== was && CAREER.promoCaps[career.level]) {
+    careerPage.hide(); $('title').hidden = true;
+    showPromotion(career, career.level);
+    startAudio(); sound('cheer');
+  } else showCareer();
 });
+$('promo-go').addEventListener('click', () => { $('promo-screen').hidden = true; showCareer(); });
 function farewell() {
   const rec = careerRecord(career, CAREER);
   const hall = addToHall(loadHall(), rec);
