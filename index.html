@@ -231,6 +231,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #car-confirm h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
 #car-confirm p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 #car-confirm button { min-height: 44px; }
+#farewell-screen h1, #hall-screen h1 { font-size: 2.4rem; margin-top: 3vh; }
+#farewell-screen p, #hall-screen p { margin: 0; }
+#farewell-screen[hidden], #hall-screen[hidden] { display: none; }
+#fw-table, #hall-table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; width: 100%; }
+#fw-table th, #fw-table td, #hall-table th, #hall-table td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--board); }
+#fw-table th, #hall-table th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+#fw-table th:first-child, #fw-table td:first-child { text-align: left; width: 100%; }
+#hall-table td:nth-child(2), #hall-table th:nth-child(2) { text-align: left; width: 100%; }
+#hall-table td small { display: block; color: var(--muted); font-size: 0.75rem; }
+#hall-table tr.mine td { color: var(--gold); }
 #sheet-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
 #sheet-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 6px; color: var(--muted); }
 #sheet-screen .note { margin: 6px 0 0; font-size: 0.8rem; }
@@ -361,6 +371,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="go-cup" class="big">World Cup<small id="cup-detail">Ten nations: nine group games, then the semi-finals and the final</small></button>
     <button id="go-career" class="big">Career<small id="career-detail">One batter of your own, starting in club cricket</small></button>
     <button id="go-nets" class="big">Nets<small>Practise against any bowler; set the feel in Tuning</small></button>
+    <button id="go-hall" class="big">Hall of fame<small>The best careers, by Test runs</small></button>
     <button id="go-record" class="big">Player record<small>Games, wins, runs, 4s and 6s</small></button>
     <button id="go-sheets" class="big">Team sheets<small>Every side's batters, tiers and bowlers</small></button>
   </div>
@@ -376,8 +387,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p class="sub">Your batter</p>
     <label>Name <input id="career-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Your name"></label>
     <label>Bats <select id="career-hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
+    <label>Age <select id="career-age"></select></label>
     <label>Skin tone <select id="career-skin"><option value="">The club's usual</option></select></label>
-    <p class="note">You open the batting for Wattle Park in club cricket, chasing over 10 overs; a good season gets you picked for Western Australia in the Sheffield Shield. You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. Your timing window starts narrow (×0.80) against pace, seam and spin; the runs you score off each kind of bowling widen it. Each innings starts a little narrower still, until you have your eye in.</p>
+    <p class="note">You open the batting for Wattle Park in club cricket, chasing over 10 overs; a good season gets you picked for Western Australia in the Sheffield Shield. You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. Your timing window starts narrow (×0.80) against pace, seam and spin; the runs you score off each kind of bowling widen it. Each innings starts a little narrower still, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
     <p id="career-replace-note" class="note" hidden>Starting a new career replaces the one you have.</p>
     <button id="career-start" class="big gold">Start the career</button>
     <button id="career-new-back">Back</button>
@@ -390,7 +402,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 106</p>
+  <p id="game-version">Version 107</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -481,6 +493,22 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 </div>
 
+<div id="farewell-screen" class="screen" hidden>
+  <h1 id="fw-head">Farewell</h1>
+  <p id="fw-sub" class="sub"></p>
+  <table id="fw-table"></table>
+  <p id="fw-hall" class="note"></p>
+  <button id="fw-hall-go" class="big gold">Hall of fame</button>
+  <button id="fw-new" class="big">New career</button>
+  <button id="fw-title">Main screen</button>
+</div>
+<div id="hall-screen" class="screen" hidden>
+  <h1>Hall of fame</h1>
+  <p class="sub">The top ten retired careers, by Test runs</p>
+  <table id="hall-table"></table>
+  <p id="hall-empty" class="note" hidden>No one has retired yet. A career ends when your batter turns 40.</p>
+  <button id="hall-title" class="big">Main screen</button>
+</div>
 <div id="record-screen" class="screen" hidden>
   <h1>Record</h1>
   <p id="rec-since" class="sub"></p>
@@ -1797,7 +1825,31 @@ const WORLD_CUP = {
 const COMPETITIONS = [WORLD_CUP];
 const TEST = {
   side: 'australia',
-  series: { tests: 3, longer: { england: 5, india: 5 } },
+  series: { tests: 3, longer: { england: 5, india: 5, southafrica: 4 } },
+  plan: [
+    { home: 'newzealand', away: ['india', 'england'] },
+    { home: 'pakistan', away: ['newzealand', 'westindies'] },
+    { home: 'india', away: ['bangladesh', 'southafrica'] },
+    { home: 'england', away: ['srilanka', 'afghanistan'] },
+    { home: 'southafrica', away: ['india', 'westindies'] },
+    { home: 'srilanka', away: ['england', 'pakistan'] },
+    { home: 'westindies', away: ['southafrica', 'bangladesh'] },
+    { home: 'india', away: ['afghanistan', 'newzealand'] },
+    { home: 'england', away: ['srilanka', 'pakistan'] },
+    { home: 'southafrica', away: ['bangladesh', 'afghanistan'] },
+  ],
+  homeGrounds: {
+    5: ['perth', 'adelaide', 'gabba', 'mcg', 'scg'],
+    4: ['perth', 'gabba', 'mcg', 'scg'],
+    3: ['perth', 'mcg', 'scg'],
+  },
+  wear: [
+    { day: 1, spin: 1, uneven: 0, pace: 1, report: '' },
+    { day: 2, spin: 1, uneven: 0, pace: 1, report: '' },
+    { day: 3, spin: 1.1, uneven: 0.02, pace: 0.98, report: 'The pitch is starting to wear.' },
+    { day: 4, spin: 1.25, uneven: 0.04, pace: 0.96, report: 'The pitch is wearing: more turn, and the odd one keeps low.' },
+    { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
+  ],
   days: 5,
   oversPerDay: 90,
   inningsPerSide: 2,
@@ -1830,6 +1882,7 @@ const CAREER = {
     { id: 'seam', name: 'Seam', blurb: 'The seamers: cutters and wobble' },
     { id: 'spin', name: 'Spin', blurb: 'Off-spin, leg-spin and left-arm spin' },
   ],
+  age: { min: 15, max: 30, default: 18, retire: 40, hallSize: 10 },
   start: 0.8,
   max: 1.2,
   step: 0.01,
@@ -1853,9 +1906,24 @@ const CAREER = {
     ],
   },
   levels: [
-    { id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 20, to: 'state' } },
-    { id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' } },
-    { id: 'national', name: 'Test cricket', test: true, side: 'australia', opponents: ['england', 'india', 'southafrica', 'newzealand', 'pakistan', 'srilanka', 'westindies', 'bangladesh', 'afghanistan'], series: TEST.series },
+    {
+      id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 20, to: 'state' },
+      grounds: { home: 'wattlepark', pitch: 'standard' },
+    },
+    {
+      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 40, to: 'national' },
+      grounds: {
+        home: 'waca',
+        away: { newsouthwales: 'scg', victoria: 'mcg', queensland: 'gabba', southaustralia: 'adelaide', tasmania: 'bellerive' },
+        pitches: {
+          scg: { turner: 50, standard: 30, road: 20 },
+          mcg: { standard: 40, green: 40, road: 20 },
+          gabba: { bouncy: 50, standard: 30, green: 20 },
+          adelaide: { road: 50, standard: 30, turner: 20 },
+        },
+      },
+    },
+    { id: 'national', name: 'Test cricket', test: true, side: 'australia', plan: TEST.plan, series: TEST.series },
   ],
   unbuilt: {},
   national: { id: 'australia', name: 'Australia', teammates: [] },
@@ -1958,7 +2026,7 @@ const PITCHES = {
   bouncy: {
     name: 'Hard and bouncy',
     report: 'Hard and fast: the ball comes on quickly and climbs.',
-    bounce: 1.08, pace: 1.02, seam: 1.5, spin: 0.9, spinEdge: 0, uneven: 0,
+    bounce: 1.1, pace: 1.1, seam: 1.5, spin: 0.9, spinEdge: 0, uneven: 0,
     look: { colour: '#d8c690', worn: '#c8b57d', marks: 'shine' },
   },
   road: {
@@ -1976,7 +2044,7 @@ const PITCHES = {
   slow: {
     name: 'Slow and low',
     report: 'Slow and low: the ball stops on you and keeps low. Keep the bat down.',
-    bounce: 0.92, pace: 0.96, seam: 1.2, spin: 1.2, spinEdge: 0, uneven: 0.06,
+    bounce: 0.9, pace: 0.9, seam: 0.8, spin: 1.2, spinEdge: 0, uneven: 0.06,
     look: { colour: '#b9a877', worn: '#a8956a', marks: 'patches' },
   },
 };
@@ -1989,6 +2057,7 @@ const PITCHES_DATA = { PITCHES, STANDARD_PITCH, PITCH_LIMITS };
 const SMALL_GROUNDS = { share: 0.2 };
 const aGround = (id, name, home, boundary, pitches, stand = '#3b4552') => ({ id, name, home, boundary, pitches, look: { stand } });
 const aClubGround = (...args) => ({ ...aGround(...args), club: true });
+const aStateGround = (...args) => ({ ...aGround(...args), state: true });
 const GROUNDS = [
   aGround('mcg', 'Melbourne Cricket Ground', 'australia', 72, { standard: 50, road: 30, bouncy: 20 }, '#3d4a5c'),
   aGround('scg', 'Sydney Cricket Ground', 'australia', 68, { standard: 50, turner: 30, road: 20 }, '#4a5a48'),
@@ -2030,6 +2099,9 @@ const GROUNDS = [
   aClubGround('riverside', 'Riverside Oval', 'riverside', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
   aClubGround('redgum', 'Red Gum Flat Reserve', 'redgum', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
   aClubGround('harbour', 'Harbour Heights Park', 'harbour', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
+  aClubGround('wattlepark', 'Wattle Park Oval', 'wattlepark', 67, { standard: 100 }, '#45503d'),
+  aStateGround('waca', 'WACA Ground', 'westernaustralia', 68, { bouncy: 60, green: 20, standard: 20 }, '#4a4a58'),
+  aStateGround('bellerive', 'Bellerive Oval', 'tasmania', 66, { green: 60, standard: 30, slow: 10 }, '#3d4a48'),
 ];
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
 function makeRng(seed) {
@@ -2065,10 +2137,17 @@ function pitchRecord(id, pitchesData) {
   return P[id] || P[pitchesData.STANDARD_PITCH];
 }
 function activePitch(id, pitchesData) {
-  const p = pitchRecord(id, pitchesData);
+  return activeRecord(pitchRecord(id, pitchesData), id, pitchesData);
+}
+function activeRecord(p, id, pitchesData) {
   if (!p) return null;
   const plain = p.bounce === 1 && p.pace === 1 && p.seam === 1 && p.spin === 1 && !p.spinEdge && !p.uneven;
   return plain ? null : { ...p, id: id in pitchesData.PITCHES ? id : pitchesData.STANDARD_PITCH, limits: pitchesData.PITCH_LIMITS };
+}
+function wornPitch(id, wear, pitchesData) {
+  const p = pitchRecord(id, pitchesData);
+  if (!p || !wear) return activePitch(id, pitchesData);
+  return activeRecord({ ...p, spin: p.spin * (wear.spin ?? 1), pace: p.pace * (wear.pace ?? 1), uneven: (p.uneven || 0) + (wear.uneven || 0) }, id, pitchesData);
 }
 function groundById(id, groundsData) {
   return groundsData.GROUNDS.find((x) => x.id === id) || null;
@@ -2082,8 +2161,8 @@ function byWeight(entries, u) {
   for (const [k, w] of entries) { if (x < w) return k; x -= w; }
   return entries[entries.length - 1][0];
 }
-function pickPitch(ground, seed, pitchesData) {
-  const entries = Object.entries(ground.pitches || {}).filter(([k, w]) => w > 0 && pitchesData.PITCHES[k]);
+function pickPitch(ground, seed, pitchesData, weights = ground.pitches) {
+  const entries = Object.entries(weights || {}).filter(([k, w]) => w > 0 && pitchesData.PITCHES[k]);
   if (!entries.length) return pitchesData.STANDARD_PITCH;
   return byWeight(entries, makeRng((seed ^ PITCH_SALT) >>> 0).next());
 }
@@ -2097,7 +2176,7 @@ function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null 
   return { id: ground.id, pitch: pickPitch(ground, seed, pitchesData) };
 }
 function smallGroundLimit(groundsData) {
-  const list = groundsData.GROUNDS.filter((x) => !x.club).map((x) => x.boundary).sort((a, b) => a - b);
+  const list = groundsData.GROUNDS.filter((x) => !x.club && !x.state).map((x) => x.boundary).sort((a, b) => a - b);
   if (!list.length) return -Infinity;
   const most = list.length * groundsData.SMALL_GROUNDS.share;
   let limit = list[0];
@@ -3810,7 +3889,8 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
   if (feelDefaults) fillFeel(state.feel, feelDefaults);
   const atGround = !!(grounds && state.ground && groundById(state.ground.id, grounds.groundsData));
   const feel = atGround ? groundFeel(state.feel, state.ground, grounds.groundsData, smallGroundLimit(grounds.groundsData)) : state.feel;
-  const pitch = atGround ? activePitch(state.ground.pitch, grounds.pitchesData) : null;
+  const groundPitch = atGround ? activePitch(state.ground.pitch, grounds.pitchesData) : null;
+  const pitchNow = () => (hooks && hooks.pitch ? hooks.pitch() : groundPitch);
   const bowlers = teamBowlers(state.team, types);
   let ballPlan = null;
   const covers = {};
@@ -3846,7 +3926,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     return createBall({
       bowler: bowlers[plan.bowlerIndex], seed: ballSeed(state.seed, state.ballLog.length),
       feel: strikerFeel(state, feel, bowlers[plan.bowlerIndex]), shotsData, now, forcedWicket: ballPlan.wicket,
-      field, fielding: field ? fieldsData.FIELDING : null, hand, pitch,
+      field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(),
     });
   }
   const autoStriker = () => {
@@ -3871,7 +3951,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const ballFeel = strikerFeel(state, feel, bowlers[plan.bowlerIndex]);
       const ball = createBall({
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
-        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch,
+        forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(),
       });
       const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.partner, ballFeel), rules);
@@ -4238,7 +4318,12 @@ function recordSummary(rec) {
     cups: { ...rec.cups },
   };
 }
-const TEST_STATE_VERSION = 1;
+const TEST_STATE_VERSION = 2;
+function migrateTest(t) {
+  if (!t || typeof t !== 'object') return null;
+  if (t.version === 1) t = { ...t, version: 2 };
+  return t.version === TEST_STATE_VERSION ? t : null;
+}
 const WEATHER_SALT = 0x51ab7e3d;
 const TOSS_SALT = 0x3c91d0a7;
 const INNINGS_SALT = 0x6e2f4b19;
@@ -4259,12 +4344,26 @@ function testOversLeft(test, T) {
   for (let d = test.day + 1; d <= T.days; d++) left += dayOversOf(test, T, d);
   return left;
 }
-function newTest({ home, away, seed, T, player = null }) {
+function newTest({ home, away, seed, T, player = null, playerSide = null, ground = null }) {
   const batFirst = makeRng((seed ^ TOSS_SALT) >>> 0).next() < 0.5 ? home.id : away.id;
   return {
     version: TEST_STATE_VERSION, seed, home: home.id, away: away.id, batFirst, weather: testWeather(seed, T), day: 1, dayOvers: 0, innings: [], result: null,
-    ...(player ? { player: { ...player, side: home.id } } : {}),
+    ...(player ? { player: { ...player, side: playerSide || home.id } } : {}),
+    ...(ground ? { ground: { id: ground.id, pitch: ground.pitch } } : {}),
   };
+}
+function testPitch(test, ctx) {
+  if (!test.ground || !ctx.grounds) return null;
+  const wear = ctx.T.wear || [];
+  return wornPitch(test.ground.pitch, wear[Math.min(test.day, wear.length) - 1] || null, ctx.grounds.pitchesData);
+}
+function testGroundInfo(test, ctx) {
+  const g = test.ground && ctx.grounds ? groundById(test.ground.id, ctx.grounds.groundsData) : null;
+  if (!g) return null;
+  const p = pitchRecord(test.ground.pitch, ctx.grounds.pitchesData);
+  const wear = ctx.T.wear || [];
+  const row = wear[Math.min(test.day, ctx.T.days, wear.length) - 1];
+  return { name: g.name, pitchName: p.name, report: p.report, wear: (row && row.report) || '' };
 }
 function inningsRules(rules, T, overs) {
   return { ...rules, overs: Math.max(1, overs), fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
@@ -4286,7 +4385,8 @@ function startInnings(test, ctx, { followOn = false } = {}) {
   const team = (id) => teams.find((x) => x.id === id);
   const seed = makeRng((test.seed ^ INNINGS_SALT ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0).int();
   const R = inningsRules(rules, T, testOversLeft(test, T));
-  const state = newMatch({ team: team(other(bat)), batting: team(bat), rules: R, seed, feel, types, battingTiers: tiers });
+  const atFeel = test.ground && ctx.grounds ? groundFeel(feel, test.ground, ctx.grounds.groundsData) : feel;
+  const state = newMatch({ team: team(other(bat)), batting: team(bat), rules: R, seed, feel: atFeel, types, battingTiers: tiers });
   const totals = testTotals(test);
   state.target = n === 3 ? Math.max(1, totals[other(bat)] - totals[bat] + 1) : NO_TARGET;
   state.overs = R.overs;
@@ -4316,7 +4416,7 @@ function testField(inn, R, bowler, hand, ctx) {
   const version = sinceNew < T.fields.newBallOvers || newBatter ? 'attacking' : 'standard';
   return chooseField(s.seed, { over: s.over, runs: s.runs, wickets: s.wickets, target: s.target }, R, bowler, fieldsData, { hand, version });
 }
-function playBall(inn, ctx) {
+function playBall(test, inn, ctx) {
   const { types, shotsData, T } = ctx;
   const s = inn.state;
   const R = { ...ctx.rules, overs: s.overs, fieldRestrictions: [{ toShare: 1, maxOutside: T.fields.maxOutside }] };
@@ -4330,7 +4430,7 @@ function playBall(inn, ctx) {
   const feel = strikerFeel(s, s.feel, bowler);
   const ball = createBall({
     bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, bowler, hand),
-    field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: null,
+    field, fielding: field ? ctx.fieldsData.FIELDING : null, hand, pitch: testPitch(test, ctx),
   });
   const r = autoPlayBall(ball, seed, T.autoBat, feel);
   applyBall(s, r, R);
@@ -4429,7 +4529,7 @@ function playTest(test, ctx, { maxBalls = Infinity, untilPlayer = false } = {}) 
     if (inningsOver(inn, ctx) || test.outOfTime) { testNextInnings(test, ctx); continue; }
     if (untilPlayer && playerWaiting(test, ctx)) break;
     const overBefore = inn.state.over;
-    playBall(inn, ctx);
+    playBall(test, inn, ctx);
     const ev = testAfterBall(test, ctx, inn.state.over !== overBefore);
     if (ev.inningsOver) testNextInnings(test, ctx);
   }
@@ -4444,6 +4544,7 @@ function testHooks(test, ctx) {
     field: (state, bowler, hand) => testField(inn, R, bowler, hand, ctx),
     afterBall: (overDone) => testAfterBall(test, ctx, overDone),
     board: () => testBoard(test, ctx),
+    pitch: () => testPitch(test, ctx),
   };
 }
 function testBoard(test, ctx) {
@@ -4470,7 +4571,7 @@ function testResultText(test, nameOf = (id) => id) {
   if (r.how === 'innings') return `${nameOf(r.winner)} won by an innings and ${p(r.margin, 'run')}`;
   return `${nameOf(r.winner)} won by ${r.how === 'wickets' ? p(r.margin, 'wicket') : p(r.margin, 'run')}`;
 }
-const CAREER_STATE_VERSION = 3;
+const CAREER_STATE_VERSION = 4;
 const CAREER_SALT = 0x4f1bbcdc;
 const CAP_SALT = 0x2f8a63c1;
 const TEST_CAP_SALT = 0x63d1a0f7;
@@ -4493,21 +4594,66 @@ function nextLevel(C, id) {
 }
 const careerSide = (C, levelId) => [C.club, C.state, C.national].find((x) => x.id === careerLevel(C, levelId).side);
 const careerTeams = (C) => [C.club, C.state, ...C.stateSides];
+const seriesLength = (series, opp) => (series.longer && series.longer[opp]) || series.tests;
 function seasonFixtures(C, levelId = 'club', career = null) {
   const L = careerLevel(C, levelId);
   const out = [];
   if (L.test) {
     const done = career ? (career.past || []).filter((p) => p.level === L.id).length : 0;
-    const opp = L.opponents[done % L.opponents.length];
-    const tests = (L.series.longer && L.series.longer[opp]) || L.series.tests;
-    for (let n = 0; n < tests; n++) out.push({ n, opp, test: true, result: null });
+    const season = L.plan[done % L.plan.length];
+    [season.home, ...season.away].forEach((opp, series) => {
+      const of = seriesLength(L.series, opp);
+      for (let k = 0; k < of; k++) out.push({ n: out.length, opp, test: true, home: series === 0, series, k, of, plan: done, result: null });
+    });
     return out;
   }
-  for (let r = 0; r < L.rounds; r++) for (const opp of L.opponents) out.push({ n: out.length, opp, result: null });
+  for (let r = 0; r < L.rounds; r++) for (const opp of L.opponents) out.push({ n: out.length, opp, home: r === 0, result: null });
   return out;
 }
-function newCareer({ name, hand = 'right', skin = null, seed, data: C }) {
+function fixtureHome(C, levelId, f) {
+  if (typeof f.home === 'boolean') return f.home;
+  const L = careerLevel(C, levelId);
+  return L.test ? true : f.n < L.opponents.length;
+}
+function awayTestsBefore(T, p, opp) {
+  const away = (s) => (s.away.includes(opp) ? seriesLength(T.series, opp) : 0);
+  const cycle = T.plan.reduce((a, s) => a + away(s), 0);
+  let n = Math.floor(p / T.plan.length) * cycle;
+  for (let i = 0; i < p % T.plan.length; i++) n += away(T.plan[i]);
+  return n;
+}
+function fixtureGround({ C, T, levelId, f, seed, grounds, of = null }) {
+  if (!grounds) return null;
+  const { groundsData, pitchesData } = grounds;
+  const L = careerLevel(C, levelId);
+  const home = fixtureHome(C, levelId, f);
+  let id = null, pitch = null, weights;
+  if (L.test) {
+    const k = f.k ?? f.n, len = f.of ?? of ?? 1;
+    if (home) {
+      const lists = Object.entries(T.homeGrounds).sort((a, b) => b[0] - a[0]);
+      const list = T.homeGrounds[len] || (lists.length ? lists[0][1] : []);
+      id = list.length ? list[k % list.length] : null;
+    } else {
+      const there = homeGrounds(f.opp, groundsData);
+      if (there.length) id = there[(awayTestsBefore(T, f.plan || 0, f.opp) + k) % there.length].id;
+    }
+  } else {
+    const G = L.grounds;
+    if (!G) return null;
+    id = home ? G.home : (G.away && G.away[f.opp]) || (homeGrounds(f.opp, groundsData)[0] || {}).id;
+    pitch = G.pitch || null;
+    weights = G.pitches && G.pitches[id];
+  }
+  const ground = id ? groundById(id, groundsData) : null;
+  if (!ground) return null;
+  return { id: ground.id, pitch: pitch && pitchesData.PITCHES[pitch] ? pitch : pickPitch(ground, seed, pitchesData, weights || ground.pitches) };
+}
+const careerAge = (age, C) => Math.min(C.age.max, Math.max(C.age.min, Math.round(Number(age)) || C.age.default));
+function newCareer({ name, hand = 'right', skin = null, seed, age = null, data: C }) {
+  const a = careerAge(age, C);
   return {
+    age: a, startAge: a,
     version: CAREER_STATE_VERSION, seed, name: String(name || '').trim().slice(0, 18) || 'The new kid', hand: hand === 'left' ? 'left' : 'right',
     skin: typeof skin === 'string' && skin ? skin : null,
     level: C.levels[0].id, season: 1,
@@ -4546,12 +4692,14 @@ function careerRules(C, levelId, rules) {
   const { targetScale, ...base } = rules;
   return L && L.overs && L.overs !== rules.overs ? { ...base, overs: L.overs } : targetScale == null || targetScale === 1 ? rules : base;
 }
-function newCareerMatch({ career, n, teams, rules, feel, types, data: C }) {
+function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds = null }) {
   const f = career.fixtures[n];
   const team = [...teams, ...C.stateSides].find((t) => t.id === f.opp);
   if (!team) throw new Error(`newCareerMatch: no team ${f.opp}`);
   const R = careerRules(C, career.level, rules);
-  const state = newMatch({ team, rules: R, seed: careerMatchSeed(career, n), feel, types });
+  const seed = careerMatchSeed(career, n);
+  const state = newMatch({ team, rules: R, seed, feel, types });
+  state.ground = fixtureGround({ C, T: null, levelId: career.level, f, seed, grounds });
   if (R.overs !== rules.overs) state.overs = R.overs;
   const side = careerSide(C, career.level);
   state.batting = { id: side.id, name: side.name, xi: careerXI(career, C) };
@@ -4611,13 +4759,19 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
   }
   return career;
 }
-function newCareerTest({ career, n, teams, data: C, T }) {
+function newCareerTest({ career, n, teams, data: C, T, grounds = null }) {
   const f = career.fixtures[n];
-  const home = teams.find((t) => t.id === careerSide(C, 'national').id), away = teams.find((t) => t.id === f.opp);
-  if (!home || !away) throw new Error(`newCareerTest: no team ${home ? f.opp : C.national.id}`);
+  const mine = teams.find((t) => t.id === careerSide(C, 'national').id), opp = teams.find((t) => t.id === f.opp);
+  if (!mine || !opp) throw new Error(`newCareerTest: no team ${mine ? f.opp : C.national.id}`);
+  const atHome = fixtureHome(C, 'national', f);
   const skills = Object.fromEntries(careerSkills(career, C).map((s) => [s.id, s.factor]));
-  const test = newTest({ home, away, seed: careerMatchSeed(career, n), T, player: { name: career.name, hand: career.hand, ...(career.skin ? { skin: career.skin } : {}), skills } });
-  test.career = { season: career.season, fixture: n, of: career.fixtures.length };
+  const seed = careerMatchSeed(career, n);
+  const ground = fixtureGround({ C, T, levelId: 'national', f, seed, grounds, of: career.fixtures.length });
+  const test = newTest({
+    home: atHome ? mine : opp, away: atHome ? opp : mine, seed, T, ground, playerSide: mine.id,
+    player: { name: career.name, hand: career.hand, ...(career.skin ? { skin: career.skin } : {}), skills },
+  });
+  test.career = { season: career.season, fixture: n, of: f.of ?? career.fixtures.length, k: f.k ?? n, home: atHome };
   return test;
 }
 const careerTestFits = (career, test) => !!(test && test.career && career.level === 'national'
@@ -4672,11 +4826,18 @@ function seasonFigures(career) {
   return s;
 }
 function startNextSeason(career, C) {
-  if (nextCareerFixture(career)) return career;
+  if (nextCareerFixture(career) || career.retired) return career;
   const s = seasonFigures(career);
   const L = careerLevel(C, career.level);
   career.past.push({ season: career.season, level: career.level, innings: s.innings, outs: s.outs, runs: s.runs, best: s.best, bestOut: s.bestOut, played: s.played, won: s.won, picked: !!L.selection && career.picked[L.selection.to] === career.season });
   career.season += 1;
+  career.age += 1;
+  if (career.age >= C.age.retire) {
+    career.retired = { season: career.season - 1, age: career.age };
+    career.milestones.push({ id: 'retired', age: career.age, season: career.season - 1, level: career.level });
+    career.fixtures = [];
+    return career;
+  }
   const up = nextLevel(C, career.level);
   if (up && career.picked[up.id] != null) {
     career.level = up.id;
@@ -4691,7 +4852,7 @@ function startNextSeason(career, C) {
   return career;
 }
 function migrateCareer(s, C) {
-  if (!s || typeof s !== 'object' || ![1, 2, CAREER_STATE_VERSION].includes(s.version)) return null;
+  if (!s || typeof s !== 'object' || ![1, 2, 3, CAREER_STATE_VERSION].includes(s.version)) return null;
   if (!Array.isArray(s.fixtures) || !s.skills || !s.totals || typeof s.name !== 'string') return null;
   if (!C.skills.every((k) => s.skills[k.id] && typeof s.skills[k.id].xp === 'number')) return null;
   if (s.version === 1) {
@@ -4705,10 +4866,14 @@ function migrateCareer(s, C) {
   if (s.version === 2) {
     const to = (id) => (C.renamed && C.renamed[id]) || id;
     s = {
-      ...s, version: CAREER_STATE_VERSION,
+      ...s, version: 3,
       fixtures: s.fixtures.map((f) => ({ ...f, opp: to(f.opp) })),
       milestones: (s.milestones || []).map((m) => (m.opp ? { ...m, opp: to(m.opp) } : m)),
     };
+  }
+  if (s.version === 3) {
+    const age = Math.min(C.age.retire - 1, C.age.default + Math.max(0, (s.season || 1) - 1));
+    s = { ...s, version: CAREER_STATE_VERSION, age, startAge: C.age.default };
   }
   if (!C.levels.some((l) => l.id === s.level) || !s.picked || !s.caps || !Array.isArray(s.milestones)) return null;
   return s;
@@ -4720,9 +4885,35 @@ function careerMilestoneText(m, C, nameOf = (id) => id) {
   if (m.id === 'hundred') return `${m.count === 1 ? 'First hundred' : `Hundred number ${m.count}`}: ${score()}`;
   if (m.id === 'career-runs') return `${m.total.toLocaleString('en-AU')} career runs`;
   if (m.id === 'picked') return `Picked for ${levelSide(m.to)}`;
+  if (m.id === 'retired') return `Retired at ${m.age}`;
   if (m.id === 'debut' && m.to === 'national') return `Test debut for ${careerSide(C, 'national').name}${m.cap != null ? `: cap number ${m.cap}` : ''}`;
   if (m.id === 'debut') return `${levelSide(m.to)} debut${m.cap != null ? `: cap number ${m.cap}` : ''}`;
   return m.id;
+}
+function careerRecord(career, C) {
+  const testLevel = C.levels.find((l) => l.test);
+  const seasons = [...(career.past || [])];
+  if (!career.retired && career.fixtures.some((f) => f.result)) {
+    const s = seasonFigures(career);
+    seasons.push({ season: career.season, level: career.level, innings: s.innings, outs: s.outs, runs: s.runs, best: s.best, bestOut: s.bestOut, played: s.played, won: s.won });
+  }
+  const tests = seasons.filter((p) => testLevel && p.level === testLevel.id);
+  const sum = (list, k) => list.reduce((a, p) => a + (p[k] || 0), 0);
+  const t = career.totals;
+  const testOuts = sum(tests, 'outs'), testRuns = sum(tests, 'runs');
+  const testBest = tests.reduce((b, p) => (p.runs != null && (p.best > b.best || (p.best === b.best && b.bestOut && !p.bestOut)) ? { best: p.best, bestOut: p.bestOut } : b), { best: 0, bestOut: true });
+  return {
+    key: `${career.seed}`, name: career.name, hand: career.hand, startAge: career.startAge, age: career.age, seasons: career.retired ? career.retired.season : career.season,
+    level: career.level, capState: career.caps.state ?? null, capTest: career.caps.test ?? null,
+    innings: t.innings, outs: t.outs, runs: t.runs, average: battingAverage(t), best: t.best, bestOut: t.bestOut, hundreds: t.hundreds, fifties: t.fifties, played: t.played, won: t.won,
+    tests: sum(tests, 'played'), testInnings: sum(tests, 'innings'), testOuts, testRuns, testAverage: testOuts ? testRuns / testOuts : testRuns, testBest: testBest.best, testBestOut: testBest.bestOut,
+  };
+}
+const hallOrder = (a, b) => b.testRuns - a.testRuns || b.runs - a.runs;
+function addToHall(list, record) {
+  const out = (list || []).filter((r) => r.key !== record.key);
+  out.push(record);
+  return out.sort(hallOrder);
 }
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
@@ -6995,7 +7186,7 @@ const TEST_KEY = 'cricket-test';
 const TEST_STORE_VERSION = 1;
 function migrateTestStore(s) {
   if (!s || typeof s !== 'object' || s.version !== TEST_STORE_VERSION) return null;
-  const t = s.test;
+  const t = migrateTest(s.test);
   const ok = t && t.version === TEST_STATE_VERSION && Array.isArray(t.innings) && Array.isArray(t.weather)
     && t.innings.every((i) => i && i.state && Array.isArray(i.state.ballLog));
   return ok ? t : null;
@@ -7009,6 +7200,18 @@ function saveTest(test) {
     if (test) localStorage.setItem(TEST_KEY, JSON.stringify({ version: TEST_STORE_VERSION, test }));
     else localStorage.removeItem(TEST_KEY);
   } catch (e) {  }
+}
+const HALL_KEY = 'cricket-hall';
+const HALL_VERSION = 1;
+function loadHall() {
+  try {
+    const s = JSON.parse(localStorage.getItem(HALL_KEY) || 'null');
+    if (s && s.version === HALL_VERSION && Array.isArray(s.players)) return s.players.filter((r) => r && typeof r.key === 'string' && typeof r.testRuns === 'number');
+  } catch (e) {  }
+  return [];
+}
+function saveHall(players) {
+  try { localStorage.setItem(HALL_KEY, JSON.stringify({ version: HALL_VERSION, players })); } catch (e) {  }
 }
 const RECORD_KEY = 'cricket-record';
 function loadRecord() {
@@ -7416,7 +7619,14 @@ function gainText(r, career, data = CAREER) {
   if (!gained.length) return 'No runs, so nothing gained.';
   return `Runs towards your skills: ${gained.join(', ')}.${up.length ? ` ${up.join('; ')}.` : ''}`;
 }
-function setupCareerPage({ rules, data = CAREER }) {
+function careerGroundName(career, f, data, T, grounds) {
+  if (!grounds) return null;
+  const g = fixtureGround({ C: data, T, levelId: career.level, f, seed: careerMatchSeed(career, f.n), grounds, of: career.fixtures.length });
+  const x = g && groundById(g.id, grounds.groundsData);
+  return x ? x.name : null;
+}
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
   function show(career, { resume = null, note = null } = {}) {
     const next = nextCareerFixture(career);
     const played = career.fixtures.filter((f) => f.result);
@@ -7428,7 +7638,7 @@ function setupCareerPage({ rules, data = CAREER }) {
     const pickedUp = L.selection && career.picked[L.selection.to] != null;
     $k('car-head').textContent = career.name;
     const cap = career.level === 'state' ? career.caps.state : career.level === 'national' ? career.caps.test : null;
-    $k('car-stage').textContent = `${L.name} · ${side.name}${cap != null ? ` (cap ${cap})` : ''} · season ${career.season}${next ? `, ${gameWord(next).toLowerCase()} ${next.n + 1} of ${career.fixtures.length}` : ' is over'}`;
+    $k('car-stage').textContent = `${L.name} · ${side.name}${cap != null ? ` (cap ${cap})` : ''} · age ${career.age} · season ${career.season}${next ? `, ${gameWord(next).toLowerCase()} ${next.n + 1} of ${career.fixtures.length}` : ' is over'}`;
     $k('car-note').textContent = note || '';
     $k('car-note').hidden = !note;
     const last = played[played.length - 1];
@@ -7444,15 +7654,22 @@ function setupCareerPage({ rules, data = CAREER }) {
     $k('car-next').hidden = !next;
     if (next) {
       const opp = careerTeam(next.opp);
-      $k('car-next-what').textContent = `${gameWord(next)} ${next.n + 1}${next.test ? ` of ${career.fixtures.length}` : ''}: ${side.name} v ${opp.name}`;
+      const home = fixtureHome(data, career.level, next);
+      const at = careerGroundName(career, next, data, T, grounds);
+      const atText = at ? `At ${at}. ` : '';
+      const of = next.of ?? career.fixtures.length, k = next.k ?? next.n;
+      $k('car-next-what').textContent = next.test ? `${ORDINALS[k] || `Test ${k + 1}`}${ORDINALS[k] ? ' Test' : ''} of ${of}: ${home ? `${side.name} v ${opp.name}` : `${opp.name} v ${side.name}`}`
+        : `${gameWord(next)} ${next.n + 1}: ${side.name} v ${opp.name}${home ? '' : ' (away)'}`;
       const R = careerRules(data, career.level, rules);
-      $k('car-next-detail').textContent = resume || (next.test ? `A home series against ${opp.name}. Five days of 90 overs, less what the weather takes; you open, and everyone else's balls are played for you.`
-        : `${opp.blurb ? `${opp.blurb}. ` : ''}They bat first; you open the chase. Target ${targetRange(opp, R).join('–')}${R.overs !== rules.overs ? ` in ${R.overs} overs` : ''}.`);
+      $k('car-next-detail').textContent = resume || (next.test ? `${home ? `A home series against ${opp.name}` : `On tour in ${opp.name}`}. ${atText}Five days of 90 overs, less what the weather takes; you open, and everyone else's balls are played for you.`
+        : `${atText}${opp.blurb ? `${opp.blurb}. ` : ''}They bat first; you open the chase. Target ${targetRange(opp, R).join('–')}${R.overs !== rules.overs ? ` in ${R.overs} overs` : ''}.`);
       $k('car-play').textContent = resume ? 'Resume' : 'Play';
     }
     $k('car-test').hidden = !!L.test;
     $k('car-season').hidden = !!next;
-    $k('car-season').firstChild.textContent = `Start season ${career.season + 1}`;
+    const lastSeason = career.age + 1 >= data.age.retire;
+    $k('car-season').firstChild.textContent = lastSeason ? `Retire at ${career.age + 1}` : `Start season ${career.season + 1}`;
+    $k('car-season').querySelector('small').textContent = lastSeason ? 'Your career ends: a farewell, and the hall of fame' : 'Your skills and career figures carry on';
     $k('car-season-end').hidden = !!next;
     if (!next) {
       const pickedNow = L.selection && career.picked[L.selection.to] === career.season;
@@ -7495,11 +7712,37 @@ function setupCareerPage({ rules, data = CAREER }) {
 function careerSummary(career, data = CAREER) {
   const next = nextCareerFixture(career);
   const t = career.totals;
-  return `${career.name}, ${careerSide(data, career.level).name}: season ${career.season}${next ? `, game ${next.n + 1}` : ' over'} · ${careerPlural(t.runs, 'run')}${t.innings ? ` at ${careerAveText(t)}` : ''}`;
+  if (career.retired) return `${career.name}: retired at ${career.retired.age} · ${careerPlural(t.runs, 'run')}${t.innings ? ` at ${careerAveText(t)}` : ''}`;
+  return `${career.name}, ${careerSide(data, career.level).name}, age ${career.age}: season ${career.season}${next ? `, game ${next.n + 1}` : ' over'} · ${careerPlural(t.runs, 'run')}${t.innings ? ` at ${careerAveText(t)}` : ''}`;
 }
 function careerResumeText(saved, baseRules) {
   const rules = matchRules(saved, baseRules);
   return `In progress: ${scoreText(saved.runs, saved.wickets)} after ${saved.over}.${saved.ballInOver} overs, need ${Math.max(0, saved.target - saved.runs)} off ${rules.overs * rules.ballsPerOver - (saved.over * rules.ballsPerOver + saved.ballInOver)}`;
+}
+function showFarewell(rec, place, data = CAREER) {
+  const ave = (runs, outs) => (outs ? (runs / outs).toFixed(1) : runs ? String(runs) : '–');
+  $k('fw-head').textContent = rec.name;
+  $k('fw-sub').textContent = `Retired at ${rec.age} after ${careerPlural(rec.seasons, 'season')}, from age ${rec.startAge}`;
+  const rows = [
+    ['Seasons', rec.seasons], ['Games', rec.played], ['Won', rec.won],
+    ['Innings', rec.innings], ['Not out', rec.innings - rec.outs], ['Runs', rec.runs], ['Average', ave(rec.runs, rec.outs)],
+    ['Highest', `${rec.best}${rec.bestOut ? '' : '*'}`], ['Hundreds', rec.hundreds], ['Fifties', rec.fifties],
+    ...(rec.capState != null ? [['Western Australia cap', rec.capState]] : []),
+    ...(rec.capTest != null ? [['Test cap', rec.capTest], ['Tests', rec.tests], ['Test runs', rec.testRuns], ['Test average', ave(rec.testRuns, rec.testOuts)], ['Test best', `${rec.testBest}${rec.testBestOut ? '' : '*'}`]] : []),
+  ];
+  $k('fw-table').innerHTML = rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  $k('fw-hall').textContent = place ? `Into the hall of fame at number ${place}.` : `Into the hall of fame's records; the top ${data.age.hallSize} are shown, by Test runs.`;
+  $k('farewell-screen').hidden = false;
+  window.scrollTo(0, 0);
+}
+function showHall(list, mine = null, data = CAREER) {
+  const top = list.slice(0, data.age.hallSize);
+  const ave = (runs, outs) => (outs ? (runs / outs).toFixed(1) : runs ? String(runs) : '–');
+  $k('hall-table').innerHTML = top.length ? '<tr><th></th><th>Player</th><th>Tests</th><th>Test runs</th><th>Ave</th><th>Runs</th></tr>'
+    + top.map((r, i) => `<tr${r.key === mine ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(r.name)}<small>${r.startAge} to ${r.age}${r.capTest != null ? `, Test cap ${r.capTest}` : ''}</small></td><td>${r.tests}</td><td>${r.testRuns}</td><td>${ave(r.testRuns, r.testOuts)}</td><td>${r.runs}</td></tr>`).join('') : '';
+  $k('hall-empty').hidden = !!top.length;
+  $k('hall-screen').hidden = false;
+  window.scrollTo(0, 0);
 }
 const $t = (id) => document.getElementById(id);
 const ORDINAL = ['1st', '2nd'];
@@ -7528,7 +7771,8 @@ function setupTestPage({ ctx, nameOf }) {
     quitArmed = false;
     $t('tt-head').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}`;
     const c = test.career;
-    $t('tt-sub').textContent = c ? `Test ${c.fixture + 1} of ${c.of || '?'} · season ${c.season}` : 'Trial Test match';
+    const g = testGroundInfo(test, ctx);
+    $t('tt-sub').textContent = `${c ? `Test ${(c.k ?? c.fixture) + 1} of ${c.of || '?'}${c.home === false ? ' (away)' : ''} · season ${c.season}` : 'Trial Test match'}${g ? ` · ${g.name}, ${g.pitchName.toLowerCase()} pitch` : ''}`;
     $t('tt-note').textContent = c ? 'You open for Australia; everyone else\'s balls are played for you. Your runs count in your career. Five days of 90 overs, less what the weather takes.'
       : 'A trial Test: it doesn\'t count in your career. You open for Australia; everyone else\'s balls are played for you. Five days of 90 overs, less what the weather takes.';
     const b = test.innings.length ? testBoard(test, ctx) : null;
@@ -7538,7 +7782,7 @@ function setupTestPage({ ctx, nameOf }) {
     } else {
       $t('tt-day').textContent = b ? `Day ${b.day} · ${b.line}` : 'Day 1';
       const w = test.weather[Math.min(test.day, T.days) - 1];
-      $t('tt-weather').textContent = `${w.name}${w.lost ? `: about ${w.lost} overs lost today` : ''}. ${b ? b.oversToday : T.oversPerDay} overs left today.`;
+      $t('tt-weather').textContent = `${w.name}${w.lost ? `: about ${w.lost} overs lost today` : ''}. ${b ? b.oversToday : T.oversPerDay} overs left today.${g && g.wear ? ` ${g.wear}` : ''}`;
     }
     $t('tt-inns').innerHTML = test.innings.map((inn, i) => `<li${inn.bat === test.player?.side ? ' class="mine"' : ''}>${esc(testInningsText(test, inn, i, nameOf, R))}</li>`).join('')
       || '<li>No innings yet</li>';
@@ -7739,7 +7983,7 @@ function recordCareerResult(state, conceded = false) {
 }
 let test = loadTest();
 let testGame = false;
-const TEST_CTX = { teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, T: TEST };
+const TEST_CTX = { teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, T: TEST, grounds: PLACES };
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
 window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, get test() { return test; }, time: null };
 const rawClock = () => (window.__match.time ?? window.__nets.time ?? performance.now());
@@ -7754,9 +7998,10 @@ const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart ==
 const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
 const LOOK_TEAMS = [...TEAMS, ...careerTeams(CAREER)];
+const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
 const groundLook = () => {
   if (mode === 'match' && match) {
-    const g = groundInfo(match.state, PLACES);
+    const g = matchGround();
     return g ? { pitch: g.pitchLook, ground: g.look } : null;
   }
   return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null } : null;
@@ -7788,7 +8033,7 @@ const netsPage = setupNetsPage({
   pitches: PITCHES_DATA,
   onPitch: () => showPitchReport(),
 });
-const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: () => (match ? groundInfo(match.state, PLACES) : null) });
+const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: matchGround });
 const inputMode = () => PREFS.controls;
 let lastHalfTap = null;
 function onHalf(half, t, loft, point) {
@@ -7856,9 +8101,11 @@ function applyControls() {
   const left = mode === 'nets' ? nets.hand === 'left' : !!match && batterHand(match.state) === 'left';
   const [lSide, rSide] = left ? ['off', 'leg'] : ['leg', 'off'];
   showPitchReport();
-  $('start-help').textContent = (mode === 'match' && match
-    ? `${match.state.batting ? `${match.state.batting.name}, chasing` : 'Chasing'} ${match.state.target} to beat ${match.state.team.name} in ${matchRules(match.state, MATCH).overs} overs. `
-    : '') + (mode === 'match' && match && match.state.career ? 'You bat only your own balls: your partner\'s are played for you (shown in brackets in the over), and once you are out the rest of the game is played for you. ' : '')
+  const st = mode === 'match' && match ? match.state : null;
+  $('start-help').textContent = (st && testGame
+    ? (st.target < 1e8 ? `${st.batting.name} need ${Math.max(0, st.target - st.runs)} to win. ` : '')
+    : st ? `${st.batting ? `${st.batting.name}, chasing` : 'Chasing'} ${st.target} to beat ${st.team.name} in ${matchRules(st, MATCH).overs} overs. `
+      : '') + (mode === 'match' && match && match.state.career ? 'You bat only your own balls: your partner\'s are played for you (shown in brackets in the over), and once you are out the rest of the game is played for you. ' : '')
     + (left ? 'Batting left-handed. ' : '') + {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
     six: `Tap a button where you want to hit it: three on the left for the ${lSide} side, three on the right for the ${rSide} side, from in front of square at the top to behind square at the bottom. Tap in the thin gaps between the buttons to block, anywhere else to drive it straight. Tap the same place twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard the number pad's 7 4 1 and 9 6 3 are the buttons and 8 is straight; press one twice, or with Shift, to loft.`,
@@ -7929,7 +8176,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null; careerGame = null; testGame = false;
-  cupPage.hide(); careerPage.hide(); testPage.hide(); recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
+  cupPage.hide(); careerPage.hide(); testPage.hide(); $('farewell-screen').hidden = true; $('hall-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -7940,7 +8187,7 @@ function showTitle() {
   $('title-note').hidden = true;
   $('go-cup').firstChild.textContent = cup ? (cup.stage === 'done' || cup.out ? 'World Cup' : 'Continue World Cup') : 'World Cup';
   $('cup-detail').textContent = cup ? cupSummary(cup, WORLD_CUP, MATCH) : 'Ten nations: nine group games, then the semi-finals and the final';
-  $('go-career').firstChild.textContent = career ? 'Continue career' : 'Career';
+  $('go-career').firstChild.textContent = career && !career.retired ? 'Continue career' : 'Career';
   $('career-detail').textContent = career ? careerSummary(career) : 'One batter of your own, starting in club cricket';
   if (saved) {
     const s = saved;
@@ -7957,7 +8204,9 @@ function showPitchReport() {
   const el = $('start-ground');
   let html = '';
   const g = mode === 'match' && match ? groundInfo(match.state, PLACES) : null;
+  const tg = mode === 'match' && match && testGame && test ? testGroundInfo(test, TEST_CTX) : null;
   if (g) html = `<b>${esc(g.name)}</b> · ${esc(g.pitchName)}<br>${esc(g.report)}`;
+  else if (tg) html = `<b>${esc(tg.name)}</b> · ${esc(tg.pitchName)}<br>${esc(tg.wear || tg.report)}`;
   else if (mode === 'nets' && nets.pitch !== PITCHES_DATA.STANDARD_PITCH) {
     const p = pitchRecord(nets.pitch, PITCHES_DATA);
     html = `<b>Pitch: ${esc(p.name)}</b><br>${esc(p.report)}`;
@@ -8137,7 +8386,7 @@ $('cup-start').addEventListener('click', () => {
   $('cup-pick').hidden = true;
   showCup();
 });
-const careerPage = setupCareerPage({ rules: MATCH });
+const careerPage = setupCareerPage({ rules: MATCH, T: TEST, grounds: PLACES });
 function showCareer(note = null) {
   if (!career) return;
   const saved = loadCareer().match;
@@ -8153,16 +8402,18 @@ function showCareerNew() {
   $('career-hand').value = career ? career.hand : PREFS.batterHand;
   $('career-name').value = '';
   $('career-skin').value = career && career.skin ? career.skin : '';
+  $('career-age').value = String(CAREER.age.default);
   $('career-replace-note').hidden = !career;
   careerPage.hide(); $('title').hidden = false;
   $('menu').hidden = true; $('career-new').hidden = false;
 }
 for (const k of SKIN_TONES) $('career-skin').append(new Option(k.name, k.id));
-$('go-career').addEventListener('click', () => { if (career) showCareer(); else showCareerNew(); });
+for (let a = CAREER.age.min; a <= CAREER.age.max; a++) $('career-age').append(new Option(String(a), String(a)));
+$('go-career').addEventListener('click', () => { if (career && career.retired) farewell(); else if (career) showCareer(); else showCareerNew(); });
 $('career-new-back').addEventListener('click', () => { $('career-new').hidden = true; if (career) showCareer(); else $('menu').hidden = false; });
 $('career-start').addEventListener('click', () => {
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  career = newCareer({ name: $('career-name').value, hand: $('career-hand').value, skin: SKIN_TONES.some((k) => k.id === $('career-skin').value) ? $('career-skin').value : null, seed, data: CAREER });
+  career = newCareer({ name: $('career-name').value, hand: $('career-hand').value, skin: SKIN_TONES.some((k) => k.id === $('career-skin').value) ? $('career-skin').value : null, seed, age: Number($('career-age').value), data: CAREER });
   saveCareer(career, null);
   $('career-new').hidden = true;
   showCareer();
@@ -8171,7 +8422,7 @@ $('car-play').addEventListener('click', () => {
   const next = career && nextCareerFixture(career);
   if (!next) return;
   if (next.test) { careerTest(); return; }
-  const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CAREER });
+  const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CAREER, grounds: PLACES });
   careerPage.hide();
   startMatch(state, null, next.n);
 });
@@ -8190,7 +8441,27 @@ $('car-nets').addEventListener('click', () => {
   careerPage.hide();
   showNets();
 });
-$('car-season').addEventListener('click', () => { startNextSeason(career, CAREER); saveCareer(career, null); showCareer(); });
+$('car-season').addEventListener('click', () => {
+  startNextSeason(career, CAREER); saveCareer(career, null);
+  if (career.retired) farewell(); else showCareer();
+});
+function farewell() {
+  const rec = careerRecord(career, CAREER);
+  const hall = addToHall(loadHall(), rec);
+  saveHall(hall);
+  const i = hall.findIndex((r) => r.key === rec.key);
+  careerPage.hide(); $('title').hidden = true;
+  showFarewell(rec, i >= 0 && i < CAREER.age.hallSize ? i + 1 : null);
+}
+function hallOfFame(mine = null) {
+  $('title').hidden = true; $('farewell-screen').hidden = true;
+  showHall(loadHall(), mine);
+}
+$('go-hall').addEventListener('click', () => hallOfFame());
+$('hall-title').addEventListener('click', () => { $('hall-screen').hidden = true; showTitle(); });
+$('fw-hall-go').addEventListener('click', () => hallOfFame(career ? careerRecord(career, CAREER).key : null));
+$('fw-title').addEventListener('click', () => { $('farewell-screen').hidden = true; showTitle(); });
+$('fw-new').addEventListener('click', () => { $('farewell-screen').hidden = true; showCareerNew(); });
 $('car-title').addEventListener('click', () => { careerPage.hide(); showTitle(); });
 $('car-new').addEventListener('click', () => { $('car-confirm').hidden = false; });
 $('car-new-no').addEventListener('click', () => { $('car-confirm').hidden = true; });
@@ -8231,7 +8502,7 @@ function careerTest() {
   if (careerTestFits(career, saved)) test = saved;
   else {
     const next = nextCareerFixture(career);
-    test = newCareerTest({ career, n: next.n, teams: TEAMS, data: CAREER, T: TEST });
+    test = newCareerTest({ career, n: next.n, teams: TEAMS, data: CAREER, T: TEST, grounds: PLACES });
     playTest(test, TEST_CTX, { untilPlayer: true });
   }
   recordTestInCareer();
