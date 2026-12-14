@@ -599,7 +599,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 123</p>
+  <p id="game-version">Version 124</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1144,6 +1144,12 @@ const BOWLERS = [
       { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.02, swingCm: 10 },
       { name: 'Bouncer', weight: 1, length: [9.5, 10.5], line: 0.0, swingCm: 0 },
     ],
+    oldBall: [
+      { name: 'Wobble seam', weight: 4, length: [6, 7.2], line: 0.16, swingCm: 0, seamSdDeg: 2.4 },
+      { name: 'Scrambled seam', weight: 3, length: [6.8, 8], line: 0.18, swingCm: 0, seamSdDeg: 1.4 },
+      { name: 'Leg-cutter', weight: 1.5, length: [6, 7], line: 0.1, swingCm: 0, cutDeg: 1.5, grip: 0.84, speedFactor: 0.92 },
+      { name: 'Off-cutter', weight: 1, length: [6, 7], line: 0.2, swingCm: 0, cutDeg: -1.5, grip: 0.84, speedFactor: 0.92 },
+    ],
   },
   {
     id: 'inswing',
@@ -1172,6 +1178,12 @@ const BOWLERS = [
       { name: 'Straight one', weight: 1, length: [6, 7.5], line: 0.08, swingCm: 0 },
       { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.04, swingCm: -10 },
       { name: 'Bouncer', weight: 1, length: [9.5, 10.5], line: 0.0, swingCm: 0 },
+    ],
+    oldBall: [
+      { name: 'Wobble seam', weight: 4, length: [6, 7.2], line: 0.16, swingCm: 0, seamSdDeg: 2.4 },
+      { name: 'Scrambled seam', weight: 3, length: [6.8, 8], line: 0.18, swingCm: 0, seamSdDeg: 1.4 },
+      { name: 'Off-cutter', weight: 1.5, length: [6, 7], line: 0.22, swingCm: 0, cutDeg: -1.5, grip: 0.84, speedFactor: 0.92 },
+      { name: 'Leg-cutter', weight: 1, length: [6, 7], line: 0.1, swingCm: 0, cutDeg: 1.5, grip: 0.84, speedFactor: 0.92 },
     ],
   },
   {
@@ -1339,6 +1351,12 @@ const BOWLERS = [
       { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.0, swingCm: 0 },
       { name: 'Bouncer', weight: 1, length: [9.5, 10.5], line: -0.35, swingCm: 0 },
     ],
+    oldBall: [
+      { name: 'Wobble seam', weight: 4, length: [6, 7.2], line: -0.1, swingCm: 0, seamSdDeg: 2.4 },
+      { name: 'Scrambled seam', weight: 3, length: [6.8, 8], line: -0.1, swingCm: 0, seamSdDeg: 1.4 },
+      { name: 'Cutter', weight: 1.5, length: [6, 7], line: -0.13, swingCm: 0, cutDeg: 1.5, grip: 0.84, speedFactor: 0.92 },
+      { name: 'Back-in cutter', weight: 1, length: [6, 7], line: -0.02, swingCm: 0, cutDeg: -1.2, grip: 0.84, speedFactor: 0.92 },
+    ],
   },
   {
     id: 'leftout',
@@ -1367,6 +1385,12 @@ const BOWLERS = [
       { name: 'Across the line', weight: 1, length: [6, 7.5], line: 0.05, swingCm: 0 },
       { name: 'Yorker', weight: 1, length: [0.6, 1.4], line: 0.0, swingCm: 0 },
       { name: 'Bouncer', weight: 1, length: [9.5, 10.5], line: -0.35, swingCm: 0 },
+    ],
+    oldBall: [
+      { name: 'Wobble seam', weight: 4, length: [6, 7.2], line: -0.1, swingCm: 0, seamSdDeg: 2.4 },
+      { name: 'Scrambled seam', weight: 3, length: [6.8, 8], line: -0.1, swingCm: 0, seamSdDeg: 1.4 },
+      { name: 'Cutter', weight: 1.5, length: [6, 7], line: -0.13, swingCm: 0, cutDeg: 1.5, grip: 0.84, speedFactor: 0.92 },
+      { name: 'Back-in cutter', weight: 1, length: [6, 7], line: -0.02, swingCm: 0, cutDeg: -1.2, grip: 0.84, speedFactor: 0.92 },
     ],
   },
   {
@@ -2731,7 +2755,9 @@ const TEST = {
     newBallAfter: 80,
     byHost: { england: 'dukes', westindies: 'dukes', india: 'sg' },
     others: 'kookaburra',
-    reverseMinKmh: 135,
+    reverseMinKmh: 130,
+    scuff: { base: 0.5, perDry: 0.8, min: 0.6, max: 1.6 },
+    oldBall: { maxShare: 0.6, fullAt: 0.3 },
     dryWithoutGround: 0.5,
     swingRuleCm: 15,
     types: {
@@ -2741,8 +2767,8 @@ const TEST = {
           { over: 0, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
           { over: 10, swing: 1, seam: 1, pace: 1, bounce: 1, spin: 0.95, reverse: 0 },
           { over: 25, swing: 0.5, seam: 0.7, pace: 0.97, bounce: 0.98, spin: 1, reverse: 0 },
-          { over: 45, swing: 0.2, seam: 0.5, pace: 0.94, bounce: 0.96, spin: 1.08, reverse: 0 },
-          { over: 60, swing: 0.15, seam: 0.45, pace: 0.93, bounce: 0.95, spin: 1.12, reverse: 0.7 },
+          { over: 40, swing: 0.25, seam: 0.55, pace: 0.95, bounce: 0.965, spin: 1.06, reverse: 0.3 },
+          { over: 55, swing: 0.15, seam: 0.45, pace: 0.93, bounce: 0.95, spin: 1.1, reverse: 0.7 },
           { over: 80, swing: 0.15, seam: 0.4, pace: 0.92, bounce: 0.95, spin: 1.15, reverse: 0.9 },
         ],
       },
@@ -2762,8 +2788,8 @@ const TEST = {
           { over: 0, swing: 0.85, seam: 1, pace: 1, bounce: 1, spin: 1, reverse: 0 },
           { over: 10, swing: 0.85, seam: 1, pace: 1, bounce: 1, spin: 1, reverse: 0 },
           { over: 30, swing: 0.4, seam: 0.85, pace: 0.97, bounce: 0.98, spin: 1.1, reverse: 0 },
-          { over: 50, swing: 0.2, seam: 0.75, pace: 0.95, bounce: 0.97, spin: 1.2, reverse: 0 },
-          { over: 65, swing: 0.15, seam: 0.7, pace: 0.94, bounce: 0.96, spin: 1.25, reverse: 0.7 },
+          { over: 45, swing: 0.22, seam: 0.77, pace: 0.955, bounce: 0.97, spin: 1.18, reverse: 0.3 },
+          { over: 60, swing: 0.15, seam: 0.7, pace: 0.94, bounce: 0.96, spin: 1.25, reverse: 0.7 },
           { over: 80, swing: 0.15, seam: 0.65, pace: 0.93, bounce: 0.96, spin: 1.3, reverse: 0.9 },
         ],
       },
@@ -2779,7 +2805,14 @@ const TEST = {
         ],
       },
     },
-    captain: { openOvers: 8, spinFrom: 25, spinExtra: 1 },
+    captain: {
+      openOvers: 12, spinFrom: 25, spinExtra: 1,
+      newBallTypes: ['swing', 'inswing', 'leftswing', 'leftout'],
+      spell: { pace: 5, spin: 9 },
+      rest: { weight: 0.5 },
+      reverse: { at: 0.3, weight: 1.6 },
+      saveOvers: 6,
+    },
     soft: [
       { over: 0, offBat: 1 },
       { over: 45, offBat: 1 },
@@ -3504,7 +3537,7 @@ const PITCHES = {
   road: {
     name: 'Flat road',
     report: 'Flat and true: little in it for the bowlers.',
-    bounce: 1, pace: 0.99, seam: 0.6, spin: 0.7, spinEdge: 0, uneven: 0, dry: 0.6,
+    bounce: 1, pace: 0.99, seam: 0.6, spin: 0.7, spinEdge: 0, uneven: 0, dry: 0,
     look: { colour: '#dccfa2', worn: '#cdbf8f' },
   },
   turner: {
@@ -3659,7 +3692,7 @@ const WEATHER = {
   fine: { name: 'Fine', swing: 1, seam: 1, sky: null, report: '' },
   overcast: {
     name: 'Overcast',
-    swing: 1.3, seam: 1.15, swingEdge: 0.5,
+    swing: 1.3, seam: 1.15, swingEdge: 0.5, swingLife: 1.3, reverse: 1.25,
     sky: { top: '#a9b1b8', low: '#dadee1' },
     report: 'Overcast: the quicks will swing it.',
   },
@@ -4084,14 +4117,33 @@ function bowlerForHand(bowler, hand = 'right') {
     ...bowler,
     arm: (bowler.arm || 'right') === 'left' ? 'right' : 'left',
     roundChance: bowler.roundChanceLeft ?? bowler.roundChance,
-    deliveries: bowler.deliveries.map(({ round, offSideMissesLeft, offSideMisses, ...d }) => ({
-      ...d,
-      swingCm: neg(d.swingCm),
-      turnDeg: neg(d.turnDeg),
-      cutDeg: neg(d.cutDeg),
-      ...(offSideMissesLeft ? { offSideMisses: true } : {}),
-    })),
+    deliveries: bowler.deliveries.map(mirrorDelivery),
+    ...(bowler.oldBall ? { oldBall: bowler.oldBall.map(mirrorDelivery) } : {}),
   };
+}
+function mirrorDelivery({ round, offSideMissesLeft, offSideMisses, ...d }) {
+  return {
+    ...d,
+    swingCm: neg(d.swingCm),
+    turnDeg: neg(d.turnDeg),
+    cutDeg: neg(d.cutDeg),
+    ...(offSideMissesLeft ? { offSideMisses: true } : {}),
+  };
+}
+function oldBallShare(bowler, ballWear, swingShare) {
+  const O = ballWear && ballWear.oldBall;
+  if (!O || !bowler.oldBall || !bowler.oldBall.length) return 0;
+  const live = Math.abs(swingShare);
+  if (live >= 1) return 0;
+  return O.maxShare * Math.min(1, (1 - live) / (1 - O.fullAt));
+}
+function oldBallMenu(bowler, share) {
+  const sum = (l) => l.reduce((a, d) => a + d.weight, 0);
+  const own = sum(bowler.deliveries), old = sum(bowler.oldBall);
+  return [
+    ...bowler.deliveries.map((d) => ({ ...d, weight: (d.weight / own) * (1 - share) })),
+    ...bowler.oldBall.map((d) => ({ ...d, weight: (d.weight / old) * share })),
+  ];
 }
 const RELEASE_SIDE = {
   right: { over: 1, round: -1 },
@@ -4172,6 +4224,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   const ballSpin = ballWear && spinner ? ballWear.spin : 1;
   const ballPace = ballWear && !spinner ? ballWear.pace : 1;
   const ballBounce = ballWear && !spinner ? ballWear.bounce : 1;
+  const oldShare = ballWear && !spinner ? oldBallShare(bowler, ballWear, swingShare) : 0;
   const rng = makeRng(seed);
   const ftRng = makeRng((seed ^ FULL_TOSS_SALT) >>> 0);
   const menu = badBallMenu(bowler);
@@ -4187,7 +4240,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     ? badDelivery(bad, bowler)
     : forcedName && forcedName !== FULL_TOSS
       ? bowler.deliveries.find((x) => x.name === forcedName) || bowler.deliveries[0]
-      : rng.weighted(bowler.deliveries);
+      : rng.weighted(oldShare > 0 ? oldBallMenu(bowler, oldShare) : bowler.deliveries);
   const wicket = chooseWicket(bowler, seed, forcedWicket);
   const round = wicket === 'round';
   const d = round && meant.round ? { ...meant, ...meant.round } : meant;
@@ -7239,45 +7292,87 @@ function softAt(curve, age) {
   }
   return at(curve[curve.length - 1]);
 }
-function ballCondition(B, typeId, age, dry) {
+function ballCondition(B, typeId, age, dry, sky = null) {
   const t = B.types[typeId];
   const c = ballCurveAt(t.curve, age);
   const offBat = softAt(t.soft || B.soft, age);
+  const scuffed = age * scuffRate(B, dry);
+  const life = (sky && sky.swingLife) || 1;
+  const swing = scuffed === age && life === 1 ? c.swing : ballCurveAt(t.curve, scuffed / life).swing;
+  const rev = scuffed === age ? c.reverse : ballCurveAt(t.curve, scuffed).reverse;
   return {
-    type: typeId, name: t.name, age, ...c,
-    reverse: c.reverse * Math.max(0, Math.min(1, dry)),
+    type: typeId, name: t.name, age, ...c, swing,
+    reverse: rev * Math.max(0, Math.min(1, dry)) * ((sky && sky.reverse) || 1),
     reverseMinKmh: B.reverseMinKmh, swingRuleCm: B.swingRuleCm,
+    ...(B.oldBall ? { oldBall: B.oldBall } : {}),
     ...(offBat !== 1 ? { offBat } : {}),
   };
 }
-function testBowlingOrder(overs, rules, bowlers, B) {
+function wearDryness(pitchDry, wearDry, B) {
+  const base = B.scuff ? B.scuff.base : 0;
+  return pitchDry + (wearDry || 0) * (base > 0 ? Math.min(1, pitchDry / base) : 1);
+}
+function scuffRate(B, dry) {
+  const S = B.scuff;
+  if (!S) return 1;
+  return Math.max(S.min, Math.min(S.max, 1 + S.perDry * (dry - S.base)));
+}
+function reverseFromAge(B, typeId, dry, at, sky = null) {
+  if (!typeId || !B.types[typeId]) return null;
+  for (let a = 0; a < B.newBallAfter; a++) if (ballCondition(B, typeId, a, dry, sky).reverse >= at) return a;
+  return null;
+}
+function testBowlingOrder(overs, rules, bowlers, B, reverseFrom = null) {
   const C = B.captain;
   const n = Math.min(rules.bowlersPerSide, bowlers.length);
   const idx = [...Array(n).keys()];
   const quicks = idx.filter((i) => bowlers[i].type !== 'spin');
   if (quicks.length < 2) return null;
+  const preferred = (i) => ((C.newBallTypes || []).includes(bowlers[i].typeId || bowlers[i].id) ? 0 : 1);
+  const openers = [...quicks].sort((a, b) => preferred(a) - preferred(b) || a - b).slice(0, 2);
+  const reverses = (i) => bowlers[i].type !== 'spin' && (bowlers[i].speedKmh[0] + bowlers[i].speedKmh[1]) / 2 >= B.reverseMinKmh;
+  const spellOf = (i) => (bowlers[i].type === 'spin' ? C.spell.spin : C.spell.pace);
+  const weight = (i, age) => {
+    const opener = openers.includes(i);
+    if (opener && C.saveOvers && age >= B.newBallAfter - C.saveOvers) return 0;
+    const reversing = reverseFrom != null && age >= reverseFrom;
+    if (reversing && reverses(i)) return C.reverse.weight;
+    if (opener) return C.rest.weight;
+    return bowlers[i].type === 'spin' && age >= C.spinFrom ? 1 + C.spinExtra : 1;
+  };
   const credit = idx.map(() => 0);
+  const atEnd = [-1, -1], left = [0, 0], finished = [-1, -1];
   const order = [];
   for (let o = 0; o < overs; o++) {
     const age = ballAge(o, B);
+    const end = o % 2, other = 1 - end;
     const prev = order.length ? order[order.length - 1] : -1;
     let b;
-    if (age < C.openOvers) b = quicks[age % 2];
-    else {
-      const weight = (i) => (bowlers[i].type === 'spin' && age >= C.spinFrom ? 1 + C.spinExtra : 1);
-      for (const i of idx) credit[i] += weight(i);
-      b = -1;
-      for (const i of idx) if (i !== prev && (b < 0 || credit[i] > credit[b])) b = i;
-      const total = idx.reduce((a, i) => a + weight(i), 0);
+    if (age < C.openOvers) {
+      b = openers[0] === prev ? openers[1] : openers[1] === prev ? openers[0] : openers[end];
+      atEnd[end] = b; left[end] = 0; finished[end] = -1;
+    } else {
+      const w = idx.map((i) => weight(i, age));
+      const total = w.reduce((a, x) => a + x, 0);
+      for (const i of idx) credit[i] += w[i];
+      if (atEnd[end] < 0 || left[end] <= 0 || w[atEnd[end]] === 0 || atEnd[end] === prev) {
+        if (atEnd[end] >= 0) finished[end] = atEnd[end];
+        const pick = (ok) => idx.filter(ok).reduce((best, i) => (best < 0 || credit[i] > credit[best] ? i : best), -1);
+        let c = pick((i) => i !== prev && i !== atEnd[other] && i !== finished[end] && w[i] > 0);
+        if (c < 0) c = pick((i) => i !== prev && w[i] > 0);
+        if (c < 0) c = pick((i) => i !== prev);
+        atEnd[end] = c; left[end] = spellOf(c);
+      }
+      b = atEnd[end];
+      left[end] -= 1;
       credit[b] -= total;
     }
-    if (b === prev) b = quicks.find((q) => q !== prev);
     order.push(b);
   }
   return order;
 }
-function testBowlingPlan(seed, rules, bowlers, B) {
-  const order = B && B.captain ? testBowlingOrder(rules.overs, rules, bowlers, B) : null;
+function testBowlingPlan(seed, rules, bowlers, B, reverseFrom = null) {
+  const order = B && B.captain ? testBowlingOrder(rules.overs, rules, bowlers, B, reverseFrom) : null;
   return order ? planFromOrder(seed, order, bowlers) : null;
 }
 const TEST_STATE_VERSION = 2;
@@ -7413,12 +7508,18 @@ function testBallWear(test, ctx) {
   const type = testBallId(test, ctx.T);
   const inn = test.innings[test.innings.length - 1];
   if (!type || !inn) return null;
+  const W = ctx.grounds && ctx.grounds.weatherData;
+  const sky = W && test.ground ? weatherRecord(testSky(test, ctx), W) : null;
+  const c = ballCondition(B, type, ballAge(inn.state.over, B), testDryness(test, ctx), sky);
+  const e = testSessionEffects(test, ctx);
+  return e && e.reverse !== 1 && c.reverse ? { ...c, reverse: c.reverse * e.reverse } : c;
+}
+function testDryness(test, ctx) {
+  const B = ctx.T.ball;
   const wear = ctx.T.wear || [];
   const row = wear[Math.min(test.day, wear.length) - 1];
   const pitchDry = test.ground && ctx.grounds ? pitchRecord(test.ground.pitch, ctx.grounds.pitchesData).dry ?? B.dryWithoutGround : B.dryWithoutGround;
-  const c = ballCondition(B, type, ballAge(inn.state.over, B), pitchDry + ((row && row.dry) || 0));
-  const e = testSessionEffects(test, ctx);
-  return e && e.reverse !== 1 && c.reverse ? { ...c, reverse: c.reverse * e.reverse } : c;
+  return wearDryness(pitchDry, (row && row.dry) || 0, B);
 }
 function testBallId(test, T) {
   const P = testPink(test, T);
@@ -7468,7 +7569,9 @@ function startInnings(test, ctx, { followOn = false } = {}) {
   const totals = testTotals(test);
   state.target = n === 3 ? Math.max(1, totals[other(bat)] - totals[bat] + 1) : NO_TARGET;
   state.overs = R.overs;
-  const plan = testBowlingPlan(seed, R, teamBowlers(team(other(bat)), types), T.ball);
+  const revFrom = T.ball && T.ball.captain && T.ball.captain.reverse
+    ? reverseFromAge(T.ball, testBallId(test, T), testDryness(test, ctx), T.ball.captain.reverse.at) : null;
+  const plan = testBowlingPlan(seed, R, teamBowlers(team(other(bat)), types), T.ball, revFrom);
   if (plan) state.bowlingPlan = plan;
   const p = test.player;
   if (p && bat === p.side) {
