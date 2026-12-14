@@ -413,6 +413,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <label>Quality (bad balls) <select id="quality"></select></label>
       <label>Delivery <select id="delivery"><option value="">Any</option></select></label>
       <label>Wicket <select id="wicket"><option value="">Either (each bowler's mix)</option><option value="over">Over the wicket</option><option value="round">Round the wicket</option></select></label>
+      <div class="row"><span>Ball-by-ball log:</span><button id="log-export">Export</button><button id="log-clear">Clear</button></div>
+      <p class="note"><span id="log-count"></span> Every ball you face by hand, in every mode: the ball, how early or late you tapped and the shot, and what came of it, kept on this phone. Export it and send the file to Claude to fit the practice bots to your batting.</p>
       <div class="row"><button id="replay">Replay last ball</button><button id="reset">Reset tuning</button><button id="pv-open">Pose viewer</button></div>
       <div class="row"><span>Sounds:</span><button data-sound="crack6">Six</button><button data-sound="crack4">Four</button><button data-sound="crack3">Three</button><button data-sound="crack2">Two</button><button data-sound="block">Block</button><button data-sound="thickEdge">Thick edge</button><button data-sound="snick">Snick</button><button data-sound="bounce">Bounce</button><button data-sound="stumps">Stumps</button><button data-sound="pad">Pad</button><button data-sound="bat">Old shot</button></div>
       <p class="note" id="recorded-status"></p>
@@ -497,7 +499,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 121</p>
+  <p id="game-version">Version 122</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1469,7 +1471,7 @@ const SHOTS_DATA = {
   NAMED_IN_RESULT: ['Reverse sweep'],
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
-  INSWING: { offSide: 'risky', edgeChance: 0.35, playedOn: true, insideEdgeDeg: -150, lofted: 'no' },
+  INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
   STRAIGHT_DRIVE: { minX: -0.048, maxHeight: 2 / 3, onStumps: 'block', offStumps: 'no', spinDownPitch: true },
   LOFT: {
     rules: {
@@ -3078,6 +3080,13 @@ const WHITE_BALL = {
   sightScreen: '#2f3338', sightFrame: '#474c53',
 };
 const DAY_NIGHT_DATA = { DAY_NIGHT, WHITE_BALL };
+const BALL_LOG = {
+  on: true,
+  key: 'cricket-ball-log',
+  maxBalls: 3000,
+  fileName: 'cricket-ball-log',
+  straightDeg: 12,
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -3909,7 +3918,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
   if (lofted) return loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delivery, pressMs, feel, shotsData, named });
-  if (insideEdge && shotsData.INSWING.playedOn && delivery.stumps.hits) {
+  if (insideEdge && delivery.stumps.hits && playedOnDraw(shotsData.INSWING.playedOn, rng)) {
     return { ...base, kind: 'miss', runs: 0, text: 'Inside edge · BOWLED', tone: 'out', reason: 'playedOn', playedOn: true };
   }
   if (result === 'edge') {
@@ -3926,6 +3935,10 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const said = result === 6 ? 'SIX!' : result === 4 ? 'FOUR' : `${result} runs`;
   const text = named ? `${named} · ${said}` : said;
   return { ...base, kind: 'hit', runs: result, text, tone: result === 6 || result === 4 ? 'boundary' : 'plain', angleDeg };
+}
+function playedOnDraw(share, rng) {
+  const p = share === true ? 1 : Number(share) || 0;
+  return p >= 1 || (p > 0 && rng.next() < p);
 }
 function loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delivery, pressMs, feel, shotsData, named }) {
   const L = shotsData.LOFT;
@@ -4977,6 +4990,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     update, press, pressHalf, loftHalf, pressButton, loftButton, hold, unhold, runPlan, callPlan, call,
     snapshot: field ? (t, sp) => fieldSnapshot(t, snapshot(t, sp)) : snapshot,
     bowler, delivery, seed,
+    timingScale: feel.timingScale,
     get releaseWall() { return ball.releaseWall; },
     get phase() { return phase; },
     get result() { return result; },
@@ -5113,6 +5127,8 @@ function createNets({ feel, bowlers, shotsData, seed = 12345, hand = 'right', pi
     setWeather(id) { weatherId = weatherData && id in weatherData.WEATHER ? id : null; refreshPitch(); },
     get weather() { return weatherId || (weatherData ? weatherData.FINE : null); },
     get phase() { return run.phase; },
+    get ball() { return run.ball; },
+    get fresh() { return fresh; },
   };
 }
 function playerBowler(player, types, id = null) {
@@ -6123,6 +6139,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     },
     get phase() { return run.phase; },
     get state() { return state; },
+    get ball() { return run.ball; },
     feel,
     bowlers,
   };
@@ -8096,6 +8113,69 @@ function addToHall(list, record) {
   const out = (list || []).filter((r) => r.key !== record.key);
   out.push(record);
   return out.sort(hallOrder);
+}
+const BALL_LOG_COLUMNS = [
+  't', 'mode', 'level', 'hand', 'control', 'practice',
+  'bowler', 'type', 'arm', 'wicket', 'delivery', 'bad', 'fullToss', 'extra', 'freeHit',
+  'kmh', 'lengthM', 'lineM', 'heightM', 'stumps', 'swingCm', 'seamCm', 'turnDeg',
+  'windowScale', 'pitch', 'weather', 'lights', 'ground', 'day', 'session', 'ballAge', 'ballName',
+  'tapped', 'errorMs', 'key', 'aimDeg', 'side', 'aim', 'loft', 'shot',
+  'kind', 'band', 'runs', 'out', 'notOut', 'text',
+];
+const BALL_LOG_VERSION = 1;
+const r1 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
+const r2 = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 100) / 100);
+const flag = (x) => (x ? 1 : 0);
+function aimSide(aimDeg, B) {
+  if (aimDeg == null || !Number.isFinite(aimDeg)) return null;
+  if (Math.abs(aimDeg) <= B.straightDeg) return 'straight';
+  return aimDeg > 0 ? 'off' : 'leg';
+}
+function ballLogRow(ball, batter, ctx, B) {
+  const d = ball.delivery, res = ball.result || {};
+  const g = ctx.ground || null, tst = ctx.test || null;
+  const aimDeg = batter && batter.swipeDeg != null ? batter.swipeDeg : null;
+  return {
+    t: ctx.t, mode: ctx.mode, level: ctx.level ?? null, hand: ctx.hand === 'left' ? 'left' : 'right', control: ctx.control ?? null, practice: flag(ctx.practice),
+    bowler: d.bowlerId ?? ball.bowler.id ?? null, type: d.bowlerType ?? ball.bowler.type ?? null, arm: d.arm ?? null, wicket: d.wicket ?? null,
+    delivery: d.name, bad: flag(d.badBall), fullToss: flag(d.fullToss), extra: res.extra ?? null, freeHit: flag(res.freeHit),
+    kmh: r1(d.speedKmh), lengthM: r2(d.pitch && d.pitch[2]), lineM: r2(d.hit && d.hit.x), heightM: r2(d.hit && d.hit.y), stumps: flag(d.stumps && d.stumps.hits),
+    swingCm: r1(d.swingCm), seamCm: r1(d.seamCmAtStumps), turnDeg: r1(d.turnDeg),
+    windowScale: r2(ball.timingScale),
+    pitch: g ? g.pitch ?? null : ctx.pitch ?? null, weather: g ? g.weather ?? null : ctx.weather ?? null, lights: flag(g && g.lights), ground: g ? g.id ?? null : null,
+    day: tst ? tst.day ?? null : null, session: tst && tst.session ? tst.session.name ?? null : null,
+    ballAge: tst && tst.ball ? r1(tst.ball.age) : null, ballName: tst && tst.ball ? tst.ball.name ?? null : null,
+    tapped: flag(batter), errorMs: batter ? r1(batter.errorMs) : null, key: batter ? batter.key : null,
+    aimDeg: r1(aimDeg), side: aimSide(aimDeg, B), aim: batter ? batter.aim ?? null : null,
+    loft: res.loft ?? null, shot: res.shot ?? null,
+    kind: res.kind ?? null, band: res.band ?? null, runs: res.runs ?? 0, out: res.dismissal ?? null, notOut: res.notOut ?? null, text: res.text ?? '',
+  };
+}
+const packRow = (row) => BALL_LOG_COLUMNS.map((c) => (row[c] === undefined ? null : row[c]));
+const unpackRow = (arr) => Object.fromEntries(BALL_LOG_COLUMNS.map((c, i) => [c, arr[i] === undefined ? null : arr[i]]));
+const emptyBallLog = () => ({ version: BALL_LOG_VERSION, balls: [] });
+function addToBallLog(log, row, B) {
+  log.balls.push(packRow(row));
+  if (log.balls.length > B.maxBalls) log.balls.splice(0, log.balls.length - B.maxBalls);
+  return log;
+}
+function ballLogFile(log, now) {
+  return {
+    format: 'cricket-ball-log', version: BALL_LOG_VERSION, exported: new Date(now).toISOString(),
+    columns: BALL_LOG_COLUMNS, balls: log.balls.map(unpackRow),
+  };
+}
+function readBallLogFiles(texts) {
+  const seen = new Set(), balls = [];
+  for (const text of texts) {
+    const f = JSON.parse(text);
+    if (!f || f.format !== 'cricket-ball-log' || !Array.isArray(f.balls)) throw new Error('not a cricket ball log');
+    for (const b of f.balls) {
+      const k = `${b.t}|${b.delivery}|${b.errorMs}|${b.runs}`;
+      if (!seen.has(k)) { seen.add(k); balls.push(b); }
+    }
+  }
+  return balls.sort((a, b) => a.t - b.t);
 }
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
@@ -11506,6 +11586,26 @@ function loadHall() {
 function saveHall(players) {
   try { localStorage.setItem(HALL_KEY, JSON.stringify({ version: HALL_VERSION, players })); } catch (e) {  }
 }
+function migrateBallLog(s) {
+  if (!s || s.version !== BALL_LOG_VERSION || !Array.isArray(s.balls)) return emptyBallLog();
+  return { version: BALL_LOG_VERSION, balls: s.balls.filter((b) => Array.isArray(b) && b.length === BALL_LOG_COLUMNS.length) };
+}
+function loadBallLog(storage = globalThis.localStorage) {
+  try { return migrateBallLog(JSON.parse(storage.getItem(BALL_LOG.key) || 'null')); } catch (e) {  }
+  return emptyBallLog();
+}
+function saveBallLog(log, storage = globalThis.localStorage) {
+  for (let k = 0; k < 6; k++) {
+    try { storage.setItem(BALL_LOG.key, JSON.stringify(log)); return true; } catch (e) {  }
+    if (!log.balls.length) break;
+    log.balls.splice(0, Math.ceil(log.balls.length / 2));
+  }
+  return false;
+}
+function clearBallLog(storage = globalThis.localStorage) {
+  try { storage.removeItem(BALL_LOG.key); } catch (e) {  }
+  return emptyBallLog();
+}
 const RECORD_KEY = 'cricket-record';
 function loadRecord() {
   try { return migrateRecord(JSON.parse(localStorage.getItem(RECORD_KEY) || 'null')); } catch (e) {  }
@@ -11584,7 +11684,7 @@ function saveSettings(live, controlsPicked) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); } catch (e) {  }
 }
 const $n = (id) => document.getElementById(id);
-function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamera, setPoseView, onHand = () => {}, pitches = null, onPitch = () => {}, weathers = null }) {
+function setupNetsPage({ ballLog = null, live, defaults, bowlers, getNets, saveSettings, onCamera, setPoseView, onHand = () => {}, pitches = null, onPitch = () => {}, weathers = null }) {
   const bowlerSel = $n('bowler');
   for (const b of bowlers) bowlerSel.add(new Option(b.name, b.id));
   bowlerSel.addEventListener('change', () => { getNets().setBowler(bowlerSel.value); fillDeliveries(); });
@@ -11692,7 +11792,47 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
   const overlayBox = $n('overlay');
   overlayBox.checked = live.prefs.overlay;
   overlayBox.addEventListener('change', () => { live.prefs.overlay = overlayBox.checked; });
+  const logCount = $n('log-count'), logExport = $n('log-export'), logClear = $n('log-clear');
+  let clearArmed = null;
+  function showBallLog(n = ballLog ? ballLog.count() : 0) {
+    logCount.textContent = !BALL_LOG.on ? 'Logging is off (data/ball-log.js).'
+      : `${n.toLocaleString('en-AU')} ball${n === 1 ? '' : 's'} logged${n >= BALL_LOG.maxBalls ? ` (full: the oldest go first past ${BALL_LOG.maxBalls.toLocaleString('en-AU')})` : ` (keeps the last ${BALL_LOG.maxBalls.toLocaleString('en-AU')})`}.`;
+    logExport.disabled = !n;
+    if (!clearArmed) { logClear.textContent = 'Clear'; logClear.disabled = !n; }
+  }
+  function dateStamp(d = new Date()) {
+    const p2 = (x) => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  }
+  async function exportBallLog() {
+    if (!ballLog || !ballLog.count()) return;
+    const name = `${BALL_LOG.fileName}-${dateStamp()}.json`;
+    const blob = new Blob([JSON.stringify(ballLogFile(ballLog.get(), Date.now()))], { type: 'application/json' });
+    let file = null;
+    try { file = new File([blob], name, { type: 'application/json' }); } catch (e) {  }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Cricket ball log' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  if (ballLog) {
+    logExport.addEventListener('click', exportBallLog);
+    logClear.addEventListener('click', () => {
+      if (clearArmed) {
+        clearTimeout(clearArmed); clearArmed = null;
+        ballLog.clear();
+        showBallLog();
+        return;
+      }
+      logClear.textContent = `Tap again to clear ${ballLog.count().toLocaleString('en-AU')}`;
+      clearArmed = setTimeout(() => { clearArmed = null; showBallLog(); }, 4000);
+    });
+    showBallLog();
+  }
   return {
+    showBallLog(n) { if (ballLog) showBallLog(n); },
     showStrip(snap) {
       if (snap.info) $n('info').textContent = ballDetails(snap.info, snap.phase);
       const tl = snap.tally;
@@ -12611,7 +12751,14 @@ const lookOfPeople = (snap) => {
 const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW, looks: lookOfMatch });
 const viewWrap = $('view').parentElement;
 document.body.classList.add('fullview');
+let ballLog = loadBallLog();
+let loggedBall = null;
 const netsPage = setupNetsPage({
+  ballLog: {
+    count: () => ballLog.balls.length,
+    get: () => ballLog,
+    clear: () => { ballLog = clearBallLog(); },
+  },
   live: LIVE, defaults: DEFAULTS, bowlers: BOWLERS, getNets: () => nets, saveSettings: saveSettingsNow,
   onCamera: () => view.resize(),
   setPoseView: (pv) => view.setPoseView(pv),
@@ -13288,12 +13435,35 @@ function pushRun() { if (mode === 'match' && match && match.call) match.call(mat
 for (const ev of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend']) runBtn.addEventListener(ev, (e) => e.stopPropagation());
 runBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); pushRun(); });
 window.addEventListener('keydown', (e) => { if ((e.key === 'r' || e.key === 'R') && !e.repeat) pushRun(); });
+function logSettledBall(s, snap) {
+  const b = s.ball;
+  if (!BALL_LOG.on || !b || !b.result || b === loggedBall) return;
+  loggedBall = b;
+  const tst = mode === 'match' && snap.match ? snap.match.test || null : null;
+  let ground = null, pitch = null, weather = null;
+  if (mode === 'nets') { pitch = s.pitch; weather = s.weather; }
+  else if (testGame && test && test.ground) {
+    const tg = testGroundInfo(test, TEST_CTX);
+    ground = { id: test.ground.id, pitch: test.ground.pitch, weather: (tst && tst.session && tst.session.sky) || (tg && tg.skyId) || null, lights: !!(tst && tst.pink) };
+  } else if (match) ground = groundInfo(match.state, PLACES);
+  const inCareer = career && (careerNets || careerGame != null || testGame);
+  const row = ballLogRow(b, snap.batter || null, {
+    t: Date.now(),
+    mode: mode === 'nets' ? (careerNets ? 'careerNets' : 'nets') : testGame ? 'test' : careerGame != null ? 'career' : cupGame != null ? 'cup' : 'match',
+    level: inCareer ? career.level : null, hand: snap.hand, control: PREFS.controls,
+    practice: mode === 'nets' && !s.fresh, ground, pitch, weather, test: tst,
+  }, BALL_LOG);
+  addToBallLog(ballLog, row, BALL_LOG);
+  saveBallLog(ballLog);
+  netsPage.showBallLog(ballLog.balls.length);
+}
 function frame() {
   const s = session();
   if (s) {
     const now = mode === 'match' ? matchNow() : netsNow();
     s.update(now);
     const snap = s.snapshot(now);
+    logSettledBall(s, snap);
     if (mode === 'match' && match && match.runPlan) snap.runPlan = match.runPlan();
     showRunButton(mode === 'match' && match && match.callPlan ? match.callPlan(now) : null, now);
     soundsFor(snap);
