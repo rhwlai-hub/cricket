@@ -497,7 +497,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 120</p>
+  <p id="game-version">Version 121</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -2167,7 +2167,7 @@ const TEST = {
     { day: 2, spin: 1, uneven: 0, pace: 1, dry: 0.05, report: '' },
     { day: 3, spin: 1.1, uneven: 0.02, pace: 0.98, dry: 0.1, report: 'The pitch is starting to wear.' },
     { day: 4, spin: 1.25, uneven: 0.04, pace: 0.96, dry: 0.2, report: 'The pitch is wearing: more turn, and the odd one keeps low.' },
-    { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, dry: 0.3, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
+    { day: 5, spin: 1.4, uneven: 0.06, pace: 0.94, dry: 0.3, spinEdge: 0.1, report: 'A fifth-day pitch: sharp turn and uneven bounce.' },
   ],
   scorecard: { atStumps: true, atEnd: true, open: 'latest', strikeRate: true, economy: true },
   days: 5,
@@ -2899,7 +2899,7 @@ const PITCH_LIMITS = {
   uneven: [0.6, 1.4],
 };
 const PITCHES_DATA = { PITCHES, STANDARD_PITCH, PITCH_LIMITS };
-const SMALL_GROUNDS = { share: 0.2 };
+const SMALL_GROUNDS = { share: 0 };
 const aGround = (id, name, home, boundary, pitches, stand = '#3b4552') => ({ id, name, home, boundary, pitches, look: { stand } });
 const aClubGround = (...args) => ({ ...aGround(...args), club: true });
 const aStateGround = (...args) => ({ ...aGround(...args), state: true });
@@ -3121,7 +3121,7 @@ function activeRecord(p, id, pitchesData) {
 function wornPitch(id, wear, pitchesData) {
   const p = pitchRecord(id, pitchesData);
   if (!p || !wear) return activePitch(id, pitchesData);
-  return activeRecord({ ...p, spin: p.spin * (wear.spin ?? 1), pace: p.pace * (wear.pace ?? 1), uneven: (p.uneven || 0) + (wear.uneven || 0) }, id, pitchesData);
+  return activeRecord({ ...p, spin: p.spin * (wear.spin ?? 1), pace: p.pace * (wear.pace ?? 1), uneven: (p.uneven || 0) + (wear.uneven || 0), spinEdge: (p.spinEdge || 0) + (wear.spinEdge || 0) }, id, pitchesData);
 }
 function groundById(id, groundsData) {
   return groundsData.GROUNDS.find((x) => x.id === id) || null;
@@ -3161,7 +3161,7 @@ function chooseGround({ teamId, seed, groundsData, pitchesData, groundId = null,
 }
 function smallGroundLimit(groundsData) {
   const list = groundsData.GROUNDS.filter((x) => !x.club && !x.state).map((x) => x.boundary).sort((a, b) => a - b);
-  if (!list.length) return -Infinity;
+  if (!list.length || !(groundsData.SMALL_GROUNDS?.share > 0)) return -Infinity;
   const most = list.length * groundsData.SMALL_GROUNDS.share;
   let limit = list[0];
   for (const b of list) if (list.filter((x) => x <= b).length <= most) limit = b;
