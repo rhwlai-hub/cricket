@@ -648,7 +648,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 127</p>
+  <p id="game-version">Version 128</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1136,6 +1136,8 @@ const VIEW = {
   ballDrawScale: 3.5,
   umpire: { behindM: 1.6, sideM: 0.2, reactMs: 250, raiseMs: 180, holdMs: 1300 },
   appeal: { text: 'Howzat?', colour: '#f4f4ee' },
+  umpireTell: { colour: '#ffd8a8' },
+  bowlerHoldsHead: { raiseMs: 300 },
   extras: { noBallStepM: 0.45, guidelineWidthM: 0.04, labelFrac: 0.085, labelHeightM: 3.6, noBallColour: '#ff9a3c', freeHitColour: '#ffd23f' },
   nonStriker: { sideM: 1.1, behindCreaseM: 0.25, backUpM: 1.6, startT: 0.75, startShare: 0.4, backUpMs: 900, returnAtMs: 2300, returnMs: 900 },
   running: {
@@ -1154,6 +1156,7 @@ const VIEW = {
       loftLength: 'Lofting a good-length ball', loftShort: 'Lofting the short ball', straightDrive: 'Not one to drive straight',
       risky: 'A risky shot to that ball', wrongShot: 'The wrong shot for that ball', leftAlone: 'Left one that was hitting',
       runOutAmber: 'Pushed for a tight run', runOutGreen: 'Pushed for a safe-looking run: unlucky',
+      umpire: 'Unlucky: {tell}',
     },
   },
   walkOff: { ms: 4200, to: [1.6, -3.4], stepMs: 560, headDownM: 0.16, fadeMs: 700, proud: { raiseMs: 700, handY: 0.95 } },
@@ -1899,7 +1902,38 @@ const MATCH = {
   extrasFormat: 'limited',
   endShowMs: 1700,
 };
-const TEAM_EDITS = {};
+const TEAM_EDITS = {
+  newzealand: {
+    players: {
+      "R Ravindra": {
+        skin: "brown"
+      }
+    }
+  },
+  southafrica: {
+    players: {
+      "T Bavuma": {
+        skin: "dark"
+      },
+      "L Ngidi": {
+        skin: "dark"
+      },
+      "K Maharaj": {
+        skin: "brown"
+      }
+    }
+  },
+  england: {
+    players: {
+      "J Archer": {
+        skin: "dark"
+      },
+      "A Rashid": {
+        skin: "brown"
+      }
+    }
+  }
+};
 const NATIONS = [
   {
     id: 'india',
@@ -2248,7 +2282,35 @@ const TEAM_GROUPS = [
   { id: 'nation', name: 'Nations' },
   { id: 'club', name: 'Club sides' },
 ];
-const TEST_TEAM_EDITS = {};
+const TEST_TEAM_EDITS = {
+  newzealand: {
+    players: {
+      "R Ravindra": {
+        skin: "brown"
+      }
+    }
+  },
+  southafrica: {
+    players: {
+      "T Bavuma": {
+        skin: "dark"
+      },
+      "K Maharaj": {
+        skin: "brown"
+      },
+      "L Ngidi": {
+        skin: "dark"
+      }
+    }
+  },
+  england: {
+    players: {
+      "J Archer": {
+        skin: "dark"
+      }
+    }
+  }
+};
 const PART_TIME = { pace: { medseam: -6, offspin: -3, legspin: -3 }, accuracy: 1.3, turn: 0.6, timingEase: 1.4, types: ['medseam', 'offspin', 'legspin'] };
 const TEST_SQUAD_RULES = { size: 14, xi: 11, bowlers: 5, newBall: 2 };
 const TEST_SQUAD_DATA = [
@@ -2785,7 +2847,27 @@ const WORLD_CUP = {
   },
 };
 const COMPETITIONS = [WORLD_CUP];
+const UMPIRE = {
+  wrongRate: 0.125,
+  lean: 0.3,
+  closeM: 0.03,
+  faintMs: 12,
+  nearMs: 5,
+  words: {
+    notOut: 'Not out. That was close.',
+    behindOut: 'Caught behind!',
+    tells: {
+      pitchedLeg: 'Pitched outside leg',
+      outsideLine: 'Hit outside the line',
+      missingLeg: 'Looked to be going down leg',
+      missingOff: 'Looked to be missing off',
+      over: 'Looked to be going over',
+      noEdge: 'Looked to miss the bat',
+    },
+  },
+};
 const TEST = {
+  umpire: UMPIRE,
   side: 'australia',
   extras: 'test',
   series: { tests: 3, longer: { england: 5, india: 5, southafrica: 4 } },
@@ -3608,6 +3690,7 @@ const PARTNER_TALK = {
   ],
 };
 const CAREER = {
+  umpire: UMPIRE,
   skills: [
     { id: 'fast', name: 'Pace', blurb: 'The quicks: swing and the tearaway' },
     { id: 'seam', name: 'Seam', blurb: 'The seamers: cutters and wobble' },
@@ -5627,12 +5710,56 @@ function placedAngle(deg, maxDeg, fielders, from) {
   }
   return pick;
 }
+const UMPIRE_SALT = 0x4c1d7e23;
+const umpireRoll = (seed) => makeRng((seed ^ UMPIRE_SALT) >>> 0).next();
+const copyUmpire = (U) => JSON.parse(JSON.stringify(U));
+function lbwLines(delivery, impact, shotOffered, feel) {
+  const L = feel.lbw;
+  const [ix, , iz] = impact.pos;
+  const lines = [];
+  if (!delivery.fullToss && delivery.pitch[2] > iz) lines.push({ m: delivery.pitch[0] + IN_LINE, tell: 'pitchedLeg' });
+  lines.push({ m: ix + IN_LINE, tell: 'outsideLine' });
+  if (shotOffered) lines.push({ m: IN_LINE - ix, tell: 'outsideLine' });
+  const { x, y } = delivery.stumps;
+  const half = !!L.mustHitHalfBall;
+  lines.push({ m: (half ? PITCH.stumpHalfWidth : IN_LINE) - Math.abs(x), tell: x < 0 ? 'missingLeg' : 'missingOff' });
+  lines.push({ m: (half ? PITCH.stumpHeight : PITCH.stumpHeight + PITCH.ballRadius) - y, tell: 'over' });
+  return { lines, farOk: iz <= L.maxImpactZ };
+}
+function lbwClose(delivery, impact, decision, feel, U) {
+  if (!decision) return null;
+  const { lines, farOk } = lbwLines(delivery, impact, decision.shotOffered, feel);
+  const worst = lines.reduce((a, b) => (b.m < a.m ? b : a));
+  if (decision.out) return { close: worst.m < U.closeM, tell: null };
+  const failed = lines.filter((l) => l.m < 0);
+  return { close: farOk && failed.length > 0 && failed.every((l) => l.m > -U.closeM), tell: worst.tell };
+}
+function wrongChance(trulyOut, U) {
+  const r = U.wrongRate || 0;
+  return Math.max(0, Math.min(1, trulyOut ? r * (1 + (U.lean || 0)) : r * (1 - (U.lean || 0))));
+}
+function lbwCall(delivery, impact, decision, feel, U, roll) {
+  const as = { out: decision.out, reason: decision.reason, wrong: false, tell: null };
+  if (!U) return as;
+  const c = lbwClose(delivery, impact, decision, feel, U);
+  if (!c || !c.close || roll >= wrongChance(decision.out, U)) return as;
+  return decision.out
+    ? { out: false, reason: U.words.notOut, wrong: true, tell: null }
+    : { out: true, reason: 'LBW!', wrong: true, tell: U.words.tells[c.tell] || null };
+}
+function faintEdge(o, feel, U) {
+  return !!o && o.band === 'edge' && o.errorMs != null && o.errorMs < feel.veryEarlyMs + U.faintMs;
+}
+function nearMiss(o, feel, U) {
+  return !!o && o.kind === 'miss' && o.band === 'miss' && !o.playedOn && o.rating !== 'no' && o.reason === 'missed'
+    && o.errorMs != null && o.errorMs < feel.veryEarlyMs && o.errorMs >= feel.veryEarlyMs - (U.nearMs ?? U.faintMs);
+}
 const STUMP_SALT = 0x2d1b5a49;
 const SHORT_SALT = 7919;
 const CALL_SALT = 0x5f3a2c17;
 const SHOW_SALT = 0x1e6b9d43;
 const CONTACT_KINDS = new Set(['hit', 'edge', 'caught', 'block']);
-function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null, extras = null, freeHit = false, keeperSkill = 1, traits = null, calling = null, farm = null }) {
+function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null, extras = null, freeHit = false, keeperSkill = 1, traits = null, calling = null, farm = null, umpire = null }) {
   if (pitch && pitch.sight != null && pitch.sight !== 1) feel = { ...feel, timingScale: feel.timingScale * pitch.sight };
   const outfield = pitch && pitch.outfield != null ? pitch.outfield : 1, offBat = ballWear && ballWear.offBat != null ? ballWear.offBat : 1;
   if (outfield !== 1 || offBat !== 1) feel = { ...feel, outfield, offBat };
@@ -5657,12 +5784,14 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     text: '', tone: null, resultAt: null, stumpsBrokenAt: null, bodyBlow: false, foot: foot0,
     pad: pad0, baseFoot: foot0, padHitAt: null, appealAt: null, padDrop: pad0 ? padDropPath(delivery, pad0.impact, feel) : null,
     fielding: null,
+    umpire: null, givenAt: null,
   };
+  const U = umpire && umpire.wrongRate > 0 && !extra && !freeHit ? umpire : null;
   let phase = 'runup';
   let result = null;
   function makeResult() {
     const o = ball.outcome;
-    const howOut = ball.stumpsBrokenAt ? 'bowled' : ball.lbwOut ? 'lbw' : ball.stumpedAt ? 'stumped' : ball.runOut ? 'runOut' : o && o.out ? 'caught' : null;
+    const howOut = ball.stumpsBrokenAt ? 'bowled' : ball.lbwOut ? 'lbw' : ball.stumpedAt ? 'stumped' : ball.runOut ? 'runOut' : (o && o.out) || ball.behindOut ? 'caught' : null;
     const dismissal = shielded && howOut !== 'runOut' ? null : howOut;
     const bat = (!howOut || howOut === 'runOut') && o && CONTACT_KINDS.has(o.kind) ? o.runs : 0;
     const res = ball.callRes;
@@ -5689,7 +5818,8 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       badBall: delivery.badBall,
       kmh: Math.round(delivery.speedKmh),
       wicket: delivery.wicket,
-      lbwReason: ball.pad && ball.padHitAt ? ball.pad.decision.reason : null,
+      lbwReason: ball.pad && ball.padHitAt ? ball.lbwReason ?? ball.pad.decision.reason : null,
+      ...(ball.umpire ? { umpire: ball.umpire.wrong, ...(ball.umpire.tell ? { umpireTell: ball.umpire.tell } : {}) } : {}),
       loft: o && o.loft ? o.loftKind : null,
       ...(ball.stumpedAt ? { stumped: ball.stumping } : {}),
       ...(field ? { fielding: fieldingRecord(ball.fielding) } : {}),
@@ -5734,7 +5864,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         const sayAt = behindMs ? Math.max(o.textAtS ?? 0, ball.shotPath.caughtAt ?? 0) : o.textAtS ?? 0;
         if (!ball.text && st >= sayAt) {
           if (behindMs && ball.appealAt == null) ball.appealAt = t;
-          if (!behindMs || t >= ball.appealAt + behindMs) say(o.text, o.tone);
+          if (!behindMs || t >= ball.appealAt + behindMs) { say(o.text, o.tone); ball.givenAt = t; }
         }
         const end = ball.shotPath.caughtAt ?? ball.shotPath.endTime;
         if ((st >= end || t - ball.contactWall > followMs(o)) && !(behindMs && !ball.text)) { settleCall(); return finish(t, ball.outcome.text, ball.outcome.tone); }
@@ -5746,8 +5876,12 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       if (ts >= stopT && !ball.text && ball.pad) {
         if (ball.padHitAt == null) ball.padHitAt = ball.appealAt = t;
         if (t >= ball.padHitAt + appealMs('lbwMs')) {
-          ball.lbwOut = ball.pad.decision.out;
-          say(ball.pad.decision.reason, ball.lbwOut ? 'out' : 'plain');
+          const call = lbwCall(d, ball.pad.impact, ball.pad.decision, feel, U, umpireRoll(seed));
+          if (call.wrong) ball.umpire = { wrong: call.out ? 'out' : 'notOut', kind: 'lbw', tell: call.tell };
+          ball.lbwOut = call.out;
+          ball.lbwReason = call.reason;
+          say(call.reason, ball.lbwOut ? 'out' : 'plain');
+          ball.givenAt = t;
         }
       } else if (ts >= stopT && !ball.text && wide) {
         say('Wide', 'plain');
@@ -5755,7 +5889,19 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         if (d.stumps.hits) { ball.stumpsBrokenAt = t; say(o && o.kind === 'leave' ? 'Bowled, shouldering arms!' : o && o.playedOn ? o.text : 'BOWLED', 'out'); }
         else if (ball.stumping) { ball.stumpedAt = t; say('STUMPED', 'out'); }
         else if (d.hit.y > B.minHeight && Math.abs(d.hit.x) < B.maxSide && !(o && o.shot === 'Duck')) { ball.bodyBlow = true; say('Hit on the body', 'plain'); }
-        else say(o ? o.reason === 'missed' ? 'Beaten' : o.text : 'No shot', 'plain');
+        else if (U && field && nearMiss(o, feel, U)) {
+          if (ball.appealAt == null) ball.appealAt = t;
+          if (t >= ball.appealAt + appealMs('behindMs')) {
+            const keeper = field.fielders.find((f) => f.role === 'keeper');
+            if (keeper && umpireRoll(seed) < wrongChance(false, U)) {
+              ball.umpire = { wrong: 'out', kind: 'behind', tell: U.words.tells.noEdge };
+              ball.behindOut = true;
+              ball.fielding = { how: 'caught', fielder: keeper, runs: 0, attempts: [], atS: 0 };
+              say(U.words.behindOut, 'out');
+            } else say('Beaten', 'plain');
+            ball.givenAt = t;
+          }
+        } else say(o ? o.reason === 'missed' ? 'Beaten' : o.text : 'No shot', 'plain');
       }
       if (ts >= stopT + feel.settleAfterStumpsS && ball.text) return finish(t, ball.text, ball.tone);
     }
@@ -5803,6 +5949,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
   }
   function appealMs(k) { return (feel.appeal && feel.appeal[k]) || 0; }
   function behindAppeal(o) {
+    if (ball.umpire && ball.umpire.kind === 'behind' && o && o.umpireNotOut) return true;
     if (!o || !o.out || o.kind === 'miss') return false;
     if (ball.fielding) return ball.fielding.how === 'caught' && !!ball.fielding.fielder && ball.fielding.fielder.role === 'keeper';
     return o.kind === 'caught' && !o.loft;
@@ -5833,6 +5980,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     const pressMs = t - ball.releaseWall;
     ball.beforePress = { pad: ball.pad, padDrop: ball.padDrop };
     ball.press = { key, ms: pressMs, at: t, swipeDeg };
+    ball.umpire = null;
     const dj = traits ? footworkDelivery(d, traits, feel) : d;
     let o = judgeShot(dj, key, pressMs, feel, shotsData, swipeDeg, loft);
     if (dj.reached) o = { ...o, reached: true };
@@ -5894,6 +6042,11 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         fr.path = { segments: [...fr.path.segments.filter((sg) => sg.t0 < tc), airSegment(tc, [at[0], y, at[2]], [0, 0, 0], feel.gravity)], endTime: tc + Math.sqrt((2 * y) / feel.gravity) };
       }
       if (fr) { ball.outcome = o = fr.outcome; ball.shotPath = fr.path; ball.fielding = fr.detail; }
+      if (fr && U && o.out && !o.loft && behindAppeal(o) && faintEdge(o, feel, U) && umpireRoll(seed) < wrongChance(true, U)) {
+        ball.umpire = { wrong: 'notOut', kind: 'behind', tell: null };
+        ball.outcome = o = { ...o, out: false, runs: 0, tone: 'plain', text: U.words.notOut, umpireNotOut: true };
+        ball.fielding = { ...ball.fielding, how: 'notOut', runs: 0 };
+      }
       else if (o.loft && (o.loftKind === 'skier' || o.loftKind === 'top')) {
         const s1 = ball.shotPath.segments[1];
         ball.outcome = o = { ...o, textAtS: ball.shotPath.caughtAt ?? (s1 ? s1.t0 : 0) };
@@ -6019,6 +6172,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       ...(ball.stumpedAt ? { stumpedMs: t - ball.stumpedAt >= shotsData.STUMPING.bailsAfterMs ? t - ball.stumpedAt - shotsData.STUMPING.bailsAfterMs : null } : {}),
       padHitMs: ball.padHitAt ? t - ball.padHitAt : null,
       lbwOut: !!ball.lbwOut,
+      ...(ball.umpire && ball.text && ball.givenAt != null ? { umpire: { wrong: ball.umpire.wrong, tell: ball.umpire.tell, ms: t - ball.givenAt } } : {}),
       appealMs: ball.appealAt != null && !ball.text ? t - ball.appealAt : null,
       loft: o && o.loft ? o.loftKind : null,
       text: ball.text,
@@ -6169,6 +6323,7 @@ function createReplay(rec, R, now) {
 }
 function replayWhy(result, o, band = null) {
   if (!result || !result.dismissal) return null;
+  if (result.umpire === 'out') return 'umpire';
   if (result.dismissal === 'runOut') return band === 'green' ? 'runOutGreen' : 'runOutAmber';
   if (!o) return null;
   if (o.kind === 'leave') return 'leftAlone';
@@ -7033,6 +7188,7 @@ function applyBall(state, r, rules) {
     ...(r.extra ? { extra: r.extra, extras: r.extras } : {}),
     ...(r.freeHit ? { freeHit: true } : {}),
     ...(r.notOut ? { notOut: r.notOut } : {}),
+    ...(r.umpire ? { umpire: r.umpire } : {}),
     ...(r.deg != null ? { deg: r.deg } : {}),
     text: r.text, shot: r.shot || null, kind: r.kind || null, delivery: r.delivery || null, kmh: r.kmh ?? null,
     badBall: !!r.badBall,
@@ -7224,6 +7380,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       extras, freeHit: freeHitDue(state.ballLog, extras), calling: field ? callingFor(false) : null,
       traits: (state.career && state.career.traits) || null,
       farm: state.career && state.career.farmRules ? farmCut(state, crease(state)) : null,
+      umpire: (state.career && state.career.umpire) || null,
     };
     lastLive = { args, calls: [], board: board(), field: standingField(), logIndex: state.ballLog.length };
     return recordBall(createBall(args), lastLive.calls);
@@ -7267,6 +7424,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
         forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
         extras, freeHit: freeHitDue(state.ballLog, extras), calling: field ? callingFor(true) : null,
+        umpire: state.career.umpire || null,
       });
       const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.farmRules ? farmPartnerHow(state, crease(state), state.career.partner) : state.career.partner, ballFeel), rules);
@@ -8046,7 +8204,7 @@ function startInnings(test, ctx, { followOn = false } = {}) {
     state.batting.xi[p.slot || 0] = { name: batterCardName(p.name), hand: p.hand, ...(p.skin ? { skin: p.skin } : {}), ...(p.captain ? { captain: true } : {}), career: true };
     const first = p.tourFactor && !test.innings.some((i) => i.bat === p.side);
     const skills = first ? Object.fromEntries(Object.entries(p.skills).map(([k, v]) => [k, v * p.tourFactor])) : { ...p.skills };
-    state.career = { test: true, ...(p.scout ? { scout: p.scout.map((v) => ({ ...v })) } : {}), skills, ...(p.timing ? { timing: copyTiming(p.timing) } : {}), eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), ...(p.traits ? { traits: { ...p.traits } } : {}), ...(p.known ? { known: p.known } : {}), partner: { ...T.autoBat }, ...(T.farm ? { farmRules: T.farm } : {}) };
+    state.career = { test: true, ...(p.scout ? { scout: p.scout.map((v) => ({ ...v })) } : {}), skills, ...(p.timing ? { timing: copyTiming(p.timing) } : {}), eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), ...(p.traits ? { traits: { ...p.traits } } : {}), ...(p.known ? { known: p.known } : {}), partner: { ...T.autoBat }, ...(T.farm ? { farmRules: T.farm } : {}), ...(T.umpire ? { umpire: copyUmpire(T.umpire) } : {}) };
   }
   test.innings.push({ bat, bowl: other(bat), state, declared: false, followOn });
 }
@@ -8101,6 +8259,7 @@ function playBall(test, inn, ctx) {
     extras: extrasRules(R), freeHit: freeHitDue(s.ballLog, extrasRules(R)),
     calling: field ? callingContext(s, ctx.fieldsData.CALLING, true) : null,
     farm: s.career && s.career.farmRules ? farmCut(s, c) : null,
+    umpire: T.umpire || null,
   });
   const r = autoPlayBall(ball, seed, s.career && s.career.farmRules ? farmPartnerHow(s, c, T.autoBat) : T.autoBat, feel);
   applyBall(s, r, R);
@@ -8341,7 +8500,7 @@ function testNextInnings(test, ctx) {
   startInnings(test, ctx, { followOn });
   return test;
 }
-const BALL_KEEP = ['over', 'ball', 'bowlerIndex', 'wicket', 'batter', 'runs', 'dismissal', 'four', 'six', 'badBall', 'fielder', 'fielderLabel', 'fielderRole', 'how', 'auto', 'hatTrick', 'extra', 'extras', 'freeHit', 'notOut', 'runOutEnd', 'runOutWho', 'outBatter', 'overthrows', 'pushed'];
+const BALL_KEEP = ['over', 'ball', 'bowlerIndex', 'wicket', 'batter', 'runs', 'dismissal', 'four', 'six', 'badBall', 'fielder', 'fielderLabel', 'fielderRole', 'how', 'auto', 'hatTrick', 'extra', 'extras', 'freeHit', 'notOut', 'runOutEnd', 'runOutWho', 'outBatter', 'overthrows', 'pushed', 'umpire'];
 function compactInnings(inn) {
   delete inn.state.fields;
   inn.state.ballLog = inn.state.ballLog.map((b) => Object.fromEntries(BALL_KEEP.filter((k) => b[k] != null && b[k] !== false).map((k) => [k, b[k]])));
@@ -9430,6 +9589,7 @@ function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds
     brief: careerBrief({ career, n, teams, types, rules, data: C, grounds }),
     ...traitsOf(career, C),
     ...hardTimingOf(career, C),
+    ...(C.umpire ? { umpire: copyUmpire(C.umpire) } : {}),
   };
   return state;
 }
@@ -12203,7 +12363,7 @@ function drawBatter(ctx, cam, at, J, kit, cap, withBat, edge, skin) {
     else L(p.a, p.b, p.w, kit);
   }
 }
-function drawBowler(ctx, cam, bw, colours = null, skin = null, noBallStep = 0) {
+function drawBowler(ctx, cam, bw, colours = null, skin = null, noBallStep = 0, holdHead = 0) {
   if (!bw) return;
   const t = bw.runT;
   const m = bw.arm === 'left' ? -1 : 1;
@@ -12226,6 +12386,11 @@ function drawBowler(ctx, cam, bw, colours = null, skin = null, noBallStep = 0) {
     hands: [-0.08 - 0.62 * Math.sin(arm) * 0.2, 1.46 - 0.62 * Math.cos(arm), -0.62 * Math.sin(arm)],
     tip: [0, 0, 0],
   };
+  if (holdHead > 0) {
+    const k = Math.min(1, holdHead), to = (p, q) => p.map((v, i) => v + (q[i] - v) * k);
+    J.handsB = to(J.hands, [-0.14, 1.76, 0.02]);
+    J.hands = to(J.hands, [0.14, 1.76, 0.02]);
+  }
   if (m < 0) for (const k in J) J[k] = [-J[k][0], J[k][1], J[k][2]];
   drawFigure(ctx, cam, [x, 0, z], J, (colours && colours.kit) || COL.bowlerKit, (colours && colours.cap) || COL.bowlerCap, false, COL.bowlerEdge, m, skin);
 }
@@ -12449,7 +12614,8 @@ function drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running
     const colours = (snap.match && snap.match.colours) || {};
     drawFielders(ctx, cam, snap.field, colours.kit || COL.kit, colours.cap || COL.helmet, now, looks && looks.fielders && looks.fielders.skin);
   }
-  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin, view.extras ? view.extras.noBallStepM : 0);
+  const held = snap.umpire && snap.umpire.wrong === 'notOut' ? Math.min(1, snap.umpire.ms / ((view.bowlerHoldsHead && view.bowlerHoldsHead.raiseMs) || 300)) : 0;
+  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin, view.extras ? view.extras.noBallStepM : 0, held);
   if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view, whiteBall, prefs); }
   const bl = (looks && looks.batter) || {};
   if (runners) drawRunners(ctx, cam, runners, view.running);
@@ -12844,7 +13010,8 @@ function loadRecorded() {
   }
 }
 function recordedStatus() {
-  return { ready: Object.keys(recorded).length, failed: recordedFailed.size, total: Object.keys(RECORDED_FILES).length, started: !!audio };
+  return { ready: Object.keys(recorded).length, failed: recordedFailed.size, total: Object.keys(RECORDED_FILES).length, started: !!audio,
+    state: audio ? audio.state : null, remakes };
 }
 let speaker = 'auto';
 function setSpeaker(mode) { speaker = mode; }
@@ -12907,6 +13074,13 @@ function wakeStep({ state, clock }, { tap, starts, wall, last, triedAt, rebuild 
   if (stalled || unwoken) return 'rebuild';
   return state === 'running' || state === 'closed' ? 'none' : 'resume';
 }
+function sleepAudio() {
+  if (!audio) return;
+  stopCheer();
+  if (audio.state !== 'running') return;
+  try { audio.suspend().catch(() => {}); } catch (e) {  }
+}
+let remakes = 0;
 let rebuild = false;
 let lastCheck = null;
 let triedAt = null;
@@ -12925,6 +13099,7 @@ function wakeAudio(e) {
     return;
   }
   if (step === 'resume') {
+    if (tap) applyAudioSession();
     audio.resume().then(() => { if (tap) unlockAudio(); }).catch(() => { rebuild = true; });
     if (starts) { unlockAudio(); if (triedAt == null) triedAt = wall; }
   }
@@ -12932,6 +13107,7 @@ function wakeAudio(e) {
 }
 function remakeAudio() {
   rebuild = false;
+  remakes++;
   const old = audio;
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = old; return; }
   try { old.close(); } catch (e) {  }
@@ -13379,7 +13555,8 @@ function createView(canvas, settings) {
       zones, timingShot.errorMs, alpha);
   }
   function drawWhy(snap) {
-    const text = snap.replay && snap.why && V.replay && V.replay.why ? V.replay.why[snap.why] : null;
+    const words = snap.replay && snap.why && V.replay && V.replay.why ? V.replay.why[snap.why] : null;
+    const text = words && snap.why === 'umpire' ? (snap.umpire && snap.umpire.tell ? words.replace('{tell}', snap.umpire.tell) : null) : words;
     const T = V.timingBar;
     if (!text || !T) return;
     let size = Math.round(cssW * 0.055);
@@ -13445,6 +13622,17 @@ function createView(canvas, settings) {
       ctx.strokeText(snap.text, cssW / 2, ty);
       ctx.fillStyle = big ? '#ffd23f' : snap.lbwOut ? '#ff9a7a' : '#f4f4ee';
       ctx.fillText(snap.text, cssW / 2, ty);
+      if (snap.umpire && snap.umpire.wrong === 'out' && snap.umpire.tell) {
+        let ts = Math.round(cssW * 0.05);
+        ctx.font = `700 ${ts}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+        const tf = (cssW - 24) / ctx.measureText(snap.umpire.tell).width;
+        if (tf < 1) { ts = Math.floor(ts * tf); ctx.font = `700 ${ts}px "Barlow Condensed", "Arial Narrow", sans-serif`; }
+        const uy = ty + Math.round(cssW * 0.06);
+        ctx.lineWidth = 4;
+        ctx.strokeText(snap.umpire.tell, cssW / 2, uy);
+        ctx.fillStyle = (V.umpireTell && V.umpireTell.colour) || '#ffd8a8';
+        ctx.fillText(snap.umpire.tell, cssW / 2, uy);
+      }
       if (snap.outBatter) {
         ctx.font = `700 ${Math.round(cssW * 0.045)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
         const oy = ty - Math.round(cssW * 0.075);
@@ -13931,7 +14119,7 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
   const showRecorded = () => {
     const r = recordedStatus();
     $n('recorded-status').textContent = !r.started ? 'Recordings: loaded after your first tap.'
-      : `Recordings ready: ${r.ready} of ${r.total}${r.failed ? ` (${r.failed} couldn't be played here: the made-in-code sound plays instead)` : r.ready < r.total ? ' (still loading)' : ''}.`;
+      : `Recordings ready: ${r.ready} of ${r.total}${r.failed ? ` (${r.failed} couldn't be played here: the made-in-code sound plays instead)` : r.ready < r.total ? ' (still loading)' : ''}. Sound: ${r.state}${r.remakes ? `, restarted ${r.remakes} time${r.remakes > 1 ? 's' : ''}` : ''}.`;
   };
   $n('tuneBtn').addEventListener('click', () => { sheet.hidden = !sheet.hidden; showRecorded(); });
   $n('done').addEventListener('click', () => { sheet.hidden = true; });
@@ -15608,6 +15796,7 @@ applyPitchSpot();
 applyBallAids();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, wakeAudio, true);
 window.addEventListener('pageshow', () => wakeAudio());
+window.addEventListener('pagehide', () => sleepAudio());
 {
   const vp = document.querySelector('meta[name="viewport"]');
   if (vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1, user-scalable=no';
@@ -15628,7 +15817,7 @@ window.addEventListener('pageshow', () => wakeAudio());
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) wakeAudio(null);
+  if (!document.hidden) wakeAudio(null); else sleepAudio();
   if (mode === 'match' && match) {
     if (document.hidden) pauseMatch();
     else if ($('options').hidden && $('leave').hidden) resumeMatch();
