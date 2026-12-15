@@ -648,7 +648,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 126</p>
+  <p id="game-version">Version 127</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -2855,6 +2855,12 @@ const TEST = {
       flat: { pitches: ['road'], from: 40, to: 70, chance: 0.3 },
       draw: { rate: 5, wickets: 5, chance: 0.6 },
       chase: { need: 20, chance: 0.6 },
+    },
+    words: {
+      stand: 'The captain turns to his part-timer to break the stand.',
+      flat: 'Nothing in the pitch: the captain gives his part-timer a bowl.',
+      draw: 'The match is heading for a draw: the part-timer gets a bowl.',
+      chase: 'All but over: the captain lets his part-timer bowl.',
     },
   },
   fields: { maxOutside: 9, newBallOvers: 12, newBatterBalls: 12, versions: { attacking: 'testAttacking', standard: 'testStandard' } },
@@ -6303,7 +6309,7 @@ function playerBowler(player, types, id = null) {
     id: id || base.id,
     name: player.name,
     typeId: base.id,
-    typeName: base.name,
+    typeName: player.partTime ? `Part-time ${base.name.toLowerCase()}` : base.name,
     speedKmh: [base.speedKmh[0] + pace, base.speedKmh[1] + pace],
     accuracy: { length: base.accuracy.length * acc, line: base.accuracy.line * acc },
     quality: acc,
@@ -7795,7 +7801,7 @@ function testPartTimerCall(seed, o, info, B, P) {
   const part = info.bowlers.findIndex((b) => b.partTime);
   if (part < 0 || ballAge(o, B) < B.captain.openOvers) return null;
   const plan = info.plan;
-  if ((plan[o] && plan[o].bowlerIndex === part) || (plan[o - 1] && plan[o - 1].bowlerIndex === part)) return null;
+  if ([o - 1, o, o + 1].some((k) => plan[k] && plan[k].bowlerIndex === part)) return null;
   const mine = new Set();
   let last = -Infinity, standFrom = -1;
   info.ballLog.forEach((b, i) => { if (b.bowlerIndex === part) { last = b.over; mine.add(b.over); } if (b.dismissal) standFrom = i; });
@@ -7804,15 +7810,15 @@ function testPartTimerCall(seed, o, info, B, P) {
   const age = ballAge(o, B), C = P.cues;
   const lastDay = info.day >= info.days;
   const cues = [
-    [C.stand, stand >= C.stand.runs],
-    [C.flat, info.pitch != null && C.flat.pitches.includes(info.pitch) && age >= C.flat.from && age < C.flat.to],
-    [C.draw, lastDay && (info.innings < 3 || (info.need != null && info.need > C.draw.rate * info.oversLeft && info.wickets <= C.draw.wickets))],
-    [C.chase, info.need != null && info.need > 0 && info.need <= C.chase.need],
+    ['stand', stand >= C.stand.runs],
+    ['flat', info.pitch != null && C.flat.pitches.includes(info.pitch) && age >= C.flat.from && age < C.flat.to],
+    ['draw', lastDay && (info.innings < 3 || (info.need != null && info.need > C.draw.rate * info.oversLeft && info.wickets <= C.draw.wickets))],
+    ['chase', info.need != null && info.need > 0 && info.need <= C.chase.need],
   ];
   const rng = makeRng((seed ^ PART_SALT ^ Math.imul(o + 1, 0x9e3779b1)) >>> 0);
   const hit = cues.find(([, on]) => on);
-  if (!hit || rng.next() >= hit[0].chance) return null;
-  return rng.next() < 0.5 ? 'part2' : 'part3';
+  if (!hit || rng.next() >= C[hit[0]].chance) return null;
+  return { react: rng.next() < 0.5 ? 'part2' : 'part3', cue: hit[0] };
 }
 const PART_SALT = 0x6b2f9c41;
 function testSpellReact(seed, o, ballLog, B) {
@@ -8192,9 +8198,10 @@ function replanSpells(test, inn, ctx) {
     need: n === 3 ? s.target - s.runs : null, oversLeft: testOversLeft(test, T), wickets: s.wickets,
     pitch: test.ground ? test.ground.pitch : null,
   }, T.ball, T.partTime) : null;
-  const r = part || testSpellReact(s.seed, o, s.ballLog, T.ball);
+  const r = part ? part.react : testSpellReact(s.seed, o, s.ballLog, T.ball);
   if (!r) return;
   s.spells.react[o] = r;
+  if (part) (s.spells.why = s.spells.why || {})[o] = part.cue;
   const plan = testBowlingPlan(s.seed, testInningsRules(inn, ctx), bowlers, T.ball, s.spells.revFrom, s.spells.react);
   if (plan) s.bowlingPlan = plan;
 }
@@ -8399,7 +8406,14 @@ function testBoard(test, ctx) {
     day: Math.min(test.day, T.days), innings: n === 1 ? '1st innings' : '2nd innings', line, target,
     ball: testBallInfo(test, ctx),
     weather: w ? testWeatherName(test, ctx, w) : '', session: testSessionInfo(test, ctx), pink: !!testPink(test, T), oversToday: Math.max(0, dayOversOf(test, T, Math.min(test.day, T.days)) - test.dayOvers), sessionOvers: testSessionOversLeft(test, ctx),
+    partTimer: partTimerNote(inn, T),
   };
+}
+function partTimerNote(inn, T) {
+  const s = inn.state, o = s.over, why = s.spells && s.spells.why;
+  const W = T.partTime && T.partTime.words;
+  if (!why || !W || why[o - 2] == null) return null;
+  return W[why[o - 2]] || null;
 }
 function testResultText(test, nameOf = (id) => id) {
   const r = test.result;
@@ -14033,6 +14047,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
       const vName = f ? (FIELDS_DATA.VERSION_NAMES || {})[f.version] || f.version : '';
       setText($m('bc-field'), f ? `${vName} field · gold: a gap · faint: cut off in the deep` : '');
       const moves = f && f.moves ? f.moves.map((x) => moveWords(x, FIELDS_DATA.FIELD_POSITIONS, FIELDS_DATA.CAPTAIN_MOVES)) : [];
+      if (t && t.partTimer) moves.unshift(t.partTimer);
       const bcMoves = $m('bc-moves');
       setText(bcMoves, moves.join('\n'));
       bcMoves.hidden = !moves.length;
@@ -15289,7 +15304,7 @@ function setupSheetPage() {
     }
     let bowl = '<tr><th>Bowler</th><th>Type</th><th>km/h</th><th>Accuracy</th></tr>';
     for (const b of s.bowling) {
-      bowl += `<tr><td><b>${esc(b.name)}</b>${b.newBall ? '<small>New ball</small>' : ''}${b.partTime ? '<small>Part-time</small>' : ''}</td><td>${esc(b.type)}</td><td>${b.kmh[0]}–${b.kmh[1]}</td>`
+      bowl += `<tr><td><b>${esc(b.name)}</b>${b.newBall ? '<small>New ball</small>' : ''}</td><td>${esc(b.type)}</td><td>${b.kmh[0]}–${b.kmh[1]}</td>`
         + `<td>${esc(b.accuracy)}${b.badBallPct != null ? `<small>${b.badBallPct}% bad balls</small>` : ''}</td></tr>`;
     }
     $s('sheet-bowl').innerHTML = bowl;
