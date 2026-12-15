@@ -334,13 +334,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 .car-box { background: var(--board); border-radius: 10px; padding: 12px; display: grid; gap: 8px; box-sizing: border-box; }
 #car-next-what, #car-last-what { font: 800 1.3rem/1.1 var(--display); letter-spacing: 0.03em; color: var(--gold); }
 #car-last-what { color: var(--chalk); }
-#car-skills { display: grid; gap: 10px; }
-#car-skills .skill { display: grid; grid-template-columns: 4.8em 3.4em minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: center; }
-#car-skills b { font: 800 1.2rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
-#car-skills .x { font: 800 1.2rem/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
-#car-skills .meter { height: 10px; border-radius: 5px; background: var(--board); overflow: hidden; }
-#car-skills .meter i { display: block; height: 100%; background: var(--gold); }
-#car-skills small { grid-column: 1 / -1; color: var(--muted); font-size: 0.82rem; }
 #car-traits { display: grid; gap: 10px; }
 #car-traits .trait { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 2px; align-items: center; }
 #car-traits b { font: 800 1.1rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -634,7 +627,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <label>Background <select id="career-bg"></select></label>
     <p id="career-bg-text" class="note"></p>
     <p id="career-mentor" class="note car-mile" hidden></p>
-    <p class="note">You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. Your timing window starts where your level puts it, and the runs you score widen it, slowly, up to the nets' own (×1.00), and your career runs buy skill traits. Each innings starts a little narrower still, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
+    <p class="note">You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. The runs you score buy skill traits: that is how you get better. Each innings starts a little harder, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
     <p id="career-replace-note" class="note" hidden>Starting a new career replaces the one you have.</p>
     <button id="career-start" class="big gold">Start the career</button>
     <button id="career-new-back">Back</button>
@@ -648,7 +641,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 129</p>
+  <p id="game-version">Version 130</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -779,6 +772,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="car-last-gain" class="note"></p>
     <p id="car-last-brief" class="note" hidden></p>
     <p id="car-last-mile" class="car-mile" hidden></p>
+    <button id="car-last-card" hidden>Scorecard</button>
   </div>
   <div id="car-next" class="menu car-box">
     <p id="car-next-what"></p>
@@ -803,14 +797,11 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p><b>The off-season.</b> Pick one way to spend it (or none):</p>
     <div id="car-off-cards"></div>
   </div>
-  <button id="car-season" class="big gold" hidden>Start the next season<small>Your timing, traits and career figures carry on</small></button>
-  <h2>Timing</h2>
-  <div id="car-skills"></div>
-  <p class="note">Your timing window, as a multiple of the nets' window. The runs you score widen it, slowly, until at best it matches the nets' own (×1.00): Test cricket stays hard, and your traits do the rest.</p>
+  <button id="car-season" class="big gold" hidden>Start the next season<small>Your traits and career figures carry on</small></button>
   <h2>Traits</h2>
   <p id="car-trait-points" class="note"></p>
   <div id="car-traits"></div>
-  <p class="note">Your career runs buy trait levels, each level dearer than the one before. A trait works only on the balls you play yourself, never on your timing window. A level bought stays bought.</p>
+  <p class="note">Your career runs buy trait levels, each level dearer than the one before. A trait works only on the balls you play yourself. A level bought stays bought.</p>
   <p id="car-bg" class="note" hidden></p>
   <h2>Figures</h2>
   <table id="car-table"></table>
@@ -839,8 +830,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 <div id="car-confirm" hidden role="dialog" aria-label="New career">
   <div>
     <h2>Start a new career?</h2>
-    <p id="car-new-retire-text">Retire him: his farewell, and into the hall of fame if his Test runs put him in the top ten. Abandon him: he, his timing, traits and figures are wiped. Either way a new batter starts in club cricket. This can't be undone.</p>
-    <p id="car-new-wipe-text">This batter, his timing, traits and figures are wiped, and a new one starts in club cricket. This can't be undone.</p>
+    <p id="car-new-retire-text">Retire him: his farewell, and into the hall of fame if his Test runs put him in the top ten. Abandon him: he, his traits and figures are wiped. Either way you then make a new batter, starting at the level you choose. This can't be undone.</p>
+    <p id="car-new-wipe-text">This batter, his traits and figures are wiped, and you make a new one, starting at the level you choose. This can't be undone.</p>
     <button id="car-new-retire" class="gold">Retire him</button>
     <button id="car-new-yes">Abandon him</button>
     <button id="car-new-no">Keep this one</button>
@@ -1157,6 +1148,9 @@ const VIEW = {
       risky: 'A risky shot to that ball', wrongShot: 'The wrong shot for that ball', leftAlone: 'Left one that was hitting',
       runOutAmber: 'Pushed for a tight run', runOutGreen: 'Pushed for a safe-looking run: unlucky',
       umpire: 'Unlucky: {tell}',
+      edgeSeam: 'Seamed off the pitch and took the edge', edgeSpin: 'Turned off the pitch and took the edge',
+      edgeSwing: 'Swung late and took the edge', edgeBounce: 'Got up off a length and took the edge',
+      fielder: 'Hit straight to the fielder', fielderDeep: 'Well hit, but caught in the deep',
     },
   },
   walkOff: { ms: 4200, to: [1.6, -3.4], stepMs: 560, headDownM: 0.16, fadeMs: 700, proud: { raiseMs: 700, handY: 0.95 } },
@@ -3430,22 +3424,23 @@ const BRIEFS = {
 const OFFSEASON = {
   offer: 3,
   skillRunsToTraits: true,
+  cutGrowth: { perSeason: 0.15, max: 4 },
   cards: [
     { id: 'county', name: 'A county season in England', when: { level: ['state', 'national'] }, weight: 3,
       text: 'Six months on green English pitches: seam bowling all summer. You come home tired.',
-      skills: { seam: 80 }, eyeIn: { start: 0.85, balls: 12, games: 2 } },
+      traitCut: { softHands: 80 }, eyeIn: { start: 0.85, balls: 12, games: 2 } },
     { id: 'spin-camp', name: 'A spin camp in India', weight: 3,
       text: 'Turning pitches, net bowlers who never miss, and a sweep you can trust.',
-      skills: { spin: 70 } },
+      traitCut: { feet: 70 } },
     { id: 'pace-academy', name: 'The bowling machine at 150 km/h', weight: 3,
       text: 'A winter facing the machine cranked up: the quicks will feel slower.',
-      skills: { fast: 70 } },
+      traitCut: { power: 70 } },
     { id: 'seam-nets', name: 'Nets on the green-top', when: { level: ['club', 'state'] }, weight: 2,
       text: 'The groundsman leaves the grass on for you: every ball nips about.',
-      skills: { seam: 60 } },
+      traitCut: { softHands: 60 } },
     { id: 'rebuild', name: 'A technique rebuild', when: { age: [null, 32] }, weight: 2,
       text: 'Pull your game apart to fix your weakest spot, and your strongest suffers for a while.',
-      skills: { weakest: 150, strongest: -80 } },
+      traitCut: { weakest: 150, strongest: -80 } },
     { id: 'rest', name: 'A proper rest', weight: 3,
       text: 'Fishing, the beach, no cricket. You start the season fresh.',
       eyeIn: { start: 1, balls: 1, games: 3 } },
@@ -3454,10 +3449,10 @@ const OFFSEASON = {
       eyeIn: { start: 0.95, balls: 6, games: 5 } },
     { id: 'grade-coach', name: 'Work with the old coach', when: { level: ['club'] }, weight: 3,
       text: 'The coach who taught you as a junior gives you a winter of throwdowns.',
-      skills: { weakest: 60 } },
+      traitCut: { weakest: 60 } },
     { id: 'mentor', name: 'Time with a retired great', when: { level: ['state', 'national'] }, weight: 2,
       text: 'A legend of the game shares what he knows about every kind of bowling.',
-      skills: { fast: 30, seam: 30, spin: 30 } },
+      traitCut: { every: 30 } },
     { id: 'batting-coach', name: 'A winter with a batting coach', weight: 3,
       text: 'Not meeting the ball, but what you do with it: gaps, carry, soft hands and quick singles.',
       traitRuns: 150 },
@@ -3509,20 +3504,21 @@ const BACKGROUNDS = {
   rows: [
     { id: 'club', name: 'A club kid from the suburbs', text: 'Junior cricket every Saturday: a bit of everything.' },
     { id: 'perth', name: 'Raised on Perth bounce', text: 'Fast and bouncy pitches all your life: at home against pace, lost against spin.',
-      start: { fast: 150 }, learn: { spin: 0.85 } },
+      traitRuns: 150 },
     { id: 'turning', name: 'Dust-bowl pitches up north', text: 'Dry, cracked pitches in the outback: you read spin from the hand, but pace hurries you.',
-      start: { spin: 150 }, learn: { fast: 0.85 } },
+      traitRuns: 150 },
     { id: 'green', name: 'Tasmanian green-tops', text: 'Grass on every pitch: you leave the ball well and play the seamers, but the spinners tie you down.',
-      start: { seam: 150 }, learn: { spin: 0.85 } },
+      traitRuns: 150 },
     { id: 'prodigy', name: 'A schoolboy prodigy', text: 'Coached since you were eight: ahead of the rest, with less left to learn.',
-      start: { fast: 60, seam: 60, spin: 60 }, learn: { fast: 0.95, seam: 0.95, spin: 0.95 } },
+      traitRuns: 200 },
     { id: 'late', name: 'A late bloomer', text: 'You came to the game late and hungry: nothing to start with, but you learn fast.',
-      learn: { fast: 1.1, seam: 1.1, spin: 1.1 } },
+      traitRate: 1.1 },
   ],
   legacy: { minTests: 1, runs: 80 },
 };
 const REPUTATION = {
-  last: 12, min: 6,
+  last: 12, min: 10, hold: 3, keep: 30,
+  strikeRateScale: { national: 0.5 },
   big: { finals: true, opponents: ['england', 'india'] },
   tags: [
     { id: 'big-game', name: 'Big-game player', words: 'a big-game player', when: { big: { innings: 2, average: 45 } }, field: [{ move: 'sweeper', big: true }] },
@@ -3579,11 +3575,11 @@ const POSITIONS = [
   { slot: 0, name: 'Opener', text: 'Face the new ball from the first over.' },
   { slot: 2, name: 'Number 3', text: 'In at the first wicket: early against the new ball, or late against the spinners.' },
   { slot: 3, name: 'Number 4', text: 'In at the second wicket: more spin, an older ball, and the game half made.', levels: ['state', 'national'] },
-  { slot: 4, name: 'Number 5', text: 'In at the third wicket: a rescue or a finish, and some days no bat at all.', levels: ['state', 'national'] },
+  { slot: 4, name: 'Number 5', text: 'In at the third wicket: a rescue or a finish.', levels: ['state', 'national'] },
   { slot: 5, name: 'Number 6', text: 'In at the fourth wicket: an old ball and the spinners, often batting with the tail.', levels: ['national'] },
 ];
 const TRAITS = {
-  cost: { first: 200, growth: 1.5 },
+  cost: { level1: 100, first: 200, growth: 1.5 },
   max: 5,
   list: [
     { id: 'placement', name: 'Placement', blurb: 'Finds the gaps: his ground shots are steered away from the fielders', degPerLevel: 0.3 },
@@ -3641,15 +3637,84 @@ const ALMANACK = {
   title: "The Cricketers' Annual",
   minInnings: 3,
   verdicts: [
-    { average: 60, innings: 6, text: 'A season of rare quality: {name} was the hardest wicket in the land to take, and the bowlers will not soon forget it.' },
-    { average: 45, innings: 6, text: 'A distinguished summer. {name} batted with authority and no little style, and the selectors took note.' },
-    { average: 35, innings: 4, text: 'A sound and productive season. {name} rarely gave his wicket away cheaply.' },
-    { average: 25, innings: 3, text: 'A season of promise only partly fulfilled; {name} made starts but too seldom went on.' },
-    { average: 15, innings: 3, text: 'A lean summer. {name} found runs hard to come by and will look to the winter for answers.' },
-    { average: 0, innings: 0, text: 'A summer best forgotten: {name} could not find his touch, and the scorebook shows it.' },
+    { average: 60, innings: 6, lines: [
+      'A season of rare quality: {name} was the hardest wicket in the land to take, and the bowlers will not soon forget it.',
+      'A summer that belonged to {name}. The bowlers tried everything and found nothing that worked for long.',
+      '{name} batted as if the game had been invented for him; few seasons in memory have been so complete.',
+      'Masterful. {name} made runs in every kind of conditions, and made them look easy.',
+    ] },
+    { average: 45, innings: 6, lines: [
+      'A distinguished summer. {name} batted with authority and no little style, and the selectors took note.',
+      'A season of real substance. {name} made big runs when they mattered and looked every inch the genuine article.',
+      '{name} batted with poise and purpose, and the scorers were kept busy all summer.',
+      'A summer to savour: {name} cashed in when set and seldom wasted a start.',
+    ] },
+    { average: 35, innings: 4, lines: [
+      'A sound and productive season. {name} rarely gave his wicket away cheaply.',
+      'Solid rather than spectacular, {name} was a dependable presence at the crease all summer.',
+      'A season of honest toil and useful runs; {name} did his job and then some.',
+      '{name} sold his wicket dearly and was good value for his place.',
+    ] },
+    { average: 25, innings: 3, lines: [
+      'A season of promise only partly fulfilled; {name} made starts but too seldom went on.',
+      '{name} looked the part more often than the scorebook suggests; too many promising innings ended at 30.',
+      'Flashes of class, but {name} too often got in and got out.',
+      'An uneven summer: {name} did the hard work and then, too often, gave it away.',
+    ] },
+    { average: 15, innings: 3, lines: [
+      'A lean summer. {name} found runs hard to come by and will look to the winter for answers.',
+      'Runs were scarce for {name}, who will be glad to see the back of this summer.',
+      'A season of frustration. {name} seldom settled, and the bowlers seemed to know it.',
+      'A difficult summer: {name} spent more time padded up than at the crease.',
+    ] },
+    { average: 0, innings: 0, lines: [
+      'A summer best forgotten: {name} could not find his touch, and the scorebook shows it.',
+      'A summer to forget. {name} found the edge more often than the middle, and the selectors noticed.',
+      'The less said the better: {name} endured a wretched season.',
+      '{name} had a summer the scorebook would rather not mention.',
+    ] },
   ],
   brief: 'Too few innings for {name} to make his mark this season.',
   milestones: ['debut', 'picked', 'dropped', 'recalled', 'title', 'award', 'vice-captain', 'captain', 'record', 'retired'],
+};
+const SEASON_WORDS = {
+  dropped: [
+    "A season average of {ave}: the selectors have dropped you. Next season you're back in {down}.",
+    "A season average of {ave}, and the phone call you didn't want: you're dropped. Next season it's {down}.",
+    'A season average of {ave}. The selectors thank you for your efforts and send you back to {down}.',
+    'A season average of {ave}. "Go back and make runs," say the selectors. Next season: {down}.',
+    'A season average of {ave}, and the axe falls. Back to {down} next season to find your form.',
+  ],
+  picked: [
+    'A season average of {ave}: the selectors for {up} have picked you!',
+    'A season average of {ave}, and the phone rings: the selectors for {up} have picked you!',
+    "A season average of {ave}: you've forced your way in. The selectors for {up} have picked you!",
+    'A season average of {ave}. Too many runs to ignore: the selectors for {up} have picked you!',
+    'A season average of {ave}, and the door finally opens: the selectors for {up} have picked you!',
+  ],
+  rival: [
+    'A season average of {ave}. {rival} had the better season, and the selectors for {up} wanted {mark} from you to pick you instead.',
+    'A season average of {ave}. {rival} got the nod instead; the selectors for {up} wanted {mark} from you.',
+    'A season average of {ave}. Close, but {rival} made more runs, and the selectors for {up} wanted {mark}.',
+    "A season average of {ave}. {rival}'s name is in the papers this time; the selectors for {up} wanted {mark} to pick you first.",
+  ],
+  want: [
+    'A season average of {ave}. The selectors for {up} want {mark}.',
+    'A season average of {ave}. More runs needed: the selectors for {up} want {mark}.',
+    'A season average of {ave}. Keep making runs: the selectors for {up} want {mark}.',
+    'A season average of {ave}. The selectors for {up} are watching, and they want {mark}.',
+    "A season average of {ave}. Not yet: the selectors for {up} want {mark} before they'll look twice.",
+  ],
+  orderDown: [
+    'The selectors have moved you down the order after a run of low scores; you can choose your place again next season.',
+    'A few low scores and the selectors have pushed you down the order. You can choose your place again next season.',
+    'Down the order you go, after a lean patch. Your place is yours to choose again next season.',
+  ],
+  orderUp: [
+    'The selectors have moved you up the order on your form; you can choose your place again next season.',
+    'Runs get noticed: the selectors have promoted you up the order. You can choose your place again next season.',
+    'Up the order on the strength of your form. Your place is yours to choose again next season.',
+  ],
 };
 const OCCASIONS = {
   applause: { minRuns: 50 },
@@ -3890,7 +3955,7 @@ const CAREER = {
     { id: 'spin', name: 'Spin', blurb: 'Off-spin, leg-spin and left-arm spin' },
   ],
   age: { min: 15, max: 30, default: 18, retire: 40, hallSize: 10, retireMinGames: 1 },
-  start: 0.8,
+  start: 1.0,
   max: 1.0,
   step: 0.01,
   stepCost: { first: 39, growth: 1.15 },
@@ -3919,14 +3984,15 @@ const CAREER = {
   levels: [
     {
       id: 'club', name: 'Club cricket', side: 'wattlepark', opponents: ['riverside', 'redgum', 'harbour'], rounds: 2, selection: { average: 20, to: 'state' },
-      startSkill: 0.8,
+      startSkill: 1.0,
+      partner: { spreadMs: 75 }, targetScale: 0.82,
       finals: { sides: 2, name: 'Grand final' },
       grounds: { home: 'wattlepark', pitch: 'standard' },
     },
     {
       id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 25, to: 'national' }, crowd: 0.08,
-      targetScale: 0.9,
-      startSkill: 0.9, drop: { average: 15, orEqual: true, to: 'club', minInnings: 1 },
+      partner: { spreadMs: 70 }, targetScale: 0.78,
+      startSkill: 1.0, drop: { average: 15, orEqual: true, to: 'club', minInnings: 1 },
       finals: { sides: 2, name: 'Shield final' },
       grounds: {
         home: 'waca',
@@ -3940,7 +4006,7 @@ const CAREER = {
       },
     },
     { id: 'national', name: 'Test cricket', test: true, side: 'australia', plan: TEST.plan, series: TEST.series,
-      startSkill: 0.95, drop: { average: 20, orEqual: false, to: 'state', minInnings: 1 } },
+      startSkill: 1.0, drop: { average: 20, orEqual: false, to: 'state', minInnings: 1 } },
   ],
   unbuilt: {},
   national: { id: 'australia', name: 'Australia', teammates: [] },
@@ -3971,7 +4037,7 @@ const CAREER = {
   },
   stateSides: [
     {
-      id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy, on a turning deck',
+      id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy: they want a pitch that turns',
       colours: { kit: '#6cb4e4', cap: '#1c3f94' }, face: 'fair', target: [110, 130],
       bowlers: [
         { name: 'B Castellano', type: 'leftshort', accuracy: 1.0 },
@@ -4057,8 +4123,11 @@ const CAREER = {
   captaincy: CAPTAINCY,
   occasions: OCCASIONS,
   almanack: ALMANACK,
+  seasonWords: SEASON_WORDS,
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
   partner: { spreadMs: 45, wrongSide: 0.15 },
+  controlsHelpGames: 2,
+  mustBat: { share: 0.4, levels: ['club', 'state'] },
   backPage: BACK_PAGE,
   briefs: BRIEFS,
   offseason: OFFSEASON,
@@ -5009,6 +5078,31 @@ function blockEdgeChance(delivery, c, errorMs, shotsData) {
   if (L && errorMs > L.fromMs) p *= 1 + L.gain * Math.min(1, (errorMs - L.fromMs) / (L.toMs - L.fromMs));
   return Math.min(B.max, p);
 }
+function edgeCause(delivery, o, shotsData) {
+  const spin = delivery.bowlerType === 'spin';
+  const offPitch = spin ? 'spin' : 'seam';
+  const dist = delivery.pitch ? Math.max(0, delivery.pitch[2] - (o.contactZ ?? 0)) : 0;
+  const cm = (deg) => Math.abs(Math.tan(((deg || 0) * Math.PI) / 180)) * dist * 100;
+  const parts = [];
+  const B = shotsData.BLOCK_EDGE;
+  if (o.rating === 'block' && B) {
+    const rule = spin ? B.spin : B.pace;
+    parts.push([offPitch, cm(delivery.turnDeg) * rule.awayPerCm]);
+    parts.push(['swing', Math.abs(delivery.swingCm || 0) * B.swingShare * rule.awayPerCm]);
+    const F = B.fend;
+    if (F && !spin && delivery.speedKmh >= F.minKmh && delivery.path) {
+      const y = ballAtDepth(delivery, o.contactZ ?? 0).y;
+      if (y >= F.minY && y <= F.maxY) parts.push(['bounce', F.chance]);
+    }
+  } else {
+    parts.push(['seam', cm(delivery.seamDeg)]);
+    parts.push(['spin', cm(delivery.spinEdgeDeg)]);
+    parts.push(['swing', delivery.swingEdgeCm || 0]);
+  }
+  let best = [offPitch, 0];
+  for (const p of parts) if (p[1] > best[1]) best = p;
+  return spin && best[0] === 'seam' ? 'spin' : best[0];
+}
 function stumpingChance(delivery, o, S, keeperSkill = 1) {
   if (!S || !o || o.kind !== 'miss' || o.playedOn || delivery.bowlerType !== 'spin') return null;
   const turn = Math.abs(delivery.turnDeg || 0);
@@ -5520,14 +5614,14 @@ function loftText(loft, d, named = null) {
     if (loft === 'clean' || loft === 'mid') return caughtLine(f);
     return `${head} · ${caughtBy(f)}!`;
   }
-  const dive = d.dived ? 'a diving ' : '';
-  if (d.how === 'dropped') return `${head} · dropped by ${dive}${f.label}! · ${runs}`;
+  const who = divingLabel(f && f.label, d.dived);
+  if (d.how === 'dropped') return `${head} · dropped by ${who}! · ${runs}`;
   if (loft === 'skier' || loft === 'top') {
     if (d.how === 'through') return d.runs === 4 ? `${head} · FOUR ${d.gap}` : `${head} · drops safe · ${runText(d.runs)}`;
     return `${head} · drops safe · ${runs}`;
   }
-  if (d.how === 'stopped') return `${head} · stopped by ${dive}${f.label} · ${runs}`;
-  if (d.how === 'cut off') return `${head} · cut off by ${dive}${f.label} · ${runs}`;
+  if (d.how === 'stopped') return `${head} · stopped by ${who} · ${runs}`;
+  if (d.how === 'cut off') return `${head} · cut off by ${who} · ${runs}`;
   const where = d.over ? `over ${d.over.label}` : d.gap;
   return d.runs === 4 ? `${head} · FOUR ${where}` : `${head} · ${runText(d.runs)} ${where}`;
 }
@@ -5537,13 +5631,16 @@ function fieldText(kind, d, loft = null, named = null) {
   if (!named || kind === 'edge' || d.how === 'caught') return text;
   return `${named} · ${/^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text}`;
 }
+function divingLabel(label, dived) {
+  if (!dived || !label) return label || '';
+  return label.startsWith('the ') ? `the diving ${label.slice(4)}` : `a diving ${label}`;
+}
 function hitText(kind, d) {
   if (d.how === 'caught') return caughtLine(d.fielder);
-  const by = d.fielder ? d.fielder.label : '';
-  const dive = d.dived ? 'a diving ' : '';
-  if (d.how === 'dropped') return `${kind === 'edge' ? 'Edged · dropped' : 'Dropped'} by ${dive}${by}! · ${d.runs === 0 ? 'no run' : d.runs}`;
-  if (d.how === 'stopped') return `${kind === 'edge' ? 'Edged · ' : ''}Stopped by ${dive}${by} · ${d.runs === 0 ? 'no run' : d.runs}`;
-  if (d.how === 'cut off') return `Cut off by ${dive}${by} · ${d.runs}`;
+  const by = divingLabel(d.fielder ? d.fielder.label : '', d.dived);
+  if (d.how === 'dropped') return `${kind === 'edge' ? 'Edged · dropped' : 'Dropped'} by ${by}! · ${d.runs === 0 ? 'no run' : d.runs}`;
+  if (d.how === 'stopped') return `${kind === 'edge' ? 'Edged · ' : ''}Stopped by ${by} · ${d.runs === 0 ? 'no run' : d.runs}`;
+  if (d.how === 'cut off') return `Cut off by ${by} · ${d.runs}`;
   const past = d.beaten ? ` · past ${d.beaten.role === 'keeper' || d.beaten.role === 'bowler' ? '' : 'a diving '}${d.beaten.label}` : '';
   if (kind === 'edge') return d.runs === 4 ? `FOUR · edged ${d.gap}` : `Edged · ${runText(d.runs)} ${d.gap}`;
   if (d.runs === 4) return `FOUR · ${d.beaten ? past.slice(3) : d.gap}`;
@@ -5839,6 +5936,7 @@ function freeHitDue(log, X) {
 const EXTRA_NAMES = { wide: 'Wide', noBall: 'No ball' };
 const TRAIT_SALT = 0x5e3a91c7;
 function traitLevelCost(level, TR) {
+  if (level === 1 && TR.cost.level1 != null) return TR.cost.level1;
   return Math.round(TR.cost.first * TR.cost.growth ** (level - 1));
 }
 function traitLevels(career, TR) {
@@ -5846,21 +5944,40 @@ function traitLevels(career, TR) {
   return Object.fromEntries(TR.list.map((x) => [x.id, Math.max(0, Math.min(TR.max, t[x.id] | 0))]));
 }
 function traitRuns(career, TR) {
-  const runs = Math.max(0, ((career.totals && career.totals.runs) || 0) + (career.traitBonus || 0));
-  let spent = 0;
+  const runs = Math.max(0, Math.round(((career.totals && career.totals.runs) || 0) * (career.traitRate || 1)) + (career.traitBonus || 0));
+  let spent = career.traitPaid || 0;
   for (const lv of Object.values(traitLevels(career, TR))) for (let l = 1; l <= lv; l++) spent += traitLevelCost(l, TR);
-  return { runs, spent, free: Math.max(0, runs - spent) };
+  return { runs, spent: Math.max(0, spent), free: Math.max(0, runs - Math.max(0, spent)) };
+}
+const traitCutOf = (career, id) => (career.traitCut && career.traitCut[id]) || 0;
+function traitNextCost(career, TR, id, level) {
+  return level < TR.max ? Math.max(0, traitLevelCost(level + 1, TR) - traitCutOf(career, id)) : null;
+}
+function addTraitCuts(career, cut) {
+  const next = { ...(career.traitCut || {}) };
+  for (const [id, runs] of Object.entries(cut || {})) if (runs) next[id] = (next[id] || 0) + runs;
+  for (const id of Object.keys(next)) if (!next[id]) delete next[id];
+  if (Object.keys(next).length) career.traitCut = next; else delete career.traitCut;
+}
+function traitEnds(career, TR) {
+  const lv = traitLevels(career, TR), ids = TR.list.map((x) => x.id);
+  const weakest = ids.reduce((a, b) => (lv[b] < lv[a] ? b : a));
+  const strongest = ids.reduce((a, b) => (lv[b] > lv[a] ? b : a));
+  return { weakest, strongest: lv[strongest] > lv[weakest] ? strongest : null };
 }
 function careerTraits(career, TR) {
   const lv = traitLevels(career, TR), free = traitRuns(career, TR).free;
   return TR.list.map((x) => {
-    const cost = lv[x.id] < TR.max ? traitLevelCost(lv[x.id] + 1, TR) : null;
-    return { id: x.id, name: x.name, blurb: x.blurb, level: lv[x.id], max: TR.max, cost, canAdd: cost != null && free >= cost };
+    const cost = traitNextCost(career, TR, x.id, lv[x.id]);
+    return { id: x.id, name: x.name, blurb: x.blurb, level: lv[x.id], max: TR.max, cost, cut: cost == null ? 0 : traitCutOf(career, x.id), canAdd: cost != null && free >= cost };
   });
 }
 function buyTraitLevel(career, TR, id) {
   const t = careerTraits(career, TR).find((x) => x.id === id);
   if (!t || !t.canAdd) return false;
+  const paid = t.cost - traitLevelCost(t.level + 1, TR);
+  if (paid) career.traitPaid = (career.traitPaid || 0) + paid;
+  if (career.traitCut && career.traitCut[id] != null) addTraitCuts(career, { [id]: -career.traitCut[id] });
   career.traits = { ...traitLevels(career, TR), [id]: t.level + 1 };
   return true;
 }
@@ -6501,7 +6618,7 @@ function createReplay(rec, R, now) {
     update(t) { playTo(at(t)); },
     snapshot(bt) {
       const phase = phaseAt(bt);
-      const why = result ? replayWhy(result, ball.outcome, ball.pushBand) : null;
+      const why = result ? replayWhy(result, ball.outcome, ball.pushBand, ball.delivery, rec.args.shotsData) : null;
       return { phase, ...ball.snapshot(bt, phase === 'done' ? 'result' : phase), replay: true, timingFeel, ...(why ? { why } : {}) };
     },
     runPlan(showMs) {
@@ -6514,7 +6631,7 @@ function createReplay(rec, R, now) {
     get phase() { return phaseAt(lastT); },
   };
 }
-function replayWhy(result, o, band = null) {
+function replayWhy(result, o, band = null, delivery = null, shotsData = null) {
   if (!result || !result.dismissal) return null;
   if (result.umpire === 'out') return 'umpire';
   if (result.dismissal === 'runOut') return band === 'green' ? 'runOutGreen' : 'runOutAmber';
@@ -6525,6 +6642,12 @@ function replayWhy(result, o, band = null) {
     return ['acrossLine', 'againstTurn', 'inswing'].includes(o.why) ? o.why : 'risky';
   }
   if (o.rating === 'no') return o.why === 'straightDrive' || o.why === 'inswing' ? o.why : 'wrongShot';
+  const timed = typeof o.band === 'number';
+  const edged = (o.kind === 'edge' || o.kind === 'caught') && o.loftKind !== 'skier';
+  if (edged && (o.rating === 'block' || timed) && delivery && shotsData) {
+    return { seam: 'edgeSeam', spin: 'edgeSpin', swing: 'edgeSwing', bounce: 'edgeBounce' }[edgeCause(delivery, o, shotsData)];
+  }
+  if (result.dismissal === 'caught' && timed && (o.loft ? o.loftKind === 'clean' : o.kind === 'hit')) return o.loft ? 'fielderDeep' : 'fielder';
   return null;
 }
 function createRunner({ feel, newBall }) {
@@ -7060,6 +7183,11 @@ function walkCrease(log, n, ballInOver, onBall) {
     else if (batRuns(b) % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
     const endsOver = i + 1 < log.length ? log[i + 1].over !== b.over : ballInOver === 0 && !b.extra;
     if (endsOver && striker != null) [striker, nonStriker] = [nonStriker, striker];
+    if (b.retired != null && striker != null) {
+      const next = nextIn < n ? nextIn++ : null;
+      if (striker === b.retired) striker = next;
+      else if (nonStriker === b.retired) nonStriker = next;
+    }
   }
   return { striker, nonStriker, nextIn };
 }
@@ -7227,6 +7355,7 @@ function crease(state) {
     if (b.four) f.fours += 1;
     if (b.six) f.sixes += 1;
     if (b.dismissal) batters[outOf(b, s, ns)].out = i;
+    if (b.retired != null && batters[b.retired]) batters[b.retired].retired = true;
   });
   batters.forEach((f, i) => { f.batted = i < nextIn; });
   return { striker, nonStriker, nextIn, batters };
@@ -7350,6 +7479,27 @@ function targetRange(team, rules) {
   const scale = (rules.overs / (rules.targetOvers || rules.overs)) * rain * (rules.targetScale ?? 1);
   return scale === 1 ? team.target : team.target.map((x) => Math.round(x * scale));
 }
+function boardAfterBall(state, rules, board, i) {
+  const b = state.ballLog[i];
+  if (!b || !board) return board;
+  const log = state.ballLog.slice(0, i + 1);
+  const [runs, wickets] = String(b.score || '').split('/').map(Number);
+  const balls = fairBalls(log);
+  const out = { ...board, overs: oversText(balls, rules) };
+  if (Number.isFinite(runs)) Object.assign(out, { runs, wickets });
+  if (board.need != null && Number.isFinite(runs)) Object.assign(out, { need: Math.max(0, state.target - runs), ballsLeft: rules.overs * rules.ballsPerOver - balls });
+  if (state.batting && board.batters) {
+    const xi = state.batting.xi, figs = xi.map(() => ({ runs: 0, balls: 0 }));
+    let pair = null;
+    walkCrease(log, xi.length, 1, (x, j, st, ns) => {
+      if (wasFaced(x)) figs[st].balls += 1;
+      figs[st].runs += batRuns(x);
+      if (j === i) pair = { st, ns };
+    });
+    if (pair) out.batters = [pair.st, pair.ns].filter((k) => k != null && xi[k]).sort((a, c) => a - c).map((k) => ({ name: xi[k].name, hand: xi[k].hand, runs: figs[k].runs, balls: figs[k].balls, striker: k === pair.st }));
+  }
+  return out;
+}
 function needed(state, rules) {
   return {
     runs: Math.max(0, state.target - state.runs),
@@ -7396,7 +7546,8 @@ function applyBall(state, r, rules) {
   if (!r.extra) state.ballInOver += 1;
   if (state.ballInOver >= rules.ballsPerOver) { state.over += 1; state.ballInOver = 0; }
   state.ballLog[state.ballLog.length - 1].score = `${state.runs}/${state.wickets}`;
-  const allOut = state.wickets >= rules.wickets || (!!state.batting && state.wickets >= state.batting.xi.length - 1);
+  const retired = state.career ? state.ballLog.reduce((n, b) => n + (b.retired != null ? 1 : 0), 0) : 0;
+  const allOut = state.wickets >= rules.wickets || (!!state.batting && state.wickets >= state.batting.xi.length - 1 - retired);
   const finished = allOut || state.over >= rules.overs;
   if (state.runs >= state.target) state.result = 'won';
   else if (finished) state.result = rules.ties === 'tie' && state.runs === state.target - 1 ? 'tied' : 'lost';
@@ -7480,7 +7631,7 @@ function battingCard(state, rules) {
     const out = f.out != null ? state.ballLog[f.out] : null;
     return {
       name: p.name, hand: p.hand, keeper: !!p.keeper, captain: !!p.captain, batted: f.batted,
-      how: !f.batted ? null : out ? howOut(out, state.team.bowlers[out.bowlerIndex].name) : 'not out',
+      how: !f.batted ? null : out ? howOut(out, state.team.bowlers[out.bowlerIndex].name) : f.retired ? 'retired not out' : 'not out',
       runs: f.runs, balls: f.balls, fours: f.fours, sixes: f.sixes,
       strikeRate: f.balls ? (100 * f.runs) / f.balls : null,
       ...(p.career ? { career: true } : {}),
@@ -7606,7 +7757,19 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     const overcast = !!(W && state.ground && (weatherRecord(matchWeather(state.seed, state.ground, grounds), W).swing ?? 1) > 1);
     return { swing: overcast || !!(D && share < D.earlySwing.until), dew: !!(D && share < D.dew.from) };
   }
+  function giveHimAHit() {
+    const M = state.career && state.career.mustBat;
+    if (!M || hooks || state.result || state.ballInOver !== 0 || !state.ballLog.length || !state.batting) return;
+    const xi = state.batting.xi, me = xi.findIndex((p) => p.career);
+    const c = crease(state);
+    if (me < 0 || me < c.nextIn || c.striker == null || c.nonStriker == null) return;
+    if (state.over < M.share * rules.overs && state.runs < M.share * state.target) return;
+    const who = c.batters[c.nonStriker].runs > c.batters[c.striker].runs ? c.nonStriker : c.striker;
+    xi.splice(c.nextIn, 0, xi.splice(me, 1)[0]);
+    state.ballLog[state.ballLog.length - 1].retired = who;
+  }
   function autoBalls() {
+    giveHimAHit();
     for (let guard = 0; guard < (hooks ? 100000 : 1000) && autoStriker(); guard++) {
       const plan = state.bowlingPlan[state.over];
       const hand = handFor(state) === 'left' ? 'left' : 'right';
@@ -7622,7 +7785,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const overBefore = state.over;
       applyBall(state, autoPlayBall(ball, seed, state.career.farmRules ? farmPartnerHow(state, crease(state), state.career.partner) : state.career.partner, ballFeel), rules);
       state.ballLog[state.ballLog.length - 1].auto = true;
-      if (state.over !== overBefore) captainChanges();
+      if (state.over !== overBefore) { captainChanges(); giveHimAHit(); }
       if (afterHook(state.over !== overBefore)) break;
     }
   }
@@ -7758,6 +7921,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     },
     get phase() { return run.phase; },
     get state() { return state; },
+    get rules() { return rules; },
     get ball() { return run.ball; },
     get lastLive() { return lastLive; },
     feel,
@@ -9100,7 +9264,7 @@ function chooseOffseason(career, id, O) {
   career.offseason = { season: career.season, card: id };
   return true;
 }
-function applyOffseason(career, O, season) {
+function applyOffseason(career, O, season, TR = null) {
   const pick = career.offseason && career.offseason.season === season - 1 ? career.offseason.card : null;
   const card = pick && O ? O.cards.find((c) => c.id === pick) : null;
   delete career.boost;
@@ -9112,6 +9276,7 @@ function applyOffseason(career, O, season) {
     const id = k === 'weakest' ? weakest : k === 'strongest' ? strongest : k;
     if (career.skills[id]) career.skills[id].xp = Math.max(0, career.skills[id].xp + runs);
   }
+  if (card.traitCut && TR) addTraitCuts(career, offseasonTraitCut(card, career, TR, offseasonCutScale(O, season)));
   const toTraits = offseasonTraitRuns(card, O);
   if (toTraits) career.traitBonus = (career.traitBonus || 0) + toTraits;
   if (card.eyeIn) career.boost = { season, games: card.eyeIn.games, eyeIn: { start: card.eyeIn.start, balls: card.eyeIn.balls } };
@@ -9121,11 +9286,26 @@ function offseasonTraitRuns(card, O) {
   const skill = O && O.skillRunsToTraits ? Object.values(card.skills || {}).reduce((a, r) => a + Math.max(0, r), 0) : 0;
   return (card.traitRuns || 0) + skill;
 }
+function offseasonTraitCut(card, career, TR, scale = 1) {
+  const out = {}, ends = traitEnds(career, TR);
+  const add = (id, runs) => { if (id) out[id] = (out[id] || 0) + scaledCut(runs, scale); };
+  for (const [k, runs] of Object.entries(card.traitCut || {})) {
+    if (k === 'every') for (const x of TR.list) add(x.id, runs);
+    else if (k === 'weakest' || k === 'strongest') add(ends[k], runs);
+    else if (TR.list.some((x) => x.id === k)) add(k, runs);
+  }
+  return out;
+}
+function offseasonCutScale(O, season) {
+  const G = O && O.cutGrowth;
+  return G ? Math.min(G.max, 1 + G.perSeason * Math.max(0, (season || 1) - 1)) : 1;
+}
+const scaledCut = (runs, scale) => Math.sign(runs) * Math.round((Math.abs(runs) * scale) / 5) * 5;
 function offseasonEyeIn(career, n) {
   const b = career.boost;
   return b && b.season === career.season && n < b.games ? { ...b.eyeIn } : null;
 }
-function offseasonEffectText(card, names = {}, O = null) {
+function offseasonEffectText(card, names = {}, O = null, TR = null, season = 1) {
   const e = Object.entries(card.skills || {});
   const named = Object.keys(names);
   const all = named.length > 1 && e.length === named.length && named.every((k) => card.skills[k] === e[0][1]);
@@ -9133,6 +9313,11 @@ function offseasonEffectText(card, names = {}, O = null) {
     const what = k === '' ? 'your timing against every kind of bowling' : k === 'weakest' ? 'your timing where it is weakest' : k === 'strongest' ? 'your timing where it is strongest' : `your timing ${names[k] || k}`;
     return runs > 0 ? `+${runs} runs towards ${what}` : `−${-runs} runs from ${what}`;
   });
+  const traitName = (id) => ((TR && TR.list.find((x) => x.id === id)) || { name: id }).name;
+  for (const [k, runs] of Object.entries(card.traitCut || {})) {
+    const what = k === 'every' ? 'every trait\'s next level' : k === 'weakest' ? 'your weakest trait\'s next level' : k === 'strongest' ? 'your strongest trait\'s next level' : `${traitName(k)}: next level`;
+    bits.push(`${what} ${Math.abs(scaledCut(runs, offseasonCutScale(O, season)))} runs ${runs > 0 ? 'cheaper' : 'dearer'}`);
+  }
   const toTraits = O ? offseasonTraitRuns(card, O) : card.traitRuns || 0;
   if (toTraits) bits.push(`+${toTraits} runs to spend on traits`);
   if (card.eyeIn) bits.push(`${card.eyeIn.start >= 1 ? 'no getting your eye in' : card.eyeIn.start < 0.9 ? 'slower to get your eye in' : 'quicker to get your eye in'} for the first ${card.eyeIn.games} games`);
@@ -9159,7 +9344,7 @@ function eyeToday({ base, level, games, career, away = null, toured = 0, played 
   const notes = [];
   const debut = E.nerves.debut;
   if (games < debut.games && debut[level] != null && debut[level] !== 1) {
-    start *= debut[level]; notes.push({ id: 'debut', name: 'Debut nerves', start: debut[level] });
+    start *= debut[level]; notes.push({ id: 'debut', name: games === 0 ? 'Debut nerves' : 'Still nervous', start: debut[level] });
   }
   const form = eyeForm(career, E.form);
   const formFactor = form ? form.factor : 1;
@@ -9219,20 +9404,24 @@ function legacyMentor(hall, B) {
 function startingRuns(skills, B, id, mentor = null) {
   const b = backgroundOf(B, id);
   for (const [k, runs] of Object.entries((b && b.start) || {})) if (skills[k]) skills[k].xp += runs;
-  if (mentor && skills[mentor.skill]) skills[mentor.skill].xp += mentor.runs;
   return skills;
 }
-function styleEntry(inn, { home, big }) {
+function startingTraitRuns(B, id, mentor = null) {
+  const b = backgroundOf(B, id);
+  return ((b && b.traitRuns) || 0) + ((mentor && mentor.runs) || 0);
+}
+function styleEntry(inn, { home, big, level = null }) {
   const sp = inn.spin || { runs: 0, balls: 0 };
-  return { r: inn.runs, b: inn.balls, o: !!inn.out, sr: sp.runs, sb: sp.balls, h: !!home, g: !!big };
+  return { r: inn.runs, b: inn.balls, o: !!inn.out, sr: sp.runs, sb: sp.balls, h: !!home, g: !!big, ...(level ? { l: level } : {}) };
 }
 const bigGame = (R, { opp, final, test }) => !!((R.big.finals && final) || (test && R.big.opponents.includes(opp)));
 const ave = (list) => { const outs = list.filter((x) => x.o).length, runs = list.reduce((a, x) => a + x.r, 0); return outs ? runs / outs : runs; };
-function tagFits(when, list) {
+function tagFits(when, list, srScale = 1) {
   const sum = (k) => list.reduce((a, x) => a + x[k], 0);
   if (when.strikeRate) {
     const b = sum('b'), sr = b ? (100 * sum('r')) / b : 0;
-    if ((when.strikeRate[0] != null && sr < when.strikeRate[0]) || (when.strikeRate[1] != null && sr > when.strikeRate[1])) return false;
+    const [lo, hi] = when.strikeRate.map((x) => (x == null ? x : x * srScale));
+    if ((lo != null && sr < lo) || (hi != null && sr > hi)) return false;
   }
   if (when.spin) {
     const sb = sum('sb');
@@ -9250,10 +9439,16 @@ function tagFits(when, list) {
   if (when.twenties && list.filter((x) => x.r >= when.twenties.runs).length / list.length < when.twenties.share) return false;
   return true;
 }
-function reputationOf(style, R) {
-  const list = (style || []).slice(-R.last);
+function reputationOf(style, R, level = null) {
+  const list = (style || []).filter((x) => level == null || x.l == null || x.l === level).slice(-R.last);
   if (list.length < R.min) return null;
-  return R.tags.find((t) => tagFits(t.when || {}, list)) || null;
+  const k = (level != null && R.strikeRateScale && R.strikeRateScale[level]) || 1;
+  return R.tags.find((t) => tagFits(t.when || {}, list, k)) || null;
+}
+function settledReputation(style, R, level, current = null) {
+  const s = style || [];
+  const ids = Array.from({ length: R.hold || 1 }, (_, k) => { const t = reputationOf(s.slice(0, s.length - k), R, level); return t ? t.id : null; });
+  return ids.every((id) => id === ids[0]) ? ids[0] : current;
 }
 const TURN_SALT = 0x6b2d9e17;
 const turnRng = (seed, ...keys) => makeRng((keys.reduce((h, k) => Math.imul(h ^ (typeof k === 'number' ? k : [...String(k)].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 0x01000193), 0x811c9dc5)), 0x9e3779b1), seed ^ TURN_SALT)) >>> 0);
@@ -9696,6 +9891,9 @@ function newCareer({ name, hand = 'right', skin = null, seed, age = null, backgr
     totals: { innings: 0, outs: 0, runs: 0, balls: 0, fours: 0, sixes: 0, best: 0, bestOut: true, fifties: 0, hundreds: 0, played: 0, won: 0 },
     past: [], picked: {}, caps: {}, milestones: [],
   };
+  const startTraits = startingTraitRuns(C.backgrounds, bg && bg.id, mentor);
+  if (startTraits) career.traitBonus = startTraits;
+  if (bg && bg.traitRate && bg.traitRate !== 1) career.traitRate = bg.traitRate;
   if (L0 !== C.levels[0]) {
     const cap = giveCap(career, C, L0.id);
     career.milestones.push({ id: 'debut', to: L0.id, ...(cap != null ? { cap } : {}), season: 1, level: L0.id });
@@ -9774,7 +9972,8 @@ function newCareerMatch({ career, n, teams, rules, feel, types, data: C, grounds
     skills: Object.fromEntries(careerSkills(career, C).map((s) => [s.id, s.factor * eye.age * eye.formFactor])),
     eyeIn: eye.eyeIn,
     ...(eye.nineties ? { nineties: eye.nineties } : {}),
-    partner: { ...C.partner },
+    partner: { ...C.partner, ...((careerLevel(C, career.level) || {}).partner || {}) },
+    ...(C.mustBat && C.mustBat.levels.includes(career.level) ? { mustBat: { share: C.mustBat.share } } : {}),
     ...(ev ? { event: { id: ev.id, name: ev.name } } : {}),
     ...careerScoutField(career, C, team, types),
     ...careerKnown(career, C, { home: fixtureHome(C, career.level, f), big: careerBigGame(career, C, f) }),
@@ -10013,7 +10212,8 @@ function careerBriefDone(career, C, brief, innings, match) {
   const skill = met ? briefSkill(brief, career.skills) : null;
   if (met) career.briefs.met += 1;
   if (skill && career.skills[skill]) career.skills[skill].xp += brief.reward.runs;
-  return { id: brief.id, words: brief.words, met, ...(skill ? { skill, runs: brief.reward.runs } : {}) };
+  if (met) career.traitBonus = (career.traitBonus || 0) + brief.reward.runs;
+  return { id: brief.id, words: brief.words, met, ...(skill ? { skill } : {}), ...(met ? { runs: brief.reward.runs } : {}) };
 }
 function careerScouted(career, C, team, types) {
   const S = C.scouting;
@@ -10044,12 +10244,12 @@ function careerStyleRecord(career, C, f, innings) {
   const R = C.reputation;
   if (!R) return [];
   const L = careerLevel(C, career.level);
-  const ctx = { home: fixtureHome(C, career.level, f), big: bigGame(R, { opp: f.opp, final: !!f.final, test: !!L.test }) };
-  career.style = [...(career.style || []), ...innings.map((x) => styleEntry(x, ctx))].slice(-R.last);
-  const tag = reputationOf(career.style, R);
+  const ctx = { home: fixtureHome(C, career.level, f), big: bigGame(R, { opp: f.opp, final: !!f.final, test: !!L.test }), level: career.level };
+  career.style = [...(career.style || []), ...innings.map((x) => styleEntry(x, ctx))].slice(-(R.keep || R.last));
   const was = career.reputation || null;
-  career.reputation = tag ? tag.id : null;
-  return tag && tag.id !== was ? [{ id: 'reputation', tag: tag.id }] : [];
+  const id = settledReputation(career.style, R, career.level, was);
+  career.reputation = id;
+  return id && id !== was ? [{ id: 'reputation', tag: id }] : [];
 }
 function careerHitsRecord(career, C, innings) {
   const N = C.reputation && C.reputation.fieldNotes;
@@ -10298,7 +10498,7 @@ function startNextSeason(career, C) {
   }
   career.fixtures = seasonFixtures(C, career.level, career);
   careerLeadership(career, C, !!drop);
-  const card = applyOffseason(career, C.offseason, career.season);
+  const card = applyOffseason(career, C.offseason, career.season, C.traits);
   if (card) career.milestones.push({ id: 'offseason', card: card.id, season: career.season, level: career.level });
   return career;
 }
@@ -10455,6 +10655,15 @@ function addToHall(list, record) {
   out.push(record);
   return out.sort(hallOrder);
 }
+const SEASON_SALTS = { dropped: 0x1b873593, picked: 0x2c1b3c6d, rival: 0x297a2d39, want: 0x6b43a9b5, orderDown: 0x4cf5ad43, orderUp: 0x5e5c8f19, verdict: 0x7f4a7c15 };
+const seasonSalt = (key) => SEASON_SALTS[key] ?? [...String(key)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5);
+function seasonLine(lines, key, seed, season, vars = {}) {
+  const list = Array.isArray(lines) ? lines : [lines];
+  if (!list.length) return '';
+  const rng = makeRng(((seed >>> 0) ^ seasonSalt(key) ^ Math.imul((season | 0) + 1, 0x9e3779b1)) >>> 0);
+  const raw = list[Math.floor(rng.next() * list.length)];
+  return raw.replace(/\{(\w+)\}/g, (all, k) => (vars[k] != null ? String(vars[k]) : all));
+}
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : /(s|x|z|ch|sh)$/.test(word) ? 'es' : 's'}`;
 const score = (x) => `${x.runs}${x.out ? '' : '*'}`;
 const avgText = (runs, outs) => (outs ? (runs / outs).toFixed(2) : '–');
@@ -10468,11 +10677,12 @@ function almanackPage(career, C, i, nameOf = (id) => id) {
   const hundreds = book ? all.filter((x) => x.runs >= 100).length : null;
   const fifties = book ? all.filter((x) => x.runs >= 50 && x.runs < 100).length : null;
   const avg = p.outs ? p.runs / p.outs : p.runs;
-  const verdict = p.innings < A.minInnings ? A.brief : A.verdicts.find((v) => avg >= v.average && p.innings >= v.innings).text;
+  const row = A.verdicts.find((v) => avg >= v.average && p.innings >= v.innings);
+  const verdict = p.innings < A.minInnings ? A.brief : seasonLine(row.lines || row.text, 'verdict', career.seed, p.season);
   const ageThen = career.age - (career.season - p.season);
   const game = L.test ? 'Test' : 'match';
   const parts = [];
-  parts.push(`${career.name}, ${ageThen}, played ${plural(p.played, game)} for ${side.name}${L.test ? '' : ` in the ${L.name}`}, scoring ${p.runs.toLocaleString('en-AU')} runs at ${avgText(p.runs, p.outs)}${hundreds ? ` with ${plural(hundreds, 'hundred')}` : ''}${p.innings ? `; his best was ${p.best}${p.bestOut ? '' : ' not out'}` : ''}.`);
+  parts.push(`${career.name}, ${ageThen}, played ${plural(p.played, game)} for ${side.name}${L.test ? '' : L.id === 'club' ? ' in club cricket' : ` in the ${L.name}`}, scoring ${p.runs.toLocaleString('en-AU')} runs at ${avgText(p.runs, p.outs)}${hundreds ? ` with ${plural(hundreds, 'hundred')}` : ''}${p.innings ? `; his best was ${p.best}${p.bestOut ? '' : ' not out'}` : ''}.`);
   parts.push(verdict.replaceAll('{name}', surname));
   const poms = book ? book.games.filter((g) => g.pom).length : 0;
   if (poms) parts.push(`He was named player of the match ${poms === 1 ? 'once' : `${poms} times`}.`);
@@ -14450,7 +14660,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
     $m('rs-head').className = state.result || '';
     $m('rs-margin').textContent = margin;
     const card = battingCard(state, rules);
-    const g = ground();
+    const g = ground(state);
     $m('rs-line').textContent = `${g ? `At ${g.name} (${g.pitchName.toLowerCase()} pitch): ` : ''}${state.team.name} made ${state.target - 1}. ${state.batting ? state.batting.name : 'You'} ${card && card.allOut ? `were all out for ${s.runs}` : `made ${scoreText(s.runs, s.wickets)}`} in ${card ? card.overs : s.overs} overs: ${s.fours} fours, ${s.sixes} sixes.`;
     $m('rs-card').hidden = !card;
     $m('rs-old').hidden = !!card;
@@ -14991,11 +15201,9 @@ function careerSeasonText(p, data = CAREER) {
 const careerInningsText = (r) => (r.innings ? r.innings.map(careerInningsText).join(' and ') || 'did not bat' : r.dnb ? 'did not bat' : `${r.runs}${r.out ? '' : '*'} (${r.balls})`);
 const gameWord = (f) => (f.test ? 'Test' : f.final ? 'Final' : 'Game');
 function gainText(r, career, data = CAREER) {
-  const runs = data.skills.reduce((a, s) => a + (r.gained[s.id] || 0), 0);
-  if (!runs) return 'No runs, so nothing gained.';
-  const now = careerTiming(career, data);
-  const before = careerTiming({ ...career, skills: Object.fromEntries(data.skills.map((s) => [s.id, { ...career.skills[s.id], xp: Math.max(0, career.skills[s.id].xp - (r.gained[s.id] || 0)) }])) }, data);
-  return `${careerPlural(runs, 'run')} towards your timing.${now.factor > before.factor ? ` Your timing window is up to ×${now.factor.toFixed(2)}.` : ''}`;
+  const runs = Math.round((r.runs || 0) * (career.traitRate || 1));
+  if (!runs) return 'No runs, so nothing to spend on traits.';
+  return `${careerPlural(runs, 'run')} to spend on traits.`;
 }
 const againstText = (id, data = CAREER) => `against ${((data.skills.find((s) => s.id === id) || { name: id }).name).toLowerCase()}`;
 function careerGroundName(career, f, data, T, grounds) {
@@ -15045,7 +15253,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
         + (r.series ? ` ${r.series.trophy}: ${seriesWords(r.series, side.name).replace(/^Series/, 'series')}${r.series.pos && r.series.pos.me ? '; you were player of the series' : ''}.` : '');
       const b = r.brief;
       $k('car-last-brief').hidden = !b;
-      if (b) $k('car-last-brief').textContent = b.met ? `Captain's brief met: ${b.words.replace(/[.:]$/, '')}. +${b.runs} runs towards your timing ${againstText(b.skill, data)}.` : `Captain's brief missed: ${b.words}`;
+      if (b) $k('car-last-brief').textContent = b.met ? `Captain's brief met: ${b.words.replace(/[.:]$/, '')}. +${b.runs} runs to spend on traits.` : `Captain's brief missed: ${b.words}`;
       $k('car-last-mile').textContent = (r.milestones || []).map((m) => `★ ${milestoneText(m, data)}`).join(' · ');
       $k('car-last-mile').hidden = !(r.milestones || []).length;
     }
@@ -15074,7 +15282,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
         pick.disabled = !!movedNow;
       }
       $k('car-position-text').hidden = !!resume || !data.positions;
-      if (data.positions) $k('car-position-text').textContent = movedNow ? `The selectors have moved you ${[...(career.milestones || [])].reverse().find((m) => m.id === 'order' && m.season === career.season)?.down ? 'down the order after a run of low scores' : 'up the order on your form'}; you can choose your place again next season.`
+      const movedKey = movedNow && [...(career.milestones || [])].reverse().find((m) => m.id === 'order' && m.season === career.season)?.down ? 'orderDown' : 'orderUp';
+      if (data.positions) $k('car-position-text').textContent = movedNow ? seasonLine(data.seasonWords[movedKey], movedKey, career.seed, career.season)
         : (data.positions.find((p) => p.slot === slot) || data.positions[0]).text;
       const O = data.occasions;
       const gid = next.test && grounds ? (fixtureGround({ C: data, T, levelId: career.level, f: next, seed: careerMatchSeed(career, next.n), grounds, of: career.fixtures.length, careerSeed: career.seed }) || {}).id : null;
@@ -15120,14 +15329,14 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     $k('car-season').hidden = !!next;
     const lastSeason = career.age + 1 >= data.age.retire;
     $k('car-season').firstChild.textContent = lastSeason ? `Retire at ${career.age + 1}` : `Start season ${career.season + 1}`;
-    $k('car-season').querySelector('small').textContent = lastSeason ? 'Your career ends: a farewell, and the hall of fame' : 'Your timing, traits and career figures carry on';
+    $k('car-season').querySelector('small').textContent = lastSeason ? 'Your career ends: a farewell, and the hall of fame' : 'Your traits and career figures carry on';
     $k('car-season-end').hidden = !!next;
     const offer = !next && !lastSeason && !career.retired ? offseasonOffer(career, data.offseason) : [];
     $k('car-off').hidden = !offer.length;
     if (offer.length) {
       const pick = career.offseason && career.offseason.season === career.season ? career.offseason.card : null;
       $k('car-off-cards').innerHTML = offer.map((id) => data.offseason.cards.find((c) => c.id === id)).map((c) =>
-        `<button class="big${c.id === pick ? ' picked' : ''}" data-card="${c.id}">${esc(c.name)}<small>${esc(c.text)} <b>${esc(offseasonEffectText(c, Object.fromEntries(data.skills.map((s) => [s.id, againstText(s.id, data)])), data.offseason))}</b></small></button>`).join('');
+        `<button class="big${c.id === pick ? ' picked' : ''}" data-card="${c.id}">${esc(c.name)}<small>${esc(c.text)} <b>${esc(offseasonEffectText(c, Object.fromEntries(data.skills.map((s) => [s.id, againstText(s.id, data)])), data.offseason, data.traits, career.season + 1))}</b></small></button>`).join('');
     }
     if (!next) {
       const lad = careerLadder(career, data);
@@ -15138,12 +15347,14 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
         : out && out.champion ? `${side.name} finished ${ORDINALS[pos - 1] || `${pos}th`}; ${careerTeam(out.champion).name} won the ${L.finals.name}. ` : '';
       const pickedNow = L.selection && career.picked[L.selection.to] === career.season;
       const dropNow = careerDropped(season, L);
-      $k('car-season-end').textContent = climax + (dropNow ? `A season average of ${careerAveText(season)}: the selectors have dropped you. Next season you're back in ${dropLevelName(dropNow.to)}.`
-        : !L.selection ? `A season average of ${careerAveText(season)}.`
-        : pickedNow ? `A season average of ${careerAveText(season)}: the selectors for ${upName} have picked you!${up ? ` Next season you play in the ${up.name}.` : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
-          : pickedUp ? `A season average of ${careerAveText(season)}.${up ? '' : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name}.`}`
-            : sel.rival ? `A season average of ${careerAveText(season)}. ${sel.rival} had the better season, and the selectors for ${upName} wanted ${mark} from you to pick you instead.`
-              : `A season average of ${careerAveText(season)}. The selectors for ${upName} want ${mark}.`);
+      const W = data.seasonWords, ave = careerAveText(season);
+      const said = (key, vars) => seasonLine(W[key], key, career.seed, career.season, { ave, up: upName, mark, ...vars });
+      $k('car-season-end').textContent = climax + (dropNow ? said('dropped', { down: dropLevelName(dropNow.to) })
+        : !L.selection ? `A season average of ${ave}.`
+        : pickedNow ? `${said('picked')}${up ? ` Next season you play in the ${up.name}.` : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
+          : pickedUp ? `A season average of ${ave}.${up ? '' : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name}.`}`
+            : sel.rival ? said('rival', { rival: sel.rival })
+              : said('want'));
     }
     const R = data.rating, rating = career.rating;
     const showRank = !!R && (!!(rating && rating.n) || !!L.test);
@@ -15180,12 +15391,10 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     const partners = Object.entries(career.partners || {}).sort((a, b) => b[1].runs - a[1].runs).slice(0, data.records ? data.records.partners : 0);
     $k('car-partners').hidden = !partners.length;
     if (partners.length) $k('car-partners').textContent = `Best partners: ${partners.map(([n, p]) => `${n} ${p.runs} runs in ${careerPlural(p.stands, 'stand')} (best ${p.best})`).join('; ')}.`;
-    const tm = careerTiming(career, data);
-    $k('car-skills').innerHTML = `<div class="skill"><b>Window</b><span class="x">×${tm.factor.toFixed(2)}</span><span class="meter"><i style="width:${Math.round(100 * tm.share)}%"></i></span><small>${tm.top ? 'As good as it gets: your traits carry you from here' : `On the way to ×${(tm.factor + data.step).toFixed(2)}`}</small></div>`;
     if (data.traits) {
       const tr = traitRuns(career, data.traits);
       $k('car-trait-points').textContent = tr.free ? `${tr.free.toLocaleString('en-AU')} career run${tr.free === 1 ? '' : 's'} to spend.` : 'No runs to spend yet.';
-      $k('car-traits').innerHTML = careerTraits(career, data.traits).map((x) => `<div class="trait"><b>${esc(x.name)}</b><span class="dots" aria-label="level ${x.level} of ${x.max}">${'●'.repeat(x.level)}${'○'.repeat(x.max - x.level)}</span><button data-trait="${x.id}" aria-label="Buy the next level of ${esc(x.name)}"${x.canAdd ? '' : ' disabled'}>+</button><small>${esc(x.blurb)} · ${x.cost == null ? 'Full' : `next level ${x.cost.toLocaleString('en-AU')} runs`}</small></div>`).join('');
+      $k('car-traits').innerHTML = careerTraits(career, data.traits).map((x) => `<div class="trait"><b>${esc(x.name)}</b><span class="dots" aria-label="level ${x.level} of ${x.max}">${'●'.repeat(x.level)}${'○'.repeat(x.max - x.level)}</span><button data-trait="${x.id}" aria-label="Buy the next level of ${esc(x.name)}"${x.canAdd ? '' : ' disabled'}>+</button><small>${esc(x.blurb)} · ${x.cost == null ? 'Full' : `next level ${x.cost.toLocaleString('en-AU')} runs${x.cut > 0 ? ` (${x.cut} off from the off-season)` : x.cut < 0 ? ` (${-x.cut} more after the off-season)` : ''}`}</small></div>`).join('');
     }
     const bg = career.background && data.backgrounds ? data.backgrounds.rows.find((b) => b.id === career.background) : null;
     const rep = careerReputation(career, data);
@@ -15778,6 +15987,7 @@ function recordCupResult(state, conceded = false) {
 }
 let career = loadCareer().career;
 let careerGame = null;
+let lastCareerCard = null;
 const CAREER_CTX = { types: BOWLERS, data: CAREER, teams: TEST_TEAMS };
 function recordCareerResult(state, conceded = false) {
   recordCareerMatch(career, careerGame, state, { ...CAREER_CTX, conceded });
@@ -15860,7 +16070,7 @@ const netsPage = setupNetsPage({
   weathers: WEATHER_DATA,
   onPitch: () => showPitchReport(),
 });
-const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: matchGround });
+const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: (st) => matchGround() || (st ? groundInfo(st, PLACES) : null) });
 const inputMode = () => PREFS.controls;
 let lastHalfTap = null;
 function onHalf(half, t, loft, point) {
@@ -15936,13 +16146,16 @@ function applyControls() {
   $('start-help').textContent = (st && testGame
     ? (tt ? `${st.batting.name} need ${tt.runs} ${tt.kind === 'win' ? 'to win' : 'to avoid the follow-on'}.` : '')
     : st ? `${st.batting ? `${st.batting.name}, chasing` : 'Chasing'} ${st.target} to beat ${st.team.name} in ${matchRules(st, MATCH).overs} overs. `
-      : '') + (st && testGame ? '' : {
+      : '') + (st && (testGame || careerHelpDone()) ? '' : {
     halves: `Tap the left half to play to the ${lSide} side, the right half for the ${rSide} side: the batter picks the shot. Tap the same half twice to loft it over the ring (a catch is the risk). Don't tap to leave it. On a keyboard ← and → are the halves; press one twice, or with Shift, to loft.`,
     six: 'Tap a button where you want to hit it. Tap anywhere else above the batting crease to drive it straight, below it to block. Tap the same place twice to loft it.',
     swipe: `Swipe the way you want to hit it: up for straight, left for the ${lSide} side, right for the ${rSide} side. Tap to leave. Flick hard to loft it over the ring (a catch is the risk). On a keyboard the number pad aims too, each key the way it sits: ${numpadHelp(SHOTS_DATA.AIM, left ? 'left' : 'right')}; 2 leaves; hold Shift to loft.`,
   }[P.controls]);
   $('start-help').hidden = !$('start-help').textContent;
   view.resize();
+}
+function careerHelpDone() {
+  return careerGame != null && !!career && career.totals.played >= (CAREER.controlsHelpGames ?? Infinity);
 }
 function showTestTalk(talk) {
   const day = $('start-day'), mate = $('start-partner');
@@ -16088,6 +16301,7 @@ function showNets() {
 }
 function startMatch(state, game = null, careerN = null) {
   cupGame = game; careerGame = careerN;
+  lastCareerCard = null;
   resetPartnerOuts(state.ballLog.length);
   try {
     match = createMatch({ state, rules: MATCH, types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, grounds: PLACES });
@@ -16281,6 +16495,7 @@ function showCareer(note = null) {
   $('title').hidden = true;
   const t = loadTest();
   const testResume = careerTestFits(career, t) && !t.result ? `In progress: day ${Math.min(t.day, TEST.days)}` : null;
+  $('car-last-card').hidden = !lastCareerCard || lastCareerCard.seed !== career.seed;
   careerPage.show(career, { resume: saved ? careerResumeText(saved, MATCH) : testResume, note });
 }
 function showCareerNew() {
@@ -16292,7 +16507,7 @@ function showCareerNew() {
   $('career-level').value = CAREER.levels[0].id; careerLevelText();
   const mentor = legacyMentor(loadHall(), CAREER.backgrounds);
   $('career-mentor').hidden = !mentor;
-  if (mentor) $('career-mentor').textContent = `★ ${mentor.name}, from the hall of fame, will mentor you: +${mentor.runs} runs towards your timing ${againstText(mentor.skill)}.`;
+  if (mentor) $('career-mentor').textContent = `★ ${mentor.name}, from the hall of fame, will mentor you: +${mentor.runs} runs to spend on traits.`;
   $('career-replace-note').hidden = !career;
   careerPage.hide(); $('title').hidden = false;
   $('menu').hidden = true; $('career-new').hidden = false;
@@ -16300,14 +16515,14 @@ function showCareerNew() {
 for (const k of SKIN_TONES) $('career-skin').append(new Option(k.name, k.id));
 for (let a = CAREER.age.min; a <= CAREER.age.max; a++) $('career-age').append(new Option(String(a), String(a)));
 for (const b of CAREER.backgrounds.rows) $('career-bg').append(new Option(b.name, b.id));
-for (const l of careerStartLevels(CAREER)) $('career-level').append(new Option(`${l.name} (×${l.startSkill.toFixed(2)})`, l.id));
+for (const l of careerStartLevels(CAREER)) $('career-level').append(new Option(l.name, l.id));
 function careerLevelText() {
   const L = careerLevel(CAREER, $('career-level').value);
   const side = careerSide(CAREER, L.id);
   const up = L.selection ? careerLevel(CAREER, L.selection.to) : null;
   const down = L.drop ? careerLevel(CAREER, L.drop.to) : null;
   const where = L.test ? `You bat for ${side.name} in Test cricket, with your Test cap` : L === CAREER.levels[0] ? `You bat for ${side.name} in club cricket, chasing over ${(L.overs || MATCH.overs)} overs` : `You bat for ${side.name} in the ${L.name}, ${L.overs || MATCH.overs} overs a side, with your cap`;
-  $('career-level-text').textContent = `${where}; your timing window starts at ×${L.startSkill.toFixed(2)}.`
+  $('career-level-text').textContent = `${where}.`
     + (up ? ` A season averaging ${L.selection.average} gets you picked for ${careerSide(CAREER, up.id).name}${up.test ? ' in Tests' : ` in the ${up.name}`}.` : '')
     + (down ? ` A season averaging ${L.drop.orEqual ? '' : 'under '}${L.drop.average}${L.drop.orEqual ? ' or less' : ''} and you're dropped to ${down === CAREER.levels[0] ? 'club cricket' : `the ${down.name}`}.` : '');
 }
@@ -16317,13 +16532,10 @@ function careerBgText() {
   $('career-bg-text').textContent = `${b.text}${backgroundEffect(b)}`;
 }
 function backgroundEffect(b) {
-  const each = (o, say) => {
-    const e = Object.entries(o || {});
-    return e.length === CAREER.skills.length && e.every(([, v]) => v === e[0][1]) ? [say(e[0][1], '')] : e.map(([k, v]) => say(v, ` ${againstText(k)}`));
-  };
-  const bits = [...each(b.start, (r, w) => `+${r} runs towards your timing${w}`),
-    ...each(b.learn, (x, w) => `timing${w} learnt at ${Math.round(x * 100)} %`)];
-  return bits.length ? ` (${bits.join('; ')}.)` : '';
+  const bits = [...(b.traitRuns ? [`+${b.traitRuns} runs to spend on traits`] : []),
+    ...(b.traitRate && b.traitRate !== 1 ? [`your runs count ${Math.round(b.traitRate * 100)} % towards traits`] : [])];
+  const t = bits.join('; ');
+  return t ? ` (${t[0].toUpperCase()}${t.slice(1)}.)` : '';
 }
 $('career-bg').addEventListener('change', careerBgText);
 $('go-career').addEventListener('click', () => { if (career && career.retired) farewell(); else if (career) showCareer(); else showCareerNew(); });
@@ -16707,6 +16919,11 @@ $('rs-again').addEventListener('click', () => {
 $('rs-title').addEventListener('click', showTitle);
 $('rs-cup').addEventListener('click', () => { matchPage.hideResult(); showTitle(); showCup(); });
 $('rs-career').addEventListener('click', () => { matchPage.hideResult(); showTitle(); showCareer(); });
+$('car-last-card').addEventListener('click', () => {
+  if (!lastCareerCard) return;
+  $('rs-career').hidden = false; $('rs-cup').hidden = true; $('rs-again').hidden = true;
+  matchPage.showResult(lastCareerCard.state);
+});
 const runBtn = $('runBtn');
 let runBtnKey = '';
 function showRunButton(p, now) {
@@ -16769,13 +16986,16 @@ $('op-walk').addEventListener('click', () => {
 for (const id of ['out-panel', 'out-cover']) for (const ev of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend']) $(id).addEventListener(ev, (e) => e.stopPropagation());
 $('out-cover').addEventListener('click', () => { if (outView && outView.stage === 'walk') closeOut(); else if (guardView) endGuard(); });
 window.__out = { open: () => match && match.lastLive && openOut(match.state), get view() { return outView; } };
+function afterOutBoard(rec) {
+  return boardAfterBall(match.state, match.rules, rec.board, rec.logIndex);
+}
 function drawOut() {
   const t = rawClock(), O = outView, rec = O.rec;
   const people = { match: rec.board, ...(rec.args.hand === 'left' ? { hand: 'left' } : {}) };
   if (O.stage === 'walk') {
     const ms = t - O.since;
     const snap = { phase: 'pause', text: '', ...people, field: rec.field, walkOff: { ms, ...(O.proud ? { proud: true } : {}) } };
-    matchPage.show(match.snapshot(matchNow()));
+    matchPage.show({ ...match.snapshot(matchNow()), match: afterOutBoard(rec) });
     view.draw(snap, t);
     if (ms >= VIEW.walkOff.ms) closeOut();
     return;
@@ -16785,7 +17005,7 @@ function drawOut() {
   const snap = { ...r.snapshot(bt), ...people };
   snap.runPlan = r.runPlan(VIEW.replay.resultMs);
   if (O.frozen == null) soundsFor(snap);
-  matchPage.show(snap);
+  matchPage.show(O.frozen == null ? snap : { ...snap, match: afterOutBoard(rec) });
   view.draw(snap, bt);
   if (O.stage === 'replay' && snap.phase === 'done') { O.frozen = t; O.stage = 'panel'; showOutPanel(true); }
 }
@@ -16831,7 +17051,8 @@ function frame() {
     view.draw(snap, now, mode === 'nets' && PREFS.overlay);
     if (mode === 'nets') netsPage.showStrip(snap);
     else {
-      matchPage.show(snap);
+      const outRec = duckWalk.walking && match.lastLive && match.state.ballLog[match.lastLive.logIndex] && match.state.ballLog[match.lastLive.logIndex].dismissal ? match.lastLive : null;
+      matchPage.show(outRec ? { ...snap, match: afterOutBoard(outRec) } : snap);
       const st = match.state;
       matchSoundsFor(snap.phase, st);
       if (st.ballLog.length !== savedBalls) {
@@ -16871,8 +17092,8 @@ function frame() {
         finishTestInnings();
       } else if (snap.phase === 'done' && $('result-screen').hidden && careerGame != null) {
         recordCareerResult(st);
-        $('rs-career').hidden = false; $('rs-cup').hidden = true; $('rs-again').hidden = true;
-        matchPage.showResult(st);
+        lastCareerCard = { state: st, seed: career.seed };
+        showTitle(); showCareer();
       } else if (snap.phase === 'done' && $('result-screen').hidden && cupGame != null) {
         if (!cupWin.open) {
           recordCupResult(st);
