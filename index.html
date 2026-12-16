@@ -89,6 +89,7 @@ body.fullview .strip {
   position: absolute; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
   padding: 6px 12px 14px; background: linear-gradient(rgba(14, 35, 24, 0.8), rgba(14, 35, 24, 0));
 }
+body.fullview .strip #tally:not(:empty) { background: rgba(14, 35, 24, 0.78); padding: 2px 8px; margin-left: -8px; margin-right: -4px; border-radius: 6px; }
 body[data-mode="match"] #bowler, body[data-mode="match"] #tuneBtn { display: none; }
 body:not([data-mode="match"]) #optionsBtn, body:not([data-mode="match"]) #scoreboard { display: none; }
 #scoreboard {
@@ -97,7 +98,7 @@ body:not([data-mode="match"]) #optionsBtn, body:not([data-mode="match"]) #scoreb
   font: 600 1rem/1.15 var(--display); letter-spacing: 0.03em; font-variant-numeric: tabular-nums; color: var(--muted);
 }
 #sb-score { font: 800 1.9rem/1 var(--display); color: var(--chalk); }
-#sb-bowler { grid-area: 1 / 2; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sb-bowler { grid-area: 1 / 2; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.01em; }
 #sb-line { grid-area: 2 / 1 / auto / -1; display: flex; justify-content: space-between; align-items: baseline; column-gap: 8px; white-space: nowrap; }
 #sb-target { color: var(--chalk); text-align: right; flex-shrink: 0; }
 #sb-overs { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -210,7 +211,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #out-panel {
   position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3;
   width: min(92%, 360px); box-sizing: border-box; padding: 12px 14px 14px; text-align: center;
-  background: rgba(22, 51, 35, 0.94); border: 1px solid var(--key-edge); border-radius: 12px;
+  background: rgb(22, 51, 35); border: 1px solid var(--key-edge); border-radius: 12px;
   display: grid; gap: 8px; font-variant-numeric: tabular-nums;
 }
 #out-panel[hidden] { display: none; }
@@ -270,6 +271,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #rec-confirm p, #cup-concede p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 #rec-confirm button, #cup-concede button { min-height: 44px; }
 #career-new label { display: grid; gap: 4px; color: var(--muted); font-size: 0.9rem; }
+#career-new .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#career-new .pair label { min-width: 0; }
 #career-new input, #career-new select { min-height: 44px; font-size: 1.05rem; padding: 6px 10px; border-radius: 8px; box-sizing: border-box; width: 100%; }
 #career-new input { background: var(--board); color: var(--chalk); border: 1px solid var(--muted); font-family: inherit; }
 #career-screen h1 { font-size: 2.6rem; margin-top: 3vh; overflow-wrap: anywhere; }
@@ -458,6 +461,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #career-screen.fit1 #car-season small { font-size: 0.78rem; margin-top: 2px; }
 #career-screen.fit1 #car-season-end { font-size: 0.85rem; line-height: 1.25; }
 #career-screen.fit2 #car-off-cards button small { font-size: 0.74rem; }
+#career-screen.fit3 #car-paper-text { display: none; }
+#career-screen.fit3 #car-off-cards button { padding: 5px 9px; margin-bottom: 4px; }
+#career-screen.fit3 .car-box { padding-block: 6px; }
 #career-screen [hidden], #career-new[hidden], #car-confirm[hidden], #car-confirm [hidden], #car-announce-confirm[hidden] { display: none; }
 #car-confirm, #car-announce-confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #car-confirm > div, #car-announce-confirm > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
@@ -723,17 +729,24 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="career-new-back" class="back-arrow back-corner" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <p class="sub">Your batter</p>
     <label>Name <input id="career-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Your name"></label>
-    <label>Bats <select id="career-hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
-    <label>Age <select id="career-age"></select></label>
-    <label>Skin tone <select id="career-skin"><option value="">The club's usual</option></select></label>
-    <label>Start at <select id="career-level"></select></label>
+    <!-- Two to a row (the playtest of version 136: Start the career sat under the fold). -->
+    <div class="pair">
+      <label>Bats <select id="career-hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
+      <label>Age <select id="career-age"></select></label>
+    </div>
+    <div class="pair">
+      <label>Skin tone <select id="career-skin"><option value="">The club's usual</option></select></label>
+      <label>Start at <select id="career-level"></select></label>
+    </div>
     <p id="career-level-text" class="note"></p>
     <label>Background <select id="career-bg"></select></label>
     <p id="career-bg-text" class="note"></p>
     <p id="career-mentor" class="note car-mile" hidden></p>
-    <p class="note">You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. The runs you score buy skill traits: that is how you get better. Each innings starts a little harder, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
     <p id="career-replace-note" class="note" hidden>Starting a new career replaces the one you have.</p>
+    <!-- Start above the general note (the playtest of version 136: it sat
+         85 points under the fold on the phone). -->
     <button id="career-start" class="big gold">Start the career</button>
+    <p class="note">You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. The runs you score buy skill traits: that is how you get better. Each innings starts a little harder, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
   </div>
   <div id="cup-pick" class="menu" hidden>
     <button id="cup-pick-back" class="back-arrow back-corner" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
@@ -746,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 138</p>
+    <p id="game-version">Version 139</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1085,7 +1098,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h1>Hall of fame</h1>
   <p class="sub">The top ten retired careers, by Test runs</p>
   <table id="hall-table"></table>
-  <p id="hall-empty" class="note" hidden>No one has retired yet. A career ends when your batter turns 40.</p>
+  <p id="hall-empty" class="note" hidden>No one is in the hall of fame yet.</p>
 </div>
 <div id="record-screen" class="screen" hidden>
   <button id="rec-title" class="back-arrow back-corner" aria-label="Records" title="Records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
@@ -1134,6 +1147,13 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h1 id="rs-head"></h1>
   <p id="rs-margin"></p>
   <p id="rs-line"></p>
+  <!-- The way on above the scorecard (the playtest of version 136: Play again
+       and the World Cup table button sat under the fold on the phone). -->
+  <div class="menu">
+    <button id="rs-cup" class="big gold" hidden>World Cup table</button>
+    <button id="rs-career" class="big gold" hidden>Career</button>
+    <button id="rs-again" class="big gold">Play again</button>
+  </div>
   <div id="rs-card" hidden>
     <h2 id="rs-bat-head">Batting</h2>
     <table id="rs-bat"></table>
@@ -1146,11 +1166,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <h2>Bowling</h2>
   <table id="rs-figs"></table>
-  <div class="menu">
-    <button id="rs-cup" class="big gold" hidden>World Cup table</button>
-    <button id="rs-career" class="big gold" hidden>Career</button>
-    <button id="rs-again" class="big gold">Play again</button>
-  </div>
 </div>
 
 <script>
@@ -1953,6 +1968,12 @@ const SHOTS_DATA = {
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
   INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
+  LEADING_EDGE: {
+    sectors: { Midwicket: ['low', 'mid'] },
+    rating: 'risky',
+    edgeChance: null,
+    edgeDeg: 115,
+  },
   STRAIGHT_DRIVE: {
     minX: -0.048, maxHeight: 2 / 3, onStumps: 'block', offStumps: 'no', spinDownPitch: true,
     onTheUp: { rating: 'risky', edgeChance: 0.5, runs: { 6: 4, 4: 3, 3: 2 } },
@@ -2920,6 +2941,7 @@ const FIELDS_DATA = {
       { within: Infinity, runs: 3 },
     ],
     edgeFlight: { speedShare: [0.5, 0.85], spreadDeg: 25, elevDeg: [-8, 15], rollKeep: 0.6, rollDecel: 2.2 },
+    leadingEdgeFlight: { speedShare: [0.3, 0.5], spreadDeg: 20, elevDeg: [15, 35] },
     stepS: 0.01,
     loft: { overWithin: 12 },
     gaps: [
@@ -3044,6 +3066,7 @@ const UMPIRE = {
 };
 const TEST = {
   umpire: UMPIRE,
+  leadingEdge: true,
   side: 'australia',
   extras: 'test',
   series: { tests: 3, longer: { england: 5, india: 5, southafrica: 4 } },
@@ -3581,7 +3604,7 @@ const BRIEFS = {
       words: 'Be there at the end: not out when we win.' },
     { id: 'spin-attack', when: { test: false, spinners: [2, null] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 15 }, reward: { runs: 30, skill: 'goal' },
       words: 'Use your feet to their spinners: {n} off the spin.' },
-    { id: 'turner', when: { test: false, pitch: ['turner', 'slow'] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 20 }, reward: { runs: 40, skill: 'goal' },
+    { id: 'turner', when: { test: false, pitch: ['turner', 'slow'], spinners: [1, null] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 20 }, reward: { runs: 40, skill: 'goal' },
       words: 'It\'ll turn today. Take on the spin: {n} off it.' },
     { id: 'green-top', when: { test: false, pitch: ['green', 'bouncy'] }, weight: 3, goal: { kind: 'balls', n: 24 }, reward: { runs: 40, skill: 'fast' },
       words: 'Green and lively out there. Survive {n} balls and it gets easier.' },
@@ -3597,7 +3620,7 @@ const BRIEFS = {
       words: 'Blunt their quicks: {n} balls in an innings, and the old ball is ours.' },
     { id: 'test-spin', when: { test: true, spinners: [2, null] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 40 }, reward: { runs: 60, skill: 'goal' },
       words: 'Their spinners will bowl a lot of overs: {n} off the spin.' },
-    { id: 'test-turner', when: { test: true, pitch: ['turner', 'slow'] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 50 }, reward: { runs: 70, skill: 'goal' },
+    { id: 'test-turner', when: { test: true, pitch: ['turner', 'slow'], spinners: [1, null] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 50 }, reward: { runs: 70, skill: 'goal' },
       words: 'This one will spin. Sweep, use your feet: {n} off the spin.' },
     { id: 'test-hundred', when: { test: true }, weight: 2, goal: { kind: 'runs', n: 100 }, reward: { runs: 100, skill: 'weakest' },
       words: 'Go big this match: {n} in an innings.' },
@@ -4231,7 +4254,7 @@ const CAREER = {
   },
   stateSides: [
     {
-      id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy: they want a pitch that turns',
+      id: 'newsouthwales', group: 'state', name: 'New South Wales', blurb: 'Spin-heavy: three spinners in the attack',
       colours: { kit: '#6cb4e4', cap: '#1c3f94' }, face: 'fair', target: [110, 130],
       bowlers: [
         { name: 'B Castellano', type: 'leftshort', accuracy: 1.0 },
@@ -4691,7 +4714,7 @@ const GUIDE_PAGES = [
   {
     title: 'The controls',
     points: [
-      { h: 'Six buttons', p: 'Three down each side. For a right-hander: left, *midwicket*, *square leg*, *fine leg*; right, *cover*, *point*, *third man*. For a left-hander they swap: the left column is always the leg side.' },
+      { h: 'Six buttons', p: 'Three down each side. For a right-hander: left, *midwicket*, *square leg*, *fine leg*; right, *cover*, *point*, *third man*. For a left-hander they swap: the left column is his off side.' },
       { h: 'Straight drive and block', p: 'Tap anywhere else above the white crease line for the *straight drive*; below it to *block*. A block is safe unless very early or very late, with the odd edge.' },
       { h: 'Loft and leave', p: 'Tap the same spot *twice* quickly to loft (the first tap is the timing). Don\'t tap to *leave* the ball.' },
       { h: 'Push for a run', p: 'Now and then a *Push* button shows while the ball is fielded: tap it for one more run. Green is nearly safe, amber riskier.' },
@@ -4703,7 +4726,7 @@ const GUIDE_PAGES = [
     points: [
       { h: 'The ball decides the shot', p: 'Your direction and the ball\'s line and height make the shot *good*, *risky* (an edge about one time in three) or a *miss*.' },
       { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
-      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses.' },
+      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses, but in Tests and the Shield the flick to midwicket there is a gamble: a leading edge.' },
       { h: 'Which button', p: 'Cover and midwicket are the everyday shots; point and square leg for width and the short ball; fine leg and third man for a ball down leg or short and wide. The straight drive needs a ball on middle or off.' },
       { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge of off-side drives.' },
       { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
@@ -5521,7 +5544,7 @@ function straightDriveCase(rating, delivery, key, sector, SD, foot = null) {
   if (SD.onTheUp) return { rating: gamble(SD.onTheUp), kind: 'onTheUp' };
   return { rating: SD.onStumps, kind: 'block' };
 }
-function rateShot(delivery, key, sector, c, shotsData, loft = false, height = null) {
+function rateShot(delivery, key, sector, c, shotsData, loft = false, height = null, leadingEdge = false) {
   const cls = classifyBall(delivery, shotsData, c.at);
   if (height) cls.height = height;
   const entry = c.row[cls.height];
@@ -5541,6 +5564,10 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   if (lofted) step(loftRating(rating, cls, c.side, slow, delivery.fullToss, L), 'loft');
   const againstTurn = lofted && loftAgainstTurn(delivery, sector, c.side, L);
   if (againstTurn && rating === 'good') step('risky', 'againstTurn');
+  const LE = leadingEdge ? shotsData.LEADING_EDGE : null;
+  let leading = false;
+  if (LE && sector && !lofted && cls.line === 'off' && rating === 'no' && why === 'table' && !(slow && entry.offSlow)
+    && (LE.sectors[sector.name] || []).includes(cls.height)) { step(LE.rating, 'leadingEdge'); leading = rating !== 'no'; }
   const IS = shotsData.INSWING;
   let inswing = false;
   if (delivery.offSideMisses && rating !== 'leave' && c.side === 'off') {
@@ -5549,7 +5576,7 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
     else step(IS && lofted ? IS.lofted : 'no', 'inswing');
   }
   const skyChance = !lofted ? null : againstTurn ? L.againstTurn.chance : !slow && cls.height === 'high' && c.side === 'on' && L.shortOnChance != null ? L.shortOnChance : null;
-  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}), ...(straight ? { straight } : {}) };
+  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}), ...(leading ? { leadingEdge: true } : {}), ...(straight ? { straight } : {}) };
 }
 function shotName(r, c, delivery, feel) {
   const { entry, cls, slow } = r;
@@ -5559,11 +5586,12 @@ function shotName(r, c, delivery, feel) {
 }
 function ratePress(delivery, key, sector, feel, shotsData, loft = false) {
   let c = contactFor(delivery, key, feel, shotsData, sector);
-  let r = rateShot(delivery, key, sector, c, shotsData, loft);
+  const le = !!(feel && feel.leadingEdge);
+  let r = rateShot(delivery, key, sector, c, shotsData, loft, null, le);
   const shot = shotName(r, c, delivery, feel);
   if (c.foot === 'front' && c.footSide !== 'on' && (shotsData.MET_AS_ON_SIDE || []).includes(shot)) {
     c = contactFor(delivery, key, feel, shotsData, sector, 'on');
-    r = rateShot(delivery, key, sector, c, shotsData, loft, r.cls.height);
+    r = rateShot(delivery, key, sector, c, shotsData, loft, r.cls.height, le);
   }
   return { c, r, shot };
 }
@@ -5602,7 +5630,8 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const rng = makeRng((delivery.seed ^ SHOT_SALT) + Math.round(pressMs));
   const sector = key === 'aim' ? aimSector(swipeDeg, shotsData) : null;
   const { c, r, shot } = ratePress(delivery, key, sector, feel, shotsData, loft);
-  const { rating, why, lofted, cls, skyChance, inswing, straight } = r;
+  const { rating, why, lofted, cls, skyChance, inswing, straight, leadingEdge } = r;
+  const LE = leadingEdge ? shotsData.LEADING_EDGE : null;
   const SDX = straight ? shotsData.STRAIGHT_DRIVE[straight] : null;
   const aimSectorUsed = SDX && sector && SDX.deg != null ? { ...sector, deg: SDX.deg } : sector;
   const errorMs = pressMs + feel.swingMs - arrivalMs(delivery, feel, c.at);
@@ -5630,8 +5659,9 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   }
   let result = band;
   let skied = false, insideEdge = false;
-  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : SDX && !lofted && SDX.edgeChance != null ? SDX.edgeChance : feel.riskyEdgeChance);
-  if (result !== 'edge' && rating === 'risky' && rng.next() < edgeChance) { if (lofted) skied = true; else { result = 'edge'; insideEdge = !!inswing; } }
+  let leadingEdgeHit = false;
+  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : LE && LE.edgeChance != null ? LE.edgeChance : SDX && !lofted && SDX.edgeChance != null ? SDX.edgeChance : feel.riskyEdgeChance);
+  if (result !== 'edge' && rating === 'risky' && rng.next() < edgeChance) { if (lofted) skied = true; else { result = 'edge'; insideEdge = !!inswing; leadingEdgeHit = !!LE; } }
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
   if (SDX && !lofted && SDX.runs && SDX.runs[result] != null) result = SDX.runs[result];
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
@@ -5645,12 +5675,13 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
     return { ...base, kind: 'miss', runs: 0, text: 'Inside edge · BOWLED', tone: 'out', reason: 'playedOn', playedOn: true };
   }
   if (result === 'edge') {
-    const angleDeg = insideEdge ? shotsData.INSWING.insideEdgeDeg : errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
+    const angleDeg = insideEdge ? shotsData.INSWING.insideEdgeDeg : leadingEdgeHit ? LE.edgeDeg : errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
     if (rng.next() < feel.edgeCaughtChance) {
+      if (leadingEdgeHit) return { ...base, kind: 'caught', runs: 0, text: 'Leading edge, caught', tone: 'out', angleDeg, out: true, leadingEdge: true };
       if (insideEdge) return { ...base, kind: 'caught', runs: 0, text: 'Inside edge, caught behind', tone: 'out', angleDeg, out: true, insideEdge: true };
       return { ...base, kind: 'caught', runs: 0, text: 'Edged, caught behind', tone: 'out', angleDeg, out: true };
     }
-    return { ...base, kind: 'edge', runs: 1, text: insideEdge ? 'Inside edge for one' : 'Edged for one', tone: 'plain', angleDeg, ...(insideEdge ? { insideEdge: true } : {}) };
+    return { ...base, kind: 'edge', runs: 1, text: insideEdge ? 'Inside edge for one' : leadingEdgeHit ? 'Leading edge for one' : 'Edged for one', tone: 'plain', angleDeg, ...(insideEdge ? { insideEdge: true } : {}), ...(leadingEdgeHit ? { leadingEdge: true } : {}) };
   }
   const angleDeg = aimSectorUsed
     ? aimSectorUsed.deg + bend * shotsData.AIM.bendScale
@@ -5920,7 +5951,7 @@ function edgeRuns(path, F, boundary, table = F.edgeRuns) {
   return (table.find((b) => flat(end) <= b.within) || table[table.length - 1]).runs;
 }
 function planEdgeFlight(outcome, from, delivery, rng, F, feel) {
-  const E = F.edgeFlight;
+  const E = outcome.leadingEdge && F.leadingEdgeFlight ? { ...F.edgeFlight, ...F.leadingEdgeFlight } : F.edgeFlight;
   const v = (delivery.speedKmh / 3.6) * rng.pickRange(E.speedShare);
   const deg = outcome.angleDeg + rng.range(-E.spreadDeg, E.spreadDeg);
   const el = (rng.pickRange(E.elevDeg) * Math.PI) / 180;
@@ -7789,7 +7820,8 @@ function strikerFeel(state, feel, bowler = null) {
     : tierTimingFactor(p && p.tier, feel);
   const ease = bowler && bowler.timingEase ? bowler.timingEase : 1;
   const T = mine && state.career.timing;
-  const f = T ? { ...feel, bands: T.bands, ...(T.sixSplit ? { sixSplit: T.sixSplit } : {}) } : feel;
+  let f = T ? { ...feel, bands: T.bands, ...(T.sixSplit ? { sixSplit: T.sixSplit } : {}) } : feel;
+  if (mine && state.career.leadingEdge) f = { ...f, leadingEdge: true };
   return k * ease === 1 ? f : { ...f, timingScale: f.timingScale * k * ease };
 }
 const copyTiming = (H) => ({ bands: H.bands.map((b) => [...b]), ...(H.sixSplit ? { sixSplit: { ...H.sixSplit } } : {}) });
@@ -8959,7 +8991,7 @@ function startInnings(test, ctx, { followOn = false } = {}) {
     state.batting.xi[p.slot || 0] = { name: batterCardName(p.name), hand: p.hand, ...(p.skin ? { skin: p.skin } : {}), ...(p.captain ? { captain: true } : {}), career: true };
     const first = p.tourFactor && !test.innings.some((i) => i.bat === p.side);
     const skills = first ? Object.fromEntries(Object.entries(p.skills).map(([k, v]) => [k, v * p.tourFactor])) : { ...p.skills };
-    state.career = { test: true, ...(p.scout ? { scout: p.scout.map((v) => ({ ...v })) } : {}), skills, ...(p.timing ? { timing: copyTiming(p.timing) } : {}), eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), ...(p.traits ? { traits: { ...p.traits } } : {}), ...(p.known ? { known: p.known } : {}), partner: { ...T.autoBat }, ...(T.farm ? { farmRules: T.farm } : {}), ...(T.umpire ? { umpire: copyUmpire(T.umpire) } : {}) };
+    state.career = { test: true, ...(p.scout ? { scout: p.scout.map((v) => ({ ...v })) } : {}), skills, ...(p.timing ? { timing: copyTiming(p.timing) } : {}), eyeIn: p.eyeIn ? { ...p.eyeIn } : { start: T.eyeIn.start, balls: T.eyeIn.balls }, ...(p.nineties ? { nineties: { ...p.nineties } } : {}), ...(p.stands ? { stands: [...p.stands] } : {}), ...(p.traits ? { traits: { ...p.traits } } : {}), ...(p.known ? { known: p.known } : {}), partner: { ...T.autoBat }, ...(T.farm ? { farmRules: T.farm } : {}), ...(T.umpire ? { umpire: copyUmpire(T.umpire) } : {}), ...(T.leadingEdge ? { leadingEdge: true } : {}) };
   }
   test.innings.push({ bat, bowl: other(bat), state, declared: false, followOn });
 }
@@ -10638,6 +10670,17 @@ function careerAwards(career, C, f, teams) {
   const rec = { season: career.season, opp: f.opp, home: fixtureHome(C, career.level, f), tests: tests.length, trophy: trophyName(f.opp, oppTeam ? oppTeam.name : f.opp, A), ...seriesResult(tests.map((x) => x.result.match)), pos };
   f.result.series = rec;
   (career.series = career.series || []).push(rec);
+}
+function seriesSoFar(career, f) {
+  if (!f || !f.test || !(f.k > 0)) return null;
+  const done = career.fixtures.filter((x) => x.test && x.series === f.series && x.opp === f.opp && x.k < f.k && x.result);
+  return seriesResult(done.map((x) => x.result.match));
+}
+function seriesScoreText(s, side, opp) {
+  if (!s) return '';
+  if (s.won > s.lost) return `${side} lead ${s.won}–${s.lost}`;
+  if (s.lost > s.won) return `${opp} lead ${s.lost}–${s.won}`;
+  return `Series level at ${s.won}–${s.lost}`;
 }
 function careerLadder(career, C) {
   return seasonLadder(career, careerLevel(C, career.level), careerSide(C, career.level).id, C.season);
@@ -15685,14 +15728,14 @@ function showAwards({ res, sub, side, nameOf, onDone }) {
 function setupTestPage({ ctx: ctxIn, nameOf }) {
   const ctxOf = typeof ctxIn === 'function' ? ctxIn : () => ctxIn;
   let quitArmed = false;
-  function show(test, { note = null } = {}) {
+  function show(test, { note = null, series = '' } = {}) {
     const ctx = ctxOf(test);
     const R = ctx.rules, T = ctx.T;
     quitArmed = false;
     $t('tt-head').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}`;
     const c = test.career;
     const g = testGroundInfo(test, ctx);
-    $t('tt-sub').textContent = `${testPlaceText(test, T)}${c ? ` · season ${c.season}` : ''}${g ? ` · ${g.name}, ${g.pitchName.toLowerCase()} pitch` : ''}`;
+    $t('tt-sub').textContent = `${testPlaceText(test, T)}${series && !test.result ? ` · ${series}` : ''}${c ? ` · season ${c.season}` : ''}${g ? ` · ${g.name}, ${g.pitchName.toLowerCase()} pitch` : ''}`;
     $t('tt-note').textContent = testNote(test, T, test.player ? nameOf(test.player.side) : 'Australia');
     const b = test.innings.length ? testBoard(test, ctx) : null;
     if (test.result) {
@@ -15769,7 +15812,7 @@ const DAY_COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 function gainText(r, career, data = CAREER) {
   const runs = Math.round((r.runs || 0) * (career.traitRate || 1));
   if (!runs) return 'No runs, so nothing to spend on traits.';
-  return `${careerPlural(runs, 'run')} to spend on traits.`;
+  return `This game added ${careerPlural(runs, 'run')} to spend on traits.`;
 }
 const TRAIT_DID = {
   power: (n) => `Power turned ${n === 1 ? 'a shot' : `${n} shots`} into more runs`,
@@ -15788,7 +15831,7 @@ function bankText(career, data = CAREER) {
   if (!data.traits) return '';
   const free = traitRuns(career, data.traits).free;
   const next = careerTraits(career, data.traits).filter((x) => x.cost != null).sort((a, b) => a.cost - b.cost)[0];
-  const banked = ` ${free.toLocaleString('en-AU')} run${free === 1 ? '' : 's'} banked.`;
+  const banked = ` You have ${free.toLocaleString('en-AU')} run${free === 1 ? '' : 's'} banked.`;
   if (!next) return banked;
   return `${banked} ${next.name} ${next.level + 1} costs ${next.cost.toLocaleString('en-AU')}${free >= next.cost ? ': you can buy it now.' : '.'}`;
 }
@@ -15840,7 +15883,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     const L = careerLevel(data, career.level), side = careerSide(data, career.level);
     const sel = careerSelectionMark(career, data);
     const mark = sel ? sel.mark : null;
-    const rivalWords = sel && sel.rival ? ` ${sel.rival} ${next ? 'is on' : 'finished on'} ${sel.rivalAverage.toFixed(2)}, so ${next ? 'you need' : 'they wanted'} ${mark}, not ${L.selection.average}.` : '';
+    const rivalWords = sel && sel.rival ? ` ${sel.rival} ${next ? 'is on' : 'finished on'} ${sel.rivalAverage.toFixed(1)}, so ${next ? 'you need' : 'they wanted'} ${mark}, not ${L.selection.average}.` : '';
     const up = nextLevel(data, career.level);
     const upName = L.selection ? (up ? careerSide(data, up.id).name : data.unbuilt[L.selection.to] || L.selection.to) : null;
     const pickedUp = L.selection && career.picked[L.selection.to] != null;
@@ -15882,8 +15925,9 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
       const pink = next.test && fixturePink(data, T, next);
       const atText = at ? `At ${at}${pink ? ': day-night, pink ball' : ''}. ` : pink ? 'Day-night, pink ball. ' : '';
       const of = next.of ?? career.fixtures.length, k = next.k ?? next.n;
+      const score = next.test ? seriesScoreText(seriesSoFar(career, next), side.name, opp.name) : '';
       if (next.final) $k('car-next-what').textContent = `${(L.finals && L.finals.name) || 'The final'}: ${side.name} v ${opp.name}${home ? ' (at home)' : ' (away)'}`;
-      else $k('car-next-what').textContent = next.test ? `${ORDINALS[k] || `Test ${k + 1}`}${ORDINALS[k] ? ' Test' : ''} of ${of}: ${home ? `${side.name} v ${opp.name}` : `${opp.name} v ${side.name}`}`
+      else $k('car-next-what').textContent = next.test ? `${ORDINALS[k] || `Test ${k + 1}`}${ORDINALS[k] ? ' Test' : ''} of ${of}: ${home ? `${side.name} v ${opp.name}` : `${opp.name} v ${side.name}`}${score ? ` · ${score}` : ''}`
         : `${gameWord(next)} ${next.n + 1}: ${side.name} v ${opp.name}${home ? '' : ' (away)'}`;
       const ev = next.test ? null : careerEvent(career, data, next.n, TEAMS);
       const R = careerEventRules(careerRules(data, career.level, rules), ev);
@@ -16080,8 +16124,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     const lists = [$k('car-miles'), $k('car-past')];
     for (const l of lists) for (const li of l.children) li.hidden = false;
     $k('car-books-all').hidden = true;
-    s.classList.remove('fit1', 'fit2');
-    for (const c of ['fit1', 'fit2']) {
+    s.classList.remove('fit1', 'fit2', 'fit3');
+    for (const c of ['fit1', 'fit2', 'fit3']) {
       if (fits()) return;
       s.classList.add(c);
     }
@@ -16206,6 +16250,8 @@ function showHall(list, mine = null, data = CAREER) {
   $k('hall-table').innerHTML = top.length ? '<tr><th></th><th>Player</th><th>Tests</th><th>Test runs</th><th>Ave</th><th>Runs</th></tr>'
     + top.map((r, i) => `<tr${r.key === mine ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(r.name)}<small>${r.startAge} to ${r.age}${r.capTest != null ? `, Test cap ${r.capTest}` : ''}${r.bestRating != null ? `, best rating ${r.bestRating}${r.bestRank ? ` (${ordinal(r.bestRank)})` : ''}` : ''}</small></td><td>${r.tests}</td><td>${r.testRuns}</td><td>${ave(r.testRuns, r.testOuts)}</td><td>${r.runs}</td></tr>`).join('') : '';
   $k('hall-empty').hidden = !!top.length;
+  const E = data.age.hallEntry;
+  $k('hall-empty').textContent = `No one is in the hall of fame yet. A career ends when your batter turns 40${E ? `, and gets in with ${E.games} games or ${E.runs.toLocaleString('en-AU')} career runs` : ''}.`;
   $k('hall-screen').hidden = false;
   window.scrollTo(0, 0);
 }
@@ -17485,7 +17531,15 @@ function showTest(note = null) {
     return;
   }
   if (batAfterCards) { batAfterCards = false; if (!test.result) { startTestInnings(); return; } }
-  testPage.show(test, { note });
+  testPage.show(test, { note, series: testSeriesText(test) });
+}
+function testSeriesText(t) {
+  const c = t.career;
+  if (!c || t.fc || !career || c.season !== career.season) return '';
+  const f = career.fixtures[c.fixture];
+  if (!f || !f.test) return '';
+  const mine = t.player ? t.player.side : TEST.side;
+  return seriesScoreText(seriesSoFar(career, f), testTeamName(mine), testTeamName(mine === t.home ? t.away : t.home));
 }
 window.__awards = { show: showAwards };
 let batAfterCards = false;
@@ -17561,7 +17615,8 @@ function finishTestInnings() {
   const runs = inn.state.ballLog.filter((b) => b.batter === at).reduce((a, b) => a + batRuns(b), 0);
   match = null; testGame = false;
   showTitle();
-  const note = me.length ? `This innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null;
+  const nth = test.innings.filter((i) => i.bat === inn.bat).indexOf(inn) === 0 ? 'first' : 'second';
+  const note = me.length ? `In the ${nth} innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null;
   const board = runs >= 100 && test && !test.fc && test.player && test.ground ? honoursBoardAt(CAREER.occasions, test.ground.id) : null;
   if (board) {
     const opp = test.home === test.player.side ? test.away : test.home;
