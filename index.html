@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 141</p>
+    <p id="game-version">Version 142</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1969,6 +1969,7 @@ const SHOTS_DATA = {
   ACROSS_LINE: { offSideMinX: 0.02 },
   INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
   LEADING_EDGE: {
+    beyondOffM: 0.08,
     sectors: { Midwicket: ['low', 'mid'], 'Square leg': ['low', 'mid'] },
     rating: 'risky',
     edgeChance: null,
@@ -4726,7 +4727,7 @@ const GUIDE_PAGES = [
     points: [
       { h: 'The ball decides the shot', p: 'Your direction and the ball\'s line and height make the shot *good*, *risky* (an edge about one time in three) or a *miss*.' },
       { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
-      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses, but in Tests and the Shield midwicket or square leg there is a gamble: a leading edge.' },
+      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses, but in Tests and the Shield a ball inside a fourth stump is a gamble: a leading edge.' },
       { h: 'Which button', p: 'Cover and midwicket are the everyday shots; point and square leg for width and the short ball; fine leg and third man for a ball down leg or short and wide. The straight drive needs a ball on middle or off.' },
       { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge of off-side drives.' },
       { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
@@ -5566,7 +5567,8 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   if (againstTurn && rating === 'good') step('risky', 'againstTurn');
   const LE = leadingEdge ? shotsData.LEADING_EDGE : null;
   let leading = false;
-  if (LE && sector && !lofted && cls.line === 'off' && rating === 'no' && why === 'table' && !(slow && entry.offSlow)
+  const inReach = !LE || LE.beyondOffM == null || c.at.x <= PITCH.stumpHalfWidth + PITCH.ballRadius + LE.beyondOffM;
+  if (LE && inReach && sector && !lofted && cls.line === 'off' && rating === 'no' && why === 'table' && !(slow && entry.offSlow)
     && (LE.sectors[sector.name] || []).includes(cls.height)) { step(LE.rating, 'leadingEdge'); leading = rating !== 'no'; }
   const IS = shotsData.INSWING;
   let inswing = false;
