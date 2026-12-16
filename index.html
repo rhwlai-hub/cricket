@@ -388,6 +388,59 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #car-top h1.long { font-size: clamp(1.6rem, 9.5vw, 2.6rem); }
 .car-back { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .car-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#career-screen { padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+#career-screen #car-top { margin: 0; }
+#career-screen #car-top h1 { font-size: 2.2rem; }
+#career-screen #car-top h1.long { font-size: clamp(1.5rem, 8vw, 2.2rem); }
+#career-screen #car-stage { font-size: 1.05rem; line-height: 1.2; margin-top: -4px; }
+#career-screen .car-box { padding: 10px 12px; gap: 6px; }
+#career-screen #car-tabs { margin-top: auto; padding-top: 2px; }
+#career-screen.pane #car-top { margin-bottom: 0; }
+#career-screen .car-tab { gap: 10px; }
+#career-screen .car-tab h2 { margin-top: 8px; }
+#career-screen .car-tab h2:first-child { margin-top: 0; }
+#career-screen #car-traits { gap: 12px; }
+#career-screen #car-traits small { grid-column: 1 / 2; }
+#career-screen #car-traits small.cost { grid-column: 2 / -1; text-align: right; white-space: nowrap; align-self: start; }
+#career-screen #car-traits button { min-height: 34px; }
+#career-screen #car-new { margin-top: 8px; }
+#car-books-all { min-height: 40px; }
+#career-screen.fit1 { gap: 7px; }
+#career-screen.fit1 .note, #career-screen.fit1 .car-brief, #career-screen.fit1 .car-mile, #career-screen.fit1 #car-position-row { font-size: 0.8rem; line-height: 1.25; }
+#career-screen.fit1 #car-stage { font-size: 0.95rem; }
+#career-screen.fit1 .car-box { padding: 8px 10px; gap: 4px; }
+#career-screen.fit1 #car-paper { padding: 7px 10px 8px; gap: 2px; }
+#career-screen.fit1 #car-paper .kicker { padding-bottom: 3px; }
+#career-screen.fit1 #car-paper-head { font-size: 1.1rem; }
+#career-screen.fit1 #car-paper-text { font-size: 0.85rem; line-height: 1.2; }
+#career-screen.fit1 #car-last-what, #career-screen.fit1 #car-next-what { font-size: 1.1rem; }
+#career-screen.fit1 #car-position-row select { min-height: 36px; padding-block: 2px; }
+#career-screen.fit1 #car-play { min-height: 46px; }
+#career-screen.fit1 #car-tabs button { min-height: 40px; }
+#career-screen.fit1 .car-tab { gap: 6px; }
+#career-screen.fit1 .car-tab h2 { margin-top: 4px; font-size: 1rem; }
+#career-screen.fit1 #car-traits { gap: 8px; }
+#career-screen.fit1 #car-traits small { font-size: 0.76rem; }
+#career-screen.fit1 #car-table th, #career-screen.fit1 #car-table td, #career-screen.fit1 .car-small th, #career-screen.fit1 .car-small td { padding-block: 2px; }
+#career-screen.fit1 #car-table, #career-screen.fit1 .car-small { font-size: 0.82rem; }
+#career-screen.fit1 .car-tab .cup-list { font-size: 0.85rem; }
+#career-screen.fit1 .car-tab .cup-list li { margin-bottom: 2px; }
+#career-screen.fit1 .car-tab .big { min-height: 48px; font-size: 1.2rem; }
+#career-screen.fit2 { gap: 5px; }
+#career-screen.fit2 .note, #career-screen.fit2 .car-brief, #career-screen.fit2 .car-mile, #career-screen.fit2 #car-position-row { font-size: 0.74rem; line-height: 1.2; }
+#career-screen.fit2 #car-top h1 { font-size: 1.8rem; }
+#career-screen.fit2 .car-back { width: 38px; height: 38px; }
+#career-screen.fit2 #car-paper-head { font-size: 1rem; }
+#career-screen.fit2 #car-paper-text { font-size: 0.78rem; }
+#career-screen.fit2 #car-table, #career-screen.fit2 .car-small, #career-screen.fit2 .car-tab .cup-list { font-size: 0.76rem; }
+#career-screen.fit2 .car-tab .big small { display: none; }
+#career-screen.fit2 #car-rank-line .why { display: none; }
+#career-screen.fit1 #car-off-cards button { font-size: 1.05rem; min-height: 0; padding: 8px 10px; margin-bottom: 6px; }
+#career-screen.fit1 #car-off-cards button small { font-size: 0.8rem; line-height: 1.25; margin-top: 2px; }
+#career-screen.fit1 #car-season { min-height: 48px; font-size: 1.25rem; }
+#career-screen.fit1 #car-season small { font-size: 0.78rem; margin-top: 2px; }
+#career-screen.fit1 #car-season-end { font-size: 0.85rem; line-height: 1.25; }
+#career-screen.fit2 #car-off-cards button small { font-size: 0.74rem; }
 #career-screen [hidden], #career-new[hidden], #car-confirm[hidden], #car-confirm [hidden], #car-announce-confirm[hidden] { display: none; }
 #car-confirm, #car-announce-confirm { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #car-confirm > div, #car-announce-confirm > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
@@ -674,7 +727,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 134</p>
+  <p id="game-version">Version 135</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -847,9 +900,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="car-bg" class="note" hidden></p>
     <h2>Figures</h2>
     <table id="car-table"></table>
-    <h2 id="car-rank-head" hidden>Test batting rankings</h2>
-    <p id="car-rank-line" class="note" hidden></p>
-    <table id="car-rank" class="car-small" hidden></table>
     <button id="car-new">New career</button>
   </section>
   <section id="car-tab-season" class="car-tab" hidden>
@@ -860,6 +910,10 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <table id="car-race" class="car-small"></table>
     <h2 id="car-results-head">This season</h2>
     <ul id="car-results" class="cup-list"></ul>
+    <!-- In The season, so that My batter fits the phone (16 Dec 2026). -->
+    <h2 id="car-rank-head" hidden>Test batting rankings</h2>
+    <p id="car-rank-line" class="note" hidden></p>
+    <table id="car-rank" class="car-small" hidden></table>
   </section>
   <section id="car-tab-books" class="car-tab" hidden>
     <h2 id="car-book-head" hidden>Record book</h2>
@@ -869,6 +923,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <ul id="car-miles" class="cup-list"></ul>
     <h2 id="car-past-head" hidden>Past seasons</h2>
     <ul id="car-past" class="cup-list"></ul>
+    <button id="car-books-all" hidden>Show every milestone and season</button>
     <button id="car-honours" class="big">Honours boards<small>Your hundreds at each ground, and feats to chase</small></button>
     <button id="car-almanack" class="big">The annual<small>A page for each season you have played</small></button>
   </section>
@@ -4244,7 +4299,18 @@ const SHIELD = {
   days: 4,
   oversPerDay: 96,
   followOn: { lead: 150 },
-  declare: { firstInnings: 500, oversScale: 384 / 450 },
+  declare: {
+    firstInnings: 450,
+    setTarget: [
+      { lead: 530, oversLeft: 384 },
+      { lead: 430, oversLeft: 170 },
+      { lead: 360, oversLeft: 120 },
+      { lead: 310, oversLeft: 85 },
+      { lead: 260, oversLeft: 60 },
+      { lead: 210, oversLeft: 40 },
+    ],
+  },
+  autoBat: { spreadByKind: { fast: 64, seam: 64, spin: 52 } },
   wearDays: 4,
   pink: null,
   name: 'Shield match', short: 'Shield game',
@@ -4256,12 +4322,14 @@ function shieldRules(T = TEST, S = SHIELD, final = false) {
   const F = final && S.final ? S.final : {};
   const days = F.days ?? S.days, wearDays = F.wearDays ?? S.wearDays;
   const k = S.declare.oversScale ?? 1;
+  const setTarget = S.declare.setTarget || T.declare.setTarget.map((r) => ({ lead: r.lead, oversLeft: Math.round(r.oversLeft * k) }));
   return {
     ...T,
+    ...(S.autoBat ? { autoBat: { ...T.autoBat, ...S.autoBat } } : {}),
     days,
     oversPerDay: S.oversPerDay ?? T.oversPerDay,
     followOn: { ...T.followOn, ...S.followOn },
-    declare: { ...T.declare, firstInnings: S.declare.firstInnings ?? T.declare.firstInnings, setTarget: T.declare.setTarget.map((r) => ({ lead: r.lead, oversLeft: Math.round(r.oversLeft * k) })) },
+    declare: { ...T.declare, firstInnings: S.declare.firstInnings ?? T.declare.firstInnings, setTarget },
     wear: T.wear.slice(0, wearDays),
     pink: S.pink === undefined ? T.pink : S.pink,
     ...(T.farm ? { farm: { ...T.farm, words: { ...T.farm.words, ...(S.farmWho ? { who: S.farmWho } : {}), ...(S.farmNoAverage ? { noAverage: S.farmNoAverage } : {}) } } } : {}),
@@ -9390,11 +9458,14 @@ function seasonLadder(career, L, mineId, S) {
   if (!L || L.test || !L.finals || !S) return null;
   const sides = [mineId, ...L.opponents];
   const rows = Object.fromEntries(sides.map((id) => [id, { id, played: 0, won: 0, lost: 0, tied: 0, drawn: 0, points: 0, mine: id === mineId }]));
-  const P = L.points || S.points;
+  const mine = career.fixtures.filter((f) => !f.final);
+  const old = !!(L.fourDay && mine.length && !mine.some((f) => f.fc));
+  const rounds = mine.length ? Math.max(1, Math.round(mine.length / L.opponents.length)) : L.rounds;
+  const P = (!old && L.points) || S.points;
+  const drawShare = old ? 0 : L.drawn;
   const add = (id, how) => {
     const r = rows[id]; r.played += 1; r[how] += 1; r.points += P[how] || 0;
   };
-  const mine = career.fixtures.filter((f) => !f.final);
   for (const f of mine) {
     if (!f.result || !rows[f.opp]) continue;
     const m = f.result.match;
@@ -9402,12 +9473,12 @@ function seasonLadder(career, L, mineId, S) {
     add(f.opp, m === 'won' ? 'lost' : m === 'tied' || m === 'drawn' ? m : 'won');
   }
   const others = [];
-  for (let r = 0; r < L.rounds; r++) for (let i = 0; i < L.opponents.length; i++) for (let j = i + 1; j < L.opponents.length; j++) others.push([L.opponents[i], L.opponents[j]]);
+  for (let r = 0; r < rounds; r++) for (let i = 0; i < L.opponents.length; i++) for (let j = i + 1; j < L.opponents.length; j++) others.push([L.opponents[i], L.opponents[j]]);
   const share = mine.length ? mine.filter((f) => f.result).length / mine.length : 0;
   const rng = makeRng((career.seed ^ Math.imul(career.season + 1, 0x9e3779b1) ^ LADDER_SALT) >>> 0);
   others.forEach(([a, b], k) => {
     const roll = rng.next();
-    const drawn = L.drawn ? rng.next() < L.drawn : false;
+    const drawn = drawShare ? rng.next() < drawShare : false;
     if (k >= Math.round(share * others.length)) return;
     if (drawn) { add(a, 'drawn'); add(b, 'drawn'); return; }
     const sa = S.strength[a] ?? 1, sb = S.strength[b] ?? 1;
@@ -15782,8 +15853,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     if (showRank) {
       const rows = rankings(career, TEST_TEAMS, R);
       const mine = rows.find((x) => x.me);
-      $k('car-rank-line').textContent = mine ? `Your Test rating: ${mine.rating}, ${ordinal(mine.rank)} in the world${rating.best != null && rating.best > mine.rating ? ` (best ${rating.best}${rating.bestRank ? `, ${ordinal(rating.bestRank)}` : ''})` : ''}. It weighs the attack, how hard runs were in the match, home or away and the result, and recent innings count most.`
-        : 'You are rated after your first Test innings. Runs count for more against a strong attack, in a low-scoring Test, away from home and in a win.';
+      $k('car-rank-line').innerHTML = mine ? `Your Test rating: ${mine.rating}, ${ordinal(mine.rank)} in the world${rating.best != null && rating.best > mine.rating ? ` (best ${rating.best}${rating.bestRank ? `, ${ordinal(rating.bestRank)}` : ''})` : ''}.<span class="why"> It weighs the attack, how hard runs were in the match, home or away and the result, and recent innings count most.</span>`
+        : 'You are rated after your first Test innings.<span class="why"> Runs count for more against a strong attack, in a low-scoring Test, away from home and in a win.</span>';
       $k('car-rank').innerHTML = '<tr><th></th><th>Batter</th><th>Rating</th></tr>'
         + rows.map((x, i) => `${i === rows.length - 1 && x.me && x.rank > R.show ? '<tr class="gap"><td></td><td>…</td><td></td></tr>' : ''}<tr${x.me ? ' class="mine"' : ''}><td>${x.rank}</td><td>${esc(x.name)}${x.side ? ` <small>${esc(careerTeam(x.side).name)}</small>` : ''}</td><td>${x.rating}</td></tr>`).join('');
     }
@@ -15846,14 +15917,14 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     $k('car-tab-batter-btn').classList.toggle('can-buy', !!data.traits && careerTraits(career, data.traits).some((x) => x.canAdd));
     $k('car-more').hidden = !next || $k('car-announce-row').hidden;
     $k('car-more-label').textContent = career.announced && career.announced.season === career.season ? 'Your last series' : 'Announce your last series';
-    showTab(openTab);
     $k('career-screen').hidden = false;
-    $k('career-screen').scrollTop = 0;
+    showTab(openTab);
   }
   let openTab = null;
   let headName = '';
   function showTab(id) {
     openTab = id;
+    booksAll = false;
     for (const t of ['batter', 'season', 'books']) {
       $k(`car-tab-${t}`).hidden = t !== id;
       $k(`car-tab-${t}-btn`).classList.toggle('on', t === id);
@@ -15866,7 +15937,30 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     $k('car-title').setAttribute('aria-label', id ? 'Back to the career' : 'Main screen');
     $k('car-title').title = id ? 'Back to the career' : 'Main screen';
     $k('career-screen').scrollTop = 0;
+    fit();
   }
+  let booksAll = false;
+  function fit() {
+    const s = $k('career-screen');
+    if (s.hidden) return;
+    const fits = () => s.scrollHeight <= s.clientHeight + 1;
+    const lists = [$k('car-miles'), $k('car-past')];
+    for (const l of lists) for (const li of l.children) li.hidden = false;
+    $k('car-books-all').hidden = true;
+    s.classList.remove('fit1', 'fit2');
+    for (const c of ['fit1', 'fit2']) {
+      if (fits()) return;
+      s.classList.add(c);
+    }
+    if (fits() || openTab !== 'books' || booksAll) return;
+    const most = Math.max(...lists.map((l) => l.children.length));
+    $k('car-books-all').hidden = false;
+    for (let keep = most - 1; keep >= 2 && !fits(); keep--) {
+      for (const l of lists) [...l.children].forEach((li, i) => { li.hidden = i >= keep; });
+    }
+  }
+  $k('car-books-all').addEventListener('click', () => { booksAll = true; fit(); });
+  window.addEventListener('resize', fit);
   for (const b of document.querySelectorAll('#car-tabs button')) b.addEventListener('click', () => showTab(b.dataset.tab));
   function showResultCard(career) {
     const last = career.fixtures.filter((f) => f.result).at(-1);
@@ -17493,7 +17587,8 @@ function drawOut() {
   const snap = { ...r.snapshot(bt), ...people };
   snap.runPlan = r.runPlan(VIEW.replay.resultMs);
   if (O.frozen == null) soundsFor(snap);
-  matchPage.show(O.frozen == null ? snap : { ...snap, match: afterOutBoard(rec) });
+  const settled = O.frozen != null || snap.phase === 'result' || snap.phase === 'done';
+  matchPage.show(settled ? { ...snap, match: afterOutBoard(rec) } : snap);
   view.draw(snap, bt);
   if (O.stage === 'replay' && snap.phase === 'done') { O.frozen = t; O.stage = 'panel'; showOutPanel(true); }
 }
@@ -17547,7 +17642,6 @@ function frame() {
         if (savedBalls >= 0 && st.ballLog.slice(savedBalls).some((b) => careerDuckOf(st, b))) duckWalk.start();
         savedBalls = st.ballLog.length; persist(st);
       }
-      const tst = snap.match && snap.match.test;
       const partnerHeld = showPartnerOuts(st, snap.phase);
       if (partnerHeld) $('break-card').hidden = true;
       if (partnerHeld) {
@@ -17564,11 +17658,11 @@ function frame() {
           saveTest(test);
           if (yes) { match.state.result = 'over'; persist(match.state); finishTestInnings(); }
         });
-      } else if (testGame && snap.phase === 'break' && !testPage.intervalShowing && $('test-card').hidden && testBreaksDue(test).length) {
+      } else if (testGame && !guardView && (snap.phase === 'break' || snap.phase === 'waiting') && !testPage.intervalShowing && $('test-card').hidden && testBreaksDue(test).length) {
         testPage.showInterval(testBreakInfo(test, tctx(), testBreaksDue(test)[0], testTeamName), { sub: testSittingSub(test) },
           () => { testBreakSeen(test); saveTest(test); },
           () => { showTitle(); showCareer(); });
-      } else if (testGame && snap.phase === 'break' && tst && tst.stumps && $('test-card').hidden && !testPage.intervalShowing && !testBreaksDue(test).length) {
+      } else if (testGame && !guardView && (snap.phase === 'break' || snap.phase === 'waiting') && $('test-card').hidden && !testPage.intervalShowing && !testBreaksDue(test).length) {
         const due = testCardsDue(test, tctx().T).filter((x) => x.close);
         if (due.length) testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); });
       }
