@@ -118,6 +118,7 @@ body.fullview #scoreboard { margin-inline: max(16px, env(safe-area-inset-left, 0
 .screen .sub { margin: 0; text-align: center; color: var(--muted); }
 .menu { display: grid; gap: 12px; }
 #title > #menu { margin-top: auto; }
+.screen > .back-corner, .screen .menu > .back-corner { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); width: 44px; max-width: none; z-index: 1; }
 .big { font: 800 1.5rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; min-height: 56px; border-radius: 10px; }
 button.gold { background: var(--gold); color: var(--ground); border: 0; }
 .big small { display: block; font: 600 0.85rem/1.3 var(--body); letter-spacing: 0; text-transform: none; margin-top: 4px; }
@@ -147,7 +148,6 @@ button.team[hidden] { display: none; }
 #guide-body b { color: var(--gold); font-weight: 600; }
 .guide-turn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .guide-turn button:disabled { opacity: 0.35; }
-#guide-close { min-height: 40px; }
 #own-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 button.own-team { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 10px; text-align: left; }
 button.own-team b { font: 800 1.15rem/1.1 var(--display); letter-spacing: 0.04em; }
@@ -403,8 +403,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #car-top { display: flex; align-items: center; gap: 6px; margin: 6vh 0 0; }
 #car-top h1 { margin: 0; flex: 1; min-width: 0; overflow-wrap: break-word; padding-right: 50px; }
 #car-top h1.long { font-size: clamp(1.6rem, 9.5vw, 2.6rem); }
-.car-back { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.car-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.back-arrow { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.back-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #career-screen { padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
 #career-screen #car-top { margin: 0; }
 #career-screen #car-top h1 { font-size: 2.2rem; }
@@ -446,7 +446,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #career-screen.fit2 { gap: 5px; }
 #career-screen.fit2 .note, #career-screen.fit2 .car-brief, #career-screen.fit2 .car-mile, #career-screen.fit2 #car-position-row { font-size: 0.74rem; line-height: 1.2; }
 #career-screen.fit2 #car-top h1 { font-size: 1.8rem; }
-#career-screen.fit2 .car-back { width: 38px; height: 38px; }
+#career-screen.fit2 .back-arrow { width: 38px; height: 38px; }
 #career-screen.fit2 #car-paper-head { font-size: 1rem; }
 #career-screen.fit2 #car-paper-text { font-size: 0.78rem; }
 #career-screen.fit2 #car-table, #career-screen.fit2 .car-small, #career-screen.fit2 .car-tab .cup-list { font-size: 0.76rem; }
@@ -712,14 +712,15 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="go-records" class="big">Records<small>Hall of fame, player record and team sheets</small></button>
   </div>
   <div id="teams" class="menu" hidden>
+    <button id="teams-back" class="back-arrow back-corner" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <p class="sub">You bat for</p>
     <div id="own-list"></div>
     <p class="sub">Pick the side bowling at you</p>
     <div id="team-list" class="menu"></div>
     <p id="replace-note" class="note" hidden>Starting a new match replaces the one you saved.</p>
-    <button id="teams-back">Back</button>
   </div>
   <div id="career-new" class="menu" hidden>
+    <button id="career-new-back" class="back-arrow back-corner" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <p class="sub">Your batter</p>
     <label>Name <input id="career-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Your name"></label>
     <label>Bats <select id="career-hand"><option value="right">Right-handed</option><option value="left">Left-handed</option></select></label>
@@ -733,32 +734,32 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p class="note">You bat only your own balls: when you're out your innings is over, and the rest of the game is played for you. The runs you score buy skill traits: that is how you get better. Each innings starts a little harder, until you have your eye in. You are a year older each season, and retire at 40 into the hall of fame.</p>
     <p id="career-replace-note" class="note" hidden>Starting a new career replaces the one you have.</p>
     <button id="career-start" class="big gold">Start the career</button>
-    <button id="career-new-back">Back</button>
   </div>
   <div id="cup-pick" class="menu" hidden>
+    <button id="cup-pick-back" class="back-arrow back-corner" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <p class="sub">Your side in the World Cup</p>
     <div id="cup-own"></div>
     <label id="cup-host-label">Host nation <select id="cup-host"><option value="">Drawn at random</option></select></label>
     <p class="note">You play each of the other nine sides once; the top four go to the semi-finals. In every game the other side bats first and you chase its target over 10 overs. Every game is played at the host nation's grounds.</p>
     <p id="cup-replace-note" class="note" hidden>Starting a new World Cup replaces the one in progress.</p>
     <button id="cup-start" class="big gold">Start the World Cup</button>
-    <button id="cup-pick-back">Back</button>
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 136</p>
+    <p id="game-version">Version 137</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
+  <button id="guide-close" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <p id="guide-count" class="sub">1 of 4</p>
   <h1 id="guide-title">How to play</h1>
   <div id="guide-dots"></div>
   <div id="guide-body"></div>
   <div class="guide-turn"><button id="guide-prev" class="big">Back</button><button id="guide-next" class="big gold">Next</button></div>
-  <button id="guide-close">Main screen</button>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
+  <button id="cup-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="cup-head">World Cup</h1>
   <p id="cup-stage" class="sub"></p>
   <p id="cup-champion" class="sub" hidden></p>
@@ -776,7 +777,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2 id="cup-results-head">Results</h2>
   <ul id="cup-results" class="cup-list"></ul>
   <button id="cup-abandon" class="big" hidden>Abandon the World Cup<small>End this World Cup and go back to the main screen</small></button>
-  <button id="cup-title" class="big">Main screen</button>
 </div>
 <div id="cup-concede" hidden role="dialog" aria-label="Abandon the World Cup">
   <div>
@@ -788,6 +788,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 </div>
 
 <div id="test-screen" class="screen" hidden>
+  <button id="tt-back" class="back-arrow back-corner" aria-label="Career" title="Career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="tt-head">Test match</h1>
   <p id="tt-sub" class="sub"></p>
   <div class="car-box">
@@ -799,7 +800,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="tt-me" class="note"></p>
   <button id="tt-play" class="big gold">Bat</button>
   <button id="tt-card" class="big">Scorecard</button>
-  <button id="tt-back" class="big">Career</button>
   <button id="tt-quit">Abandon this Test</button>
   <p id="tt-note" class="note"></p>
 </div>
@@ -874,7 +874,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 <div id="career-screen" class="screen" hidden>
   <!-- The way back to the main screen: a small arrow left of his name (16 Dec 2026). -->
   <div id="car-top">
-    <button id="car-title" class="car-back" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button id="car-title" class="back-arrow" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
     <h1 id="car-head">Career</h1>
   </div>
   <p id="car-stage" class="sub"></p>
@@ -1031,15 +1031,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="cupwin-tap" class="note">Tap to continue</p>
 </div>
 <div id="farewell-screen" class="screen" hidden>
+  <button id="fw-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="fw-head">Farewell</h1>
   <p id="fw-sub" class="sub"></p>
   <table id="fw-table"></table>
   <p id="fw-hall" class="note"></p>
   <button id="fw-hall-go" class="big gold">Hall of fame</button>
   <button id="fw-new" class="big">New career</button>
-  <button id="fw-title">Main screen</button>
 </div>
 <div id="honours-screen" class="screen" hidden>
+  <button id="hon-back" class="back-arrow back-corner" aria-label="Career" title="Career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1>Honours boards</h1>
   <p id="hon-sub" class="sub"></p>
   <h2>Feats</h2>
@@ -1050,9 +1051,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2 id="hon-series-head" hidden>Test series</h2>
   <p id="hon-awards" class="note" hidden></p>
   <ol id="hon-series" class="hon-series" hidden></ol>
-  <button id="hon-back" class="big gold">Career</button>
 </div>
 <div id="almanack-screen" class="screen" hidden>
+  <button id="alm-back" class="back-arrow back-corner" aria-label="Career" title="Career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <div class="alm-page">
     <p id="alm-title" class="alm-title"></p>
     <h1 id="alm-head">Season 1</h1>
@@ -1068,9 +1069,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="alm-empty" class="alm-para" hidden>Your first page is written at the end of your first season.</p>
   </div>
   <div class="alm-turn"><button id="alm-prev" class="big">Earlier</button><button id="alm-next" class="big">Later</button></div>
-  <button id="alm-back" class="big gold">Career</button>
 </div>
 <div id="records-screen" class="screen" hidden>
+  <button id="records-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1>Records</h1>
   <div class="menu">
     <button id="go-hall" class="big">Hall of fame<small>The best careers, by Test runs</small></button>
@@ -1078,16 +1079,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="go-sheets" class="big">Team sheets ODI<small>Every side's batters, tiers and bowlers</small></button>
     <button id="go-sheets-tests" class="big">Team sheets Tests<small>Each nation's Test squad of 14</small></button>
   </div>
-  <button id="records-title" class="big gold">Main screen</button>
 </div>
 <div id="hall-screen" class="screen" hidden>
+  <button id="hall-title" class="back-arrow back-corner" aria-label="Records" title="Records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1>Hall of fame</h1>
   <p class="sub">The top ten retired careers, by Test runs</p>
   <table id="hall-table"></table>
   <p id="hall-empty" class="note" hidden>No one has retired yet. A career ends when your batter turns 40.</p>
-  <button id="hall-title" class="big">Records</button>
 </div>
 <div id="record-screen" class="screen" hidden>
+  <button id="rec-title" class="back-arrow back-corner" aria-label="Records" title="Records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1>Record</h1>
   <p id="rec-since" class="sub"></p>
   <table id="rec-table"></table>
@@ -1098,7 +1099,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Best total</h2>
   <p id="rec-best-total"></p>
   <p class="note">A match counts once it has a result; an abandoned match doesn't count, and a conceded World Cup match counts as lost. A World Cup counts once it is over for your side. The nets are practice and don't count.</p>
-  <button id="rec-title" class="big gold">Records</button>
   <button id="rec-reset">Reset the record</button>
 </div>
 <div id="rec-confirm" hidden role="dialog" aria-label="Reset the record">
@@ -1111,6 +1111,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 </div>
 
 <div id="sheet-screen" class="screen" hidden>
+  <button id="sheet-title" class="back-arrow back-corner" aria-label="Records" title="Records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="sheet-head">Team sheets</h1>
   <select id="sheet-team" aria-label="Team"></select>
   <p id="sheet-blurb" class="sub"></p>
@@ -1126,10 +1127,10 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <h2>Also in the squad</h2>
     <table id="sheet-squad"></table>
   </div>
-  <button id="sheet-title" class="big gold">Records</button>
 </div>
 
 <div id="result-screen" class="screen" hidden>
+  <button id="rs-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="rs-head"></h1>
   <p id="rs-margin"></p>
   <p id="rs-line"></p>
@@ -1149,7 +1150,6 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="rs-cup" class="big gold" hidden>World Cup table</button>
     <button id="rs-career" class="big gold" hidden>Career</button>
     <button id="rs-again" class="big gold">Play again</button>
-    <button id="rs-title" class="big">Main screen</button>
   </div>
 </div>
 
