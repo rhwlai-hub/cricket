@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 140</p>
+    <p id="game-version">Version 141</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1279,7 +1279,7 @@ const VIEW = {
   loftTapMinMs: 40,
   loftTapMaxMs: 250,
   bottomDeadPx: 20,
-  pitchSpot: { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09, alpha: 0.85, label: true, fromRelease: true },
+  pitchSpot: { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09, alpha: 0.85, label: true, beforeReleaseMs: 40 },
   ballSeam: { lean: 0.45, minSwingCm: 3, rough: 0.45, roughPale: 0.16, seamWidth: 0.2, seam: '#f4ead2', seamPale: '#8a8378', spinTurns: 4 },
   ballTrail: { maxMs: 1500, alphaOld: 0.05, alphaNow: 0.45, width: 1.1 },
   sixButtons: { edgeFrac: 0.03, widthFrac: 0.19, topFrac: 0.534, bottomFrac: 0.768, gapPx: 2, show: 'outline', blockLineZ: 1.22 },
@@ -6869,6 +6869,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         releaseHeight: ball.bowler.releaseHeight,
         runT: Math.min(1, (t - ball.runupStart) / ball.bowler.runUpMs),
         sinceReleaseMs: released ? t - ball.releaseWall : null,
+        ...(released ? {} : { toReleaseMs: ball.releaseWall - t }),
         ...(extra && extra.kind === 'noBall' ? { noBall: true } : {}),
       },
       ...(extra && extra.kind === 'noBall' && released ? { call: 'noBall' } : {}),
@@ -13509,7 +13510,8 @@ function drawBounceMark(ctx, cam, snap) {
 }
 function drawPitchSpot(ctx, cam, snap, SPOT) {
   if (!snap.pitchSpot) return;
-  if (SPOT.fromRelease && (!snap.bowler || snap.bowler.sinceReleaseMs == null)) return;
+  const toRelease = snap.bowler ? snap.bowler.toReleaseMs : null;
+  if (SPOT.beforeReleaseMs != null && toRelease != null && toRelease > SPOT.beforeReleaseMs) return;
   const [x, z] = snap.pitchSpot;
   const a = SPOT.halfX, b = SPOT.halfZ;
   ctx.save();
