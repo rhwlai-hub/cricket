@@ -16,6 +16,7 @@
   color-scheme: dark;
 }
 html, body { height: 100%; }
+html, body { overflow: hidden; overscroll-behavior: none; }
 html, * { touch-action: manipulation; }
 body {
   background: var(--ground); color: var(--chalk); font-family: var(--body);
@@ -129,8 +130,24 @@ button.team b { display: block; font: 800 1.3rem/1.1 var(--display); letter-spac
 button.team small { display: block; color: var(--muted); font-weight: 500; line-height: 1.25; }
 button.team em { font: 600 1rem var(--display); font-style: normal; color: var(--gold); white-space: nowrap; }
 button.team[hidden] { display: none; }
-#game-version { margin: auto 0 0; text-align: right; font: 500 0.7rem/1 var(--body); color: var(--muted); opacity: 0.7; }
-#menu[hidden] ~ #game-version { display: none; }
+#title-foot { margin: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+#game-version { margin: 0; text-align: right; font: 500 0.7rem/1 var(--body); color: var(--muted); opacity: 0.7; }
+#menu[hidden] ~ #title-foot { display: none; }
+#go-guide { width: 40px; height: 40px; padding: 0; border-radius: 50%; font: 800 1.35rem/1 var(--display); color: var(--gold); border-color: var(--gold); flex: none; }
+#guide-screen { gap: 10px; }
+#guide-screen h1 { font-size: 2.4rem; margin-top: 0; }
+#guide-count { font: 600 0.8rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1vh; }
+#guide-dots { display: flex; justify-content: center; gap: 8px; }
+#guide-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--key-edge); }
+#guide-dots i.on { background: var(--gold); }
+#guide-body { flex: 1 1 auto; }
+#guide-body h2 { font: 800 1.15rem/1.1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--chalk); margin: 12px 0 3px; }
+#guide-body h2:first-child { margin-top: 4px; }
+#guide-body p { margin: 0; font: 400 0.92rem/1.38 var(--body); color: var(--muted); }
+#guide-body b { color: var(--gold); font-weight: 600; }
+.guide-turn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.guide-turn button:disabled { opacity: 0.35; }
+#guide-close { min-height: 40px; }
 #own-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 button.own-team { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 10px; text-align: left; }
 button.own-team b { font: 800 1.15rem/1.1 var(--display); letter-spacing: 0.04em; }
@@ -727,7 +744,18 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 135</p>
+  <div id="title-foot">
+    <button id="go-guide" aria-label="How to play">?</button>
+    <p id="game-version">Version 136</p>
+  </div>
+</div>
+<div id="guide-screen" class="screen" hidden>
+  <p id="guide-count" class="sub">1 of 4</p>
+  <h1 id="guide-title">How to play</h1>
+  <div id="guide-dots"></div>
+  <div id="guide-body"></div>
+  <div class="guide-turn"><button id="guide-prev" class="big">Back</button><button id="guide-next" class="big gold">Next</button></div>
+  <button id="guide-close">Main screen</button>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -1236,7 +1264,7 @@ const VIEW = {
   loftTapMinMs: 40,
   loftTapMaxMs: 250,
   bottomDeadPx: 20,
-  pitchSpot: { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09, alpha: 0.85, label: true },
+  pitchSpot: { halfX: 0.12, halfZ: 0.3, width: 0.05, edgeWidth: 0.09, alpha: 0.85, label: true, fromRelease: true },
   ballSeam: { lean: 0.45, minSwingCm: 3, rough: 0.45, roughPale: 0.16, seamWidth: 0.2, seam: '#f4ead2', seamPale: '#8a8378', spinTurns: 4 },
   ballTrail: { maxMs: 1500, alphaOld: 0.05, alphaNow: 0.45, width: 1.1 },
   sixButtons: { edgeFrac: 0.03, widthFrac: 0.19, topFrac: 0.534, bottomFrac: 0.768, gapPx: 2, show: 'outline', blockLineZ: 1.22 },
@@ -1268,6 +1296,7 @@ const VIEW = {
     why: {
       acrossLine: 'Playing across the line', againstTurn: 'Lofted against the turn', inswing: 'Driving at the inswinger',
       loftLength: 'Lofting a good-length ball', loftShort: 'Lofting the short ball', straightDrive: 'Not one to drive straight',
+      onTheUp: 'Driving on the up', fourthStump: 'Driving straight outside off',
       risky: 'A risky shot to that ball', wrongShot: 'The wrong shot for that ball', leftAlone: 'Left one that was hitting',
       runOutAmber: 'Pushed for a tight run', runOutGreen: 'Pushed for a safe-looking run: unlucky',
       umpire: 'Unlucky: {tell}',
@@ -1924,7 +1953,11 @@ const SHOTS_DATA = {
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
   INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
-  STRAIGHT_DRIVE: { minX: -0.048, maxHeight: 2 / 3, onStumps: 'block', offStumps: 'no', spinDownPitch: true },
+  STRAIGHT_DRIVE: {
+    minX: -0.048, maxHeight: 2 / 3, onStumps: 'block', offStumps: 'no', spinDownPitch: true,
+    onTheUp: { rating: 'risky', edgeChance: 0.5, runs: { 6: 4, 4: 3, 3: 2 } },
+    fourthStump: { beyondOffM: 0.08, rating: 'risky', edgeChance: null, deg: 15 },
+  },
   LOFT: {
     rules: {
       mid: { good: 'risky' },
@@ -4618,6 +4651,49 @@ const WHITE_BALL = {
   sightScreen: '#2f3338', sightFrame: '#474c53',
 };
 const DAY_NIGHT_DATA = { DAY_NIGHT, WHITE_BALL };
+const GUIDE_PAGES = [
+  {
+    title: 'Batting',
+    points: [
+      { h: 'You bat, the computer bowls', p: 'Pick a direction and tap. The bat meets the ball a quarter of a second after your tap, so tap around the bounce.' },
+      { h: 'Timing is the result', p: 'Spot on is a *six*, a little off a *four*, then 3, 2, an edge and a miss. There is more room late than early: early finds the edge, too early misses.' },
+      { h: 'Footwork is automatic', p: 'The batter goes forward, back or down the pitch to suit the length. You choose only the direction.' },
+      { h: 'More time for some balls', p: 'Full tosses and yorkers have wider timing windows.' },
+      { h: 'Ways to go', p: 'Bowled, caught, LBW, stumped (against spin) or run out. When the ball hits the pads or the keeper takes an edge, the umpire takes a moment before he gives it.' },
+    ],
+  },
+  {
+    title: 'The controls',
+    points: [
+      { h: 'Six buttons', p: 'Three down each side. For a right-hander: left, *midwicket*, *square leg*, *fine leg*; right, *cover*, *point*, *third man*. For a left-hander they swap: the left column is always the leg side.' },
+      { h: 'Straight drive and block', p: 'Tap anywhere else above the white crease line for the *straight drive*; below it to *block*. A block is safe unless very early or very late, with the odd edge.' },
+      { h: 'Loft and leave', p: 'Tap the same spot *twice* quickly to loft (the first tap is the timing). Don\'t tap to *leave* the ball.' },
+      { h: 'Push for a run', p: 'Now and then a *Push* button shows while the ball is fielded: tap it for one more run. Green is nearly safe, amber riskier.' },
+      { h: 'Options', p: 'Sound mutes the game. Options (Tuning in the nets) can show where the ball will pitch, the seam and shine, and the ball\'s trail, or switch to swipe or two-button controls.' },
+    ],
+  },
+  {
+    title: 'Pick your side',
+    points: [
+      { h: 'The ball decides the shot', p: 'Your direction and the ball\'s line and height make the shot *good*, *risky* (an edge about one time in three) or a *miss*.' },
+      { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
+      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses.' },
+      { h: 'Which button', p: 'Cover and midwicket are the everyday shots; point and square leg for width and the short ball; fine leg and third man for a ball down leg or short and wide. The straight drive needs a ball on middle or off.' },
+      { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge of off-side drives.' },
+      { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
+    ],
+  },
+  {
+    title: 'The modes',
+    points: [
+      { h: 'Match', p: 'Chase a target in 10 overs against one of ten nations or a club side. Saved after every ball.' },
+      { h: 'World Cup', p: 'Ten nations: nine group games, the top four to the semi-finals, then the final.' },
+      { h: 'Career', p: 'Your own batter, from club cricket to the four-day Sheffield Shield and Tests for Australia. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame.' },
+      { h: 'Nets', p: 'Practise against any bowler. A timing bar shows how early or late you were; Tuning sets the feel.' },
+      { h: 'Records', p: 'The hall of fame, your player record (Match and World Cup) and the team sheets.' },
+    ],
+  },
+];
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -5398,12 +5474,26 @@ function loftAgainstTurn(delivery, sector, side, L) {
   return spin > 0 ? side === 'on' : side === 'off';
 }
 function straightDriveRating(rating, delivery, key, sector, SD, foot = null) {
+  return straightDriveCase(rating, delivery, key, sector, SD, foot).rating;
+}
+function straightDriveCase(rating, delivery, key, sector, SD, foot = null) {
+  const same = { rating, kind: null };
   const straight = key === 'up' || (key === 'aim' && !!sector && sector.deg === 0);
-  if (!SD || !straight || delivery.fullToss || rating === 'leave' || rating === 'block' || rating === 'no') return rating;
-  if (SD.spinDownPitch && delivery.bowlerType === 'spin' && foot === 'down') return rating;
+  if (!SD || !straight || delivery.fullToss || rating === 'leave' || rating === 'block' || rating === 'no') return same;
+  if (SD.spinDownPitch && delivery.bowlerType === 'spin' && foot === 'down') return same;
   const s = delivery.stumps;
-  if (!s || !s.hits) return SD.offStumps;
-  return s.x >= SD.minX && s.y <= SD.maxHeight * PITCH.stumpHeight ? rating : SD.onStumps;
+  const H = PITCH.stumpHeight;
+  const gamble = (R) => (rating === 'good' ? R.rating : rating);
+  if (!s || !s.hits) {
+    const F = SD.fourthStump;
+    const offEdge = PITCH.stumpHalfWidth + PITCH.ballRadius;
+    if (F && s && s.x > offEdge && s.x <= offEdge + F.beyondOffM && s.y <= H) return { rating: gamble(F), kind: 'fourthStump' };
+    return { rating: SD.offStumps, kind: 'miss' };
+  }
+  if (s.x < SD.minX) return { rating: SD.onStumps, kind: 'block' };
+  if (s.y <= SD.maxHeight * H) return same;
+  if (SD.onTheUp) return { rating: gamble(SD.onTheUp), kind: 'onTheUp' };
+  return { rating: SD.onStumps, kind: 'block' };
 }
 function rateShot(delivery, key, sector, c, shotsData, loft = false, height = null) {
   const cls = classifyBall(delivery, shotsData, c.at);
@@ -5417,7 +5507,9 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   else if (delivery.reached && shotsData.FULL_TOSS_KINDER) step(shotsData.FULL_TOSS_KINDER[rating] || rating, 'reached');
   const AL = shotsData.ACROSS_LINE;
   if (AL && !delivery.fullToss && rating === 'good' && cls.line === 'stumps' && c.at.x < AL.offSideMinX && c.side === 'off') step('risky', 'acrossLine');
-  step(straightDriveRating(rating, delivery, key, sector, shotsData.STRAIGHT_DRIVE, c.foot), 'straightDrive');
+  const sd = straightDriveCase(rating, delivery, key, sector, shotsData.STRAIGHT_DRIVE, c.foot);
+  step(sd.rating, 'straightDrive');
+  const straight = (sd.kind === 'onTheUp' || sd.kind === 'fourthStump') && (rating === 'good' || rating === 'risky') ? sd.kind : null;
   const L = shotsData.LOFT;
   const lofted = !!loft && !!L && !!sector && rating !== 'leave' && rating !== 'block';
   if (lofted) step(loftRating(rating, cls, c.side, slow, delivery.fullToss, L), 'loft');
@@ -5431,7 +5523,7 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
     else step(IS && lofted ? IS.lofted : 'no', 'inswing');
   }
   const skyChance = !lofted ? null : againstTurn ? L.againstTurn.chance : !slow && cls.height === 'high' && c.side === 'on' && L.shortOnChance != null ? L.shortOnChance : null;
-  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}) };
+  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}), ...(straight ? { straight } : {}) };
 }
 function shotName(r, c, delivery, feel) {
   const { entry, cls, slow } = r;
@@ -5484,7 +5576,9 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const rng = makeRng((delivery.seed ^ SHOT_SALT) + Math.round(pressMs));
   const sector = key === 'aim' ? aimSector(swipeDeg, shotsData) : null;
   const { c, r, shot } = ratePress(delivery, key, sector, feel, shotsData, loft);
-  const { rating, why, lofted, cls, skyChance, inswing } = r;
+  const { rating, why, lofted, cls, skyChance, inswing, straight } = r;
+  const SDX = straight ? shotsData.STRAIGHT_DRIVE[straight] : null;
+  const aimSectorUsed = SDX && sector && SDX.deg != null ? { ...sector, deg: SDX.deg } : sector;
   const errorMs = pressMs + feel.swingMs - arrivalMs(delivery, feel, c.at);
   const beatenByInswing = why === 'inswing' && (rating === 'no' || inswing);
   const named = (shotsData.NAMED_IN_RESULT || []).includes(shot) ? shot : null;
@@ -5493,6 +5587,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   const verdict = rating === 'leave' || rating === 'no' ? null : timingVerdict(errorMs, feel, delivery.fullToss, isYorker(delivery, feel));
   const seamCm = seamMoveCm(delivery, c.z);
   const base = { key, shot, rating, errorMs, band, cls, contactMs, verdict, foot: c.foot, contactZ: c.z, side: c.footSide, seamCm, swipeDeg, aim: sector ? sector.name : null, why };
+  if (straight) base.straight = straight;
   if (lofted) { base.loft = true; base.loftKind = 'miss'; }
   if (named) base.named = named;
   if (rating === 'leave') return { ...base, kind: 'leave', runs: 0, text: shot === 'Duck' ? 'Ducked' : 'Left alone', tone: 'plain', reason: shot === 'Duck' ? 'duck' : 'leave' };
@@ -5509,16 +5604,17 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   }
   let result = band;
   let skied = false, insideEdge = false;
-  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : feel.riskyEdgeChance);
+  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : SDX && !lofted && SDX.edgeChance != null ? SDX.edgeChance : feel.riskyEdgeChance);
   if (result !== 'edge' && rating === 'risky' && rng.next() < edgeChance) { if (lofted) skied = true; else { result = 'edge'; insideEdge = !!inswing; } }
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
+  if (SDX && !lofted && SDX.runs && SDX.runs[result] != null) result = SDX.runs[result];
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
   if (result === 6 && feel.sixSplit && safeLoftDraw(errorMs, delivery, pressMs, feel)) {
-    const angleDeg = sector ? sector.deg + bend * shotsData.AIM.bendScale : (shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
+    const angleDeg = aimSectorUsed ? aimSectorUsed.deg + bend * shotsData.AIM.bendScale : (SDX?.deg ?? shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
     const head = named ? `Lofted ${named.toLowerCase()}` : 'Lofted';
     return { ...base, loft: true, loftKind: 'safe', safeLoft: true, kind: 'hit', runs: 4, text: `${head} · FOUR`, tone: 'boundary', angleDeg, loftRuns: 4 };
   }
-  if (lofted) return loftedOutcome({ base, result, skied, errorMs, bend, sector, rng, delivery, pressMs, feel, shotsData, named });
+  if (lofted) return loftedOutcome({ base, result, skied, errorMs, bend, sector: aimSectorUsed, rng, delivery, pressMs, feel, shotsData, named });
   if (insideEdge && delivery.stumps.hits && playedOnDraw(shotsData.INSWING.playedOn, rng)) {
     return { ...base, kind: 'miss', runs: 0, text: 'Inside edge · BOWLED', tone: 'out', reason: 'playedOn', playedOn: true };
   }
@@ -5530,9 +5626,9 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
     }
     return { ...base, kind: 'edge', runs: 1, text: insideEdge ? 'Inside edge for one' : 'Edged for one', tone: 'plain', angleDeg, ...(insideEdge ? { insideEdge: true } : {}) };
   }
-  const angleDeg = sector
-    ? sector.deg + bend * shotsData.AIM.bendScale
-    : (shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
+  const angleDeg = aimSectorUsed
+    ? aimSectorUsed.deg + bend * shotsData.AIM.bendScale
+    : (SDX?.deg ?? shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
   const said = result === 6 ? 'SIX!' : result === 4 ? 'FOUR' : `${result} runs`;
   const text = named ? `${named} · ${said}` : said;
   return { ...base, kind: 'hit', runs: result, text, tone: result === 6 || result === 4 ? 'boundary' : 'plain', angleDeg };
@@ -6211,6 +6307,10 @@ function careerTraits(career, TR) {
     const cost = traitNextCost(career, TR, x.id, lv[x.id]);
     return { id: x.id, name: x.name, blurb: x.blurb, level: lv[x.id], max: TR.max, cost, cut: cost == null ? 0 : traitCutOf(career, x.id), canAdd: cost != null && free >= cost };
   });
+}
+function traitNewlyAffordable(career, TR, gained) {
+  const free = traitRuns(career, TR).free;
+  return careerTraits(career, TR).some((x) => x.canAdd && free - Math.max(0, gained) < x.cost);
 }
 function buyTraitLevel(career, TR, id) {
   const t = careerTraits(career, TR).find((x) => x.id === id);
@@ -6893,6 +6993,7 @@ function replayWhy(result, o, band = null, delivery = null, shotsData = null) {
   if (o.kind === 'leave') return 'leftAlone';
   if (o.rating === 'risky') {
     if (o.why === 'loft') return o.cls && o.cls.height === 'high' ? 'loftShort' : 'loftLength';
+    if (o.why === 'straightDrive' && o.straight) return o.straight;
     return ['acrossLine', 'againstTurn', 'inswing'].includes(o.why) ? o.why : 'risky';
   }
   if (o.rating === 'no') return o.why === 'straightDrive' || o.why === 'inswing' ? o.why : 'wrongShot';
@@ -11046,6 +11147,11 @@ function careerRecord(career, C) {
   };
 }
 const hallOrder = (a, b) => b.testRuns - a.testRuns || b.runs - a.runs;
+const hallShown = (list, C) => (list || []).filter((r) => hallWorthy(r, C));
+function careerGameTraitRuns(career, r) {
+  if (!r) return 0;
+  return Math.round((r.runs || 0) * (career.traitRate || 1)) + (r.brief && r.brief.met && r.brief.runs ? r.brief.runs : 0);
+}
 function hallWorthy(rec, C) {
   const E = C.age && C.age.hallEntry;
   return !E || rec.played >= E.games || rec.runs >= E.runs;
@@ -13334,6 +13440,7 @@ function drawBounceMark(ctx, cam, snap) {
 }
 function drawPitchSpot(ctx, cam, snap, SPOT) {
   if (!snap.pitchSpot) return;
+  if (SPOT.fromRelease && (!snap.bowler || snap.bowler.sinceReleaseMs == null)) return;
   const [x, z] = snap.pitchSpot;
   const a = SPOT.halfX, b = SPOT.halfZ;
   ctx.save();
@@ -16493,6 +16600,54 @@ function setupSheetPage() {
   function hide() { $s('sheet-screen').hidden = true; }
   return { show, hide };
 }
+const $g = (id) => document.getElementById(id);
+function guideWords(text) {
+  return esc(text).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+}
+function guidePageHtml(page) {
+  return page.points.map((pt) => `<h2>${esc(pt.h)}</h2><p>${guideWords(pt.p)}</p>`).join('');
+}
+function setupGuidePage(onClose, pages = GUIDE_PAGES) {
+  let at = 0;
+  const screen = $g('guide-screen');
+  $g('guide-dots').innerHTML = pages.map(() => '<i></i>').join('');
+  function draw() {
+    const page = pages[at];
+    $g('guide-title').textContent = page.title;
+    $g('guide-count').textContent = `${at + 1} of ${pages.length}`;
+    $g('guide-body').innerHTML = guidePageHtml(page);
+    $g('guide-body').scrollTop = 0;
+    [...$g('guide-dots').children].forEach((d, i) => d.classList.toggle('on', i === at));
+    $g('guide-prev').disabled = at === 0;
+    $g('guide-next').textContent = at === pages.length - 1 ? 'Done' : 'Next';
+  }
+  function turn(by) {
+    const to = at + by;
+    if (to < 0) return;
+    if (to >= pages.length) { onClose(); return; }
+    at = to;
+    draw();
+  }
+  $g('guide-prev').addEventListener('click', () => turn(-1));
+  $g('guide-next').addEventListener('click', () => turn(1));
+  $g('guide-close').addEventListener('click', () => onClose());
+  let start = null;
+  screen.addEventListener('touchstart', (e) => { const t = e.touches[0]; start = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  screen.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x, dy = t.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      if (dx < 0 && at < pages.length - 1) turn(1);
+      else if (dx > 0) turn(-1);
+    }
+  });
+  return {
+    show() { at = 0; draw(); screen.hidden = false; },
+    hide() { screen.hidden = true; },
+  };
+}
 function skinHex(id) {
   const k = id && SKIN_TONES.find((x) => x.id === id);
   return k ? k.hex : null;
@@ -16555,13 +16710,11 @@ function recordCupResult(state, conceded = false) {
 let career = loadCareer().career;
 let careerGame = null;
 let lastCareerCard = null;
-let canBuyBefore = false;
-const careerCanBuy = () => !!(career && CAREER.traits && careerTraits(career, CAREER.traits).some((x) => x.canAdd));
 function careerHasNews() {
   if (!career || !nextCareerFixture(career)) return true;
   const last = career.fixtures.filter((f) => f.result).at(-1);
   if (!last || (last.result.milestones || []).length) return true;
-  return careerCanBuy() && !canBuyBefore;
+  return !!CAREER.traits && traitNewlyAffordable(career, CAREER.traits, careerGameTraitRuns(career, last.result));
 }
 const CAREER_CTX = { types: BOWLERS, data: CAREER, teams: TEST_TEAMS };
 function recordCareerResult(state, conceded = false) {
@@ -16781,6 +16934,7 @@ for (const [k, boxes] of Object.entries(ballAidBoxes)) for (const box of boxes) 
 applyPitchSpot();
 applyBallAids();
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, wakeAudio, true);
+window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true });
 window.addEventListener('pageshow', () => wakeAudio());
 window.addEventListener('pagehide', () => sleepAudio());
 {
@@ -16824,7 +16978,7 @@ function showTitle() {
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
   match = null; cupGame = null; careerGame = null; testGame = false;
-  cupPage.hide(); careerPage.hide(); testPage.hide(); $('toss-screen').hidden = true; $('award-card').hidden = true; $('farewell-screen').hidden = true; $('hall-screen').hidden = true; $('honours-screen').hidden = true; $('promo-screen').hidden = true; $('records-screen').hidden = true; recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
+  cupPage.hide(); careerPage.hide(); testPage.hide(); $('toss-screen').hidden = true; $('award-card').hidden = true; $('farewell-screen').hidden = true; $('hall-screen').hidden = true; $('honours-screen').hidden = true; $('promo-screen').hidden = true; $('records-screen').hidden = true; guidePage.hide(); recordPage.hide(); sheetPage.hide(); $('cup-pick').hidden = true; $('career-new').hidden = true;
   document.body.dataset.mode = 'title';
   netsPage.closeSheet();
   $('options').hidden = true; $('leave').hidden = true;
@@ -16969,6 +17123,8 @@ function showRecords() {
 }
 $('go-records').addEventListener('click', () => showRecords());
 $('records-title').addEventListener('click', () => showTitle());
+const guidePage = setupGuidePage(() => showTitle());
+$('go-guide').addEventListener('click', () => { showTitle(); $('title').hidden = true; guidePage.show(); });
 const recordPage = setupRecordPage();
 $('go-record').addEventListener('click', () => { $('records-screen').hidden = true; recordPage.show(loadRecord()); });
 $('rec-title').addEventListener('click', () => showRecords());
@@ -17085,7 +17241,7 @@ function showCareerNew() {
   $('career-age').value = String(CAREER.age.default);
   $('career-bg').value = CAREER.backgrounds.rows[0].id; careerBgText();
   $('career-level').value = CAREER.levels[0].id; careerLevelText();
-  const mentor = legacyMentor(loadHall(), CAREER.backgrounds);
+  const mentor = legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds);
   $('career-mentor').hidden = !mentor;
   if (mentor) $('career-mentor').textContent = `★ ${mentor.name}, from the hall of fame, will mentor you: +${mentor.runs} runs to spend on traits.`;
   $('career-replace-note').hidden = !career;
@@ -17116,7 +17272,7 @@ $('career-new-back').addEventListener('click', () => { $('career-new').hidden = 
 $('career-start').addEventListener('click', () => {
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
   career = newCareer({ name: $('career-name').value, hand: $('career-hand').value, skin: SKIN_TONES.some((k) => k.id === $('career-skin').value) ? $('career-skin').value : null, seed, age: Number($('career-age').value),
-    background: $('career-bg').value, mentor: legacyMentor(loadHall(), CAREER.backgrounds), start: $('career-level').value, data: CAREER });
+    background: $('career-bg').value, mentor: legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds), start: $('career-level').value, data: CAREER });
   saveCareer(career, null);
   $('career-new').hidden = true;
   showCareer();
@@ -17129,7 +17285,6 @@ $('car-play').addEventListener('click', () => {
   if (!next) return;
   if (next.test || next.fc) { careerTest(); return; }
   const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CAREER, grounds: PLACES });
-  canBuyBefore = careerCanBuy();
   careerPage.hide();
   startMatch(state, null, next.n);
 });
@@ -17200,13 +17355,13 @@ function farewell() {
   const worthy = hallWorthy(rec, CAREER);
   const hall = worthy ? addToHall(loadHall(), rec) : loadHall();
   if (worthy) saveHall(hall);
-  const i = hall.findIndex((r) => r.key === rec.key);
+  const i = hallShown(hall, CAREER).findIndex((r) => r.key === rec.key);
   careerPage.hide(); $('title').hidden = true;
   showFarewell(rec, i >= 0 && i < CAREER.age.hallSize ? i + 1 : null, CAREER, worthy);
 }
 function hallOfFame(mine = null) {
   $('title').hidden = true; $('farewell-screen').hidden = true; $('records-screen').hidden = true;
-  showHall(loadHall().filter((r) => hallWorthy(r, CAREER)), mine);
+  showHall(hallShown(loadHall(), CAREER), mine);
 }
 $('go-hall').addEventListener('click', () => hallOfFame());
 $('hall-title').addEventListener('click', () => showRecords());
