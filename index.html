@@ -746,7 +746,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 137</p>
+    <p id="game-version">Version 138</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -2453,6 +2453,32 @@ const TEST_TEAM_EDITS = {
       }
     }
   },
+  australia: {
+    players: {
+      "J Weatherald": {
+        average: 40,
+        at: null
+      },
+      "T Head": {
+        average: 50
+      },
+      "M Renshaw": {
+        average: 40,
+        at: 1
+      },
+      "C Green": {
+        average: 40
+      },
+      "J Clayton": {
+        at: 3,
+        average: 35,
+        matches: 10
+      },
+      "J Inglis": {
+        at: 6
+      }
+    }
+  },
   england: {
     players: {
       "J Archer": {
@@ -3022,16 +3048,16 @@ const TEST = {
   extras: 'test',
   series: { tests: 3, longer: { england: 5, india: 5, southafrica: 4 } },
   plan: [
-    { home: 'newzealand', away: ['india', 'england'] },
-    { home: 'pakistan', away: ['newzealand', 'westindies'] },
-    { home: 'india', away: ['bangladesh', 'southafrica'] },
-    { home: 'england', away: ['srilanka', 'afghanistan'] },
-    { home: 'southafrica', away: ['india', 'westindies'] },
-    { home: 'srilanka', away: ['england', 'pakistan'] },
-    { home: 'westindies', away: ['southafrica', 'bangladesh'] },
-    { home: 'india', away: ['afghanistan', 'newzealand'] },
-    { home: 'england', away: ['srilanka', 'pakistan'] },
-    { home: 'southafrica', away: ['bangladesh', 'afghanistan'] },
+    { home: 'newzealand', away: ['india'] },
+    { home: 'pakistan', away: ['england'] },
+    { home: 'india', away: ['bangladesh'] },
+    { home: 'england', away: ['srilanka'] },
+    { home: 'southafrica', away: ['westindies'] },
+    { home: 'srilanka', away: ['pakistan'] },
+    { home: 'westindies', away: ['india'] },
+    { home: 'india', away: ['newzealand'] },
+    { home: 'england', away: ['afghanistan'] },
+    { home: 'southafrica', away: ['england'] },
   ],
   homeGrounds: {
     5: ['perth', 'adelaide', 'gabba', 'mcg', 'scg'],
@@ -16236,7 +16262,7 @@ function showLeadership(career, role, data = CAREER) {
   window.scrollTo(0, 0);
   drawCap($k('promo-cap'), data.promoCaps.national);
 }
-const promotionNote = (L, test) => (test ? 'Five-day Tests from this season: a home series, and tours.'
+const promotionNote = (L, test) => (test ? 'Five-day Tests from this season: a home series and a tour.'
   : `${L.fourDay ? 'Four-day games' : L.overs ? `${L.overs}-over games` : 'Games'} against the other states from this season.`);
 function showPromotion(career, level, data = CAREER) {
   const side = careerSide(data, level), L = careerLevel(data, level);
