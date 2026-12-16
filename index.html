@@ -656,7 +656,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="cup-start" class="big gold">Start the World Cup</button>
     <button id="cup-pick-back">Back</button>
   </div>
-  <p id="game-version">Version 131</p>
+  <p id="game-version">Version 132</p>
 </div>
 
 <div id="cup-screen" class="screen" hidden>
@@ -3106,7 +3106,7 @@ const TEST = {
     lights: [{ at: 0, on: 0 }, { at: 0.45, on: 0.1 }, { at: 0.6, on: 0.4 }, { at: 0.72, on: 0.75 }, { at: 0.85, on: 1 }],
     look: { ball: '#e9559a', hi: '#ffb3d4', edge: 'rgba(90,20,50,0.5)', sightScreen: '#16181b', sightFrame: '#2c2f34' },
   },
-  autoBat: { spreadMs: 60, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.3, attackBad: 0.9 },
+  autoBat: { spreadMs: 55, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.33, attackBad: 0.9, sixSplit: { sureMs: 0, sixShare: 0.12 } },
   farm: {
     fromSlot: 8, cutBefore: 4,
     text: 'Single turned down', textMore: '{runs} runs, the last one turned down',
@@ -3462,7 +3462,7 @@ const BRIEFS = {
     { id: 'test-turner', when: { test: true, pitch: ['turner', 'slow'] }, weight: 3, goal: { kind: 'runsOff', skill: 'spin', n: 50 }, reward: { runs: 70, skill: 'goal' },
       words: 'This one will spin. Sweep, use your feet: {n} off the spin.' },
     { id: 'test-hundred', when: { test: true }, weight: 2, goal: { kind: 'runs', n: 100 }, reward: { runs: 100, skill: 'weakest' },
-      words: 'Go big this Test: a hundred.' },
+      words: 'Go big this match: a hundred.' },
     { id: 'test-fifty', when: { test: true }, weight: 2, goal: { kind: 'runs', n: 60 }, reward: { runs: 50, skill: 'weakest' },
       words: 'Give us a platform: {n} in an innings.' },
   ],
@@ -4043,7 +4043,8 @@ const CAREER = {
       grounds: { home: 'wattlepark', pitch: 'standard' },
     },
     {
-      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 2, selection: { average: 25, to: 'national' }, crowd: 0.08,
+      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 1, selection: { average: 25, to: 'national' }, crowd: 0.08,
+      fourDay: true, points: { won: 6, drawn: 1, tied: 3, lost: 0 }, drawn: 0.2,
       partner: { spreadMs: 70 }, targetScale: 0.78,
       startSkill: 1.0, drop: { average: 15, orEqual: true, to: 'club', minInnings: 1, seasons: 2 },
       finals: { sides: 2, name: 'Shield final' },
@@ -4213,6 +4214,93 @@ const CAREER = {
     up: { club: 40, state: 45, national: 50 },
   },
 };
+const SHIELD = {
+  days: 4,
+  oversPerDay: 96,
+  followOn: { lead: 150 },
+  declare: { firstInnings: 500, oversScale: 384 / 450 },
+  wearDays: 4,
+  pink: null,
+  name: 'Shield match', short: 'Shield game',
+  farmWho: '{partner}, number {n}: first-class average {avg}', farmNoAverage: '{partner}, number {n}: no first-class average yet',
+  final: { days: 5, wearDays: 5, name: 'Shield final' },
+  bowlerEase: 1.2,
+};
+function shieldRules(T = TEST, S = SHIELD, final = false) {
+  const F = final && S.final ? S.final : {};
+  const days = F.days ?? S.days, wearDays = F.wearDays ?? S.wearDays;
+  const k = S.declare.oversScale ?? 1;
+  return {
+    ...T,
+    days,
+    oversPerDay: S.oversPerDay ?? T.oversPerDay,
+    followOn: { ...T.followOn, ...S.followOn },
+    declare: { ...T.declare, firstInnings: S.declare.firstInnings ?? T.declare.firstInnings, setTarget: T.declare.setTarget.map((r) => ({ lead: r.lead, oversLeft: Math.round(r.oversLeft * k) })) },
+    wear: T.wear.slice(0, wearDays),
+    pink: S.pink === undefined ? T.pink : S.pink,
+    ...(T.farm ? { farm: { ...T.farm, words: { ...T.farm.words, ...(S.farmWho ? { who: S.farmWho } : {}), ...(S.farmNoAverage ? { noAverage: S.farmNoAverage } : {}) } } } : {}),
+    shield: { name: F.name || S.name, short: S.short, final: !!final },
+  };
+}
+const AVG = { good: 40, handy: 31, keeper: 27, allround: 24, tail: 13 };
+const BATTERS = {
+  newsouthwales: ['P Harland', 'J Okafor', 'S Brightwell', 'D Moretti', 'C Hallorann', 'T Ewart'],
+  victoria: ['M Dunleavy', 'R Castellan', 'A Pryce', 'J Woolcott', 'K Varga', 'H Bellamy'],
+  queensland: ['L Thackeray', 'B Rourke', 'N Pascoe', 'G Halvorsen', 'E Darby', 'W Kincaid'],
+  southaustralia: ['F Lucchesi', 'O Brandt', 'J Tremlett', 'S Akhtar-Hill', 'M Gorman', 'C Weatherall'],
+  tasmania: ['R Penhaligon', 'D Strand', 'T Ackland', 'B Merriman', 'J Oduya', 'L Freycinet'],
+};
+const PART_TIMER = { newsouthwales: [4, 'medseam'], victoria: [5, 'legspin'], queensland: [4, 'offspin'], southaustralia: [3, 'offspin'], tasmania: [5, 'medseam'], westernaustralia: [5, 'medseam'] };
+const WA_BOWLING = {
+  'T Quayle': { type: 'fastseam', pace: 1, accuracy: 1.0 },
+  'J Strachan': { type: 'swing', accuracy: 1.0 },
+  'W Oyelaran': { type: 'short', accuracy: 1.0 },
+  'F Gallagher': { type: 'medseam', accuracy: 1.05 },
+  'E Varley': { type: 'offspin', accuracy: 1.0 },
+};
+const SPIN = ['offspin', 'legspin', 'leftspin', 'leftwrist'];
+const batter = (name, bats, average, at, extra = {}) => ({ name, bats, role: 'top order', average, matches: 40, at, ...extra });
+const bowler = (b, at, average, extra = {}) => ({ name: b.name, bats: b.bats || 'right', role: 'bowler', average, matches: 40, at, type: b.type, ...(b.pace ? { pace: b.pace } : {}), accuracy: b.accuracy ?? 1, ...(SHIELD.bowlerEase && SHIELD.bowlerEase !== 1 ? { timingEase: SHIELD.bowlerEase } : {}), ...extra });
+function bowlersFrom(list, from, allround = (b, i) => i === 0) {
+  const pace = list.filter((b) => !SPIN.includes(b.type)), spin = list.filter((b) => SPIN.includes(b.type));
+  return [...pace, ...spin].map((b, i) => bowler(b, from + i, allround(b, i) ? AVG.allround : AVG.tail, i < 2 && !SPIN.includes(b.type) ? { newBall: true } : {}));
+}
+function withPartTimer(id, squad) {
+  const [at, type] = PART_TIMER[id] || [];
+  return at ? squad.map((p) => (p.at === at && !p.type ? { ...p, partTime: type } : p)) : squad;
+}
+function stateSquad(s) {
+  const n = BATTERS[s.id];
+  return {
+    id: s.id,
+    squad: withPartTimer(s.id, [
+      batter(n[0], 'left', AVG.good, 1, { role: 'opener' }), batter(n[1], 'right', AVG.handy, 2, { role: 'opener' }),
+      batter(n[2], 'right', AVG.good, 3, { captain: true }), batter(n[3], 'right', AVG.handy, 4), batter(n[4], 'left', AVG.handy, 5),
+      batter(n[5], 'right', AVG.keeper, 6, { role: 'wicket-keeper', keeper: true }),
+      ...bowlersFrom(s.bowlers, 7),
+    ]),
+  };
+}
+function waSquad(st) {
+  const m = st.teammates;
+  const bats = m.filter((p) => !WA_BOWLING[p.name]);
+  const keeper = bats.find((p) => p.keeper), top = bats.filter((p) => !p.keeper);
+  const avg = (p) => (p.tier === 'good' ? AVG.good : AVG.handy);
+  return {
+    id: st.id,
+    squad: withPartTimer(st.id, [
+      batter('J Ferrante', 'right', AVG.handy, 1, { role: 'opener' }),
+      ...top.slice(0, 4).map((p, i) => batter(p.name, p.hand, avg(p), 2 + i, p.captain ? { captain: true } : {})),
+      batter(keeper.name, keeper.hand, AVG.keeper, 6, { role: 'wicket-keeper', keeper: true }),
+      ...bowlersFrom(Object.keys(WA_BOWLING).map((name) => m.find((p) => p.name === name)).filter(Boolean).map((p) => ({ name: p.name, bats: p.hand, tier: p.tier, ...WA_BOWLING[p.name] })), 7, (b) => b.tier !== 'tail'),
+    ]),
+  };
+}
+const SHIELD_SQUADS = [waSquad(CAREER.state), ...CAREER.stateSides.map(stateSquad)];
+const shell = (s) => ({ id: s.id, group: 'state', name: s.name, blurb: s.blurb || '', colours: s.colours, face: s.face, target: s.target || [110, 130], bowlers: s.bowlers || [] });
+const SHIELD_TEAMS = [CAREER.state, ...CAREER.stateSides].map((s) => testSideOf(shell(s), SHIELD_SQUADS.find((q) => q.id === s.id)));
+const SHIELD_T = shieldRules(TEST, SHIELD);
+const SHIELD_FINAL_T = shieldRules(TEST, SHIELD, true);
 const PITCHES = {
   standard: {
     name: 'Standard',
@@ -7202,6 +7290,7 @@ function replannedOver(seed, over, bowlerIndex, bowler) {
 }
 const AUTO_SALT = 0x6b43a9b5;
 const PUSH_SALT = 0x3c9e1d57;
+const autoFeel = (feel, how) => (how && how.sixSplit ? { ...feel, sixSplit: how.sixSplit } : feel);
 function autoPlayBall(ball, seed, how, feel) {
   const rng = makeRng((seed ^ AUTO_SALT) >>> 0);
   const release = ball.releaseWall;
@@ -7845,7 +7934,8 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       const hand = handFor(state) === 'left' ? 'left' : 'right';
       const field = ensureField(hand);
       const seed = ballSeed(state.seed, state.ballLog.length);
-      const ballFeel = strikerFeel(state, feel, bowlers[plan.bowlerIndex]);
+      const how = state.career.farmRules ? farmPartnerHow(state, crease(state), state.career.partner) : state.career.partner;
+      const ballFeel = autoFeel(strikerFeel(state, feel, bowlers[plan.bowlerIndex]), how);
       const ball = createBall({
         bowler: bowlers[plan.bowlerIndex], seed, feel: ballFeel, shotsData, now: 0,
         forcedWicket: wicketIn(state.over, hand), field, fielding: field ? fieldsData.FIELDING : null, hand, pitch: pitchNow(), ballWear: ballNow(),
@@ -7853,7 +7943,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
         umpire: state.career.umpire || null,
       });
       const overBefore = state.over;
-      applyBall(state, autoPlayBall(ball, seed, state.career.farmRules ? farmPartnerHow(state, crease(state), state.career.partner) : state.career.partner, ballFeel), rules);
+      applyBall(state, autoPlayBall(ball, seed, how, ballFeel), rules);
       state.ballLog[state.ballLog.length - 1].auto = true;
       if (state.over !== overBefore) { captainChanges(); giveHimAHit(); }
       if (afterHook(state.over !== overBefore)) break;
@@ -8678,7 +8768,8 @@ function playBall(test, inn, ctx) {
   const hand = c && s.batting.xi[c.striker].hand === 'left' ? 'left' : 'right';
   const field = ctx.fieldsData ? testField(inn, R, bowler, hand, ctx, test) : null;
   const seed = ballSeed(s.seed, s.ballLog.length);
-  const feel = strikerFeel(s, s.feel, bowler);
+  const how = s.career && s.career.farmRules ? farmPartnerHow(s, c, T.autoBat) : T.autoBat;
+  const feel = autoFeel(strikerFeel(s, s.feel, bowler), how);
   const scouted = c && s.batting.xi[c.striker].career ? scoutedBowlers(s, types) : null;
   const ball = createBall({
     bowler: scouted ? scouted[plan.bowlerIndex] : bowler, seed, feel, shotsData, now: 0, forcedWicket: wicketForHand(s.seed, s.over, plan, settledLeftBowler(s, R, bowler, hand), hand),
@@ -8688,7 +8779,7 @@ function playBall(test, inn, ctx) {
     farm: s.career && s.career.farmRules ? farmCut(s, c) : null,
     umpire: T.umpire || null,
   });
-  const r = autoPlayBall(ball, seed, s.career && s.career.farmRules ? farmPartnerHow(s, c, T.autoBat) : T.autoBat, feel);
+  const r = autoPlayBall(ball, seed, how, feel);
   applyBall(s, r, R);
   return r;
 }
@@ -9233,16 +9324,17 @@ const RIVAL_SALT = 0x6e1f0c4b;
 function seasonLadder(career, L, mineId, S) {
   if (!L || L.test || !L.finals || !S) return null;
   const sides = [mineId, ...L.opponents];
-  const rows = Object.fromEntries(sides.map((id) => [id, { id, played: 0, won: 0, lost: 0, tied: 0, points: 0, mine: id === mineId }]));
+  const rows = Object.fromEntries(sides.map((id) => [id, { id, played: 0, won: 0, lost: 0, tied: 0, drawn: 0, points: 0, mine: id === mineId }]));
+  const P = L.points || S.points;
   const add = (id, how) => {
-    const r = rows[id]; r.played += 1; r[how] += 1; r.points += S.points[how] || 0;
+    const r = rows[id]; r.played += 1; r[how] += 1; r.points += P[how] || 0;
   };
   const mine = career.fixtures.filter((f) => !f.final);
   for (const f of mine) {
     if (!f.result || !rows[f.opp]) continue;
     const m = f.result.match;
-    add(mineId, m === 'won' ? 'won' : m === 'tied' ? 'tied' : 'lost');
-    add(f.opp, m === 'won' ? 'lost' : m === 'tied' ? 'tied' : 'won');
+    add(mineId, m === 'won' ? 'won' : m === 'tied' || m === 'drawn' ? m : 'lost');
+    add(f.opp, m === 'won' ? 'lost' : m === 'tied' || m === 'drawn' ? m : 'won');
   }
   const others = [];
   for (let r = 0; r < L.rounds; r++) for (let i = 0; i < L.opponents.length; i++) for (let j = i + 1; j < L.opponents.length; j++) others.push([L.opponents[i], L.opponents[j]]);
@@ -9250,7 +9342,9 @@ function seasonLadder(career, L, mineId, S) {
   const rng = makeRng((career.seed ^ Math.imul(career.season + 1, 0x9e3779b1) ^ LADDER_SALT) >>> 0);
   others.forEach(([a, b], k) => {
     const roll = rng.next();
+    const drawn = L.drawn ? rng.next() < L.drawn : false;
     if (k >= Math.round(share * others.length)) return;
+    if (drawn) { add(a, 'drawn'); add(b, 'drawn'); return; }
     const sa = S.strength[a] ?? 1, sb = S.strength[b] ?? 1;
     const aWins = roll < sa / (sa + sb);
     add(a, aWins ? 'won' : 'lost'); add(b, aWins ? 'lost' : 'won');
@@ -9873,9 +9967,16 @@ function nextLevel(C, id) {
 const careerSide = (C, levelId) => [C.club, C.state, C.national].find((x) => x.id === careerLevel(C, levelId).side);
 const careerTeams = (C) => [C.club, C.state, ...C.stateSides];
 const seriesLength = (series, opp) => (series.longer && series.longer[opp]) || series.tests;
+const careerLongForm = (L) => !!(L && (L.test || L.fourDay));
+const longFixture = (f) => !!(f && (f.test || f.fc));
 function seasonFixtures(C, levelId = 'club', career = null) {
   const L = careerLevel(C, levelId);
   const out = [];
+  if (L.fourDay) {
+    const season = career ? career.season || 1 : 1;
+    L.opponents.forEach((opp, i) => out.push({ n: out.length, opp, fc: true, home: (i + season) % 2 === 0, result: null }));
+    return out;
+  }
   if (L.test) {
     const done = career ? (career.past || []).filter((p) => p.level === L.id).length : 0;
     const season = L.plan[done % L.plan.length];
@@ -10129,16 +10230,9 @@ function recordCareerMatch(career, n, state, { types, data: C, conceded = false 
   f.result = { ...inn, steps, match, score: `${state.wickets}/${state.runs}`, target: state.target, balls: fairBalls(state.ballLog), ...(state.overs ? { overs: state.overs } : {}), ground, ...(brief ? { brief } : {}), ...(conceded ? { conceded: true } : {}), ...(marks.length ? { milestones: marks } : {}) };
   if (!inn.dnb) careerAddInnings(career.totals, inn);
   careerAddGame(career.totals, match);
-  if (f.final && match === 'won') mark({ id: 'title', level: career.level });
-  if (!f.final && !nextCareerFixture(career)) {
-    const fin = seasonFinal(career, careerLadder(career, C), L, C.season);
-    if (fin && fin.opp) career.fixtures.push({ n: career.fixtures.length, opp: fin.opp, home: fin.home, final: true, result: null });
-  }
+  careerFinalDone(career, C, f, match, mark);
   if (batted.length) backPage(career, C, n, { innings: batted, marks, before, match, ground, debut });
-  if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= careerSelectionMark(career, C).mark) {
-    career.picked[L.selection.to] = career.season;
-    mark({ id: 'picked', to: L.selection.to });
-  }
+  careerSelected(career, C, mark);
   return career;
 }
 function careerAddRuns(career, C, gained) {
@@ -10181,20 +10275,26 @@ function careerGameRecords(career, C, f, { innings, asScored = innings, match, t
 }
 function newCareerTest({ career, n, teams, data: C, T, grounds = null, types = null }) {
   const f = career.fixtures[n];
-  const mine = teams.find((t) => t.id === careerSide(C, 'national').id), found = teams.find((t) => t.id === f.opp);
+  const level = f.fc ? career.level : 'national';
+  const L = careerLevel(C, level);
+  const mine = teams.find((t) => t.id === careerSide(C, level).id), found = teams.find((t) => t.id === f.opp);
   const opp = found;
-  if (!mine || !opp) throw new Error(`newCareerTest: no team ${mine ? f.opp : C.national.id}`);
-  const atHome = fixtureHome(C, 'national', f);
+  if (!mine || !opp) throw new Error(`newCareerTest: no team ${mine ? f.opp : careerSide(C, level).id}`);
+  const atHome = fixtureHome(C, level, f);
   const eye = careerEye(career, C, n, T);
   const skills = Object.fromEntries(careerSkills(career, C).map((s) => [s.id, s.factor * eye.age * eye.formFactor]));
   const seed = careerMatchSeed(career, n);
-  const ground = fixtureGround({ C, T, levelId: 'national', f, seed, grounds, of: career.fixtures.length, careerSeed: career.seed });
+  const ground = fixtureGround({ C, T, levelId: level, f, seed, grounds, of: career.fixtures.length, careerSeed: career.seed });
   const test = newTest({
-    home: atHome ? mine : opp, away: atHome ? opp : mine, seed, T, ground, playerSide: mine.id, pink: fixturePink(C, T, f),
+    home: atHome ? mine : opp, away: atHome ? opp : mine, seed, T, ground, playerSide: mine.id, pink: L.test ? fixturePink(C, T, f) : false,
     player: { name: career.name, hand: career.hand, ...(careerCaptain(career, C) ? { captain: true, reofferOvers: C.captaincy.reofferOvers } : {}), ...(C.captaincy && C.captaincy.batterAsk ? { askEveryRuns: C.captaincy.batterAsk.everyRuns, askTitle: C.captaincy.batterAsk.title } : {}), ...(career.skin ? { skin: career.skin } : {}), skills, slot: careerSlot(career, C), ...(types && opp ? careerScoutField(career, C, opp, types) : {}), ...careerKnown(career, C, { home: atHome, big: careerBigGame(career, C, f) }), eyeIn: eye.eyeIn, ...(eye.nineties ? { nineties: eye.nineties } : {}), ...(C.records ? { stands: [...C.records.stands] } : {}), ...traitsOf(career, C), ...hardTimingOf(career, C), ...(eye.tourFactor && eye.tourFactor !== 1 ? { tourFactor: eye.tourFactor } : {}) },
   });
   test.career = { season: career.season, fixture: n, of: f.of ?? career.fixtures.length, k: f.k ?? n, home: atHome };
-  if (C.occasions) {
+  if (f.fc) {
+    test.career = { ...test.career, level, of: career.fixtures.filter((x) => !x.final).length, ...(f.final ? { final: true } : {}) };
+    test.fc = f.final ? 'final' : 'shield';
+  }
+  if (C.occasions && L.test) {
     const g = ground && grounds ? groundById(ground.id, grounds.groundsData) : null;
     const occ = testOccasions(career, C, n, { ground: ground ? ground.id : null, home: atHome, vars: { name: career.name.split(' ').pop(), opp: opp.name, ground: g ? g.name : '' } });
     if (occ.length) test.career.occasions = occ;
@@ -10204,13 +10304,14 @@ function newCareerTest({ career, n, teams, data: C, T, grounds = null, types = n
   if (brief) test.career.brief = brief;
   return test;
 }
-const careerTestFits = (career, test) => !!(test && test.career && career.level === 'national'
+const careerTestFits = (career, test) => !!(test && test.career && career.level === (test.career.level || 'national')
   && test.career.season === career.season && nextCareerFixture(career) && nextCareerFixture(career).n === test.career.fixture);
 function recordCareerTest(career, n, test, { types, data: C, teams = null }) {
   const f = career.fixtures[n];
   if (!f) throw new Error(`recordCareerTest: no fixture ${n}`);
   if (f.result || !test.result) return career;
-  const side = careerSide(C, 'national').id;
+  const L = careerLevel(C, career.level);
+  const side = careerSide(C, career.level).id;
   const innings = test.innings.filter((i) => playerIndex(i) >= 0).map((i) => careerInnings(i.state, types)).filter((r) => r.balls > 0 || r.out);
   const raw = {};
   for (const r of innings) for (const [k, v] of Object.entries(r.gained)) raw[k] = (raw[k] || 0) + v;
@@ -10222,7 +10323,7 @@ function recordCareerTest(career, n, test, { types, data: C, teams = null }) {
   const ground = test.ground ? test.ground.id : null, host = careerHost(career, C, f);
   const { marks, mark } = careerMarker(career);
   for (const inn of innings) {
-    careerInningsMarks(career, C, f, inn, mark, { ground, host, test: true });
+    careerInningsMarks(career, C, f, inn, mark, { ground, host, test: !!L.test });
     careerAddInnings(career.totals, inn);
   }
   careerAddGame(career.totals, match);
@@ -10230,16 +10331,34 @@ function recordCareerTest(career, n, test, { types, data: C, teams = null }) {
   const moved = careerOrderMove(career, C, innings);
   if (moved) mark(moved);
   const sum = (k) => innings.reduce((a, x) => a + x[k], 0);
-  const rated = C.rating ? rateTest(career, innings, { opp: f.opp, home: fixtureHome(C, career.level, f), match, runsPerWicket: testRunsPerWicket(test) }, C.rating, { teams }) : null;
-  const awards = C.awards ? testAwards(test, C.awards) : null;
+  const rated = C.rating && L.test ? rateTest(career, innings, { opp: f.opp, home: fixtureHome(C, career.level, f), match, runsPerWicket: testRunsPerWicket(test) }, C.rating, { teams }) : null;
+  const awards = C.awards && L.test ? testAwards(test, C.awards) : null;
   f.result = { innings, runs: sum('runs'), balls: sum('balls'), fours: sum('fours'), sixes: sum('sixes'), gained, steps, match, ground, ...(brief ? { brief } : {}), ...(marks.length ? { milestones: marks } : {}), ...(rated && innings.length ? { rating: { ...rated.last } } : {}), ...(awards ? { awards } : {}) };
   if (awards) careerAwards(career, C, f, teams);
   const occ = (test.career && test.career.occasions) || [];
-  if (innings.length) backPage(career, C, n, { innings, marks, before, match, ground, debut, test: true, occasion: (occ.find((o) => C.occasions && (C.occasions.named || []).some((r) => r.id === o.id)) || {}).id || null, captain: !!(test.player && test.player.captain) });
+  if (f.fc) careerFinalDone(career, C, f, match, mark);
+  if (innings.length) backPage(career, C, n, { innings, marks, before, match, ground, debut, test: !!L.test, occasion: (occ.find((o) => C.occasions && (C.occasions.named || []).some((r) => r.id === o.id)) || {}).id || null, captain: !!(test.player && test.player.captain) });
   occasionsDone(career, occ.map((o) => o.id));
   if (test.career && test.career.last && career.announced && career.announced.season === career.season) career.farewellDue = true;
+  if (f.fc) careerSelected(career, C, mark);
   return career;
 }
+function careerFinalDone(career, C, f, match, mark) {
+  const L = careerLevel(C, career.level);
+  if (f.final && finalWon(f, match)) mark({ id: 'title', level: career.level });
+  if (!f.final && !nextCareerFixture(career)) {
+    const fin = seasonFinal(career, careerLadder(career, C), L, C.season);
+    if (fin && fin.opp) career.fixtures.push({ n: career.fixtures.length, opp: fin.opp, home: fin.home, final: true, ...(f.fc ? { fc: true } : {}), result: null });
+  }
+}
+function careerSelected(career, C, mark) {
+  const L = careerLevel(C, career.level);
+  if (!nextCareerFixture(career) && L.selection && career.picked[L.selection.to] == null && seasonFigures(career).average >= careerSelectionMark(career, C).mark) {
+    career.picked[L.selection.to] = career.season;
+    mark({ id: 'picked', to: L.selection.to });
+  }
+}
+const finalWon = (f, match = f.result && f.result.match) => match === 'won' || (!!f.fc && match === 'drawn' && !!f.home);
 function careerAwards(career, C, f, teams) {
   const A = C.awards, aw = f.result.awards;
   const tally = career.awards || (career.awards = { match: 0, series: 0 });
@@ -10279,13 +10398,13 @@ function careerSituation({ career, n, teams, types, rules = null, data: C, T = n
   const opp = oppBase && careerTeamNow(career, C, oppBase);
   const kinds = opp ? opp.bowlers.map((p) => (types.find((t) => t.id === p.type) || {}).type) : [];
   let rate = null;
-  if (!L.test && opp && rules) {
+  if (!longFixture(f) && opp && rules) {
     const R = careerRules(C, career.level, rules);
     const [lo, hi] = targetRange(opp, R);
     rate = Math.round((10 * (lo + hi)) / 2 / R.overs) / 10;
   }
   const g = fixtureGround({ C, T, levelId: career.level, f, seed: careerMatchSeed(career, n), grounds, of: career.fixtures.length, careerSeed: career.seed });
-  return { level: career.level, test: !!L.test, rate, spinners: kinds.filter((k) => k === 'spin').length, quicks: kinds.filter((k) => k === 'fast').length, pitch: g ? g.pitch : 'standard', reputation: career.reputation || null, slot: careerSlot(career, C) };
+  return { level: career.level, test: longFixture(f), rate, spinners: kinds.filter((k) => k === 'spin').length, quicks: kinds.filter((k) => k === 'fast').length, pitch: g ? g.pitch : 'standard', reputation: career.reputation || null, slot: careerSlot(career, C) };
 }
 function careerBrief(args) {
   const { career, n, data: C } = args;
@@ -10450,7 +10569,7 @@ function careerTurnover(career, C, teams) {
   return out;
 }
 function careerEvent(career, C, n, teams) {
-  if (!C.events || careerLevel(C, career.level).test || !career.fixtures[n]) return null;
+  if (!C.events || !career.fixtures[n] || longFixture(career.fixtures[n])) return null;
   const seeds = career.fixtures.map((x, i) => careerMatchSeed(career, i));
   return gameEvent(seeds, n, career.level, (i) => { const t = careerOppBase(C, teams, career.fixtures[i].opp); return t && careerTeamNow(career, C, t); }, C.events);
 }
@@ -10466,7 +10585,7 @@ function careerLevelGames(career, level) {
 function careerEye(career, C, n, T = null) {
   const f = career.fixtures[n];
   const L = careerLevel(C, career.level);
-  const base = offseasonEyeIn(career, n) || (L.test && T ? { start: T.eyeIn.start, balls: T.eyeIn.balls } : { ...C.eyeIn });
+  const base = offseasonEyeIn(career, n) || ((L.test || (f && f.fc)) && T ? { start: T.eyeIn.start, balls: T.eyeIn.balls } : { ...C.eyeIn });
   const E = C.eye;
   if (!E || !f) return { eyeIn: base, notes: [], age: 1, formFactor: 1, tourFactor: 1, nineties: null };
   const away = L.test && !fixtureHome(C, career.level, f) ? f.opp : null;
@@ -10552,7 +10671,7 @@ function startNextSeason(career, C) {
     extra.pos = ladder.findIndex((r) => r.mine) + 1;
     const fin = career.fixtures.find((f) => f.final);
     const out = seasonFinal(career, ladder, L, C.season);
-    extra.champion = fin ? (fin.result && fin.result.match === 'won' ? careerSide(C, career.level).id : fin.opp) : out && out.champion;
+    extra.champion = fin ? (fin.result && finalWon(fin) ? careerSide(C, career.level).id : fin.opp) : out && out.champion;
   }
   if (C.rivals) {
     const games = s.innings;
@@ -15109,10 +15228,19 @@ function testPlayerText(test) {
   }
   return parts.join(' and ');
 }
-function testNote(test) {
-  const you = `You ${slotWords(test.player ? test.player.slot || 0 : 0)} for Australia${test.player && test.player.captain ? ' and captain the side' : ''}; everyone else's balls are played for you.`;
-  return test.career ? `${you} Your runs count in your career. Five days of 90 overs, less what the weather takes.`
-    : `A trial Test: it doesn't count in your career. ${you} Five days of 90 overs, less what the weather takes.`;
+const DAY_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+function testNote(test, T = { days: 5, oversPerDay: 90 }, side = 'Australia') {
+  const you = `You ${slotWords(test.player ? test.player.slot || 0 : 0)} for ${side}${test.player && test.player.captain ? ' and captain the side' : ''}; everyone else's balls are played for you.`;
+  const length = `${DAY_WORDS[T.days] || T.days} days of ${T.oversPerDay} overs, less what the weather takes.`;
+  return test.career ? `${you} Your runs count in your career. ${length}`
+    : `A trial Test: it doesn't count in your career. ${you} ${length}`;
+}
+function testPlaceText(test, T) {
+  const c = test.career;
+  if (!c) return 'Trial Test match';
+  const away = c.home === false ? ' (away)' : '';
+  if (T && T.shield) return c.final ? `${T.shield.name}${away}` : `${T.shield.short} ${(c.k ?? c.fixture) + 1} of ${c.of || '?'}${away}`;
+  return `Test ${(c.k ?? c.fixture) + 1} of ${c.of || '?'}${away}`;
 }
 function cardScore(inn) {
   const c = inn.card;
@@ -15136,7 +15264,8 @@ function scorecardState(sc, nameOf) {
   return diff > 0 ? `${nameOf(last.bat)} lead by ${diff}` : diff < 0 ? `${nameOf(last.bat)} trail by ${-diff}` : 'Scores level';
 }
 const tcName = (r) => `${r.name}${r.captain ? ' (c)' : ''}${r.keeper ? ' †' : ''}`;
-function setupScorecard({ ctx, nameOf }) {
+function setupScorecard({ ctxOf, nameOf }) {
+  let ctx = ctxOf(null);
   let sc = [];
   function showInnings(i) {
     const S = ctx.T.scorecard || {};
@@ -15161,6 +15290,7 @@ function setupScorecard({ ctx, nameOf }) {
   }
   return {
     show(test, what, onDone, button = 'Continue') {
+      ctx = ctxOf(test);
       sc = testScorecard(test, ctx, what.close || null);
       $t('tc-head').textContent = what.close ? `Stumps, day ${what.close.day}` : what.end ? 'Match over' : 'Scorecard';
       const g = testGroundInfo(test, ctx);
@@ -15243,16 +15373,18 @@ function showAwards({ res, sub, side, nameOf, onDone }) {
   $t('award-card').scrollTop = 0;
   window.scrollTo(0, 0);
 }
-function setupTestPage({ ctx, nameOf }) {
+function setupTestPage({ ctx: ctxIn, nameOf }) {
+  const ctxOf = typeof ctxIn === 'function' ? ctxIn : () => ctxIn;
   let quitArmed = false;
   function show(test, { note = null } = {}) {
+    const ctx = ctxOf(test);
     const R = ctx.rules, T = ctx.T;
     quitArmed = false;
     $t('tt-head').textContent = `${nameOf(test.home)} v ${nameOf(test.away)}`;
     const c = test.career;
     const g = testGroundInfo(test, ctx);
-    $t('tt-sub').textContent = `${c ? `Test ${(c.k ?? c.fixture) + 1} of ${c.of || '?'}${c.home === false ? ' (away)' : ''} · season ${c.season}` : 'Trial Test match'}${g ? ` · ${g.name}, ${g.pitchName.toLowerCase()} pitch` : ''}`;
-    $t('tt-note').textContent = testNote(test);
+    $t('tt-sub').textContent = `${testPlaceText(test, T)}${c ? ` · season ${c.season}` : ''}${g ? ` · ${g.name}, ${g.pitchName.toLowerCase()} pitch` : ''}`;
+    $t('tt-note').textContent = testNote(test, T, test.player ? nameOf(test.player.side) : 'Australia');
     const b = test.innings.length ? testBoard(test, ctx) : null;
     if (test.result) {
       $t('tt-day').textContent = `Day ${Math.min(test.day, T.days)}: ${testResultText(test, nameOf)}`;
@@ -15269,12 +15401,13 @@ function setupTestPage({ ctx, nameOf }) {
     const mine = testPlayerText(test);
     $t('tt-me').textContent = `${test.player ? test.player.name : 'You'}: ${mine || 'yet to bat'}`;
     $t('tt-play').hidden = !!test.result;
-    $t('tt-quit').textContent = test.result ? 'Done with this Test' : 'Abandon this Test';
+    const game = T.shield ? 'game' : 'Test';
+    $t('tt-quit').textContent = test.result ? `Done with this ${game}` : `Abandon this ${game}`;
     $t('tt-quit').hidden = !!c;
     $t('test-screen').hidden = false;
     window.scrollTo(0, 0);
   }
-  const card = setupScorecard({ ctx, nameOf });
+  const card = setupScorecard({ ctxOf, nameOf });
   const interval = setupIntervalCard();
   return {
     show,
@@ -15323,6 +15456,7 @@ function careerSeasonText(p, data = CAREER) {
 }
 const careerInningsText = (r) => (r.innings ? r.innings.map(careerInningsText).join(' and ') || 'did not bat' : r.dnb ? 'did not bat' : `${r.runs}${r.out ? '' : '*'} (${r.balls})`);
 const gameWord = (f) => (f.test ? 'Test' : f.final ? 'Final' : 'Game');
+const DAY_COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 function gainText(r, career, data = CAREER) {
   const runs = Math.round((r.runs || 0) * (career.traitRate || 1));
   if (!runs) return 'No runs, so nothing to spend on traits.';
@@ -15378,7 +15512,7 @@ function ratingText(x) {
   const ch = x.change == null ? ' (your first)' : x.change > 0 ? ` (up ${x.change})` : x.change < 0 ? ` (down ${-x.change})` : '';
   return `Test rating ${x.value}${ch}${x.rank ? `, ${ordinal(x.rank)} in the world` : ''}.`;
 }
-function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
+function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shieldFinalT = null, grounds = null }) {
   function show(career, { resume = null, note = null } = {}) {
     const next = nextCareerFixture(career);
     const played = career.fixtures.filter((f) => f.result);
@@ -15403,8 +15537,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
       const paper = headlineWords(r.headline, data.backPage, { team: (id) => careerTeam(id).name, ground: (id) => careerGroundTitle(id, grounds) });
       $k('car-paper').hidden = !paper;
       if (paper) { $k('car-paper-head').textContent = paper.head; $k('car-paper-text').textContent = paper.text; }
-      $k('car-last-what').textContent = r.innings ? `Last Test: ${careerInningsText(r)} v ${careerTeam(last.opp).name}` : r.dnb ? `Last game: did not bat v ${careerTeam(last.opp).name}` : `Last innings: ${careerInningsText(r)} v ${careerTeam(last.opp).name}, ${r.how}`;
-      $k('car-last-match').textContent = r.innings ? `${side.name} ${r.match === 'drawn' ? 'drew' : r.match === 'tied' ? 'tied' : r.match} the Test.` : `${side.name} ${r.match} (${r.score}, chasing ${r.target})${r.conceded ? ': you gave it up' : endedWords(r, data)}.`;
+      $k('car-last-what').textContent = r.innings ? `Last ${last.fc ? 'game' : 'Test'}: ${careerInningsText(r)} v ${careerTeam(last.opp).name}` : r.dnb ? `Last game: did not bat v ${careerTeam(last.opp).name}` : `Last innings: ${careerInningsText(r)} v ${careerTeam(last.opp).name}, ${r.how}`;
+      $k('car-last-match').textContent = r.innings ? `${side.name} ${r.match === 'drawn' ? 'drew' : r.match === 'tied' ? 'tied' : r.match} the ${last.fc ? (last.final ? (L.finals && L.finals.name) || 'final' : 'game') : 'Test'}.` : `${side.name} ${r.match} (${r.score}, chasing ${r.target})${r.conceded ? ': you gave it up' : endedWords(r, data)}.`;
       const tw = traitsTodayText(r, data);
       $k('car-last-traits').hidden = !tw;
       if (tw) $k('car-last-traits').textContent = tw;
@@ -15458,7 +15592,9 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
         $k('car-announce').textContent = ann ? O.lastTest.takeBack : O.lastTest.announce;
         $k('car-announce').hidden = !!resume && ann;
       }
+      const fcT = next.fc ? (next.final ? shieldFinalT || shieldT : shieldT) : null;
       $k('car-next-detail').textContent = resume || (next.test ? `${occText}${home ? `A home series against ${opp.name}` : `On tour in ${opp.name}`}. ${atText}Five days of 90 overs, less what the weather takes; ${youBat}, and everyone else's balls are played for you.`
+        : fcT ? `${atText}${opp.blurb ? `${opp.blurb}. ` : ''}${DAY_COUNT[fcT.days] || fcT.days} days of ${fcT.oversPerDay} overs, two innings each, less what the weather takes; ${youBat}, and everyone else's balls are played for you.`
         : `${atText}${opp.blurb && !(ev && (ev.bowler || ev.pitch)) ? `${opp.blurb}. ` : ''}They bat first; ${youBat}${slot ? ' in' : ''} the chase. Target ${targetRange(opp, R).join('–')}${R.overs !== rules.overs ? ` in ${R.overs} overs` : ''}.`);
       $k('car-next-event').hidden = !ev;
       if (ev) $k('car-next-event').innerHTML = `<b>${esc(ev.name)}:</b> ${esc(eventWords(ev, { overs: R.overs, opp: opp.name }))}`;
@@ -15508,7 +15644,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
       const fin = career.fixtures.find((f) => f.final);
       const out = lad && !fin ? seasonFinal(career, lad, L, data.season) : null;
       const pos = lad ? lad.findIndex((r) => r.mine) + 1 : 0;
-      const climax = fin ? (fin.result.match === 'won' ? `Champions! ${side.name} won the ${L.finals.name}. ` : `${side.name} lost the ${L.finals.name} to ${careerTeam(fin.opp).name}. `)
+      const climax = fin ? (finalWon(fin) ? (fin.result.match === 'drawn' ? `Champions! ${side.name} drew the ${L.finals.name}, and the side on top of the ladder takes the title. ` : `Champions! ${side.name} won the ${L.finals.name}. `) : `${side.name} lost the ${L.finals.name} to ${careerTeam(fin.opp).name}. `)
         : out && out.champion ? `${side.name} finished ${ORDINALS[pos - 1] || `${pos}th`}; ${careerTeam(out.champion).name} won the ${L.finals.name}. ` : '';
       const pickedNow = L.selection && career.picked[L.selection.to] === career.season;
       const { drop: dropNow, notice: noticeNow } = careerDropNow(career, data, season);
@@ -15537,8 +15673,9 @@ function setupCareerPage({ rules, data = CAREER, T = null, grounds = null }) {
     $k('car-ladder-head').hidden = !ladder; $k('car-ladder').hidden = !ladder;
     if (ladder) {
       const cut = (L.finals && L.finals.sides) || 0;
-      $k('car-ladder').innerHTML = '<tr><th></th><th>Side</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr>'
-        + ladder.map((r, i) => `<tr class="${r.mine ? 'mine' : ''}${i === cut - 1 ? ' cut' : ''}"><td>${i + 1}</td><td>${esc(careerTeam(r.id).name)}</td><td>${r.played}</td><td>${r.won}</td><td>${r.lost}</td><td>${r.points}</td></tr>`).join('');
+      const D = !!L.fourDay || ladder.some((r) => r.drawn);
+      $k('car-ladder').innerHTML = `<tr><th></th><th>Side</th><th>P</th><th>W</th>${D ? '<th>D</th>' : ''}<th>L</th><th>Pts</th></tr>`
+        + ladder.map((r, i) => `<tr class="${r.mine ? 'mine' : ''}${i === cut - 1 ? ' cut' : ''}"><td>${i + 1}</td><td>${esc(careerTeam(r.id).name)}</td><td>${r.played}</td><td>${r.won}</td>${D ? `<td>${r.drawn || 0}</td>` : ''}<td>${r.lost}</td><td>${r.points}</td></tr>`).join('');
     }
     const race = careerRaceShown(career, data);
     $k('car-race-head').hidden = !race.length; $k('car-race').hidden = !race.length;
@@ -15889,7 +16026,9 @@ function tossLines(toss, nameOf, captainOf) {
     `${captainOf(toss.winner) || `${nameOf(toss.winner)}'s captain`} chooses to ${toss.choice}${toss.choice === 'bowl' ? `, so ${nameOf(toss.batFirst)} bat first` : ''}.`,
   ];
 }
-function setupToss({ ctx, nameOf, captainOf, sideLook, testToss }) {
+function setupToss({ ctx: ctxIn, nameOf, captainOf, sideLook, testToss }) {
+  const ctxOf = typeof ctxIn === 'function' ? ctxIn : () => ctxIn;
+  const ctx = ctxOf(null);
   const $s = (id) => document.getElementById(id);
   let run = null;
   function paint(ms) {
@@ -15914,7 +16053,7 @@ function setupToss({ ctx, nameOf, captainOf, sideLook, testToss }) {
   }
   return {
     show(test, onDone) {
-      const toss = testToss(test, ctx);
+      const toss = testToss(test, ctxOf(test));
       if (!toss) { onDone(); return; }
       const side = (id) => ({ id, name: nameOf(id), ...sideLook(id) });
       run = {
@@ -16199,6 +16338,10 @@ let test = loadTest();
 if (test && !test.career) { test = null; saveTest(null); }
 let testGame = false;
 const TEST_CTX = { teams: TEST_TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, T: TEST, grounds: PLACES };
+const SHIELD_CTX = { ...TEST_CTX, teams: SHIELD_TEAMS, T: SHIELD_T };
+const SHIELD_FINAL_CTX = { ...SHIELD_CTX, T: SHIELD_FINAL_T };
+const ctxOf = (t) => (t && t.fc === 'final' ? SHIELD_FINAL_CTX : t && t.fc ? SHIELD_CTX : TEST_CTX);
+const tctx = () => ctxOf(test);
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
 window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, get test() { return test; }, time: null };
 const rawClock = () => (window.__match.time ?? window.__nets.time ?? performance.now());
@@ -16213,7 +16356,7 @@ const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart ==
 const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
 const LOOK_TEAMS = [...TEAMS, ...careerTeams(CAREER)];
-const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...careerTeams(CAREER)];
+const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...SHIELD_TEAMS, ...careerTeams(CAREER)];
 const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
 const groundEnd = () => {
   const st = match.state;
@@ -16222,6 +16365,7 @@ const groundEnd = () => {
   return groundEndFor(st.seed, b && b.over != null ? b.over : st.over);
 };
 const crowdScale = () => {
+  if (testGame && test && test.fc && career) { const L = careerLevel(CAREER, career.level); return L && L.crowd != null ? L.crowd : null; }
   if (careerGame == null || !career) return null;
   const L = careerLevel(CAREER, career.level);
   return L && L.crowd != null ? L.crowd : null;
@@ -16229,7 +16373,7 @@ const crowdScale = () => {
 const groundLook = () => {
   if (mode === 'match' && match) {
     const g = matchGround();
-    const tg = testGame && test ? testGroundInfo(test, TEST_CTX) : null;
+    const tg = testGame && test ? testGroundInfo(test, tctx()) : null;
     const sky = tg ? tg.sky : g ? g.sky : null;
     const WB = DAY_NIGHT_DATA.WHITE_BALL;
     const white = cupGame != null ? WB.inWorldCup : careerGame == null && !testGame && WB.inMatch;
@@ -16342,8 +16486,8 @@ function applyControls() {
   const [lSide, rSide] = left ? ['off', 'leg'] : ['leg', 'off'];
   showPitchReport();
   const st = mode === 'match' && match ? match.state : null;
-  const tt = st && testGame && test ? testBoard(test, TEST_CTX).target : null;
-  const talk = st && testGame && test ? partnerTalk(test, TEST_CTX, PARTNER_TALK) : null;
+  const tt = st && testGame && test ? testBoard(test, tctx()).target : null;
+  const talk = st && testGame && test ? partnerTalk(test, tctx(), PARTNER_TALK) : null;
   showTestTalk(talk);
   $('start-help').textContent = (st && testGame
     ? (tt ? `${st.batting.name} need ${tt.runs} ${tt.kind === 'win' ? 'to win' : 'to avoid the follow-on'}.` : '')
@@ -16475,7 +16619,7 @@ function showPitchReport() {
   const el = $('start-ground');
   let html = '';
   const g = mode === 'match' && match ? groundInfo(match.state, PLACES) : null;
-  const tg = mode === 'match' && match && testGame && test ? testGroundInfo(test, TEST_CTX) : null;
+  const tg = mode === 'match' && match && testGame && test ? testGroundInfo(test, tctx()) : null;
   const sky = (line) => (line ? `<br>${esc(line)}` : '');
   if (tg) html = `<b>${esc(tg.name)}</b> · ${esc(tg.pitchName)}<br>${esc(tg.wear || tg.report)}${sky(tg.weatherReport)}${sky(tg.lightsReport)}`;
   else if (g) html = `<b>${esc(g.name)}</b> · ${esc(g.pitchName)}<br>${esc(g.report)}${sky(g.weatherReport)}${sky(g.lightsReport)}`;
@@ -16491,7 +16635,7 @@ function showPitchReport() {
 function enterGame() {
   $('title').hidden = true;
   document.body.dataset.mode = mode;
-  $('mode-name').textContent = mode === 'match' ? (testGame ? 'Test' : careerGame != null ? 'Career' : 'Match') : 'Nets';
+  $('mode-name').textContent = mode === 'match' ? (testGame ? (test && test.fc ? 'Shield' : 'Test') : careerGame != null ? 'Career' : 'Match') : 'Nets';
   resetSoundWatch();
   applyControls();
 }
@@ -16690,13 +16834,13 @@ $('cup-start').addEventListener('click', () => {
   $('cup-pick').hidden = true;
   showCup();
 });
-const careerPage = setupCareerPage({ rules: MATCH, T: TEST, grounds: PLACES });
+const careerPage = setupCareerPage({ rules: MATCH, T: TEST, shieldT: SHIELD_T, shieldFinalT: SHIELD_FINAL_T, grounds: PLACES });
 function showCareer(note = null) {
   if (!career) return;
   const saved = loadCareer().match;
   $('title').hidden = true;
   const t = loadTest();
-  const testResume = careerTestFits(career, t) && !t.result ? `In progress: day ${Math.min(t.day, TEST.days)}` : null;
+  const testResume = careerTestFits(career, t) && !t.result ? `In progress: day ${Math.min(t.day, ctxOf(t).T.days)}` : null;
   $('car-last-card').hidden = !lastCareerCard || lastCareerCard.seed !== career.seed;
   careerPage.show(career, { resume: saved ? careerResumeText(saved, MATCH) : testResume, note });
 }
@@ -16723,7 +16867,7 @@ function careerLevelText() {
   const side = careerSide(CAREER, L.id);
   const up = L.selection ? careerLevel(CAREER, L.selection.to) : null;
   const down = L.drop ? careerLevel(CAREER, L.drop.to) : null;
-  const where = L.test ? `You bat for ${side.name} in Test cricket, with your Test cap` : L === CAREER.levels[0] ? `You bat for ${side.name} in club cricket, chasing over ${(L.overs || MATCH.overs)} overs` : `You bat for ${side.name} in the ${L.name}, ${L.overs || MATCH.overs} overs a side, with your cap`;
+  const where = L.test ? `You bat for ${side.name} in Test cricket, with your Test cap` : L === CAREER.levels[0] ? `You bat for ${side.name} in club cricket, chasing over ${(L.overs || MATCH.overs)} overs` : L.fourDay ? `You bat for ${side.name} in the ${L.name}, four-day games, with your cap` : `You bat for ${side.name} in the ${L.name}, ${L.overs || MATCH.overs} overs a side, with your cap`;
   $('career-level-text').textContent = `${where}.`
     + (up ? ` A season averaging ${L.selection.average} gets you picked for ${careerSide(CAREER, up.id).name}${up.test ? ' in Tests' : ` in the ${up.name}`}.` : '')
     + (down ? ` A season averaging ${L.drop.orEqual ? '' : 'under '}${L.drop.average}${L.drop.orEqual ? ' or less' : ''} and you're dropped to ${down === CAREER.levels[0] ? 'club cricket' : `the ${down.name}`}.` : '');
@@ -16756,7 +16900,7 @@ $('cr-card').addEventListener('click', () => { $('car-result').hidden = true; $(
 $('car-play').addEventListener('click', () => {
   const next = career && nextCareerFixture(career);
   if (!next) return;
-  if (next.test) { careerTest(); return; }
+  if (next.test || next.fc) { careerTest(); return; }
   const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CAREER, grounds: PLACES });
   canBuyBefore = careerCanBuy();
   careerPage.hide();
@@ -16862,11 +17006,11 @@ $('car-new-retire').addEventListener('click', () => {
   if (test && test.career) { test = null; saveTest(null); }
   farewell();
 });
-const testTeamName = (id) => (TEAMS.find((t) => t.id === id) || { name: id }).name;
-const testPage = setupTestPage({ ctx: TEST_CTX, nameOf: testTeamName });
-const tossTeam = (id) => TEST_TEAMS.find((t) => t.id === id) || null;
+const testTeamName = (id) => (LOOK_TEAMS.find((t) => t.id === id) || { name: id }).name;
+const testPage = setupTestPage({ ctx: ctxOf, nameOf: testTeamName });
+const tossTeam = (id) => tctx().teams.find((t) => t.id === id) || null;
 const tossScreen = setupToss({
-  ctx: TEST_CTX, nameOf: testTeamName, testToss,
+  ctx: ctxOf, nameOf: testTeamName, testToss,
   captainOf: (id) => {
     if (test && test.player && test.player.captain && test.player.side === id) return test.player.name;
     const t = tossTeam(id); const p = t && [...(t.batters || []), ...(t.bowlers || [])].find((x) => x.captain); return p ? p.name : null; },
@@ -16891,9 +17035,9 @@ function showTest(note = null) {
     testPage.hide();
     tossScreen.setSub(testSittingSub(test));
     if (test.tossDue === 'captain') {
-      tossScreen.showCaptain(test, (answers) => captainToss(test, TEST_CTX, answers), (toss) => {
+      tossScreen.showCaptain(test, (answers) => captainToss(test, tctx(), answers), (toss) => {
         applyToss(test, toss); delete test.tossDue;
-        playTest(test, TEST_CTX, { untilPlayer: true });
+        playTest(test, tctx(), { untilPlayer: true });
         recordTestInCareer(); saveTest(test); showTest(note);
       });
       return;
@@ -16903,9 +17047,9 @@ function showTest(note = null) {
   }
   if (test.decision && !test.result) {
     testPage.hide();
-    testPage.showCall(testDecisionInfo(test, TEST_CTX, testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
-      testAnswer(test, TEST_CTX, yes);
-      playTest(test, TEST_CTX, { untilPlayer: true });
+    testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
+      testAnswer(test, tctx(), yes);
+      playTest(test, tctx(), { untilPlayer: true });
       recordTestInCareer(); saveTest(test); showTest(note);
     });
     return;
@@ -16913,12 +17057,12 @@ function showTest(note = null) {
   const brk = testBreaksDue(test);
   if (brk.length && !test.result) {
     testPage.hide();
-    testPage.showInterval(testBreakInfo(test, TEST_CTX, brk[0], testTeamName), { resumed: true, sub: testSittingSub(test) },
+    testPage.showInterval(testBreakInfo(test, tctx(), brk[0], testTeamName), { resumed: true, sub: testSittingSub(test) },
       () => { testBreakSeen(test); saveTest(test); batAfterCards = true; showTest(note); },
       () => { showTitle(); showCareer(); });
     return;
   }
-  const due = testCardsDue(test, TEST);
+  const due = testCardsDue(test, tctx().T);
   if (due.length) {
     testPage.hide();
     testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); showTest(note); });
@@ -16937,14 +17081,14 @@ function showTest(note = null) {
 window.__awards = { show: showAwards };
 let batAfterCards = false;
 function testSittingSub(t) {
-  const g = testGroundInfo(t, TEST_CTX), c = t.career;
+  const g = testGroundInfo(t, tctx()), c = t.career;
   const named = c && (c.occasions || []).find((o) => (CAREER.occasions.named || []).some((r) => r.id === o.id));
-  return `${named ? `${named.title} · ` : ''}${testTeamName(t.home)} v ${testTeamName(t.away)}${c ? ` · Test ${(c.k ?? c.fixture) + 1} of ${c.of || '?'}` : ''}${g ? ` · ${g.name}` : ''}`;
+  return `${named ? `${named.title} · ` : ''}${testTeamName(t.home)} v ${testTeamName(t.away)}${c ? ` · ${testPlaceText({ career: { ...c, home: null } }, ctxOf(t).T)}` : ''}${g ? ` · ${g.name}` : ''}`;
 }
 function testOnward() {
   const inn = test.innings[test.innings.length - 1];
-  testNextInnings(test, TEST_CTX);
-  playTest(test, TEST_CTX, { untilPlayer: true });
+  testNextInnings(test, tctx());
+  playTest(test, tctx(), { untilPlayer: true });
   recordTestInCareer();
   saveTest(test);
   return inn;
@@ -16959,11 +17103,12 @@ function careerTest() {
   if (careerTestFits(career, saved)) test = saved;
   else {
     const next = nextCareerFixture(career);
-    test = newCareerTest({ career, n: next.n, teams: TEST_TEAMS, data: CAREER, T: TEST, grounds: PLACES, types: BOWLERS });
+    const X = next.fc ? (next.final ? SHIELD_FINAL_CTX : SHIELD_CTX) : TEST_CTX;
+    test = newCareerTest({ career, n: next.n, teams: X.teams, data: CAREER, T: X.T, grounds: PLACES, types: BOWLERS });
     if (test.player && test.player.captain) test.tossDue = 'captain';
     else {
-      if (TEST.toss) test.tossDue = true;
-      playTest(test, TEST_CTX, { untilPlayer: true });
+      if (tctx().T.toss) test.tossDue = true;
+      playTest(test, tctx(), { untilPlayer: true });
     }
   }
   recordTestInCareer();
@@ -16975,7 +17120,7 @@ function startTestInnings() {
   if (!inn) return;
   resetPartnerOuts(inn.state.ballLog.length);
   try {
-    match = createMatch({ state: inn.state, rules: testInningsRules(inn, TEST_CTX), types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, hooks: testHooks(test, TEST_CTX) });
+    match = createMatch({ state: inn.state, rules: testInningsRules(inn, tctx()), types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, hooks: testHooks(test, tctx()) });
   } catch (e) {
     console.warn('That Test could not be resumed:', e);
     match = null; test = null; saveTest(null);
@@ -17008,7 +17153,7 @@ function finishTestInnings() {
   match = null; testGame = false;
   showTitle();
   const note = me.length ? `This innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null;
-  const board = runs >= 100 && test && test.player && test.ground ? honoursBoardAt(CAREER.occasions, test.ground.id) : null;
+  const board = runs >= 100 && test && !test.fc && test.player && test.ground ? honoursBoardAt(CAREER.occasions, test.ground.id) : null;
   if (board) {
     const opp = test.home === test.player.side ? test.away : test.home;
     const names = [...boardNames(career, board.ground).map((m) => ({ name: career.name, runs: m.runs, out: m.out, opp: testTeamName(m.opp) })), { name: career.name, runs, out, opp: testTeamName(opp), now: true }];
@@ -17274,24 +17419,24 @@ function frame() {
       if (partnerHeld) $('break-card').hidden = true;
       if (partnerHeld) {
       } else if (testGame && !testPage.callShowing && !guardView && (snap.phase === 'waiting' || snap.phase === 'pause' || snap.phase === 'break') && st.career && st.career.farmRules && !testPage.intervalShowing && $('test-card').hidden && farmDue(st, crease(st))) {
-        const F = st.career.farmRules, W = F.words, mate = farmPartnerInfo(st, crease(st), TEST_TEAMS);
+        const F = st.career.farmRules, W = F.words, mate = farmPartnerInfo(st, crease(st), tctx().teams);
         const fill = (x) => x.replaceAll('{partner}', mate.name).replace('{n}', mate.n).replace('{avg}', mate.average != null ? mate.average.toFixed(2) : '');
         pauseMatch();
         testPage.showCall({ kicker: 'Batting with the tail', title: W.title, lines: [fill(mate.average != null ? W.who : W.noAverage), fill(W.line), fill(W.farmNote)], yes: W.farm, no: W.normal }, testSittingSub(test), (yes) => {
           setFarm(st, crease(st), yes); persist(st); resumeMatch();
         });
       } else if (testGame && test.decision && !testPage.callShowing && snap.phase !== 'done') {
-        testPage.showCall(testDecisionInfo(test, TEST_CTX, testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
-          testAnswer(test, TEST_CTX, yes);
+        testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
+          testAnswer(test, tctx(), yes);
           saveTest(test);
           if (yes) { match.state.result = 'over'; persist(match.state); finishTestInnings(); }
         });
       } else if (testGame && snap.phase === 'break' && !testPage.intervalShowing && $('test-card').hidden && testBreaksDue(test).length) {
-        testPage.showInterval(testBreakInfo(test, TEST_CTX, testBreaksDue(test)[0], testTeamName), { sub: testSittingSub(test) },
+        testPage.showInterval(testBreakInfo(test, tctx(), testBreaksDue(test)[0], testTeamName), { sub: testSittingSub(test) },
           () => { testBreakSeen(test); saveTest(test); },
           () => { showTitle(); showCareer(); });
       } else if (testGame && snap.phase === 'break' && tst && tst.stumps && $('test-card').hidden && !testPage.intervalShowing && !testBreaksDue(test).length) {
-        const due = testCardsDue(test, TEST).filter((x) => x.close);
+        const due = testCardsDue(test, tctx().T).filter((x) => x.close);
         if (due.length) testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); });
       }
       if (partnerHeld) {
