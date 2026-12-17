@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 144</p>
+    <p id="game-version">Version 145</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -965,7 +965,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <h2 id="car-past-head" hidden>Past seasons</h2>
     <ul id="car-past" class="cup-list"></ul>
     <button id="car-books-all" hidden>Show every milestone and season</button>
-    <button id="car-honours" class="big">Honours boards<small>Your hundreds at each ground, and feats to chase</small></button>
+    <button id="car-honours" class="big">Honours boards<small>Your big scores at each ground, and feats to chase</small></button>
     <button id="car-almanack" class="big">The annual<small>A page for each season you have played</small></button>
   </section>
   <!-- Shown only when a last series can be announced. -->
@@ -1059,7 +1059,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <h2>Feats</h2>
   <ul id="hon-feats" class="hon-feats"></ul>
   <h2>The boards</h2>
-  <p id="hon-empty" class="note" hidden>No hundreds yet. Every hundred you make goes up on the board at that ground.</p>
+  <p id="hon-empty" class="note" hidden>Nothing on the boards yet. Every hundred you make goes up on the board at that ground, and in club cricket every fifty.</p>
   <div id="hon-boards"></div>
   <h2 id="hon-series-head" hidden>Test series</h2>
   <p id="hon-awards" class="note" hidden></p>
@@ -1910,10 +1910,12 @@ const SHOTS_DATA = {
   TYPICAL_CONTACT: [0, 0.6, 1.5],
   EDGE_ANGLE: { late: 160, early: -155 },
   SEAM_EDGE: {
-    perCm: 0.02,
-    max: 0.45,
+    perCm: 0.01,
+    max: 0.225,
     shots: ['Drive', 'Off-drive', 'Back-foot drive', 'Cover drive', 'Back-foot punch', 'Cut', 'Square drive', 'Steer', 'Upper cut'],
+    leg: { perCm: 0.015, max: 0.3375, shots: ['Flick', 'Pull', 'Glance', 'Hook', 'Sweep'] },
   },
+  LBW_SWAP: { share: 1, padLength: 0.3 },
   BLOCK_EDGE: {
     pace: { minKmh: 125, awayPerCm: 0.003, inPerCm: 0.001 },
     spin: { awayPerCm: 0.0006, inPerCm: 0.0004 },
@@ -4250,6 +4252,7 @@ const CAREER = {
       partner: { spreadMs: 95 }, targetScale: 0.75,
       finals: { sides: 2, name: 'Grand final' },
       grounds: { home: 'wattlepark', pitch: 'standard' },
+      boardRuns: 50,
     },
     {
       id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 1, selection: { average: 25, to: 'national' }, crowd: 0.08,
@@ -4754,7 +4757,7 @@ const GUIDE_PAGES = [
       { h: 'Timing is the result', p: 'Spot on is a *six*, a little off a *four*, then 3, 2, an edge and a miss. There is more room late than early: early finds the edge, too early misses.' },
       { h: 'Footwork is automatic', p: 'The batter goes forward, back or down the pitch to suit the length. You choose only the direction.' },
       { h: 'More time for some balls', p: 'Full tosses and yorkers have wider timing windows.' },
-      { h: 'Ways to go', p: 'Bowled, caught, LBW, stumped (against spin) or run out. When the ball hits the pads or the keeper takes an edge, the umpire takes a moment before he gives it.' },
+      { h: 'Ways to go', p: 'Bowled, caught, LBW, stumped (against spin) or run out. Mistime a ball heading for the stumps and it is often LBW. When the ball hits the pads or the keeper takes an edge, the umpire takes a moment before he gives it.' },
     ],
   },
   {
@@ -4774,7 +4777,7 @@ const GUIDE_PAGES = [
       { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
       { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses. In Tests and the Shield, a ball on off stump or just outside is a gamble: a leading edge.' },
       { h: 'Which button', p: 'Cover and midwicket most balls; point a full ball wide of off; fine leg one just down leg; third man a quick\'s short-of-a-length ball just outside off; square leg the short ball. Straight needs middle or off.' },
-      { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge of off-side drives.' },
+      { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge on both sides.' },
       { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
     ],
   },
@@ -5466,8 +5469,9 @@ function seamMoveCm(delivery, z) {
 }
 function seamEdgeChance(shot, cm, shotsData) {
   const S = shotsData.SEAM_EDGE;
-  if (!S || !S.shots.includes(shot)) return 0;
-  return Math.min(S.max, S.perCm * cm);
+  if (!S) return 0;
+  const rule = S.shots.includes(shot) ? S : S.leg && S.leg.shots.includes(shot) ? S.leg : null;
+  return rule ? Math.min(rule.max, rule.perCm * cm) : 0;
 }
 function blockEdgeChance(delivery, c, errorMs, shotsData) {
   const B = shotsData.BLOCK_EDGE;
@@ -6577,6 +6581,7 @@ function nearMiss(o, feel, U) {
     && o.errorMs != null && o.errorMs < feel.veryEarlyMs && o.errorMs >= feel.veryEarlyMs - (U.nearMs ?? U.faintMs);
 }
 const STUMP_SALT = 0x2d1b5a49;
+const LBW_SWAP_SALT = 0x51a7c3e9;
 const SHORT_SALT = 7919;
 const CALL_SALT = 0x5f3a2c17;
 const SHOW_SALT = 0x1e6b9d43;
@@ -6813,6 +6818,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     }
     if (traits && !wide) o = traitOutcome(o, traits, traitRng(d.seed + Math.round(pressMs)));
     ball.outcome = o;
+    const judgedKind = o.kind;
     ball.stumping = null;
     ball.downAt = null;
     const sc = shotsData.STUMPING && !wide && !shielded ? stumpingChance(d, o, shotsData.STUMPING, keeperSkill * (traits && d.bowlerType === 'spin' ? 1 - (traits.stumpCut || 0) : 1)) : null;
@@ -6894,6 +6900,25 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
       ball.callOpt = (fr || q) && calling ? callOption({ outcome: o, detail: fr ? fr.detail : null, path: ball.shotPath, field, F: fielding, feel, ctx: calling, bonusS }) : null;
       if (farm && ball.callOpt && ball.callOpt.runs % 2 === 1) ball.callOpt = null;
     }
+    lbwSwap(o, judgedKind, pressMs);
+    return true;
+  }
+  function lbwSwap(o, judgedKind, pressMs) {
+    const S = shotsData.LBW_SWAP, d = ball.delivery;
+    if (!S || !S.share || !o.out || o.loft || !(judgedKind === 'edge' || judgedKind === 'caught')) return false;
+    if (!d.stumps.hits || !ball.contactPos || !feel.lbw) return false;
+    if (makeRng((d.seed ^ LBW_SWAP_SALT) + Math.round(pressMs)).next() >= S.share) return false;
+    const impact = { t: ball.contactSimT, pos: ball.contactPos };
+    const decision = judgeLbw(d, impact, true, feel);
+    if (!decision.out) return false;
+    const z = impact.pos[2];
+    const zone = { foot: o.foot || 'stance', x: impact.pos[0], z0: z, z1: z + S.padLength, top: feel.lbw.padTop, halfWidth: feel.lbw.padHalfWidth };
+    const { angleDeg: _a, role: _r, how: _h, ...rest } = o;
+    ball.outcome = { ...rest, kind: 'miss', runs: 0, out: false, text: 'Missed', tone: 'plain', reason: 'missed', lbwSwap: true };
+    ball.pad = { zone, impact, decision };
+    ball.padDrop = padDropPath(d, impact, feel);
+    ball.contactWall = null; ball.contactSimT = null; ball.contactPos = undefined;
+    ball.shotPath = null; ball.fielding = null; ball.callOpt = null;
     return true;
   }
   function pressHalf(side, t, loft = false) {
@@ -9484,6 +9509,8 @@ function partTimerNote(inn, T) {
   const s = inn.state, o = s.over, why = s.spells && s.spells.why;
   const W = T.partTime && T.partTime.words;
   if (!why || !W || why[o - 2] == null) return null;
+  const p = s.bowlingPlan && s.bowlingPlan[o], b = p && s.team.bowlers[p.bowlerIndex];
+  if (!b || !b.partTime) return null;
   return W[why[o - 2]] || null;
 }
 function testResultText(test, nameOf = (id) => id) {
@@ -9602,10 +9629,10 @@ function newFeats(milestones, BP) {
 function honoursBoards(milestones) {
   const boards = [];
   for (const m of milestones) {
-    if (m.id !== 'hundred' || !m.ground) continue;
+    if (!(m.id === 'hundred' || m.board) || !m.ground) continue;
     let b = boards.find((x) => x.ground === m.ground);
-    if (!b) boards.push((b = { ground: m.ground, hundreds: [] }));
-    b.hundreds.push(m);
+    if (!b) boards.push((b = { ground: m.ground, scores: [] }));
+    b.scores.push(m);
   }
   return boards;
 }
@@ -10666,8 +10693,12 @@ function careerInningsMarks(career, C, f, inn, mark, { ground, host, test = fals
   const t = career.totals;
   const runsBefore = t.runs, fiftiesBefore = t.fifties + t.hundreds;
   const score = { runs: inn.runs, out: inn.out, opp: f.opp };
+  const L = C.levels.find((l) => l.id === career.level);
+  const onBoard = !!ground && inn.runs < 100 && inn.runs >= ((L && L.boardRuns) || 100);
+  const board = onBoard ? { ground, host, board: true } : {};
   if (inn.runs >= 100) mark({ id: 'hundred', count: t.hundreds + 1, ...(test ? { test: true } : {}), ...score, ground, host });
-  else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score });
+  else if (inn.runs >= 50 && fiftiesBefore === 0) mark({ id: 'fifty', ...score, ...board });
+  else if (onBoard) mark({ id: 'board', ...score, ...board });
   for (const r of C.runMilestones) if (runsBefore < r && runsBefore + inn.runs >= r) mark({ id: 'career-runs', total: r });
 }
 function careerAddInnings(t, inn) {
@@ -11260,6 +11291,7 @@ function careerMilestoneText(m, C, nameOf = (id) => id) {
   const score = () => `${m.runs}${m.out ? '' : '*'} v ${nameOf(m.opp)}`;
   const levelSide = (id) => (C.levels.some((l) => l.id === id) ? careerSide(C, id).name : C.unbuilt[id] || id);
   if (m.id === 'fifty') return `First fifty: ${score()}`;
+  if (m.id === 'board') return `On the honours board: ${score()}`;
   if (m.id === 'hundred') return `${m.count === 1 ? 'First hundred' : `Hundred number ${m.count}`}: ${score()}`;
   if (m.id === 'career-runs') return `${m.total.toLocaleString('en-AU')} career runs`;
   if (m.id === 'picked') return `Picked for ${levelSide(m.to)}`;
@@ -16322,7 +16354,7 @@ function showHonours(career, { data = CAREER, grounds = null } = {}) {
   }).join('');
   const boards = honoursBoards(ms);
   $k('hon-empty').hidden = !!boards.length;
-  $k('hon-boards').innerHTML = boards.map((b) => `<div class="hon-board"><h3>${esc(careerGroundTitle(b.ground, grounds))}</h3><ol>${b.hundreds.map((m) => `<li><span class="r">${m.runs}${m.out ? '' : '*'}</span><span>${esc(`${careerTeam(m.opp).name}, season ${m.season}${m.test ? ' (Test)' : ''}`)}</span></li>`).join('')}</ol></div>`).join('');
+  $k('hon-boards').innerHTML = boards.map((b) => `<div class="hon-board"><h3>${esc(careerGroundTitle(b.ground, grounds))}</h3><ol>${b.scores.map((m) => `<li><span class="r">${m.runs}${m.out ? '' : '*'}</span><span>${esc(`${careerTeam(m.opp).name}, season ${m.season}${m.test ? ' (Test)' : ''}`)}</span></li>`).join('')}</ol></div>`).join('');
   const series = [...(career.series || [])].reverse();
   const aw = career.awards || { match: 0, series: 0 };
   $k('hon-series-head').hidden = !series.length; $k('hon-series').hidden = !series.length;
