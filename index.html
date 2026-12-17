@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 142</p>
+    <p id="game-version">Version 143</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1967,6 +1967,7 @@ const SHOTS_DATA = {
   NAMED_IN_RESULT: ['Reverse sweep'],
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
+  OFF_SIDE_REACH: { beyondLegM: 0.08 },
   INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
   LEADING_EDGE: {
     beyondOffM: 0.08,
@@ -5553,6 +5554,9 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   let rating = (slow && entry[cls.line + 'Slow']) || entry[cls.line] || entry.rating;
   let why = 'table';
   const step = (next, rule) => { if (next !== rating) { rating = next; why = rule; } };
+  const OR = shotsData.OFF_SIDE_REACH;
+  if (OR && OR.beyondLegM != null && c.side === 'off' && cls.line === 'leg' && rating !== 'leave' && rating !== 'block'
+    && c.at.x < -(PITCH.stumpHalfWidth + PITCH.ballRadius + OR.beyondLegM)) rating = 'no';
   if (delivery.fullToss && shotsData.FULL_TOSS_KINDER) step(shotsData.FULL_TOSS_KINDER[rating] || rating, 'fullToss');
   else if (delivery.reached && shotsData.FULL_TOSS_KINDER) step(shotsData.FULL_TOSS_KINDER[rating] || rating, 'reached');
   const AL = shotsData.ACROSS_LINE;
