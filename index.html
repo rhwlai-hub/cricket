@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 143</p>
+    <p id="game-version">Version 144</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1968,9 +1968,17 @@ const SHOTS_DATA = {
   FULL_TOSS_KINDER: { no: 'risky', risky: 'good' },
   ACROSS_LINE: { offSideMinX: 0.02 },
   OFF_SIDE_REACH: { beyondLegM: 0.08 },
+  SHOT_CHOICE: [
+    { sectors: ['Cover'], heights: ['low'], line: 'off', pastStumpM: [0.15, null], rating: 'risky', edgeChance: 0.08 },
+    { sectors: ['Midwicket', 'Square leg'], heights: ['low', 'mid'], line: 'leg', pastStumpM: [0, 0.15], lengthM: [null, 7],
+      rating: 'risky', edgeChance: 0.08, edgeDeg: -170 },
+    { sectors: ['Point', 'Cover'], line: 'off', pastStumpM: [0, 0.08], lengthM: [7.5, 9.5], pace: true, rating: 'risky', edgeChance: 0.08 },
+    { sectors: ['Third man'], line: 'off', pastStumpM: [0, 0.08], lengthM: [7.5, 9.5], pace: true, from: ['risky'], rating: 'good' },
+  ],
   INSWING: { offSide: 'risky', edgeChance: 0.65, playedOn: 0.15, insideEdgeDeg: -172, lofted: 'no' },
   LEADING_EDGE: {
     beyondOffM: 0.08,
+    offStumpMinX: 0.07,
     sectors: { Midwicket: ['low', 'mid'], 'Square leg': ['low', 'mid'] },
     rating: 'risky',
     edgeChance: null,
@@ -2001,6 +2009,41 @@ const SHOTS_DATA = {
     skierCaughtNets: 0.75,
     catchY: 1.2,
     settleMs: 400,
+  },
+  REWARD: {
+    textbook: {
+      'Drive': [{ height: ['low', 'mid'], line: ['stumps'] }],
+      'Off-drive': [{ height: ['low'], line: ['off'] }, { height: ['low'], line: ['stumps'], minX: 0.07 }],
+      'Cover drive': [{ height: ['low'], line: ['off'] }, { height: ['low'], line: ['stumps'], minX: 0.07 }],
+      'Square drive': [{ height: ['low'], line: ['off'], pastOffM: 0.15 }],
+      'Back-foot drive': [{ height: ['mid'], line: ['off'] }],
+      'Back-foot punch': [{ height: ['mid', 'high'], line: ['off'] }],
+      'Cut': [{ height: ['mid', 'high'], line: ['off'] }],
+      'Upper cut': [{ height: ['high'], line: ['off'] }],
+      'Steer': [{ height: ['mid'], line: ['off'], slow: false }],
+      'Reverse sweep': [{ height: ['low'], line: ['off'], slow: true }],
+      'Glance': [{ height: ['low', 'mid'], line: ['leg'] }],
+      'Flick': [{ height: ['low', 'mid'], line: ['leg'] }, { height: ['low', 'mid'], line: ['stumps'], maxX: 0.07 }],
+      'Pull': [{ height: ['high'], line: ['stumps', 'leg'] }],
+      'Hook': [{ height: ['high'], line: ['leg'] }],
+      'Sweep': [{ height: ['low'], line: ['stumps', 'leg'], slow: true }],
+    },
+    timing: 1.1,
+    fastKmh: 130,
+    character: {
+      'Glance': 'glide', 'Steer': 'glide',
+      'Upper cut': 'paceFed',
+      'Drive': 'drive', 'Off-drive': 'drive', 'Cover drive': 'drive', 'Square drive': 'drive', 'Back-foot drive': 'drive', 'Back-foot punch': 'drive',
+      'Cut': 'power', 'Pull': 'power', 'Hook': 'power', 'Sweep': 'power',
+    },
+    runs: {
+      glide: { any: { fast: { 3: 4 }, slow: { 4: 3, 3: 2 } } },
+      paceFed: { any: { fast: { 3: 4 } } },
+      drive: { textbook: { medium: { 3: 4 }, slow: { 3: 4 } } },
+      power: { textbook: { fast: { 3: 4, 2: 3 }, medium: { 3: 4, 2: 3 }, slow: { 3: 4, 2: 3 } } },
+    },
+    placement: { textbookStop: 0.9, otherDotWithinM: 5 },
+    singles: { kinds: ['glide'] },
   },
   STUMPING: {
     advanced: { base: 0.42, perDeg: 0.028, max: 0.95 },
@@ -2911,6 +2954,7 @@ const FIELDS_DATA = {
     followShotFactor: 3,
     catchMinY: 0.3,
     catchMaxY: 2.5,
+    groundHitNoCatch: ['bowler'],
     catchClean: 0.92,
     lowCatchY: 0.6,
     lowCatchFactor: 0.5,
@@ -4728,8 +4772,8 @@ const GUIDE_PAGES = [
     points: [
       { h: 'The ball decides the shot', p: 'Your direction and the ball\'s line and height make the shot *good*, *risky* (an edge about one time in three) or a *miss*.' },
       { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
-      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses, but in Tests and the Shield a ball inside a fourth stump is a gamble: a leading edge.' },
-      { h: 'Which button', p: 'Cover and midwicket are the everyday shots; point and square leg for width and the short ball; fine leg and third man for a ball down leg or short and wide. The straight drive needs a ball on middle or off.' },
+      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses. In Tests and the Shield, a ball on off stump or just outside is a gamble: a leading edge.' },
+      { h: 'Which button', p: 'Cover and midwicket most balls; point a full ball wide of off; fine leg one just down leg; third man a quick\'s short-of-a-length ball just outside off; square leg the short ball. Straight needs middle or off.' },
       { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge of off-side drives.' },
       { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
     ],
@@ -5374,10 +5418,14 @@ function classifyBall(delivery, shotsData, at = delivery.hit) {
   const line = x > L.off ? 'off' : x < L.leg ? 'leg' : 'stumps';
   return { height, line };
 }
-function scaledBands(feel, fullToss = false, yorker = false) {
-  const k = feel.timingScale * windowStretch(feel, fullToss, yorker);
+function scaledBands(feel, fullToss = false, yorker = false, textbook = 1) {
+  const own = feel.timingScale * windowStretch(feel, fullToss, yorker);
+  const k = Math.max(own, feel.timingScale * textbook);
   const extra = fullToss ? (feel.fullTossLateMs || 0) : 0;
   return feel.bands.map(([from, to, result]) => {
+    if (k > own && result === 'edge') {
+      return from < 0 ? [from * own, Math.max(from * own, to * k), result] : [Math.min(from * k, to * own), Math.max(to * own, from * k), result];
+    }
     if (from < 0 || !extra) return [from * k, to * k, result];
     const late4 = result === 4;
     return [late4 ? from * k : (from + extra) * k, (to + extra) * k, result];
@@ -5389,15 +5437,15 @@ function windowStretch(feel, fullToss = false, yorker = false) {
 function isYorker(delivery, feel) {
   return !!delivery && !delivery.fullToss && (feel.yorkerNames || []).includes(delivery.name);
 }
-function timingBand(errorMs, feel, fullToss = false, yorker = false) {
+function timingBand(errorMs, feel, fullToss = false, yorker = false, textbook = 1) {
   if (errorMs < feel.veryEarlyMs) return 'miss';
-  const bands = scaledBands(feel, fullToss, yorker);
+  const bands = scaledBands(feel, fullToss, yorker, textbook);
   if (errorMs < bands[0][0]) return 'edge';
   for (const [from, to, result] of bands) if (errorMs >= from && errorMs < to) return result;
   return 'miss';
 }
-function timingVerdict(errorMs, feel, fullToss = false, yorker = false) {
-  const fours = scaledBands(feel, fullToss, yorker).filter((b) => b[2] === 4);
+function timingVerdict(errorMs, feel, fullToss = false, yorker = false, textbook = 1) {
+  const fours = scaledBands(feel, fullToss, yorker, textbook).filter((b) => b[2] === 4);
   const from = Math.min(...fours.map((b) => b[0]));
   const to = Math.max(...fours.map((b) => b[1]));
   return errorMs < from ? 'early' : errorMs > to ? 'late' : 'good';
@@ -5546,6 +5594,18 @@ function straightDriveCase(rating, delivery, key, sector, SD, foot = null) {
   if (SD.onTheUp) return { rating: gamble(SD.onTheUp), kind: 'onTheUp' };
   return { rating: SD.onStumps, kind: 'block' };
 }
+function shotChoiceRule(delivery, sector, cls, c, rating, slow, shotsData) {
+  const rules = shotsData.SHOT_CHOICE;
+  if (!rules) return null;
+  const past = (cls.line === 'off' ? c.at.x : -c.at.x) - (PITCH.stumpHalfWidth + PITCH.ballRadius);
+  const length = delivery.pitch ? delivery.pitch[2] : 0;
+  const within = (v, r) => !r || ((r[0] == null || v >= r[0]) && (r[1] == null || v <= r[1]));
+  return rules.find((R) => R.line === cls.line && R.sectors.includes(sector.name)
+    && (!R.heights || R.heights.includes(cls.height))
+    && (R.from || ['good']).includes(rating)
+    && within(past, R.pastStumpM) && within(length, R.lengthM)
+    && (!R.pace || (delivery.bowlerType !== 'spin' && !slow))) || null;
+}
 function rateShot(delivery, key, sector, c, shotsData, loft = false, height = null, leadingEdge = false) {
   const cls = classifyBall(delivery, shotsData, c.at);
   if (height) cls.height = height;
@@ -5557,6 +5617,8 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   const OR = shotsData.OFF_SIDE_REACH;
   if (OR && OR.beyondLegM != null && c.side === 'off' && cls.line === 'leg' && rating !== 'leave' && rating !== 'block'
     && c.at.x < -(PITCH.stumpHalfWidth + PITCH.ballRadius + OR.beyondLegM)) rating = 'no';
+  const choice = !(loft && shotsData.LOFT) && sector ? shotChoiceRule(delivery, sector, cls, c, rating, slow, shotsData) : null;
+  if (choice) step(choice.rating, 'shotChoice');
   if (delivery.fullToss && shotsData.FULL_TOSS_KINDER) step(shotsData.FULL_TOSS_KINDER[rating] || rating, 'fullToss');
   else if (delivery.reached && shotsData.FULL_TOSS_KINDER) step(shotsData.FULL_TOSS_KINDER[rating] || rating, 'reached');
   const AL = shotsData.ACROSS_LINE;
@@ -5574,6 +5636,8 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
   const inReach = !LE || LE.beyondOffM == null || c.at.x <= PITCH.stumpHalfWidth + PITCH.ballRadius + LE.beyondOffM;
   if (LE && inReach && sector && !lofted && cls.line === 'off' && rating === 'no' && why === 'table' && !(slow && entry.offSlow)
     && (LE.sectors[sector.name] || []).includes(cls.height)) { step(LE.rating, 'leadingEdge'); leading = rating !== 'no'; }
+  if (LE && LE.offStumpMinX != null && sector && !lofted && !delivery.fullToss && cls.line === 'stumps' && rating === 'good'
+    && c.at.x >= LE.offStumpMinX && (LE.sectors[sector.name] || []).includes(cls.height)) { step(LE.rating, 'leadingEdge'); leading = true; }
   const IS = shotsData.INSWING;
   let inswing = false;
   if (delivery.offSideMisses && rating !== 'leave' && c.side === 'off') {
@@ -5582,7 +5646,8 @@ function rateShot(delivery, key, sector, c, shotsData, loft = false, height = nu
     else step(IS && lofted ? IS.lofted : 'no', 'inswing');
   }
   const skyChance = !lofted ? null : againstTurn ? L.againstTurn.chance : !slow && cls.height === 'high' && c.side === 'on' && L.shortOnChance != null ? L.shortOnChance : null;
-  return { rating, why, lofted, slow, cls, entry, ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}), ...(leading ? { leadingEdge: true } : {}), ...(straight ? { straight } : {}) };
+  const choiceEdge = choice && choice.rating === 'risky' && rating === 'risky' && !inswing && !lofted ? choice : null;
+  return { rating, why, lofted, slow, cls, entry, ...(choiceEdge ? { choiceEdge } : {}), ...(againstTurn ? { againstTurn: true } : {}), ...(skyChance != null ? { skyChance } : {}), ...(inswing ? { inswing: true } : {}), ...(leading ? { leadingEdge: true } : {}), ...(straight ? { straight } : {}) };
 }
 function shotName(r, c, delivery, feel) {
   const { entry, cls, slow } = r;
@@ -5599,7 +5664,30 @@ function ratePress(delivery, key, sector, feel, shotsData, loft = false) {
     c = contactFor(delivery, key, feel, shotsData, sector, 'on');
     r = rateShot(delivery, key, sector, c, shotsData, loft, r.cls.height, le);
   }
-  return { c, r, shot };
+  return { c, r, shot, textbook: textbookShot(delivery, r, shot, c, shotsData) };
+}
+function textbookShot(delivery, r, shot, c, shotsData) {
+  const R = shotsData.REWARD;
+  const list = R && R.textbook && R.textbook[shot];
+  if (!list || r.rating !== 'good' || r.straight || delivery.fullToss) return false;
+  const offEdge = PITCH.stumpHalfWidth + PITCH.ballRadius;
+  return list.some((t) => t.height.includes(r.cls.height) && t.line.includes(r.cls.line)
+    && (t.pastOffM == null || c.at.x >= offEdge + t.pastOffM)
+    && (t.minX == null || c.at.x >= t.minX) && (t.maxX == null || c.at.x < t.maxX)
+    && (t.slow == null || t.slow === !!r.slow));
+}
+function shotCharacterRuns(result, shot, textbook, delivery, shotsData) {
+  const R = shotsData.REWARD;
+  const kind = R && R.character && R.character[shot];
+  if (!kind || typeof result !== 'number') return result;
+  const rules = R.runs[kind] || {};
+  const pace = delivery.speedKmh < (shotsData.SLOW_KMH ?? 0) ? 'slow' : delivery.speedKmh >= R.fastKmh ? 'fast' : 'medium';
+  let runs = result;
+  const any = rules.any && rules.any[pace];
+  if (any && any[runs] != null) runs = any[runs];
+  const tb = textbook && rules.textbook && rules.textbook[pace];
+  if (tb && tb[runs] != null) runs = tb[runs];
+  return runs;
 }
 const AIM_RANK = { good: 3, risky: 2, block: 1, no: 0, leave: -1 };
 function chooseAim(delivery, side, feel, shotsData, loft = false) {
@@ -5610,10 +5698,14 @@ function chooseAim(delivery, side, feel, shotsData, loft = false) {
   const short = ratePress(delivery, 'aim', spare, feel, shotsData).r.cls.height === 'high';
   const own = H[side][short ? 'short' : 'full'].map(sectorNamed);
   const pick = (sector, rating, via, lofted) => ({ sector, swipeDeg: sector.deg / A.screenScale, rating, via, loft: lofted });
-  let ground = null;
+  let ground = null, groundTextbook = false;
   for (const s of own) {
-    const rating = rate(s, false);
-    if (!ground || AIM_RANK[rating] > AIM_RANK[ground.rating]) ground = pick(s, rating, 'own', false);
+    const rp = ratePress(delivery, 'aim', s, feel, shotsData, false);
+    const rating = rp.r.rating;
+    if (!ground || AIM_RANK[rating] > AIM_RANK[ground.rating] || (AIM_RANK[rating] === AIM_RANK[ground.rating] && rp.textbook && !groundTextbook)) {
+      ground = pick(s, rating, 'own', false);
+      groundTextbook = rp.textbook;
+    }
   }
   if (AIM_RANK[ground.rating] <= 0) {
     const rs = rate(spare, false);
@@ -5635,20 +5727,22 @@ function chooseAim(delivery, side, feel, shotsData, loft = false) {
 function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, loft = false) {
   const rng = makeRng((delivery.seed ^ SHOT_SALT) + Math.round(pressMs));
   const sector = key === 'aim' ? aimSector(swipeDeg, shotsData) : null;
-  const { c, r, shot } = ratePress(delivery, key, sector, feel, shotsData, loft);
-  const { rating, why, lofted, cls, skyChance, inswing, straight, leadingEdge } = r;
+  const { c, r, shot, textbook } = ratePress(delivery, key, sector, feel, shotsData, loft);
+  const tbStretch = textbook ? (shotsData.REWARD.timing ?? 1) : 1;
+  const { rating, why, lofted, cls, skyChance, inswing, straight, leadingEdge, choiceEdge } = r;
   const LE = leadingEdge ? shotsData.LEADING_EDGE : null;
   const SDX = straight ? shotsData.STRAIGHT_DRIVE[straight] : null;
   const aimSectorUsed = SDX && sector && SDX.deg != null ? { ...sector, deg: SDX.deg } : sector;
   const errorMs = pressMs + feel.swingMs - arrivalMs(delivery, feel, c.at);
   const beatenByInswing = why === 'inswing' && (rating === 'no' || inswing);
   const named = (shotsData.NAMED_IN_RESULT || []).includes(shot) ? shot : null;
-  const band = timingBand(errorMs, feel, delivery.fullToss, isYorker(delivery, feel));
+  const band = timingBand(errorMs, feel, delivery.fullToss, isYorker(delivery, feel), tbStretch);
   const contactMs = pressMs + feel.swingMs;
-  const verdict = rating === 'leave' || rating === 'no' ? null : timingVerdict(errorMs, feel, delivery.fullToss, isYorker(delivery, feel));
+  const verdict = rating === 'leave' || rating === 'no' ? null : timingVerdict(errorMs, feel, delivery.fullToss, isYorker(delivery, feel), tbStretch);
   const seamCm = seamMoveCm(delivery, c.z);
   const base = { key, shot, rating, errorMs, band, cls, contactMs, verdict, foot: c.foot, contactZ: c.z, side: c.footSide, seamCm, swipeDeg, aim: sector ? sector.name : null, why };
   if (straight) base.straight = straight;
+  if (textbook) base.textbook = true;
   if (lofted) { base.loft = true; base.loftKind = 'miss'; }
   if (named) base.named = named;
   if (rating === 'leave') return { ...base, kind: 'leave', runs: 0, text: shot === 'Duck' ? 'Ducked' : 'Left alone', tone: 'plain', reason: shot === 'Duck' ? 'duck' : 'leave' };
@@ -5666,10 +5760,12 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
   let result = band;
   let skied = false, insideEdge = false;
   let leadingEdgeHit = false;
-  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : LE && LE.edgeChance != null ? LE.edgeChance : SDX && !lofted && SDX.edgeChance != null ? SDX.edgeChance : feel.riskyEdgeChance);
+  const edgeChance = skyChance ?? (inswing ? shotsData.INSWING.edgeChance : LE && LE.edgeChance != null ? LE.edgeChance : SDX && !lofted && SDX.edgeChance != null ? SDX.edgeChance : choiceEdge && choiceEdge.edgeChance != null ? choiceEdge.edgeChance : feel.riskyEdgeChance);
   if (result !== 'edge' && rating === 'risky' && rng.next() < edgeChance) { if (lofted) skied = true; else { result = 'edge'; insideEdge = !!inswing; leadingEdgeHit = !!LE; } }
   if (result !== 'edge' && !skied && rng.next() < seamEdgeChance(shot, seamCm, shotsData)) result = 'edge';
   if (SDX && !lofted && SDX.runs && SDX.runs[result] != null) result = SDX.runs[result];
+  let flightRuns = null;
+  if (!lofted) { const was = result; result = shotCharacterRuns(result, shot, textbook, delivery, shotsData); if (result !== was && typeof was === 'number') flightRuns = was; }
   const bend = Math.max(-shotsData.TIMING_BEND.maxDeg, Math.min(shotsData.TIMING_BEND.maxDeg, errorMs * shotsData.TIMING_BEND.degPerMs));
   if (result === 6 && feel.sixSplit && safeLoftDraw(errorMs, delivery, pressMs, feel)) {
     const angleDeg = aimSectorUsed ? aimSectorUsed.deg + bend * shotsData.AIM.bendScale : (SDX?.deg ?? shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
@@ -5681,7 +5777,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
     return { ...base, kind: 'miss', runs: 0, text: 'Inside edge · BOWLED', tone: 'out', reason: 'playedOn', playedOn: true };
   }
   if (result === 'edge') {
-    const angleDeg = insideEdge ? shotsData.INSWING.insideEdgeDeg : leadingEdgeHit ? LE.edgeDeg : errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
+    const angleDeg = insideEdge ? shotsData.INSWING.insideEdgeDeg : leadingEdgeHit ? LE.edgeDeg : choiceEdge && choiceEdge.edgeDeg != null ? choiceEdge.edgeDeg : errorMs < 0 ? shotsData.EDGE_ANGLE.early : shotsData.EDGE_ANGLE.late;
     if (rng.next() < feel.edgeCaughtChance) {
       if (leadingEdgeHit) return { ...base, kind: 'caught', runs: 0, text: 'Leading edge, caught', tone: 'out', angleDeg, out: true, leadingEdge: true };
       if (insideEdge) return { ...base, kind: 'caught', runs: 0, text: 'Inside edge, caught behind', tone: 'out', angleDeg, out: true, insideEdge: true };
@@ -5694,7 +5790,7 @@ function judgeShot(delivery, key, pressMs, feel, shotsData, swipeDeg = null, lof
     : (SDX?.deg ?? shotsData.SHOT_ANGLE[shot] ?? 0) + bend;
   const said = result === 6 ? 'SIX!' : result === 4 ? 'FOUR' : `${result} runs`;
   const text = named ? `${named} · ${said}` : said;
-  return { ...base, kind: 'hit', runs: result, text, tone: result === 6 || result === 4 ? 'boundary' : 'plain', angleDeg };
+  return { ...base, kind: 'hit', runs: result, text, tone: result === 6 || result === 4 ? 'boundary' : 'plain', angleDeg, ...(flightRuns != null ? { flightRuns } : {}) };
 }
 function safeLoftDraw(errorMs, delivery, pressMs, feel) {
   const S = feel.sixSplit;
@@ -5751,8 +5847,9 @@ function planShotFlight(outcome, from, seed, feel, shotsData) {
   const rng = makeRng(seed ^ SHOT_FLIGHT_SALT);
   const key = outcome.safeLoft ? 'safeLoft' : outcome.kind === 'block' ? 'block' : outcome.kind === 'caught' || outcome.kind === 'edge' ? 1 : outcome.runs;
   const spec = shotsData.RESULT_FLIGHT[key];
-  let carry = rng.pickRange(spec.carry);
-  let air = rng.pickRange(spec.air);
+  const airSpec = outcome.kind === 'hit' && outcome.flightRuns != null ? shotsData.RESULT_FLIGHT[outcome.flightRuns] : spec;
+  let carry = rng.pickRange(airSpec.carry);
+  let air = rng.pickRange(airSpec.air);
   if (outcome.kind === 'caught') { const C = shotsData.RESULT_FLIGHT.caught; carry = rng.pickRange(C.carry); air = rng.pickRange(C.air); }
   let stop = spec.stop && outcome.kind !== 'caught' ? rng.pickRange(spec.stop) : null;
   if (outcome.kind === 'hit' && stop != null && outcome.runs >= 2 && outcome.runs <= 4) ({ carry, stop } = groundConditions({ carry, stop }, feel));
@@ -5945,11 +6042,20 @@ function dropPath(flight, a, deg, rng, F, feel) {
   const segments = [...flight.segments.filter((s) => s.t0 < a.t), airSegment(a.t, [a.p[0], y0, a.p[2]], [dir[0] * vh, vy, dir[2] * vh], g), rollSegment(a.t + tLand, landing, dir, speed, P.rollDecel)];
   return { segments, endTime: a.t + tLand + speed / P.rollDecel };
 }
-function stopRuns(a, unfielded, F) {
+function stopRuns(a, unfielded, F, dotWithin = null) {
   const d = flat(a.p);
   const band = F.stopRuns.find((b) => d <= b.within) || F.stopRuns[F.stopRuns.length - 1];
-  const runs = band.dotIfWithin != null && a.wide < band.dotIfWithin ? 0 : band.runs;
+  const within = band.dotIfWithin == null ? null : dotWithin ?? band.dotIfWithin;
+  const runs = within != null && a.wide < within ? 0 : band.runs;
   return Math.min(runs, unfielded);
+}
+function rewardFielding(outcome, reward) {
+  if (!reward || outcome.kind !== 'hit' || outcome.loft) return { stopFactor: 1, dotWithin: null };
+  const P = reward.placement || {}, S = reward.singles || {};
+  const kind = reward.character && reward.character[outcome.shot];
+  if (kind && (S.kinds || []).includes(kind)) return { stopFactor: outcome.textbook ? P.textbookStop ?? 1 : 1, dotWithin: 0 };
+  if (outcome.textbook) return { stopFactor: P.textbookStop ?? 1, dotWithin: null };
+  return { stopFactor: 1, dotWithin: P.otherDotWithinM ?? null };
 }
 function edgeRuns(path, F, boundary, table = F.edgeRuns) {
   const end = positionAt(path, path.endTime);
@@ -6040,7 +6146,7 @@ function hitText(kind, d) {
   if (d.runs === 4) return `FOUR · ${d.beaten ? past.slice(3) : d.gap}`;
   return `${runText(d.runs)} · ${d.gap}${past}`;
 }
-function fieldShot({ outcome, path, from, delivery, field, F, feel }) {
+function fieldShot({ outcome, path, from, delivery, field, F, feel, reward = null }) {
   if (outcome.safeLoft) return null;
   const loft = outcome.loft && ['clean', 'mid', 'skier', 'top'].includes(outcome.loftKind) ? outcome.loftKind : null;
   const isEdge = !loft && (outcome.kind === 'edge' || outcome.kind === 'caught');
@@ -6050,10 +6156,13 @@ function fieldShot({ outcome, path, from, delivery, field, F, feel }) {
   const flight = isEdge ? planEdgeFlight(outcome, from, delivery, rng, F, feel) : loft ? { segments: path.segments, endTime: path.endTime } : path;
   let unfielded = isEdge || loft === 'top' ? edgeRuns(flight, F, boundary) : loft ? outcome.loftRuns : outcome.runs;
   if (!isEdge && loft !== 'top' && loft !== 'skier' && ((feel.offBat ?? 1) !== 1 || (feel.outfield ?? 1) !== 1)) unfielded = edgeRuns(flight, F, boundary, F.groundRuns || F.edgeRuns);
-  const all = chances(flight, field.fielders, F, boundary);
+  const noCatch = !isEdge && !loft && F.groundHitNoCatch && F.groundHitNoCatch.length ? F.groundHitNoCatch : null;
+  const all = chances(flight, field.fielders, F, boundary).map((a) => (noCatch && a.kind === 'catch' && noCatch.includes(a.fielder.role) ? { ...a, kind: 'stop' } : a));
   let taken = null, beaten = null, dropped = false;
-  for (const a of all) {
-    const u = rng.next(), p = takeChance(a, F);
+  const RF = rewardFielding(outcome, reward);
+  const lastCatch = all.map((a) => a.kind).lastIndexOf('catch');
+  for (const [i, a] of all.entries()) {
+    const u = rng.next(), p = takeChance(a, F) * (a.kind === 'catch' || i < lastCatch ? 1 : RF.stopFactor);
     if (u < p) { taken = a; break; }
     if (u < p + (1 - p) * dropShare(a, F)) { taken = a; dropped = true; break; }
     if (!beaten) beaten = a.fielder;
@@ -6072,14 +6181,14 @@ function fieldShot({ outcome, path, from, delivery, field, F, feel }) {
     detail.dived = taken.dived;
     if (dropped) {
       detail.how = 'dropped';
-      detail.runs = stopRuns(taken, unfielded, F);
+      detail.runs = stopRuns(taken, unfielded, F, RF.dotWithin);
       newPath = dropPath(flight, taken, deg, rng, F, feel);
     } else {
       if (taken.kind === 'catch') {
         detail.how = 'caught';
         detail.runs = 0;
       } else {
-        detail.runs = stopRuns(taken, unfielded, F);
+        detail.runs = stopRuns(taken, unfielded, F, RF.dotWithin);
         detail.how = deep && unfielded >= 4 ? 'cut off' : 'stopped';
       }
       newPath = { segments: flight.segments, endTime: taken.t, caughtAt: taken.t };
@@ -6747,7 +6856,7 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
         if (a !== o.angleDeg) ball.outcome = o = { ...o, angleDeg: a, placed: true };
       }
       ball.shotPath = planShotFlight(o, p, d.seed, feel, shotsData);
-      const fr = field ? fieldShot({ outcome: o, path: ball.shotPath, from: p, delivery: d, field, F: fielding, feel }) : null;
+      const fr = field ? fieldShot({ outcome: o, path: ball.shotPath, from: p, delivery: d, field, F: fielding, feel, reward: shotsData.REWARD }) : null;
       if (fr && traits && traits.shortChance > 0 && fr.outcome.out && !o.loft && (o.kind === 'edge' || o.kind === 'caught')
         && traitRng(d.seed + Math.round(pressMs) + SHORT_SALT).next() < traits.shortChance) {
         fr.outcome = { ...fr.outcome, out: false, runs: 0, tone: 'plain', text: traits.shortText.replace('{fielder}', fr.detail.fielder.label), short: true };
