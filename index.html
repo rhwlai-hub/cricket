@@ -759,7 +759,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 145</p>
+    <p id="game-version">Version 146</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -3384,6 +3384,11 @@ const BACK_PAGE = {
       { head: 'Conquers {ground}', text: 'A first hundred at {ground} for {name}, hundred number {count}.' },
       { head: 'At home at {ground}', text: '{name} adds {ground} to the list: {runs}{notout} against {opp}.' },
     ] },
+    { id: 'ground-board', priority: 55, when: { groundBoard: true }, lines: [
+      { head: 'New name on the board', text: '{name} goes up on the honours board at {ground}: {runs}{notout} against {opp}.' },
+      { head: 'Up in gold leaf', text: 'A fifty at {ground} puts {name} on the clubhouse honours board: {runs}{notout} against {opp}.' },
+      { head: 'On the board at {ground}', text: '{runs}{notout} against {opp}, and the signwriter has a job: {name} is on the honours board.' },
+    ] },
     { id: 'boxing-day-hundred', priority: 79, when: { occasion: 'boxing-day', runs: [100, null] }, lines: [
       { head: 'Boxing Day belongs to {name}', text: '{runs}{notout} in front of a full MCG: {name} makes the Boxing Day Test his own against {opp}.' },
       { head: 'A Boxing Day to remember', text: 'The MCG rises to {name}: {runs}{notout} against {opp} in the Boxing Day Test.' },
@@ -3624,7 +3629,7 @@ const BACK_PAGE = {
     ] },
   ],
   feats: [
-    { id: 'club-sides', name: 'A club hundred against every club side', kind: 'opponents', level: 'club', of: ['riverside', 'redgum', 'harbour'] },
+    { id: 'club-sides', name: 'A club fifty against every club side', kind: 'opponents', level: 'club', boards: true, of: ['riverside', 'redgum', 'harbour'] },
     { id: 'shield-sides', name: 'A Shield hundred against every state', kind: 'opponents', level: 'state', of: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'] },
     { id: 'shield-grounds', name: 'A Shield hundred at every Shield ground', kind: 'grounds', level: 'state', of: ['waca', 'scg', 'mcg', 'gabba', 'adelaide', 'bellerive'] },
     { id: 'aus-test-grounds', name: 'A Test hundred at every Australian Test ground', kind: 'grounds', test: true, of: ['perth', 'adelaide', 'gabba', 'mcg', 'scg'] },
@@ -9566,6 +9571,7 @@ function backPageFits(want, got) {
 function backPageFacts({ innings, marks, before, match, ground, test, home, debut }) {
   const top = innings.reduce((b, r) => (!b || r.runs > b.runs ? r : b), null) || { runs: 0, balls: 0, out: false };
   const hundredsHere = (g) => before.some((m) => m.id === 'hundred' && m.ground && m.ground === g);
+  const onBoardHere = (g) => before.some((m) => (m.id === 'hundred' || m.board) && m.ground === g);
   const hundreds = innings.filter((r) => r.runs >= 100).length;
   const first = marks.some((m) => m.id === 'hundred' && m.count === 1);
   const runsMark = marks.find((m) => m.id === 'career-runs');
@@ -9574,6 +9580,7 @@ function backPageFacts({ innings, marks, before, match, ground, test, home, debu
     hundreds, match, test: !!test, home: !!home, debut: !!debut,
     firstHundred: first, firstFifty: marks.some((m) => m.id === 'fifty'),
     groundHundred: hundreds > 0 && !first && !!ground && !hundredsHere(ground),
+    groundBoard: hundreds === 0 && !!ground && marks.some((m) => m.board && m.ground === ground) && !onBoardHere(ground),
     goldenDuck: top.runs === 0 && !!top.out && top.balls <= 1 && innings.length === 1,
     pair: innings.length >= 2 && innings.every((r) => r.runs === 0 && r.out),
     careerRuns: runsMark ? runsMark.total : 0,
@@ -9612,7 +9619,7 @@ function headlineWords(h, BP, names = {}) {
   const fill = (s) => s.replace(/\{(\w+)\}/g, (all, k) => (words[k] != null ? String(words[k]) : all));
   return { head: fill(line.head), text: fill(line.text) };
 }
-const featCounts = (feat, m) => m.id === 'hundred' && (feat.test ? !!m.test : true) && (feat.level ? m.level === feat.level : true);
+const featCounts = (feat, m) => (m.id === 'hundred' || (feat.boards && !!m.board)) && (feat.test ? !!m.test : true) && (feat.level ? m.level === feat.level : true);
 const featValue = (feat, m) => (feat.kind === 'grounds' ? m.ground : feat.kind === 'hosts' ? m.host : m.opp);
 function featProgress(milestones, BP) {
   if (!BP || !BP.feats) return [];
@@ -16346,7 +16353,9 @@ function showHonours(career, { data = CAREER, grounds = null } = {}) {
   const name = (kind, id) => (kind === 'grounds' ? careerGroundTitle(id, grounds) : careerTeam(id).name);
   const feats = featProgress(ms, data.backPage);
   const done = feats.filter((p) => p.complete).length;
-  $k('hon-sub').textContent = `${career.name}: ${careerPlural(career.totals.hundreds, 'hundred')} · ${done} of ${feats.length} feats`;
+  const boardFifties = ms.filter((m) => m.board && m.ground && m.id !== 'hundred').length;
+  const scores = [careerPlural(career.totals.hundreds, 'hundred'), ...(boardFifties ? [`${boardFifties} club fift${boardFifties === 1 ? 'y' : 'ies'}`] : [])].join(' and ');
+  $k('hon-sub').textContent = `${career.name}: ${scores} · ${done} of ${feats.length} feats`;
   $k('hon-feats').innerHTML = feats.map((p) => {
     const left = p.of.filter((x) => !p.done.includes(x)).map((x) => name(p.kind, x));
     const note = p.complete ? 'Done!' : p.done.length ? `Still to come: ${left.join(', ')}` : '';
