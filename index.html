@@ -219,6 +219,27 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #out-panel p { margin: 0; color: var(--chalk); }
 #out-panel button { min-height: 48px; font: 800 1.15rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; border-radius: 10px; }
 #op-walk { background: var(--gold); color: var(--ground); border: 0; }
+#out-panel .op-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+#out-panel .op-row.solo { grid-template-columns: 1fr; }
+#op-tip { min-width: 76px; background: #1f5a3a; color: #9fe3b0; border-color: #9fe3b0; }
+#op-tip[hidden] { display: none; }
+#coach-card { position: absolute; inset: 0; z-index: 4; background: rgba(6, 14, 9, 0.55); }
+#coach-card[hidden] { display: none; }
+#coach-card .card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(92%, 360px); max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px 14px; text-align: left;
+  background: var(--board); border: 1px solid #9fe3b0; border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); display: grid; gap: 8px; font-variant-numeric: tabular-nums;
+}
+#coach-card h2 { font: 800 1.4rem/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; margin: 0; color: #9fe3b0; }
+#coach-card h3 { font: 800 1.35rem/1.1 var(--display); margin: 2px 0 0; color: var(--gold); }
+#coach-card p { margin: 0; color: var(--chalk); font-size: 0.92rem; line-height: 1.3; }
+#cc-sub { color: var(--muted) !important; font-size: 0.85rem !important; }
+#cc-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+#cc-chips span { font: 700 0.85rem/1 var(--body); padding: 5px 8px; border-radius: 999px; background: rgba(159, 227, 176, 0.14); border: 1px solid rgba(159, 227, 176, 0.45); color: var(--chalk); }
+#cc-runs { color: var(--muted) !important; }
+#cc-timing { font-weight: 700; color: #ffcf8a !important; }
+#cc-close { min-height: 44px; margin-top: 4px; font: 800 1.1rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; border-radius: 10px; background: var(--gold); color: var(--ground); border: 0; }
 #out-cover { position: absolute; inset: 0; z-index: 2; }
 #out-cover[hidden] { display: none; }
 #replay-tag {
@@ -620,8 +641,22 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <h2>Out</h2>
       <p id="op-how"></p>
       <p id="op-left" hidden></p>
-      <button id="op-replay" type="button">Watch the replay</button>
+      <div class="op-row solo" id="op-row"><button id="op-replay" type="button">Watch the replay</button><button id="op-tip" type="button" hidden>Tip</button></div>
       <button id="op-walk" type="button">Back to the dressing room</button>
+    </div>
+    <div id="coach-card" hidden role="dialog" aria-labelledby="cc-title">
+      <div class="card">
+        <h2 id="cc-title">Coach's tip</h2>
+        <p id="cc-sub"></p>
+        <div id="cc-chips"></div>
+        <h3 id="cc-heading"></h3>
+        <p id="cc-ball"></p>
+        <p id="cc-why" hidden></p>
+        <p id="cc-fault" hidden></p>
+        <p id="cc-runs" hidden></p>
+        <p id="cc-timing"></p>
+        <button id="cc-close" type="button">Close</button>
+      </div>
     </div>
     <div id="partner-out" hidden role="dialog" aria-labelledby="po-title">
       <div class="card">
@@ -759,7 +794,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 146</p>
+    <p id="game-version">Version 147</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1307,7 +1342,7 @@ const VIEW = {
   runButton: { label: { 1: 'Push 1', 2: 'Push 2', 3: 'Push 3', 4: 'Push 4' }, called: 'Pushing!', say: { green: 'safe', amber: 'tight', red: 'very risky' } },
   celebration: { unitMs: 1000 },
   replay: {
-    leadMs: 900, speed: 0.5, resultMs: 1400,
+    leadMs: 900, speed: 0.5, resultMs: 1400, coachColour: '#9fe3b0',
     why: {
       acrossLine: 'Playing across the line', againstTurn: 'Lofted against the turn', inswing: 'Driving at the inswinger',
       loftLength: 'Lofting a good-length ball', loftShort: 'Lofting the short ball', straightDrive: 'Not one to drive straight',
@@ -4791,12 +4826,105 @@ const GUIDE_PAGES = [
     points: [
       { h: 'Match', p: 'Chase a target in 10 overs against one of ten nations or a club side. Saved after every ball.' },
       { h: 'World Cup', p: 'Ten nations: nine group games, the top four to the semi-finals, then the final.' },
-      { h: 'Career', p: 'Your own batter, from club cricket to the four-day Sheffield Shield and Tests for Australia. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame.' },
+      { h: 'Career', p: 'Your own batter, from club cricket to the four-day Sheffield Shield and Tests for Australia. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame. Out in a Test or the Shield, watch the replay, then tap *Tip* for the better shot.' },
       { h: 'Nets', p: 'Practise against any bowler. A timing bar shows how early or late you were; Tuning sets the feel.' },
       { h: 'Records', p: 'The hall of fame, your player record (Match and World Cup) and the team sheets.' },
     ],
   },
 ];
+const COACH = {
+  title: "Coach's tip",
+  button: 'Tip',
+  close: 'Close',
+  lengths: {
+    pace: [{ upTo: 1.4, name: 'Yorker' }, { upTo: 4.5, name: 'Full' }, { upTo: 7.2, name: 'Good length' }, { upTo: 9.2, name: 'Short of a length' }, { name: 'Short' }],
+    spin: [{ upTo: 2.5, name: 'Tossed up' }, { upTo: 4.6, name: 'Full' }, { upTo: 6, name: 'Good length' }, { name: 'Short' }],
+  },
+  bouncerFrom: 9.5, bouncer: 'Bouncer',
+  fullToss: 'Full toss',
+  lines: [
+    { minX: 0.4, name: 'Wide outside off', words: 'wide outside off stump' },
+    { minX: 0.23, name: 'Outside off', words: 'outside off stump' },
+    { minX: 0.15, name: 'Fourth stump', words: 'just outside off stump' },
+    { minX: 0.05, name: 'Off stump', words: 'on off stump' },
+    { minX: -0.05, name: 'Middle stump', words: 'on middle stump' },
+    { minX: -0.15, name: 'Leg stump', words: 'on leg stump' },
+    { minX: -0.3, name: 'Down leg', words: 'down the leg side' },
+    { name: 'Wide down leg', words: 'well down the leg side' },
+  ],
+  movement: {
+    swingMinCm: 5, moveMinCm: 1,
+    swing: { away: 'Swung {cm} cm away', in: 'Swung {cm} cm in' },
+    seam: { away: 'Seamed {cm} cm away', in: 'Seamed {cm} cm in' },
+    turn: { away: 'Turned {cm} cm away', in: 'Turned {cm} cm in' },
+    none: 'Didn\u2019t move',
+  },
+  stumps: { hitting: 'going on to hit the stumps', missOff: 'missing off stump by {miss} cm', missLeg: 'missing leg stump by {miss} cm', over: 'going over the stumps' },
+  leaveIfEdge: 0.15,
+  sameEdge: 0.03,
+  prefer: ['Straight', 'Cover', 'Midwicket', 'Point', 'Square leg', 'Fine leg', 'Third man'],
+  dir: { 'Fine leg': 'fine', 'Square leg': 'to square leg', Midwicket: 'through midwicket', Straight: 'straight', Cover: 'through the covers', Point: 'through point', 'Third man': 'down to third man' },
+  ownDir: ['Cover drive', 'Square drive', 'Reverse sweep', 'Steer'],
+  over: { 'Fine leg': 'over fine leg', 'Square leg': 'over square leg', Midwicket: 'over midwicket', Straight: 'over the bowler', Cover: 'over cover', Point: 'over point', 'Third man': 'over third man' },
+  line: { better: 'Better: {shot}', leave: 'Better: leave it', block: 'Better: defend it', right: 'Right shot: unlucky', rightTiming: 'Right shot: {ms}', run: 'The shot was fine: the run was the risk', umpire: 'Nothing wrong with the shot' },
+  heading: { better: 'Better shot: {shot} {dir}', leave: 'Better: leave it alone', block: 'Better: defend it', right: 'Right shot, unlucky', rightTiming: 'Right shot, wrong timing', run: 'Right shot', umpire: 'Right shot, unlucky' },
+  why: {
+    'Drive': '{length} and straight: play it back past the bowler with a straight bat.',
+    'Off-drive': '{length} around off stump: lean into an off-drive, bat close to the pad.',
+    'Cover drive': '{length} outside off: get the front foot to the ball and drive through the covers.',
+    'Square drive': '{length} and wide: there is room to drive it square.',
+    'Back-foot drive': '{length} outside off: go back and drive it off the back foot.',
+    'Back-foot punch': '{length} outside off: go back and punch it square.',
+    'Cut': '{length} and outside off: there is room to go back and cut it square.',
+    'Upper cut': '{length}, wide and quick: use its pace and ride it over the slips.',
+    'Steer': 'Outside off with pace on it: open the face and steer it down to third man.',
+    'Reverse sweep': 'Slow and outside off: reverse sweep it into the gap.',
+    'Glance': 'Drifting onto the pads: just turn it fine off the hip.',
+    'Flick': 'On the stumps or the pads: work it off the pads through midwicket.',
+    'Pull': '{length} on the stumps: go back and pull it in front of square.',
+    'Hook': '{length} and down the leg side: hook it fine.',
+    'Sweep': 'Slow and on the stumps: get down and sweep.',
+    leave: 'It was {stumps}: you can let it go.',
+    leaveSeam: 'It was {stumps}, and moving: a shot at it is edged {bestEdge} in 100. Let it go.',
+    block: 'It was {stumps}, and no attacking shot was safe: defend it with a straight bat.',
+  },
+  fault: {
+    acrossLine: 'Your {played} went across the line of a ball on the stumps: a gamble, edged {edge} in 100.',
+    leadingEdge: 'Your {played} turned a ball from outside off to the leg side: a leading edge {edge} in 100.',
+    inswing: 'Your {played} drove at the inswinger: it swung back in {swing} cm and finds the inside edge {edge} in 100.',
+    onTheUp: 'Your {played} drove on the up at a ball bouncing to the top of the stumps: edged {edge} in 100.',
+    fourthStump: 'Your {played} drove straight at a ball outside off: edged {edge} in 100.',
+    straightDrive: 'A straight drive can\u2019t score off a ball there.',
+    loft: 'Lofting a ball that wasn\u2019t up to be hit: a skier {edge} in 100.',
+    againstTurn: 'Lofting against the turn: a skier {edge} in 100.',
+    shotChoice: 'Your {played} is a gamble at that ball: edged {edge} in 100.',
+    risky: 'Your {played} is a risky shot at a ball of that height and line: edged {edge} in 100.',
+    no: 'Your {played} can\u2019t reach a ball there: it was always going to miss.',
+    leftHitting: 'You left it, but it was going on to hit the stumps.',
+    blocked: 'Your block was safe enough, but the ball was there to score off.',
+    safer: 'Your {played} was a fair shot, but the {shot} was safer: edged {bestEdge} in 100 against {edge} for yours.',
+    played: 'Your {played} was edged {edge} in 100 at that ball.',
+    playedLeave: 'Your {played} played at a ball you could leave: edged {edge} in 100.',
+    blockLeave: 'Your block played at a ball you could leave: edged {edge} in 100.',
+  },
+  runs: {
+    gamble: 'If you wanted runs: the {shot} {dir}, a gamble (edged {runsEdge} in 100).',
+    loft: 'If you wanted more: loft the {shot} {over}. It was up to be hit.',
+    loftLengths: ['Full', 'Tossed up', 'Full toss'],
+  },
+  timing: {
+    early: '{n} ms early', late: '{n} ms late', onTime: 'right on time', onTimeMs: 5,
+    unlucky: 'Your timing was good ({ms}): {cause}. Nothing to change.',
+    unluckyPlain: 'Your timing was good ({ms}). Nothing to change: unlucky.',
+    timing: 'The shot was right: your timing ({ms}) was the problem.',
+    choice: 'Your timing was fine ({ms}): the shot choice was the problem.',
+    both: 'Your timing ({ms}) and the shot choice both went wrong.',
+    leave: 'No timing in it: leaving that one was the mistake.',
+    noShot: 'Timing couldn\u2019t save it: that shot can\u2019t hit that ball.',
+    run: 'The shot was fine: the run got you out.',
+    umpire: 'Nothing wrong with your batting: the umpire got it wrong.',
+  },
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -7207,6 +7335,162 @@ function replayWhy(result, o, band = null, delivery = null, shotsData = null) {
   }
   if (result.dismissal === 'caught' && timed && (o.loft ? o.loftKind === 'clean' : o.kind === 'hit')) return o.loft ? 'fielderDeep' : 'fielder';
   return null;
+}
+function pressRisk(delivery, rp, feel, shotsData) {
+  const { c, r, shot } = rp;
+  if (r.rating === 'leave') return delivery.stumps && delivery.stumps.hits ? 1 : 0;
+  if (r.rating === 'no') return 1;
+  if (r.rating === 'block') return blockEdgeChance(delivery, c, 0, shotsData);
+  const seam = r.lofted ? 0 : seamEdgeChance(shot, seamMoveCm(delivery, c.z), shotsData);
+  if (r.rating === 'good') return seam;
+  const LE = shotsData.LEADING_EDGE, SD = shotsData.STRAIGHT_DRIVE;
+  const own = r.skyChance ?? (r.inswing ? shotsData.INSWING.edgeChance
+    : r.leadingEdge && LE && LE.edgeChance != null ? LE.edgeChance
+      : r.straight && SD && SD[r.straight].edgeChance != null ? SD[r.straight].edgeChance
+        : r.choiceEdge && r.choiceEdge.edgeChance != null ? r.choiceEdge.edgeChance : feel.riskyEdgeChance);
+  return own + (1 - own) * seam;
+}
+function rateDirections(delivery, feel, shotsData, loft = false, prefer = null) {
+  const all = shotsData.AIM.sectors.map((sector) => {
+    const rp = ratePress(delivery, 'aim', sector, feel, shotsData, loft);
+    return { sector: sector.name, shot: rp.shot, rating: rp.r.rating, textbook: !!rp.textbook, risk: pressRisk(delivery, rp, feel, shotsData), rp };
+  });
+  const at = (d) => (prefer && prefer.includes(d.sector) ? prefer.indexOf(d.sector) : 99);
+  return all.slice().sort((a, b) => (AIM_RANK[b.rating] - AIM_RANK[a.rating]) || (b.textbook - a.textbook) || (a.risk - b.risk) || (at(a) - at(b)));
+}
+function coachTip(delivery, o, result, feel, shotsData, C) {
+  if (!delivery || !result || !result.dismissal) return null;
+  const dirs = rateDirections(delivery, feel, shotsData, false, C.prefer);
+  const bestGood = dirs.find((d) => d.rating === 'good');
+  const hits = !!(delivery.stumps && delivery.stumps.hits);
+  let advice;
+  if (bestGood && !(bestGood.risk >= C.leaveIfEdge && !hits)) advice = { kind: 'shot', ...pick(bestGood) };
+  else if (!hits) advice = { kind: 'leave', risk: 0, seam: bestGood ? bestGood.risk : null };
+  else advice = { kind: 'block', risk: blockRisk(delivery, feel, shotsData) };
+  let runs = null;
+  if (advice.kind !== 'shot') {
+    const g = dirs.find((d) => d.rating === 'good' || d.rating === 'risky');
+    if (g) runs = { kind: 'gamble', ...pick(g) };
+  } else {
+    const sector = shotsData.AIM.sectors.find((s) => s.name === advice.sector);
+    const lr = ratePress(delivery, 'aim', sector, feel, shotsData, true);
+    if (lr.r.rating === 'good' && lr.r.lofted && C.runs.loftLengths.includes(ballFacts(delivery, o, feel, shotsData, C).length)) runs = { kind: 'loft', sector: advice.sector, shot: advice.shot };
+  }
+  const played = playedOf(delivery, o, feel, shotsData);
+  const right = !!played && isRight(played, advice, C);
+  const verdict = o ? o.verdict : null;
+  const problem = result.dismissal === 'runOut' ? 'run'
+    : result.umpire === 'out' ? 'umpire'
+      : !o || o.kind === 'leave' ? 'leave'
+        : right ? (verdict === 'early' || verdict === 'late' ? 'timing' : 'unlucky')
+          : o.rating === 'no' ? 'noShot'
+            : verdict === 'early' || verdict === 'late' ? 'both' : 'choice';
+  return {
+    advice, played, right: right || problem === 'run' || problem === 'umpire', problem, runs,
+    fault: right || !played ? null : faultOf(played, advice, hits),
+    errorMs: o && o.errorMs != null ? o.errorMs : null,
+    ball: ballFacts(delivery, o, feel, shotsData, C),
+  };
+}
+const pick = (d) => ({ sector: d.sector, shot: d.shot, rating: d.rating, textbook: d.textbook, risk: d.risk });
+function blockRisk(delivery, feel, shotsData) {
+  return blockEdgeChance(delivery, contactFor(delivery, 'block', feel, shotsData), 0, shotsData);
+}
+function playedOf(delivery, o, feel, shotsData) {
+  if (!o) return null;
+  if (o.kind === 'leave' || o.rating === 'leave') return { kind: 'leave', shot: o.shot, rating: 'leave', why: 'leave', risk: delivery.stumps && delivery.stumps.hits ? 1 : 0 };
+  if (o.rating === 'block') return { kind: 'block', shot: 'Block', rating: 'block', why: o.why, risk: blockRisk(delivery, feel, shotsData) };
+  const sector = o.aim ? shotsData.AIM.sectors.find((s) => s.name === o.aim) : null;
+  const key = sector ? 'aim' : o.key;
+  if (!sector && !shotsData.SHOTS[key]) return { kind: 'shot', sector: null, shot: o.shot, rating: o.rating, why: o.why, risk: 0, textbook: !!o.textbook };
+  const rp = ratePress(delivery, key, sector, feel, shotsData, !!o.loft);
+  return { kind: 'shot', sector: o.aim || null, shot: o.shot, rating: o.rating, why: o.why, lofted: !!o.loft, textbook: !!o.textbook, risk: pressRisk(delivery, rp, feel, shotsData) };
+}
+function isRight(p, a, C) {
+  if (a.kind !== 'shot') return p.kind === a.kind;
+  if (p.kind !== 'shot' || p.rating !== 'good') return false;
+  if (p.sector && p.sector === a.sector) return true;
+  return p.textbook === !!a.textbook && p.risk <= a.risk + C.sameEdge;
+}
+function faultOf(p, a, hits) {
+  if (p.kind === 'leave') return hits ? 'leftHitting' : 'played';
+  if (p.kind === 'block') return a.kind === 'shot' ? 'blocked' : a.kind === 'leave' ? 'blockLeave' : 'played';
+  if (p.rating === 'no') return p.why === 'straightDrive' ? 'straightDrive' : 'no';
+  if (p.rating === 'risky') {
+    if (['acrossLine', 'leadingEdge', 'inswing', 'shotChoice', 'againstTurn', 'loft'].includes(p.why)) return p.why;
+    if (p.why === 'straightDrive') return 'onTheUp';
+    return 'risky';
+  }
+  return a.kind === 'shot' ? 'safer' : a.kind === 'leave' ? 'playedLeave' : 'played';
+}
+function ballFacts(delivery, o, feel, shotsData, C) {
+  const zp = delivery.pitch ? delivery.pitch[2] : 0;
+  const spin = delivery.bowlerType === 'spin';
+  const height = o && o.cls ? o.cls.height : null;
+  let length;
+  if (delivery.fullToss) length = C.fullToss;
+  else if (!spin && zp >= C.bouncerFrom && height === 'high') length = C.bouncer;
+  else length = (C.lengths[spin ? 'spin' : 'pace'].find((L) => L.upTo == null || zp <= L.upTo) || {}).name;
+  const s = delivery.stumps || { x: 0, y: 0, hits: false };
+  const L = C.lines.find((l) => l.minX == null || s.x >= l.minX) || {};
+  const edge = PITCH.stumpHalfWidth + PITCH.ballRadius;
+  const stumps = s.hits ? 'hitting' : Math.abs(s.x) <= edge ? 'over' : s.x > 0 ? 'missOff' : 'missLeg';
+  const missCm = stumps === 'missOff' || stumps === 'missLeg' ? Math.max(1, Math.round((Math.abs(s.x) - edge) * 100)) : 0;
+  const cz = o && o.contactZ != null ? o.contactZ : feel.hitPlaneZ;
+  const moveCm = delivery.fullToss || !delivery.pitch ? 0 : Math.tan(((delivery.turnDeg || 0) * Math.PI) / 180) * Math.max(0, zp - cz) * 100;
+  return {
+    length, lengthM: delivery.fullToss ? null : Math.round(zp * 10) / 10, line: L.name, lineWords: L.words,
+    stumps, missCm, swingCm: Math.round(delivery.swingCm || 0), moveCm: Math.round(moveCm), moveKind: spin ? 'turn' : 'seam',
+    speedKmh: Math.round(delivery.speedKmh), name: delivery.name, bowler: delivery.bowlerName,
+  };
+}
+const coachFill = (s, v) => (s || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)).replace(/ +([,.:])/g, '$1').replace(/ {2,}/g, ' ');
+const coachLower1 = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+const coachPct = (p) => Math.max(1, Math.round(p * 100));
+function timingWords(errorMs, C) {
+  if (errorMs == null) return null;
+  const n = Math.round(Math.abs(errorMs));
+  if (n <= C.timing.onTimeMs) return C.timing.onTime;
+  return coachFill(errorMs < 0 ? C.timing.early : C.timing.late, { n });
+}
+function movementWords(b, C) {
+  const M = C.movement, out = [];
+  if (Math.abs(b.swingCm) >= M.swingMinCm) out.push(coachFill(M.swing[b.swingCm > 0 ? 'away' : 'in'], { cm: Math.abs(b.swingCm) }));
+  if (Math.abs(b.moveCm) >= M.moveMinCm) out.push(coachFill(M[b.moveKind][b.moveCm > 0 ? 'away' : 'in'], { cm: Math.abs(b.moveCm) }));
+  return out.length ? out : [M.none];
+}
+function coachWords(tip, C, cause = null) {
+  const b = tip.ball, a = tip.advice, p = tip.played;
+  const ms = timingWords(tip.errorMs, C);
+  const stumps = coachFill(C.stumps[b.stumps], { miss: b.missCm });
+  const v = {
+    shot: a.shot, dir: a.sector && !C.ownDir.includes(a.shot) ? C.dir[a.sector] : '', length: b.length, played: p ? coachLower1(p.shot) : '', edge: p ? coachPct(p.risk) : '',
+    bestEdge: a.kind === 'leave' && a.seam != null ? coachPct(a.seam) : coachPct(a.risk || 0), swing: Math.abs(b.swingCm), move: Math.abs(b.moveCm),
+    miss: b.missCm, ms, cause, stumps,
+  };
+  const key = tip.problem === 'run' ? 'run' : tip.problem === 'umpire' ? 'umpire'
+    : tip.right ? (tip.problem === 'timing' ? 'rightTiming' : 'right') : a.kind === 'shot' ? 'better' : a.kind;
+  const line = coachFill(C.line[key], { ...v, shot: a.kind === 'shot' ? coachLower1(`${a.shot} ${v.dir}`.trim()) : '' });
+  const heading = coachFill(C.heading[key], v).trim();
+  const why = tip.right && a.kind === 'shot' && tip.problem !== 'timing' ? null
+    : a.kind === 'shot' ? coachFill(C.why[a.shot] || '', v) || null
+      : a.kind === 'leave' ? coachFill(a.seam != null && a.seam >= C.leaveIfEdge ? C.why.leaveSeam : C.why.leave, v)
+        : coachFill(C.why.block, v);
+  const fault = tip.fault && tip.problem !== 'run' && tip.problem !== 'umpire' ? coachFill(C.fault[tip.fault], { ...v, shot: coachLower1(a.shot || '') }) : null;
+  let runs = null;
+  if (tip.runs && !(tip.right && tip.problem !== 'timing' && tip.runs.kind === 'gamble')) {
+    const R = tip.runs;
+    runs = coachFill(C.runs[R.kind], { shot: coachLower1(R.shot), dir: C.ownDir.includes(R.shot) ? '' : C.dir[R.sector], over: C.over[R.sector], runsEdge: R.risk != null ? coachPct(R.risk) : '' });
+  }
+  const T = C.timing;
+  const timing = tip.problem === 'unlucky' ? coachFill(cause ? T.unlucky : T.unluckyPlain, { ms, cause: cause ? coachLower1(cause) : '' })
+    : coachFill(T[tip.problem], { ms });
+  const chips = [b.lengthM != null ? `${b.length} ${b.lengthM} m` : b.length, b.line, ...movementWords(b, C)];
+  return { line, title: C.title, sub: `${b.bowler} \u00b7 ${b.name} \u00b7 ${b.speedKmh} km/h`, chips, heading, ballWords: ballSentence(b, C), why, fault, runs, timing };
+}
+function ballSentence(b, C) {
+  const len = b.lengthM != null ? `${b.length} (${b.lengthM} m)` : b.length;
+  return `${len}, ${b.lineWords}, ${coachFill(C.stumps[b.stumps], { miss: b.missCm })}.`;
 }
 function createRunner({ feel, newBall }) {
   let phase = 'waiting';
@@ -14713,6 +14997,26 @@ function createView(canvas, settings) {
     ctx.fillText(text, x, y);
     ctx.textAlign = 'start';
   }
+  function drawCoachLine(snap) {
+    const text = snap.replay && snap.coachLine && (snap.phase === 'result' || snap.phase === 'done') ? snap.coachLine : null;
+    const T = V.timingBar;
+    if (!text || !T || !T.show) return;
+    const across = P.controls === 'six' && T.across;
+    const b = snap.batter;
+    if (across && b && b.verdict && b.verdict !== 'good' && b.sincePressMs - b.swingMs < TIMING_MSG_MS) return;
+    let size = Math.round(cssW * 0.055);
+    ctx.font = `800 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    const fit = (cssW - 24) / ctx.measureText(text).width;
+    if (fit < 1) { size = Math.floor(size * fit); ctx.font = `800 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`; }
+    const tell = snap.umpire && snap.umpire.wrong === 'out' && snap.umpire.tell ? Math.round(cssW * 0.06) : 0;
+    const y = across ? resultY() - Math.round(cssW * 0.13) : resultY() + tell + Math.round(cssW * 0.075);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(10,30,18,0.85)';
+    ctx.strokeText(text, cssW / 2, y);
+    ctx.fillStyle = (V.replay && V.replay.coachColour) || '#9fe3b0';
+    ctx.fillText(text, cssW / 2, y);
+    ctx.textAlign = 'start';
+  }
   function draw(snap, now, overlay = false) {
     if (!cssW || !cssH) return;
     const feel = settings.feel();
@@ -14730,6 +15034,7 @@ function createView(canvas, settings) {
     if (snap.field && !snap.walkOff && !snap.guard) drawInset(snap, feel, now);
     drawTimingBarFor(snap, now, snap.timingFeel || feel);
     drawWhy(snap);
+    drawCoachLine(snap);
     if (snap.walkOff) {
       const k = walkOffFade(snap.walkOff.ms, V.walkOff);
       if (k > 0) { ctx.fillStyle = `rgba(8,16,11,${k.toFixed(3)})`; ctx.fillRect(0, 0, cssW, cssH); }
@@ -17932,17 +18237,45 @@ function openOut(st) {
   const replay = createReplay(rec, VIEW.replay, 0);
   let t = 0;
   for (; t < 120000 && replay.snapshot(replay.at(t)).phase !== 'done'; t += 20) replay.update(t);
-  outView = { stage: 'panel', rec, replay, frozen: t, since: 0, proud };
+  outView = { stage: 'panel', rec, replay, frozen: t, since: 0, proud, tip: testGame ? outTip(replay, rec) : null, watched: false };
   showOutPanel(true);
 }
+function outTip(replay, rec) {
+  const ball = replay.ball, snap = replay.snapshot(replay.at(1e9));
+  const tip = coachTip(ball.delivery, ball.outcome, replay.result, rec.args.feel, SHOTS_DATA, COACH);
+  const cause = snap.why && snap.why !== 'umpire' && VIEW.replay.why ? VIEW.replay.why[snap.why] || null : null;
+  return tip ? coachWords(tip, COACH, cause) : null;
+}
+function showCoachCard(on) {
+  const w = outView && outView.tip;
+  $('coach-card').hidden = !(on && w);
+  if (!on || !w) return;
+  $('cc-title').textContent = w.title;
+  $('cc-sub').textContent = w.sub;
+  const chips = $('cc-chips');
+  chips.replaceChildren(...w.chips.map((c) => { const e = document.createElement('span'); e.textContent = c; return e; }));
+  $('cc-heading').textContent = w.heading;
+  $('cc-ball').textContent = w.ballWords;
+  for (const [id, text] of [['cc-why', w.why], ['cc-fault', w.fault], ['cc-runs', w.runs]]) { $(id).hidden = !text; $(id).textContent = text || ''; }
+  $('cc-timing').textContent = w.timing;
+  $('cc-close').textContent = COACH.close;
+}
+$('cc-close').addEventListener('click', () => showCoachCard(false));
+for (const ev of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend']) $('coach-card').addEventListener(ev, (e) => e.stopPropagation());
+$('op-tip').addEventListener('click', () => showCoachCard(true));
 function showOutPanel(on) {
   $('out-panel').hidden = !on;
   $('out-cover').hidden = on || !outView;
   $('replay-tag').hidden = !(outView && outView.stage === 'replay');
+  const tip = !!(on && outView && outView.tip && outView.watched);
+  $('op-tip').hidden = !tip;
+  $('op-tip').textContent = COACH.button;
+  $('op-row').classList.toggle('solo', !tip);
 }
 function closeOut() {
   outView = null; outDone = match;
   $('out-panel').hidden = true; $('out-cover').hidden = true; $('replay-tag').hidden = true;
+  $('coach-card').hidden = true;
 }
 $('op-replay').addEventListener('click', () => {
   if (!outView) return;
@@ -17978,13 +18311,13 @@ function drawOut() {
   }
   const r = O.replay, bt = r.at(O.frozen ?? t);
   if (O.frozen == null) r.update(t);
-  const snap = { ...r.snapshot(bt), ...people };
+  const snap = { ...r.snapshot(bt), ...people, ...(O.tip && (O.stage === 'replay' || O.watched) ? { coachLine: O.tip.line } : {}) };
   snap.runPlan = r.runPlan(VIEW.replay.resultMs);
   if (O.frozen == null) soundsFor(snap);
   const settled = O.frozen != null || snap.phase === 'result' || snap.phase === 'done';
   matchPage.show(settled ? { ...snap, match: afterOutBoard(rec) } : snap);
   view.draw(snap, bt);
-  if (O.stage === 'replay' && snap.phase === 'done') { O.frozen = t; O.stage = 'panel'; showOutPanel(true); }
+  if (O.stage === 'replay' && snap.phase === 'done') { O.frozen = t; O.stage = 'panel'; O.watched = true; showOutPanel(true); }
 }
 let partnerChecked = 0;
 let partnerQueue = [];
