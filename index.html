@@ -223,6 +223,17 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #out-panel .op-row.solo { grid-template-columns: 1fr; }
 #op-tip { min-width: 76px; background: #1f5a3a; color: #9fe3b0; border-color: #9fe3b0; }
 #op-tip[hidden] { display: none; }
+#wagon-screen { z-index: 60; gap: 8px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+#wagon-screen .ww-top { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+#wagon-screen .ww-top h1 { font: 800 1.9rem/1 var(--display); letter-spacing: 0.07em; text-transform: uppercase; margin: 0; text-align: left; }
+#ww-who { margin: 0; font: 700 1.25rem/1.15 var(--display); letter-spacing: 0.02em; }
+#ww-who b { color: var(--gold); }
+#ww-sub { margin: 0; font: 500 0.85rem/1.3 var(--body); color: var(--muted); }
+#ww-canvas { flex: 1 1 auto; min-height: 220px; max-height: 420px; display: block; }
+#ww-legend { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font: 700 1.05rem/1 var(--display); letter-spacing: 0.02em; }
+#ww-legend span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: var(--board); }
+#ww-legend i { width: 18px; height: 5px; border-radius: 2px; display: inline-block; }
+#ww-done { margin-top: auto; flex: none; }
 #coach-card { position: absolute; inset: 0; z-index: 4; background: rgba(6, 14, 9, 0.55); }
 #coach-card[hidden] { display: none; }
 #coach-card .card {
@@ -389,6 +400,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #car-more summary { color: var(--muted); padding: 10px 0; cursor: pointer; }
 #car-more[open] { display: grid; gap: 10px; }
 #car-result[hidden] { display: none; }
+#car-result .cr-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 #car-result { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #car-result > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 360px; width: 100%; display: grid; gap: 8px; }
 #car-result h2 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; }
@@ -794,7 +806,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 147</p>
+    <p id="game-version">Version 148</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -848,6 +860,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="tt-me" class="note"></p>
   <button id="tt-play" class="big gold">Bat</button>
   <button id="tt-card" class="big">Scorecard</button>
+  <button id="tt-wheel" class="big" hidden>Wagon wheel</button>
   <button id="tt-quit">Abandon this Test</button>
   <p id="tt-note" class="note"></p>
 </div>
@@ -940,6 +953,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="car-last-brief" class="note" hidden></p>
     <p id="car-last-mile" class="car-mile" hidden></p>
     <button id="car-last-card" hidden>Scorecard</button>
+    <button id="car-last-wheel" hidden>Wagon wheel</button>
   </div>
   <div id="car-next" class="menu car-box">
     <p id="car-next-what"></p>
@@ -1023,7 +1037,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <p id="cr-gain" class="note"></p>
     <button id="cr-next" class="big gold">Next game</button>
     <button id="cr-career">Career</button>
-    <button id="cr-card">Scorecard</button>
+    <div class="cr-row"><button id="cr-card">Scorecard</button><button id="cr-wheel" hidden>Wagon wheel</button></div>
   </div>
 </div>
 <div id="car-confirm" hidden role="dialog" aria-label="New career">
@@ -1177,6 +1191,15 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
 </div>
 
+<div id="wagon-screen" class="screen" hidden role="dialog" aria-labelledby="ww-head">
+  <div class="ww-top"><button id="ww-back" class="back-arrow" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><h1 id="ww-head"></h1></div>
+  <p id="ww-who"></p>
+  <p id="ww-sub"></p>
+  <canvas id="ww-canvas" role="img" aria-label="Where each scoring shot went"></canvas>
+  <div id="ww-legend"></div>
+  <button id="ww-done" class="big gold"></button>
+</div>
+
 <div id="result-screen" class="screen" hidden>
   <button id="rs-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="rs-head"></h1>
@@ -1188,6 +1211,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     <button id="rs-cup" class="big gold" hidden>World Cup table</button>
     <button id="rs-career" class="big gold" hidden>Career</button>
     <button id="rs-again" class="big gold">Play again</button>
+    <button id="rs-wheel" class="big" hidden>Wagon wheel</button>
   </div>
   <div id="rs-card" hidden>
     <h2 id="rs-bat-head">Batting</h2>
@@ -4925,6 +4949,29 @@ const COACH = {
     umpire: 'Nothing wrong with your batting: the umpire got it wrong.',
   },
 };
+const WAGON = {
+  title: 'Wagon wheel',
+  button: 'Wagon wheel',
+  done: 'Done',
+  legend: { 1: '1 run', 2: '2 runs', 3: '3 runs', 4: '4 runs', 6: '6 runs' },
+  colours: { 1: '#f2f0e6', 2: '#6ec3ff', 3: '#b994ff', 4: '#e8b847', 6: '#ff6f91' },
+  widths: { 1: 1.4, 2: 2, 3: 2, 4: 2.6, 6: 3 },
+  sixDot: 3.2,
+  lengthByRuns: { 1: 24, 2: 44, 3: 58 },
+  sixPastRope: 9,
+  pastRope: 7,
+  circle: 27,
+  pitch: 20.1,
+  look: { outfield: '#2f6b3e', field: '#367647', rope: 'rgba(242,240,230,0.85)', circle: 'rgba(242,240,230,0.35)', pitch: '#c9b98a', crease: '#f2f0e6', label: 'rgba(242,240,230,0.7)', side: 'rgba(242,240,230,0.55)' },
+  areas: [
+    { name: 'Fine leg', deg: -105 }, { name: 'Square leg', deg: -70 }, { name: 'Midwicket', deg: -35 },
+    { name: 'Straight', deg: 0 }, { name: 'Cover', deg: 35 }, { name: 'Point', deg: 70 }, { name: 'Third man', deg: 115 },
+  ],
+  off: 'OFF',
+  leg: 'LEG',
+  sideLine: '{side} {score} ({overs} ov) v {opp}',
+  notOut: 'not out',
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -7219,6 +7266,12 @@ function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null,
     timingScale: feel.timingScale,
     get releaseWall() { return ball.releaseWall; },
     get outcome() { return ball.outcome; },
+    get endM() {
+      const path = ball.shotPath;
+      if (!path) return null;
+      const p = positionAt(path, path.caughtAt ?? path.endTime);
+      return Math.round(Math.hypot(p[0], p[2]));
+    },
     get pushBand() { return ball.callOpt ? ball.callOpt.band : null; },
     get phase() { return phase; },
     get result() { return result; },
@@ -8643,6 +8696,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
     }
   }
   let liveIndex = null;
+  const endMs = {};
   autoBalls();
   while (pendingStumps) { const was = pendingStumps; pendingStumps = false; if (was === 'decision') break; autoBalls(); }
   ensureField();
@@ -8655,6 +8709,7 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       applyBall(state, r, rules);
       if (state.over !== overBefore) captainChanges();
       liveIndex = state.ballLog.length - 1;
+      if (run.ball && run.ball.endM != null) endMs[liveIndex] = run.ball.endM;
       if (!afterHook(state.over !== overBefore)) autoBalls();
       ballPlan.endsOver = state.over !== overBefore || pendingStumps;
       ballPlan.milestone = milestoneOf(state, state.ballLog[liveIndex]);
@@ -8750,6 +8805,8 @@ function createMatch({ state, rules, types, shotsData, fieldsData = null, feelDe
       run.start(now);
     },
     update,
+    get endMs() { return endMs; },
+    get boundary() { return feel.boundary; },
     press: run.press,
     pressHalf: run.pressHalf,
     loftHalf: run.loftHalf,
@@ -9200,6 +9257,32 @@ function testSpellReact(seed, o, ballLog, B) {
   if (R.wicket && wkts > 0) return roll < R.wicket.chance ? 'extend' : null;
   if (R.expensive && runs >= R.expensive.runs) return roll < R.expensive.chance ? 'cut' : null;
   return null;
+}
+function wagonKey(b) {
+  if (b.six) return 6;
+  if (b.four) return 4;
+  const r = batRuns(b);
+  return r >= 4 ? 4 : r;
+}
+function wagonShots(state, endMs, { batter = null, boundary, W }) {
+  const xi = state.batting ? state.batting.xi : null;
+  const out = [];
+  state.ballLog.forEach((b, i) => {
+    if (b.deg == null || b.auto || (batter != null && b.batter !== batter)) return;
+    const key = wagonKey(b);
+    if (!key) return;
+    const seen = endMs ? endMs[i] : null;
+    const m = key === 4 ? boundary
+      : key === 6 ? Math.max(seen ?? 0, boundary + W.sixPastRope)
+        : Math.min(seen ?? W.lengthByRuns[key], boundary - 1);
+    out.push({ deg: b.deg, m, key, left: !!(xi && xi[b.batter] && xi[b.batter].hand === 'left') });
+  });
+  return out;
+}
+function wagonHand(shots, fallback = 'right') {
+  if (!shots.length) return fallback;
+  const left = shots.filter((s) => s.left).length;
+  return left === shots.length ? 'left' : left === 0 ? 'right' : null;
 }
 const TEST_STATE_VERSION = 2;
 function testCalling(C, T) {
@@ -14252,6 +14335,47 @@ function drawDebug(ctx, snap, W, H) {
   ctx.fillStyle = DBG.text;
   wrapped.forEach((l, i) => ctx.fillText(l, pad + 4, ty + 14 + i * 14));
 }
+function drawWagon(canvas, shots, { hand, boundary, W }) {
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const top = 22;
+  const R = Math.max(10, Math.min(w / 2 - 6, (h - top) / 2 - 2));
+  const cx = w / 2, cy = top + (h - top) / 2;
+  const edge = boundary + W.pastRope, k = R / edge;
+  const L = W.look;
+  g.fillStyle = L.outfield; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+  g.fillStyle = L.field; g.beginPath(); g.arc(cx, cy, boundary * k, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = L.rope; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, boundary * k, 0, Math.PI * 2); g.stroke();
+  g.setLineDash([4, 4]); g.strokeStyle = L.circle; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, W.circle * k, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+  g.fillStyle = L.pitch; g.fillRect(cx - 5, cy - W.pitch * k, 10, W.pitch * k + 1);
+  g.fillStyle = L.crease; g.fillRect(cx - 3, cy - 1, 6, 2); g.fillRect(cx - 3, cy - W.pitch * k - 1, 6, 2);
+  const flip = hand === 'left' ? -1 : 1;
+  if (hand) {
+    g.font = '800 15px "Barlow Condensed", "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = L.side;
+    g.fillText(W.off, cx + flip * (w / 2 - 18), 11); g.fillText(W.leg, cx - flip * (w / 2 - 18), 11);
+    g.font = '600 10px system-ui, -apple-system, sans-serif'; g.fillStyle = L.label;
+    for (const a of W.areas) {
+      const r = (a.deg * flip * Math.PI) / 180, rr = R - (R - boundary * k) / 2;
+      g.save(); g.translate(cx + Math.sin(r) * rr, cy - Math.cos(r) * rr); g.rotate(Math.abs(a.deg) > 90 ? r + Math.PI : r);
+      g.fillText(a.name.toUpperCase(), 0, 0); g.restore();
+    }
+  }
+  const order = [...shots].sort((a, b) => a.key - b.key);
+  g.lineCap = 'round';
+  for (const s of order) {
+    const side = hand ? flip : s.left ? -1 : 1;
+    const r = (s.deg * side * Math.PI) / 180, m = Math.min(s.m, edge - 1);
+    const x = cx + Math.sin(r) * m * k, y = cy - Math.cos(r) * m * k;
+    g.strokeStyle = W.colours[s.key]; g.lineWidth = W.widths[s.key];
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+    if (s.key === 6) { g.fillStyle = W.colours[6]; g.beginPath(); g.arc(x, y, W.sixDot, 0, Math.PI * 2); g.fill(); }
+  }
+}
 const KEYS_FOUR = { ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', w: 'up', a: 'left', d: 'right', s: 'down', W: 'up', A: 'left', D: 'right', S: 'down' };
 const NUMPAD_AIM = {
   Numpad7: 'Midwicket', Numpad8: 'Straight', Numpad9: 'Cover',
@@ -17212,6 +17336,7 @@ let mode = 'title';
 const nets = createNets({ feel: FEEL, bowlers: BOWLERS, shotsData: SHOTS_DATA, seed: (Date.now() % 100000) + 1, hand: PREFS.batterHand, pitchesData: PITCHES_DATA, pitch: PREFS.netsPitch, weatherData: WEATHER_DATA, weather: PREFS.netsWeather });
 let netsStarted = false;
 let match = null;
+let lastWheel = null;
 let matchStarted = false;
 let savedBalls = -1;
 const duckWalk = createDuckWalk(document, CAREER.duck);
@@ -17570,6 +17695,7 @@ function showNets() {
 }
 function startMatch(state, game = null, careerN = null) {
   cupGame = game; careerGame = careerN;
+  dropWheel();
   lastCareerCard = null;
   resetPartnerOuts(state.ballLog.length);
   try {
@@ -17767,6 +17893,7 @@ function showCareer(note = null) {
   const t = loadTest();
   const testResume = careerTestFits(career, t) && !t.result ? `In progress: day ${Math.min(t.day, ctxOf(t).T.days)}` : null;
   $('car-last-card').hidden = !lastCareerCard || lastCareerCard.seed !== career.seed;
+  $('car-last-wheel').hidden = $('car-last-card').hidden || !wheelFor(lastCareerCard.state);
   careerPage.show(career, { resume: saved ? careerResumeText(saved, MATCH) : testResume, note });
 }
 function showCareerNew() {
@@ -17942,6 +18069,7 @@ $('toss-next').addEventListener('click', () => tossScreen.next());
 window.__toss = tossScreen;
 function showTest(note = null) {
   if (!test) return;
+  $('tt-wheel').hidden = !(lastWheel && lastWheel.test === test);
   $('title').hidden = true; careerPage.hide();
   const occ = test.career && test.career.occasions;
   if (test.tossDue && occ && occ.length && !test.occasionShown) {
@@ -18044,6 +18172,7 @@ function careerTest() {
 function startTestInnings() {
   const inn = test && !test.result ? test.innings[test.innings.length - 1] : null;
   if (!inn) return;
+  dropWheel();
   resetPartnerOuts(inn.state.ballLog.length);
   try {
     match = createMatch({ state: inn.state, rules: testInningsRules(inn, tctx()), types: BOWLERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, feelDefaults: DEFAULTS.feel, hooks: testHooks(test, tctx()) });
@@ -18071,6 +18200,7 @@ function startTestInnings() {
   }
 }
 function finishTestInnings() {
+  captureWheel();
   const inn = testOnward();
   const at = playerIndex(inn);
   const me = at >= 0 ? inn.state.ballLog.filter((b) => b.batter === at && wasFaced(b)) : [];
@@ -18194,13 +18324,13 @@ $('rs-again').addEventListener('click', () => {
   const batting = lastBatting || ownTeam();
   if (batting.id === lastTeam.id) showTitle(); else newMatchAgainst(lastTeam, batting);
 });
-$('rs-title').addEventListener('click', showTitle);
-$('rs-cup').addEventListener('click', () => { matchPage.hideResult(); showTitle(); showCup(); });
+$('rs-title').addEventListener('click', () => { if (careerGame == null && !testGame) dropWheel(); showTitle(); });
+$('rs-cup').addEventListener('click', () => { dropWheel(); matchPage.hideResult(); showTitle(); showCup(); });
 $('rs-career').addEventListener('click', () => { matchPage.hideResult(); showTitle(); showCareer(); });
 $('car-last-card').addEventListener('click', () => {
   if (!lastCareerCard) return;
   $('rs-career').hidden = false; $('rs-cup').hidden = true; $('rs-again').hidden = true;
-  matchPage.showResult(lastCareerCard.state);
+  showResultScreen(lastCareerCard.state);
 });
 const runBtn = $('runBtn');
 let runBtnKey = '';
@@ -18294,6 +18424,56 @@ $('op-walk').addEventListener('click', () => {
 });
 for (const id of ['out-panel', 'out-cover']) for (const ev of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend']) $(id).addEventListener(ev, (e) => e.stopPropagation());
 $('out-cover').addEventListener('click', () => { if (outView && outView.stage === 'walk') closeOut(); else if (guardView) endGuard(); });
+function captureWheel() {
+  if (!match || (lastWheel && lastWheel.state === match.state)) return;
+  const st = match.state, xi = st.batting ? st.batting.xi : null;
+  const me = st.career && xi ? xi.findIndex((p) => p.career) : -1;
+  const shots = wagonShots(st, match.endMs, { batter: me >= 0 ? me : null, boundary: match.boundary, W: WAGON });
+  if (!shots.length) { lastWheel = null; return; }
+  const sideName = (x) => (x ? x.name || testTeamName(x.id) : '');
+  const opp = sideName(st.team);
+  const ground = groundInfo(st, PLACES) || (testGame && test && test.ground ? test.ground : null);
+  const where = ground && ground.name ? ` · ${ground.name}` : '';
+  let who, sub;
+  if (me >= 0) {
+    const f = crease(st).batters[me];
+    const outBall = f.out != null ? st.ballLog[f.out] : null;
+    const how = outBall ? howOut(outBall, st.team.bowlers[outBall.bowlerIndex].name) : WAGON.notOut;
+    who = `${esc(xi[me].name)} <b>${f.runs}</b> (${f.balls}) · ${esc(how)}`;
+    sub = `${sideName(st.batting)} v ${opp}${where}`;
+  } else {
+    const balls = st.ballLog.filter(wasFaced).length;
+    who = `${esc(sideName(st.batting) || ownTeam().name)} <b>${st.runs}/${st.wickets}</b> (${oversText(balls, MATCH)} ov)`;
+    sub = `v ${opp}${where}`;
+  }
+  lastWheel = { state: st, test: testGame ? test : null, shots, hand: me >= 0 ? (xi[me].hand === 'left' ? 'left' : 'right') : wagonHand(shots), boundary: match.boundary, who, sub: esc(sub) };
+}
+function dropWheel() { lastWheel = null; }
+function showResultScreen(st) {
+  matchPage.showResult(st);
+  $('rs-wheel').hidden = !wheelFor(st);
+}
+function showWheel() {
+  const w = lastWheel;
+  if (!w) return;
+  $('ww-head').textContent = WAGON.title;
+  $('ww-done').textContent = WAGON.done;
+  $('ww-who').innerHTML = w.who;
+  $('ww-sub').innerHTML = w.sub;
+  $('ww-legend').innerHTML = [1, 2, 3, 4, 6].map((k) => `<span><i style="background:${WAGON.colours[k]}"></i>${esc(WAGON.legend[k])}</span>`).join('');
+  $('wagon-screen').hidden = false;
+  drawWagon($('ww-canvas'), w.shots, { hand: w.hand, boundary: w.boundary, W: WAGON });
+}
+const closeWheel = () => { $('wagon-screen').hidden = true; };
+$('ww-back').addEventListener('click', closeWheel);
+$('ww-done').addEventListener('click', closeWheel);
+for (const id of ['rs-wheel', 'cr-wheel', 'car-last-wheel', 'tt-wheel']) {
+  $(id).textContent = WAGON.button;
+  $(id).addEventListener('click', showWheel);
+}
+window.addEventListener('resize', () => { if (!$('wagon-screen').hidden && lastWheel) drawWagon($('ww-canvas'), lastWheel.shots, { hand: lastWheel.hand, boundary: lastWheel.boundary, W: WAGON }); });
+const wheelFor = (st) => !!(lastWheel && st && lastWheel.state === st);
+window.__wheel = { get last() { return lastWheel; }, show: showWheel };
 window.__out = { open: () => match && match.lastLive && openOut(match.state), get view() { return outView; } };
 function afterOutBoard(rec) {
   return boardAfterBall(match.state, match.rules, rec.board, rec.logIndex);
@@ -18393,6 +18573,7 @@ function frame() {
         const due = testCardsDue(test, tctx().T).filter((x) => x.close);
         if (due.length) testPage.showCard(test, due[0], () => { testCardSeen(test, due[0]); saveTest(test); });
       }
+      if (snap.phase === 'done') captureWheel();
       if (partnerHeld) {
       } else if (snap.phase === 'done' && duckWalk.walking) {
       } else if (snap.phase === 'done' && outDue(st)) {
@@ -18403,20 +18584,20 @@ function frame() {
         recordCareerResult(st);
         lastCareerCard = { state: st, seed: career.seed };
         showTitle(); showCareer();
-        if (!careerHasNews()) careerPage.showResultCard(career);
+        if (!careerHasNews() && careerPage.showResultCard(career)) $('cr-wheel').hidden = !lastWheel;
       } else if (snap.phase === 'done' && $('result-screen').hidden && cupGame != null) {
         if (!cupWin.open) {
           recordCupResult(st);
           $('rs-cup').hidden = false; $('rs-again').hidden = true; $('rs-career').hidden = true;
-          if (wonCupFinal(st)) showCupWin(st, () => { if (match && match.state === st) matchPage.showResult(st); });
-          else matchPage.showResult(st);
+          if (wonCupFinal(st)) showCupWin(st, () => { if (match && match.state === st) showResultScreen(st); });
+          else showResultScreen(st);
         }
       } else if (snap.phase === 'done' && $('result-screen').hidden) {
         $('rs-cup').hidden = true; $('rs-again').hidden = false; $('rs-career').hidden = true;
         clearMatch();
         lastTeam = TEAMS.find((t) => t.id === st.team.id) || st.team;
         lastBatting = st.batting ? BATTING_TEAMS.find((t) => t.id === st.batting.id) || null : null;
-        matchPage.showResult(st);
+        showResultScreen(st);
       }
     }
   }
