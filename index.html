@@ -806,7 +806,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 148</p>
+    <p id="game-version">Version 149</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1325,9 +1325,9 @@ const PREFS = {
   netsPitch: 'standard',
   netsWeather: 'fine',
   battingTeam: 'india',
-  showPitchSpot: false,
-  showSeam: false,
-  showTrail: false,
+  showPitchSpot: true,
+  showSeam: true,
+  showTrail: true,
   overlay: false,
 };
 const VIEW = {
@@ -15539,16 +15539,18 @@ function updateRecord(fn) {
 function resetRecord() { const rec = newRecord(); saveRecord(rec); return rec; }
 const SETTINGS_KEY = 'cricket-settings';
 const OLD_SETTINGS_KEY = 'nets-tuning';
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 3;
+const AIDS_ON_BY_DEFAULT = ['showPitchSpot', 'showSeam', 'showTrail'];
 const CONTROLS = ['swipe', 'halves', 'six'];
 const OLD_CONTROLS = { pad: 'halves', thirds: 'halves' };
 const currentControls = (c) => OLD_CONTROLS[c] || c;
 function migrateSettings(saved) {
   if (!saved || typeof saved !== 'object') return null;
   if (saved.version === SETTINGS_VERSION) return saved;
-  if (saved.version !== 1) return null;
+  if (saved.version !== 1 && saved.version !== 2) return null;
   const prefs = { ...(saved.prefs || {}) };
   if (typeof prefs.controls === 'string') prefs.controls = currentControls(prefs.controls);
+  for (const k of AIDS_ON_BY_DEFAULT) delete prefs[k];
   return { ...saved, version: SETTINGS_VERSION, prefs };
 }
 const REMEMBERED = {
@@ -15559,7 +15561,7 @@ const REMEMBERED = {
 function settingsFromOld(old) {
   const out = { version: SETTINGS_VERSION, feel: {}, prefs: {}, view: {}, controlsPicked: false };
   if (!old || typeof old !== 'object') return out;
-  for (const [group, keys] of Object.entries(REMEMBERED)) for (const k of keys) if (k in old) out[group][k] = old[k];
+  for (const [group, keys] of Object.entries(REMEMBERED)) for (const k of keys) if (k in old && !AIDS_ON_BY_DEFAULT.includes(k)) out[group][k] = old[k];
   if (old.controlsPicked && typeof old.controls === 'string') { out.prefs.controls = currentControls(old.controls); out.controlsPicked = true; }
   return out;
 }
