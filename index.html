@@ -555,6 +555,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #fw-table, #hall-table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; width: 100%; }
 #fw-table th, #fw-table td, #hall-table th, #hall-table td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--board); }
 #fw-table th, #hall-table th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+#fw-table td:last-child { white-space: nowrap; }
 #fw-table th:first-child, #fw-table td:first-child { text-align: left; width: 100%; }
 #hall-table td:nth-child(2), #hall-table th:nth-child(2) { text-align: left; width: 100%; }
 #hall-table td small { display: block; color: var(--muted); font-size: 0.75rem; }
@@ -590,6 +591,27 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #cupwin-line { font-size: 0.95rem; color: var(--chalk); }
 #cupwin-tap { margin-top: auto; animation: cupwin-pulse 1.6s ease-in-out infinite; }
 @keyframes cupwin-pulse { 50% { opacity: 0.45; } }
+#montage-screen { position: fixed; inset: 0; z-index: 36; background: var(--ground); display: flex; flex-direction: column; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#montage-screen[hidden] { display: none; }
+#mt-view { display: block; width: 100%; flex: 1 1 0; min-height: 0; }
+#mt-bars { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: flex; gap: 3px; }
+#mt-bars i { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(var(--chalk), var(--chalk)) 0 0 / var(--done, 0%) 100% no-repeat rgba(10, 30, 18, 0.45); }
+#mt-skip { position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); right: 12px; min-height: 44px; min-width: 64px; background: rgba(10, 30, 18, 0.6); color: var(--chalk); border: 0; border-radius: 22px; font-weight: 700; }
+#mt-words { box-sizing: border-box; height: 218px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)); text-align: center; border-top: 3px solid var(--gold); }
+#mt-words p, #mt-words h1 { margin: 0; }
+#mt-kicker { color: var(--gold); font: 800 1.05rem/1.2 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+#mt-words h1 { font: 800 2.1rem/1.08 var(--display); letter-spacing: 0.03em; margin: 6px 0 8px; overflow-wrap: anywhere; }
+#mt-line { font-size: 1rem; line-height: 1.35; }
+#mt-more { color: var(--muted); font-size: 0.92rem; line-height: 1.4; margin-top: 4px !important; white-space: pre-line; }
+#hall-screen h2[hidden], #hall-others[hidden] { display: none; }
+#hall-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 10px 0 0; color: var(--muted); }
+#hall-others { list-style: none; margin: 0; padding: 0; }
+#hall-others li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 4px; border-bottom: 1px solid var(--board); font-size: 0.9rem; }
+#hall-others small { display: block; color: var(--muted); font-size: 0.75rem; }
+#hall-others li.mine { color: var(--gold); }
+.hall-play { flex: none; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+@media (max-width: 350px) { #hall-table th:nth-child(6), #hall-table td:nth-child(6) { display: none; } }
+.hall-play svg { width: 18px; height: 18px; fill: var(--gold); }
 #sheet-screen h1 { font-size: 2.6rem; margin-top: 3vh; }
 #sheet-screen h2 { font: 800 1.1rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 6px 0 6px; color: var(--muted); }
 #sheet-screen .note { margin: 6px 0 0; font-size: 0.8rem; }
@@ -806,7 +828,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 149</p>
+    <p id="game-version">Version 150</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1092,13 +1114,24 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p id="cupwin-line" class="note"></p>
   <p id="cupwin-tap" class="note">Tap to continue</p>
 </div>
+<div id="montage-screen" hidden role="dialog" aria-label="Career highlights">
+  <canvas id="mt-view" aria-hidden="true"></canvas>
+  <div id="mt-bars" aria-hidden="true"></div>
+  <button id="mt-skip">Skip</button>
+  <div id="mt-words" aria-live="polite">
+    <p id="mt-kicker"></p>
+    <h1 id="mt-title"></h1>
+    <p id="mt-line"></p>
+    <p id="mt-more"></p>
+  </div>
+</div>
 <div id="farewell-screen" class="screen" hidden>
   <button id="fw-title" class="back-arrow back-corner" aria-label="Main screen" title="Main screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
   <h1 id="fw-head">Farewell</h1>
   <p id="fw-sub" class="sub"></p>
   <table id="fw-table"></table>
   <p id="fw-hall" class="note"></p>
-  <button id="fw-hall-go" class="big gold">Hall of fame</button>
+  <div class="alm-turn"><button id="fw-montage" class="big">Highlights</button><button id="fw-hall-go" class="big gold">Hall of fame</button></div>
   <button id="fw-new" class="big">New career</button>
 </div>
 <div id="honours-screen" class="screen" hidden>
@@ -1148,6 +1181,8 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <p class="sub">The top ten retired careers, by Test runs</p>
   <table id="hall-table"></table>
   <p id="hall-empty" class="note" hidden>No one is in the hall of fame yet.</p>
+  <h2 id="hall-others-head" hidden>Other retired players</h2>
+  <ul id="hall-others" hidden></ul>
 </div>
 <div id="record-screen" class="screen" hidden>
   <button id="rec-title" class="back-arrow back-corner" aria-label="Records" title="Records"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
@@ -3999,6 +4034,29 @@ const ALMANACK = {
   brief: 'Too few innings for {name} to make his mark this season.',
   milestones: ['debut', 'picked', 'notice', 'dropped', 'recalled', 'title', 'award', 'vice-captain', 'captain', 'record', 'retired'],
 };
+const MONTAGE = {
+  limits: { hundreds: 3, fifties: 3, match: 3, series: 3, moves: 8, titles: 2 },
+  levelScale: { club: 0.6, state: 0.8, national: 1 },
+  ms: { start: 3000, innings: 4000, best: 4000, match: 3200, series: 3600, move: 2800, captain: 2800, title: 3200, rating: 2800, end: 7000 },
+  fadeMs: 350,
+  zoom: 0.07,
+  backPart: 0.28,
+  tapAfterMs: 250,
+  shots: ['Drive', 'Pull', 'Cut', 'Off-drive', 'Flick', 'Back-foot drive', 'Hook'],
+  shotDelayMs: 350, shotMs: 1300, shotUnitMs: 420, celebrateUnitMs: 700,
+  holdAt: { fifty: 1.2, hundred: 1.9 },
+  cheer: ['hundred', 'title', 'end'],
+  medal: { ribbon: '#1f4a8c', ribbonDark: '#163a70' },
+  words: {
+    start: { kicker: 'Career highlights', title: '{name}', line: '{side}, aged {age}' },
+    startFigures: { kicker: 'Career highlights', title: '{name}', line: 'His first season, aged {age}. Only his career figures were kept.' },
+    hundred: 'A hundred', fifty: 'A fifty', best: 'Highest score', bestTest: 'Highest Test score',
+    pom: 'Player of the match', series: 'Player of the series',
+    picked: 'Picked for', recalled: 'Recalled by', dropped: 'Dropped',
+    captain: 'Named captain', title: 'Champions', rating: 'Best Test rating',
+    end: 'Retired at {age}',
+  },
+};
 const SEASON_WORDS = {
   dropped: [
     "A season average of {ave}: the selectors have dropped you. Next season you're back in {down}.",
@@ -4453,6 +4511,7 @@ const CAREER = {
   captaincy: CAPTAINCY,
   occasions: OCCASIONS,
   almanack: ALMANACK,
+  montage: MONTAGE,
   seasonWords: SEASON_WORDS,
   runMilestones: [500, 1000, 2000, 3000, 5000, 10000],
   partner: { spreadMs: 45, wrongSide: 0.15 },
@@ -11693,7 +11752,7 @@ function almanackBook(career, C) {
     const r = f.result;
     const inns = (r.innings ? r.innings : [r]).filter((x) => !x.dnb);
     const pom = r.awards && r.awards.pom && r.awards.pom.me;
-    return { opp: f.opp, home: fixtureHome(C, career.level, f), match: r.match, ...(f.final ? { final: true } : {}), scores: inns.map((x) => ({ runs: x.runs, out: !!x.out })), ...(pom ? { pom: true } : {}) };
+    return { opp: f.opp, home: fixtureHome(C, career.level, f), match: r.match, ...(f.final ? { final: true } : {}), ...(r.ground ? { ground: r.ground } : {}), scores: inns.map((x) => ({ runs: x.runs, out: !!x.out })), ...(pom ? { pom: true } : {}) };
   });
   return { games };
 }
@@ -11739,6 +11798,10 @@ function careerRecord(career, C) {
 }
 const hallOrder = (a, b) => b.testRuns - a.testRuns || b.runs - a.runs;
 const hallShown = (list, C) => (list || []).filter((r) => hallWorthy(r, C));
+function hallOthers(list, C) {
+  const top = new Set(hallShown(list, C).slice(0, C.age.hallSize).map((r) => r.key));
+  return (list || []).filter((r) => !top.has(r.key)).sort(hallOrder);
+}
 function careerGameTraitRuns(career, r) {
   if (!r) return 0;
   return Math.round((r.runs || 0) * (career.traitRate || 1)) + (r.brief && r.brief.met && r.brief.runs ? r.brief.runs : 0);
@@ -11806,6 +11869,138 @@ function almanackPage(career, C, i, nameOf = (id) => id) {
 function ordinalWord(n) {
   const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+const montageScore = (x) => `${x.runs}${x.out ? '' : '*'}`;
+const montageCount = (n, one, many = `${one}s`) => `${n.toLocaleString('en-AU')} ${n === 1 ? one : many}`;
+const montageAge = (career, season) => career.startAge + season - 1;
+function montageInnings(career) {
+  const out = [];
+  for (const p of career.past || []) {
+    const marks = (career.milestones || []).filter((m) => ['hundred', 'fifty', 'board'].includes(m.id) && m.season === p.season && m.level === p.level);
+    const base = { season: p.season, level: p.level };
+    if (!p.book) {
+      marks.forEach((m, g) => out.push({ ...base, g, runs: m.runs, out: !!m.out, opp: m.opp, ...(m.ground ? { ground: m.ground } : {}) }));
+      continue;
+    }
+    p.book.games.forEach((game, g) => {
+      for (const s of game.scores) {
+        const k = marks.findIndex((m) => m.opp === game.opp && m.runs === s.runs && !!m.out === !!s.out);
+        const m = k >= 0 ? marks.splice(k, 1)[0] : null;
+        const ground = game.ground || (m && m.ground);
+        out.push({ ...base, g, runs: s.runs, out: !!s.out, opp: game.opp, home: !!game.home, match: game.match, ...(game.final ? { final: true } : {}), ...(game.pom ? { pom: true } : {}), ...(ground ? { ground } : {}) });
+      }
+    });
+  }
+  return out;
+}
+function careerMontage(career, C, M) {
+  const N = M.limits;
+  const worth = (x) => x.runs * (M.levelScale[x.level] || 1);
+  const better = (a, b) => worth(b) - worth(a) || a.out - b.out || a.season - b.season || a.g - b.g;
+  const all = montageInnings(career);
+  const scenes = [];
+  const add = (season, within, scene) => scenes.push({ at: season + within, scene: { ...scene, season, age: montageAge(career, season) } });
+  const inSeason = (g) => 0.1 + g / 1000;
+  const shown = [
+    ...all.filter((x) => x.runs >= 100).sort(better).slice(0, N.hundreds),
+    ...all.filter((x) => x.runs >= 50 && x.runs < 100).sort(better).slice(0, N.fifties),
+  ];
+  for (const { season, g, ...x } of shown) add(season, inSeason(g), { kind: 'innings', ...x });
+  const games = new Map();
+  for (const x of all.filter((y) => y.pom)) {
+    const key = `${x.season}|${x.level}|${x.g}`;
+    const game = games.get(key) || { ...x, runs: 0, out: true, scores: [], seen: false };
+    game.runs += x.runs; game.scores.push(montageScore(x)); if (shown.includes(x)) game.seen = true;
+    if (x.ground) game.ground = x.ground;
+    games.set(key, game);
+  }
+  for (const x of [...games.values()].filter((y) => !y.seen).sort(better).slice(0, N.match)) {
+    add(x.season, inSeason(x.g), { kind: 'match', level: x.level, opp: x.opp, home: x.home, match: x.match, scores: x.scores.join(' & '), ...(x.ground ? { ground: x.ground } : {}) });
+  }
+  const played = {};
+  const won = [];
+  for (const s of career.series || []) {
+    played[s.season] = (played[s.season] || 0) + (s.tests || 0);
+    if (s.pos && s.pos.me) won.push({ s, g: played[s.season] - 0.5 });
+  }
+  won.sort((a, b) => b.s.pos.runs - a.s.pos.runs || a.s.season - b.s.season);
+  for (const { s, g } of won.slice(0, N.series)) add(s.season, inSeason(g), { kind: 'series', level: 'national', opp: s.opp, home: !!s.home, trophy: s.trophy, won: s.won, lost: s.lost, drawn: s.drawn, result: s.result, runs: s.pos.runs });
+  const ms = career.milestones || [];
+  const moves = ms.filter((m) => ['debut', 'recalled', 'dropped'].includes(m.id)
+    || (m.id === 'picked' && C.levels.some((l) => l.id === m.to) && !ms.some((x) => ['debut', 'recalled'].includes(x.id) && x.to === m.to && x.season > m.season)));
+  const firsts = moves.filter((m) => m.id === 'debut'), rest = moves.filter((m) => m.id !== 'debut');
+  for (const m of [...firsts, ...rest].slice(0, N.moves)) add(m.season, m.id === 'picked' ? 0.95 : 0.01, { kind: 'move', way: m.id === 'debut' ? 'picked' : m.id, level: m.to, to: m.to, ...(m.cap != null && m.id !== 'dropped' ? { cap: m.cap } : {}) });
+  const captain = ms.find((m) => m.id === 'captain');
+  if (captain) add(captain.season, 0.02, { kind: 'captain', ...(career.caps && career.caps.test != null ? { cap: career.caps.test } : {}) });
+  for (const m of ms.filter((x) => x.id === 'title').slice(-N.titles)) add(m.season, 0.9, { kind: 'title', level: m.level });
+  scenes.sort((a, b) => a.at - b.at);
+  const first = career.startLevel || C.levels[0].id;
+  return { ...(career.skin ? { skin: career.skin } : {}), awards: { match: (career.awards && career.awards.match) || 0, series: (career.awards && career.awards.series) || 0 },
+    scenes: [{ kind: 'start', level: first, age: career.startAge }, ...scenes.map((x) => x.scene), { kind: 'end', level: career.level }] };
+}
+function recordMontage(rec) {
+  const scenes = [{ kind: 'start', figures: true, age: rec.startAge, level: rec.capTest != null && rec.capState == null ? 'national' : rec.level }];
+  if (rec.capState != null) scenes.push({ kind: 'move', way: 'picked', to: 'state', cap: rec.capState });
+  const testBest = rec.tests > 0 && rec.testInnings > 0;
+  if (rec.innings > 0 && !(testBest && rec.testBest === rec.best)) scenes.push({ kind: 'best', runs: rec.best, out: rec.bestOut, level: rec.capState != null ? 'state' : 'club' });
+  if (rec.capTest != null) scenes.push({ kind: 'move', way: 'picked', to: 'national', cap: rec.capTest });
+  if (testBest) scenes.push({ kind: 'best', test: true, runs: rec.testBest, out: rec.testBestOut, level: 'national' });
+  if (rec.bestRating != null) scenes.push({ kind: 'rating', level: 'national', rating: rec.bestRating, rank: rec.bestRank ?? null });
+  scenes.push({ kind: 'end', level: rec.level });
+  return { scenes };
+}
+const montageOf = (rec) => (rec.montage && Array.isArray(rec.montage.scenes) && rec.montage.scenes.length ? rec.montage : recordMontage(rec));
+const montageMood = (s) => (s.kind === 'innings' || s.kind === 'best' ? (s.runs >= 100 ? 'hundred' : s.runs >= 50 ? 'fifty' : s.kind) : s.kind);
+function montageWords(s, { rec, montage, C, M, teamName = (id) => id, groundName = (id) => id }) {
+  const W = M.words;
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const when = s.season != null ? `Season ${s.season}, aged ${s.age}` : '';
+  const result = { won: 'won', lost: 'lost', drawn: 'drawn', tied: 'tied' }[s.match];
+  const place = () => (s.ground ? groundName(s.ground) : s.home == null ? '' : s.home ? 'at home' : 'away');
+  const join = (...list) => list.filter(Boolean).join(' · ');
+  const levelName = (id) => (careerLevel(C, id).test ? 'Test' : careerLevel(C, id).name);
+  const mood = montageMood(s);
+  switch (s.kind) {
+    case 'start': {
+      const w = s.figures ? W.startFigures : W.start;
+      const v = { name: rec.name, side: careerSide(C, s.level).name, age: s.age };
+      return { kicker: w.kicker, title: fill(w.title, v), line: fill(w.line, v), more: '' };
+    }
+    case 'innings':
+      return { kicker: s.pom ? `${W[mood]} · ${W.pom}` : W[mood], title: `${montageScore(s)} v ${teamName(s.opp)}`, line: join(s.final ? `${levelName(s.level)} final` : levelName(s.level), place(), result), more: when };
+    case 'best':
+      return { kicker: s.test ? W.bestTest : W.best, title: montageScore(s), line: '', more: '' };
+    case 'match':
+      return { kicker: W.pom, title: `${s.scores} v ${teamName(s.opp)}`, line: join(levelName(s.level), place(), result), more: when };
+    case 'series': {
+      const score = `${Math.max(s.won, s.lost)}–${Math.min(s.won, s.lost)}`;
+      return { kicker: W.series, title: s.trophy, line: join(`v ${teamName(s.opp)}`, `${s.result} ${score}`, montageCount(s.runs, 'run')), more: when };
+    }
+    case 'move': {
+      const side = careerSide(C, s.to);
+      const cap = s.cap != null ? `${s.to === 'national' ? 'Test cap' : 'Cap'} number ${s.cap}` : '';
+      if (s.way === 'dropped') return { kicker: W.dropped, title: `Back to ${side.name}`, line: '', more: when };
+      return { kicker: s.way === 'recalled' ? W.recalled : W.picked, title: side.name, line: cap, more: when };
+    }
+    case 'captain': return { kicker: W.captain, title: `Captain of ${careerSide(C, 'national').name}`, line: s.cap != null ? `Test cap number ${s.cap}` : '', more: when };
+    case 'title': {
+      const L = careerLevel(C, s.level);
+      return { kicker: W.title, title: careerSide(C, s.level).name, line: `Won the ${(L.finals || {}).name || 'final'}`, more: when };
+    }
+    case 'rating': return { kicker: W.rating, title: String(s.rating), line: s.rank ? `Ranked number ${s.rank} in the world` : '', more: '' };
+    case 'end': {
+      const ave = (runs, outs) => (outs ? (runs / outs).toFixed(1) : String(runs));
+      const a = montage && montage.awards;
+      const times = (n) => (n === 1 ? 'once' : `${n} times`);
+      const honours = a ? [a.match ? `match ${times(a.match)}` : '', a.series ? `series ${times(a.series)}` : ''].filter(Boolean).join(', the ') : '';
+      return {
+        kicker: fill(W.end, { age: rec.age }), title: rec.name,
+        line: join(`${montageCount(rec.runs, 'run')} at ${ave(rec.runs, rec.outs)}`, rec.hundreds ? montageCount(rec.hundreds, 'hundred') : '', rec.fifties ? montageCount(rec.fifties, 'fifty', 'fifties') : ''),
+        more: [rec.tests ? `${montageCount(rec.tests, 'Test')}, ${montageCount(rec.testRuns, 'run')} at ${ave(rec.testRuns, rec.testOuts)}` : '', honours ? `Player of the ${honours}` : ''].filter(Boolean).join('\n'),
+      };
+    }
+    default: return { kicker: '', title: '', line: '', more: '' };
+  }
 }
 function makeCamera(cam, width, height, extraAbove = 0.6, maxZoom = 1) {
   const { pos, yawDeg, pitchDeg, rollDeg, focal } = cam;
@@ -16834,10 +17029,13 @@ function showFarewell(rec, place, data = CAREER, worthy = true) {
   window.scrollTo(0, 0);
 }
 function showHall(list, mine = null, data = CAREER) {
-  const top = list.slice(0, data.age.hallSize);
+  const top = hallShown(list, data).slice(0, data.age.hallSize), others = hallOthers(list, data);
+  const play = (r) => `<button class="hall-play" data-key="${esc(r.key)}" aria-label="Career highlights of ${esc(r.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>`;
   const ave = (runs, outs) => (outs ? (runs / outs).toFixed(1) : runs ? String(runs) : '–');
-  $k('hall-table').innerHTML = top.length ? '<tr><th></th><th>Player</th><th>Tests</th><th>Test runs</th><th>Ave</th><th>Runs</th></tr>'
-    + top.map((r, i) => `<tr${r.key === mine ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(r.name)}<small>${r.startAge} to ${r.age}${r.capTest != null ? `, Test cap ${r.capTest}` : ''}${r.bestRating != null ? `, best rating ${r.bestRating}${r.bestRank ? ` (${ordinal(r.bestRank)})` : ''}` : ''}</small></td><td>${r.tests}</td><td>${r.testRuns}</td><td>${ave(r.testRuns, r.testOuts)}</td><td>${r.runs}</td></tr>`).join('') : '';
+  $k('hall-table').innerHTML = top.length ? '<tr><th></th><th>Player</th><th>Tests</th><th>Test runs</th><th>Ave</th><th>Runs</th><th></th></tr>'
+    + top.map((r, i) => `<tr${r.key === mine ? ' class="mine"' : ''}><td>${i + 1}</td><td>${esc(r.name)}<small>${r.startAge} to ${r.age}${r.capTest != null ? `, Test cap ${r.capTest}` : ''}${r.bestRating != null ? `, best rating ${r.bestRating}${r.bestRank ? ` (${ordinal(r.bestRank)})` : ''}` : ''}</small></td><td>${r.tests}</td><td>${r.testRuns}</td><td>${ave(r.testRuns, r.testOuts)}</td><td>${r.runs}</td><td>${play(r)}</td></tr>`).join('') : '';
+  $k('hall-others-head').hidden = $k('hall-others').hidden = !others.length;
+  $k('hall-others').innerHTML = others.map((r) => `<li${r.key === mine ? ' class="mine"' : ''}><span>${esc(r.name)}<small>${r.startAge === r.age ? `Aged ${r.age}` : `${r.startAge} to ${r.age}`}, ${careerPlural(r.played, 'game')}, ${careerPlural(r.runs, 'run')} at ${ave(r.runs, r.outs)}</small></span>${play(r)}</li>`).join('');
   $k('hall-empty').hidden = !!top.length;
   const E = data.age.hallEntry;
   $k('hall-empty').textContent = `No one is in the hall of fame yet. A career ends when your batter turns 40${E ? `, and gets in with ${E.games} games or ${E.runs.toLocaleString('en-AU')} career runs` : ''}.`;
@@ -16850,10 +17048,13 @@ function drawCap(canvas, look) {
   const g = canvas.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
-  const cx = w / 2, base = h * 0.72, rx = w * 0.34, ry = look.baggy ? h * 0.56 : h * 0.46;
-  const glow = g.createRadialGradient(cx, h * 0.5, 0, cx, h * 0.5, w * 0.48);
+  const glow = g.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, w * 0.48);
   glow.addColorStop(0, 'rgba(255,240,200,0.30)'); glow.addColorStop(1, 'rgba(255,240,200,0)');
   g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  drawCapOn(g, w, h, look);
+}
+function drawCapOn(g, w, h, look) {
+  const cx = w / 2, base = h * 0.72, rx = w * 0.34, ry = look.baggy ? h * 0.56 : h * 0.46;
   g.fillStyle = look.peak;
   g.beginPath();
   g.moveTo(cx - rx * 0.98, base - 4);
@@ -17328,6 +17529,133 @@ function matchLooks(teams, { battingId, bowlingId, striker, nonStriker = null, b
     fielders: bowl ? { skin: skinHex(bowl.face) } : null,
   };
 }
+function montagePose(mood, i, ms, M) {
+  const t = ms - M.shotDelayMs;
+  if (t < 0) return { name: 'Stance', p: 0 };
+  if (t < M.shotMs) return { name: M.shots[i % M.shots.length], p: t / M.shotUnitMs };
+  if (mood !== 'fifty' && mood !== 'hundred') return { name: 'Stance', p: 0 };
+  return { name: mood === 'hundred' ? 'Hundred' : 'Fifty', p: Math.min(M.holdAt[mood], (t - M.shotMs) / M.celebrateUnitMs) };
+}
+function drawMedal(g, cx, top, s, tr, m) {
+  const r = s * 0.27, cy = top + s * 0.7;
+  g.save();
+  g.lineJoin = 'round';
+  for (const side of [-1, 1]) {
+    g.fillStyle = side < 0 ? m.ribbon : m.ribbonDark;
+    g.beginPath();
+    g.moveTo(cx + side * s * 0.3, top); g.lineTo(cx + side * s * 0.13, top);
+    g.lineTo(cx - side * s * 0.03, cy - r * 0.8); g.lineTo(cx + side * s * 0.12, cy - r * 0.8);
+    g.closePath(); g.fill();
+  }
+  const gold = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r * 1.05);
+  gold.addColorStop(0, tr.light); gold.addColorStop(0.5, tr.gold); gold.addColorStop(1, tr.dark);
+  g.fillStyle = gold; g.strokeStyle = tr.line; g.lineWidth = Math.max(1.5, s * 0.01);
+  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.strokeStyle = tr.dark; g.beginPath(); g.arc(cx, cy, r * 0.82, 0, Math.PI * 2); g.stroke();
+  g.save(); g.translate(cx, cy); g.rotate(0.6);
+  g.fillStyle = tr.dark;
+  g.fillRect(-r * 0.05, -r * 0.62, r * 0.1, r * 0.4); g.fillRect(-r * 0.13, -r * 0.24, r * 0.26, r * 0.82);
+  g.restore();
+  g.fillStyle = tr.ball; g.beginPath(); g.arc(cx - r * 0.36, cy + r * 0.28, r * 0.15, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+function createMontage(doc, { data, trophy, teams = [], feel, view, grounds, onCheer = () => {}, now = () => performance.now(), frame = (f) => requestAnimationFrame(f) }) {
+  const $m = (id) => doc.getElementById(id);
+  const M = data.montage;
+  const screen = $m('montage-screen'), canvas = $m('mt-view');
+  let rec = null, reel = null, at = 0, ms = 0, last = 0, playing = false, ticking = false;
+  const lengthOf = (s) => M.ms[s.kind] || M.ms.move;
+  function look(s) {
+    const side = careerSide(data, s.level);
+    const team = teams.find((t) => t.id === side.id) || side;
+    return { kit: team.colours.kit, cap: team.colours.cap, skin: skinHex(reel.skin) || skinHex(team.face) };
+  }
+  function drawField(g, w, h, s) {
+    const ground = s.ground ? groundById(s.ground, grounds.groundsData) : null;
+    let cam = makeCamera(adjustCamera(view.camera, view.cameraBack, view.cameraHeight), w, h, 0.72, view.viewMaxZoom);
+    if (rec.hand === 'left') cam = mirrorCamera(cam);
+    const me = { x: BATTER_SPOT[0], z: BATTER_SPOT[2], look: look(s) };
+    const W = view.walkOff;
+    if (s.kind === 'end') Object.assign(me, walkAt(ms, [BATTER_SPOT[0], BATTER_SPOT[2]], [0.5, -0.9], M.ms.end, W, 'proud'));
+    else if (s.kind === 'move') Object.assign(me, walkAt(ms, [BATTER_SPOT[0], BATTER_SPOT[2]], [0.9, -1.6], M.ms.move * 1.3, W, 'down'));
+    else me.celebrate = s.kind === 'start' ? { name: 'Stance', p: 0 } : montagePose(montageMood(s), at, ms, M);
+    const looks = { ground: ground ? { ...ground.look, end: 'far' } : null, pitch: pitchRecord('standard', grounds.pitchesData).look, sky: null };
+    drawScene(g, cam, { phase: 'pause' }, { feel: ground ? { ...feel, boundary: ground.boundary } : feel, prefs: {}, view, looks, running: { striker: me, other: null } }, ms);
+  }
+  function drawPrize(g, w, h, s) {
+    const back = g.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.7);
+    back.addColorStop(0, '#47765a'); back.addColorStop(1, '#0d2417');
+    g.fillStyle = back; g.fillRect(0, 0, w, h);
+    const size = Math.min(w * 0.9, h * 0.62);
+    if (s.kind === 'move' || s.kind === 'captain') {
+      const cap = data.promoCaps[s.kind === 'captain' ? 'national' : s.to] || data.promoCaps.state;
+      const cw = Math.min(w * 0.86, h), ch = cw * 0.75;
+      g.save(); g.translate((w - cw) / 2, h * 0.54 - ch / 2); drawCapOn(g, cw, ch, cap); g.restore();
+    } else if (s.kind === 'match') drawMedal(g, w / 2, h * 0.54 - size / 2, size, trophy, M.medal);
+    else drawTrophy(g, w / 2, h * 0.54 + size / 2, size * 1.1, { ...trophy, plateText: s.kind === 'title' ? trophy.plateText : '' }, (ms % trophy.glintEveryMs) < trophy.glintMs ? (ms % trophy.glintEveryMs) / trophy.glintMs : null);
+  }
+  function draw() {
+    const s = reel.scenes[at];
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = (doc.defaultView && doc.defaultView.devicePixelRatio) || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.save();
+    const k = 1 + M.zoom * Math.min(1, ms / lengthOf(s));
+    g.translate(w / 2, h * 0.6); g.scale(k, k); g.translate(-w / 2, -h * 0.6);
+    const field = ['start', 'innings', 'best', 'end'].includes(s.kind) || (s.kind === 'move' && s.way === 'dropped');
+    if (field) drawField(g, w, h, s); else drawPrize(g, w, h, s);
+    g.restore();
+    const dark = 1 - Math.min(1, ms / M.fadeMs);
+    if (dark > 0) { g.fillStyle = `rgba(6, 18, 11, ${dark})`; g.fillRect(0, 0, w, h); }
+    const bar = $m('mt-bars').children[at];
+    if (bar) bar.style.setProperty('--done', `${Math.min(100, (100 * ms) / lengthOf(s))}%`);
+  }
+  function go(i) {
+    at = i; ms = 0;
+    const s = reel.scenes[at];
+    const words = montageWords(s, { rec, montage: reel, C: data, M, teamName: (id) => careerTeam(id).name, groundName: (id) => careerGroundTitle(id, grounds) });
+    for (const k of ['kicker', 'title', 'line', 'more']) { $m(`mt-${k}`).textContent = words[k]; $m(`mt-${k}`).hidden = !words[k]; }
+    [...$m('mt-bars').children].forEach((b, j) => b.style.setProperty('--done', j < at ? '100%' : '0%'));
+  }
+  const cheer = () => { if (M.cheer.includes(montageMood(reel.scenes[at]))) onCheer(); };
+  function step(by) {
+    const to = Math.max(0, at + by);
+    if (to >= reel.scenes.length) { hide(); return; }
+    go(to); cheer();
+  }
+  function tick() {
+    if (!playing) { ticking = false; return; }
+    const t = now();
+    ms += Math.min(100, t - last); last = t;
+    if (ms >= lengthOf(reel.scenes[at])) step(1);
+    if (playing) draw();
+    frame(tick);
+  }
+  function hide() { playing = false; screen.hidden = true; }
+  screen.addEventListener('click', (e) => {
+    if (!playing || ms < M.tapAfterMs) return;
+    step(e.clientX < screen.clientWidth * M.backPart ? -1 : 1);
+  });
+  $m('mt-skip').addEventListener('click', (e) => { e.stopPropagation(); hide(); });
+  function open(record, montage) {
+    rec = record; reel = montage;
+    $m('mt-bars').innerHTML = reel.scenes.map(() => '<i></i>').join('');
+    screen.hidden = false;
+  }
+  return {
+    show(record, montage) {
+      open(record, montage);
+      go(0); cheer();
+      playing = true; last = now();
+      if (!ticking) { ticking = true; frame(tick); }
+    },
+    hide,
+    get open() { return playing; },
+    get scene() { return at; },
+    showAt(i, t) { playing = false; screen.hidden = false; go(i); ms = t; draw(); },
+  };
+}
 const $ = (id) => document.getElementById(id);
 const LIVE = { feel: FEEL, prefs: PREFS, view: VIEW };
 const DEFAULTS = { feel: { ...FEEL }, prefs: { ...PREFS }, view: { ...VIEW } };
@@ -17636,6 +17964,7 @@ function showTitle() {
   duckWalk.stop();
   resetPartnerOuts(0);
   cupWin.hide();
+  montage.hide();
   if (outView) closeOut();
   if (mode === 'match' && match && !match.state.result) persist(match.state);
   mode = 'title';
@@ -17998,7 +18327,7 @@ $('car-off-cards').addEventListener('click', (e) => {
 $('car-season').addEventListener('click', () => {
   const was = career.level;
   startNextSeason(career, CAREER); saveCareer(career, null);
-  if (career.retired) farewell();
+  if (career.retired) farewell(true);
   else if (career.level !== was && CAREER.promoCaps[career.level] && career.milestones.some((m) => m.id === 'debut' && m.to === career.level && m.season === career.season)) {
     careerPage.hide(); $('title').hidden = true;
     showPromotion(career, career.level);
@@ -18014,18 +18343,33 @@ function leadershipNow() {
   return m ? m.id : null;
 }
 $('promo-go').addEventListener('click', () => { $('promo-screen').hidden = true; showCareer(); });
-function farewell() {
-  const rec = careerRecord(career, CAREER);
+function farewell(highlights = false) {
+  const rec = retiredRecord();
   const worthy = hallWorthy(rec, CAREER);
-  const hall = worthy ? addToHall(loadHall(), rec) : loadHall();
-  if (worthy) saveHall(hall);
+  const hall = addToHall(loadHall(), rec);
+  saveHall(hall);
   const i = hallShown(hall, CAREER).findIndex((r) => r.key === rec.key);
   careerPage.hide(); $('title').hidden = true;
   showFarewell(rec, i >= 0 && i < CAREER.age.hallSize ? i + 1 : null, CAREER, worthy);
+  if (highlights) playMontage(rec);
 }
+const retiredRecord = () => ({ ...careerRecord(career, CAREER), montage: careerMontage(career, CAREER, CAREER.montage) });
+const montage = createMontage(document, { data: CAREER, trophy: WORLD_CUP.celebration.trophy, teams: LOOK_TEST_TEAMS, feel: FEEL, view: VIEW, grounds: PLACES, onCheer: () => { startAudio(); sound('cheer'); } });
+window.__montage = montage;
+function playMontage(rec) { montage.show(rec, montageOf(rec)); }
+$('fw-montage').addEventListener('click', () => { if (career && career.retired) playMontage(retiredRecord()); });
+$('hall-screen').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-key]');
+  const rec = b && loadHall().find((r) => r.key === b.dataset.key);
+  if (rec) playMontage(rec);
+});
 function hallOfFame(mine = null) {
+  if (career && career.retired) {
+    const hall = loadHall(), old = hall.find((r) => r.key === `${career.seed}`);
+    if (!old || !old.montage) saveHall(addToHall(hall, retiredRecord()));
+  }
   $('title').hidden = true; $('farewell-screen').hidden = true; $('records-screen').hidden = true;
-  showHall(hallShown(loadHall(), CAREER), mine);
+  showHall(loadHall(), mine);
 }
 $('go-hall').addEventListener('click', () => hallOfFame());
 $('hall-title').addEventListener('click', () => showRecords());
@@ -18051,7 +18395,7 @@ $('car-new-retire').addEventListener('click', () => {
   if (!retireCareer(career, CAREER)) return;
   saveCareer(career, null);
   if (test && test.career) { test = null; saveTest(null); }
-  farewell();
+  farewell(true);
 });
 const testTeamName = (id) => (LOOK_TEAMS.find((t) => t.id === id) || { name: id }).name;
 const testPage = setupTestPage({ ctx: ctxOf, nameOf: testTeamName });
@@ -18272,7 +18616,7 @@ $('tt-back').addEventListener('click', () => {
   testPage.hide(); showTitle();
   if (career && career.farewellDue) {
     delete career.farewellDue;
-    if (retireCareer(career, CAREER)) { saveCareer(career, null); farewell(); return; }
+    if (retireCareer(career, CAREER)) { saveCareer(career, null); farewell(true); return; }
     saveCareer(career, null);
   }
   showCareer();
