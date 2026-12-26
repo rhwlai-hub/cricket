@@ -893,7 +893,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 153</p>
+    <p id="game-version">Version 154</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -4937,11 +4937,12 @@ const ENGLAND_CAREER = {
   renamed: {},
   promoCaps: {
     state: { crown: '#14284b', peak: '#0d1b33', badge: '#e8ecef', baggy: false },
-    national: { crown: '#14284b', peak: '#0d1b33', badge: '#d9b03a', baggy: false, name: 'England cap' },
+    national: { crown: '#14284b', peak: '#0d1b33', badge: '#d9b03a', baggy: false, name: 'Test cap' },
   },
   testCap: { from: 730, spread: 30 },
   cap: { from: 190, spread: 60 },
   season: { ...CAREER.season, strength: { surrey: 1.15, lancashire: 1.05, middlesex: 1, warwickshire: 1.1, nottinghamshire: 0.95, millbeck: 1, ashcombe: 1, castlegate: 1 } },
+  reputation: { ...CAREER.reputation, big: { ...CAREER.reputation.big, opponents: ['australia', 'india'] } },
   records: {
     ...CAREER.records,
     books: {
@@ -5034,9 +5035,558 @@ const ENGLAND = {
   domestic: shieldRules(COUNTY_TEST, COUNTY),
   domesticFinal: shieldRules(COUNTY_TEST, COUNTY, true),
 };
+const STATE_ATTACKS = {
+  pace: {
+    blurb: 'Genuine pace and bounce', target: [116, 136], partTimer: [4, 'offspin'], strength: 1.15,
+    bowlers: [{ type: 'short', pace: 1, accuracy: 0.95 }, { type: 'leftswing', accuracy: 0.95 }, { type: 'sling', pace: 2, accuracy: 0.95 }, { type: 'fastseam', pace: 1, accuracy: 0.9 }, { type: 'legspin', accuracy: 1.0 }],
+  },
+  spin: {
+    blurb: 'Spin-heavy: three spinners in the attack', target: [110, 130], partTimer: [4, 'medseam'], strength: 1.05,
+    bowlers: [{ type: 'leftshort', accuracy: 1.0 }, { type: 'legspin', accuracy: 1.0 }, { type: 'offspin', accuracy: 0.95 }, { type: 'fastseam', accuracy: 1.0 }, { type: 'leftspin', accuracy: 0.95 }],
+  },
+  seam: {
+    blurb: 'Seam and swing, little width', target: [105, 125], partTimer: [5, 'legspin'], strength: 1,
+    bowlers: [{ type: 'swing', accuracy: 1.0 }, { type: 'medseam', accuracy: 0.95 }, { type: 'tall', pace: -2, accuracy: 1.05 }, { type: 'offspin', accuracy: 1.0 }, { type: 'inswing', pace: -3, accuracy: 1.05 }],
+  },
+  accurate: {
+    blurb: 'Accurate seam and a leg-spinner', target: [110, 130], partTimer: [3, 'offspin'], strength: 1.1,
+    bowlers: [{ type: 'medseam', accuracy: 1.05 }, { type: 'fastseam', accuracy: 1.0 }, { type: 'legspin', accuracy: 0.95 }, { type: 'death', accuracy: 1.0 }, { type: 'offspin', accuracy: 1.0 }],
+  },
+  swing: {
+    blurb: 'Swing bowlers and a left-arm spinner', target: [106, 126], partTimer: [5, 'medseam'], strength: 0.95,
+    bowlers: [{ type: 'swing', accuracy: 1.0 }, { type: 'inswing', pace: -2, accuracy: 1.0 }, { type: 'leftcut', accuracy: 0.95 }, { type: 'medseam', accuracy: 1.0 }, { type: 'leftspin', accuracy: 0.95 }],
+  },
+};
+const CLUB_ATTACKS = [
+  {
+    blurb: 'Gentle medium pace and spin', target: [80, 95], cap: '#2f6fb3',
+    bowlers: [{ type: 'medseam', pace: -3, accuracy: 1.2 }, { type: 'medseam', pace: -6, accuracy: 1.25 }, { type: 'offspin', accuracy: 1.2 }, { type: 'medseam', accuracy: 1.15 }, { type: 'leftspin', accuracy: 1.15, variation: { 'Into the pads': 1.5 } }],
+  },
+  {
+    blurb: 'Medium pace, cutters and spin of every kind', target: [95, 115], cap: '#9b2f2f',
+    bowlers: [{ type: 'medseam' }, { type: 'fastseam', pace: -4 }, { type: 'offspin' }, { type: 'leftcut', pace: -6 }, { type: 'legspin', accuracy: 1.1 }],
+  },
+  {
+    blurb: 'Tight and nagging, the best of the clubs', target: [110, 130], cap: '#1f6b4f',
+    bowlers: [{ type: 'medseam', pace: 3, accuracy: 0.9 }, { type: 'leftcut', pace: -2, accuracy: 0.85 }, { type: 'legspin', accuracy: 0.9, variation: { Googly: 1.5 } }, { type: 'fastseam', pace: -2, accuracy: 0.85, variation: { 'Wobble seam': 1.5 } }, { type: 'leftspin', accuracy: 0.85, roundChance: 0.6 }],
+  },
+];
+const CLUB_MATES = [
+  { hand: 'right', tier: 'handy', captain: true }, { hand: 'left', tier: 'handy' }, { hand: 'right', tier: 'handy' }, { hand: 'right', tier: 'handy', keeper: true }, { hand: 'right', tier: 'handy' },
+  { hand: 'left', tier: 'tail' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' },
+];
+const STATE_MATES = [
+  { hand: 'right', tier: 'good', captain: true }, { hand: 'left', tier: 'good' }, { hand: 'right', tier: 'handy' }, { hand: 'right', tier: 'handy', keeper: true }, { hand: 'right', tier: 'handy' },
+  { hand: 'left', tier: 'handy' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' }, { hand: 'right', tier: 'tail' },
+];
+const STATE_MATES_BOWL = [[6, { type: 'fastseam', pace: 1, accuracy: 1.0 }], [8, { type: 'swing', accuracy: 1.0 }], [7, { type: 'short', accuracy: 1.0 }], [5, { type: 'medseam', accuracy: 1.05 }], [9, { type: 'offspin', accuracy: 1.0 }]];
+const CLUB_KIT = '#f2f0e6';
+const EVERY_NATION = ['australia', 'england', 'india', 'southafrica', 'newzealand', 'pakistan', 'srilanka', 'westindies', 'bangladesh', 'afghanistan'];
+const named = (rows, names) => rows.map((r, i) => ({ name: names[i], ...r }));
+function countryFrom(D) {
+  const The = D.the || D.name;
+  const byHost = TEST.ball.byHost[D.id];
+  const T = { ...TEST, side: D.id, series: D.test.series, plan: D.test.plan, homeGrounds: D.test.homeGrounds, pink: null };
+  const L = D.league;
+  const club = { id: D.club.id, name: D.club.name, colours: { kit: CLUB_KIT, cap: D.club.cap }, face: D.face, teammates: named(CLUB_MATES, D.club.mates) };
+  const clubSides = D.clubs.map((c, i) => {
+    const { bowlers, blurb, target, cap } = CLUB_ATTACKS[i];
+    return { id: c.id, group: 'club', name: c.name, blurb, colours: { kit: CLUB_KIT, cap }, face: D.face, target, bowlers: named(bowlers, c.bowlers) };
+  });
+  const state = { id: D.state.id, name: D.state.name, colours: D.state.colours, face: D.face, teammates: named(STATE_MATES, D.state.mates) };
+  const stateSides = D.states.map((s) => {
+    const { bowlers, blurb, target } = STATE_ATTACKS[s.attack];
+    return { id: s.id, group: 'state', name: s.name, blurb, colours: s.colours, face: D.face, target, bowlers: named(bowlers, s.bowlers) };
+  });
+  const sides = {
+    batters: Object.fromEntries(D.states.map((s) => [s.id, s.batters])),
+    partTimers: { [state.id]: [5, 'medseam'], ...Object.fromEntries(D.states.map((s) => [s.id, STATE_ATTACKS[s.attack].partTimer])) },
+    bowling: Object.fromEntries(STATE_MATES_BOWL.map(([i, b]) => [D.state.mates[i], b])),
+    opener: D.state.opener,
+  };
+  const S = { ...SHIELD, name: L.match, short: L.game, mode: L.mode, final: { ...SHIELD.final, name: L.final } };
+  const domT = byHost ? { ...T, ball: { ...T.ball, byHost: { ...T.ball.byHost, ...Object.fromEntries([state, ...stateSides].map((s) => [s.id, byHost])) } } } : T;
+  const [clubLevel, stateLevel, testLevel] = CAREER.levels;
+  const stateGrounds = [D.state, ...D.states].map((s) => s.ground);
+  const testGrounds = [...new Set(Object.values(T.homeGrounds).flat())];
+  const book = ([a, b, c, y1, y2], runs) => ({ highest: { runs: runs[0], by: a, year: y1 }, season: { runs: runs[1], by: c, year: y2 }, stand: { runs: runs[2], by: `${a} and ${b}`, year: y1 } });
+  const swap = (row, over) => (over[row.id] ? { ...row, ...over[row.id] } : row);
+  const auNamed = CAREER.occasions.named.map((n) => n.id);
+  const auHeads = CAREER.backPage.headlines.filter((h) => auNamed.includes(h.when.occasion));
+  const heads = D.occasions.map((o, i) => ({ ...auHeads[i], id: `${o.id}-hundred`, when: { ...auHeads[i].when, occasion: o.id }, lines: o.heads }));
+  const career = {
+    ...CAREER,
+    club, clubSides, state, stateSides,
+    national: { id: D.id, name: D.name, teammates: [] },
+    levels: [
+      { ...clubLevel, side: club.id, opponents: clubSides.map((c) => c.id), grounds: { home: club.id, pitch: 'standard' } },
+      {
+        ...stateLevel, name: L.name, rivals: L.sides, side: state.id, opponents: stateSides.map((c) => c.id),
+        finals: { ...stateLevel.finals, name: L.final },
+        grounds: { home: D.state.ground, away: Object.fromEntries(D.states.map((s) => [s.id, s.ground])), pitches: D.statePitches || {} },
+      },
+      { ...testLevel, side: D.id, plan: T.plan, series: T.series },
+    ],
+    renamed: {},
+    promoCaps: {
+      state: { crown: D.state.colours.cap, peak: D.state.colours.cap, badge: '#e8ecef', baggy: false },
+      national: { ...D.caps, baggy: false, name: 'Test cap' },
+    },
+    testCap: { from: D.testCap, spread: 30 },
+    cap: { from: 190, spread: 60 },
+    season: { ...CAREER.season, strength: Object.fromEntries([...D.states.map((s) => [s.id, STATE_ATTACKS[s.attack].strength]), ...clubSides.map((c) => [c.id, 1])]) },
+    reputation: { ...CAREER.reputation, big: { ...CAREER.reputation.big, opponents: D.big } },
+    records: { ...CAREER.records, books: {
+      [club.id]: book(D.legends.club, [131, 412, 164]),
+      [state.id]: book(D.legends.state, [212, 781, 233]),
+      [D.id]: book(D.legends.nation, [311, 1288, 402]),
+    } },
+    awards: { ...CAREER.awards, trophies: D.trophies, renamed: {} },
+    occasions: {
+      ...CAREER.occasions,
+      named: D.occasions.map(({ id, ground, name, lines }) => ({ id, ground, name, lines })),
+      milestones: { ...CAREER.occasions.milestones, line: `Test number {n} for ${The}. Only the best last this long.` },
+      captainFirst: { ...CAREER.occasions.captainFirst, title: `Captain of ${The}` },
+      lastTest: { ...CAREER.occasions.lastTest, line: `Your last Test for ${The}. The crowd have come to say goodbye.` },
+    },
+    backPage: {
+      ...CAREER.backPage,
+      headlines: CAREER.backPage.headlines.flatMap((h) => (auHeads.includes(h) ? heads[auHeads.indexOf(h)] || [] : h)),
+      feats: CAREER.backPage.feats.map((f) => swap(f, {
+        'club-sides': { of: clubSides.map((c) => c.id) },
+        'shield-sides': { id: `${D.id}-state-sides`, name: `${L.feat} against every ${L.each}`, of: stateSides.map((c) => c.id) },
+        'shield-grounds': { id: `${D.id}-state-grounds`, name: `${L.feat} at every ground`, of: stateGrounds },
+        'aus-test-grounds': { id: `${D.id}-test-grounds`, name: `A Test hundred at every ${D.adjective} Test ground`, of: testGrounds },
+        'test-nations': { of: EVERY_NATION.filter((n) => n !== D.id) },
+      })),
+    },
+    offseason: { ...CAREER.offseason, cards: CAREER.offseason.cards.map((c) => swap(c, D.offseason || {})) },
+  };
+  return {
+    id: D.id, name: D.name, career, test: T,
+    domesticTeams: domesticTeams(career, sides),
+    domestic: shieldRules(domT, S),
+    domesticFinal: shieldRules(domT, S, true),
+  };
+}
+const INDIA = countryFrom({
+  id: 'india', name: 'India', adjective: 'Indian', face: 'brown',
+  club: { id: 'gulmohar', name: 'Gulmohar Gymkhana', cap: '#6b1f33', mates: ['V Patwardhan', 'S Lokhande', 'A Gokhale', 'N Bhosale', 'R Karmarkar', 'P Deshpande', 'M Sawant', 'K Gavli', 'D Mhatre', 'T Phadke'] },
+  clubs: [
+    { id: 'lotusmaidan', name: 'Lotus Maidan', bowlers: ['H Wagle', 'B Kulkarni', 'J Rane', 'S Naik', 'O Tambe'] },
+    { id: 'railwaycolony', name: 'Railway Colony', bowlers: ['G Shetye', 'F Contractor', 'A Pednekar', 'I Khot', 'L Bapat'] },
+    { id: 'mangogrove', name: 'Mango Grove', bowlers: ['Y Salgaonkar', 'C Fernandes', 'U Joglekar', 'E Daruwala', 'M Vaidya'] },
+  ],
+  state: { id: 'mumbai', name: 'Mumbai', colours: { kit: '#4f8fd0', cap: '#14284b' }, ground: 'wankhede', opener: 'S Chitre',
+    mates: ['A Kelkar', 'N Bhandarkar', 'P Sardesai-Rao', 'O Ghorpade', 'V Mantri', 'R Walawalkar', 'B Jagdale', 'D Koli', 'H Nimbalkar', 'M Apte'] },
+  states: [
+    { id: 'delhi', name: 'Delhi', colours: { kit: '#c8102e', cap: '#14284b' }, ground: 'arunjaitley', attack: 'pace',
+      bowlers: ['G Dagar', 'T Bhadana', 'L Tokas', 'S Kohar', 'J Mehrotra'], batters: ['A Khurana', 'V Sehrawat', 'R Tandon', 'K Bhasin', 'P Luthra', 'D Wadhwa'] },
+    { id: 'tamilnadu', name: 'Tamil Nadu', colours: { kit: '#e8b832', cap: '#1f3a6b' }, ground: 'chepauk', attack: 'spin',
+      bowlers: ['K Selvaraj', 'P Thangavel', 'M Arunachalam', 'D Muthukumar', 'E Paramasivam'], batters: ['S Raghavan', 'B Kumaresan', 'V Sundaresan', 'A Ilango', 'N Vaidyanathan', 'T Manickam'] },
+    { id: 'karnataka', name: 'Karnataka', colours: { kit: '#8a1f2d', cap: '#e8b832' }, ground: 'chinnaswamy', attack: 'accurate',
+      bowlers: ['R Hegde', 'A Gowda', 'S Kamath', 'N Shettigar', 'C Bhat'], batters: ['M Poojary', 'V Nadig', 'G Hebbar', 'K Muthanna', 'P Udupa', 'S Belliappa'] },
+    { id: 'bengal', name: 'Bengal', colours: { kit: '#1f4e9e', cap: '#d9b03a' }, ground: 'eden', attack: 'swing',
+      bowlers: ['A Bhattacharjee', 'S Goswami', 'T Haldar', 'D Majhi', 'R Lahiri'], batters: ['P Sengupta', 'N Bagchi', 'J Chakraborty', 'K Mitra', 'B Dasgupta', 'S Maitra'] },
+    { id: 'gujarat', name: 'Gujarat', colours: { kit: '#2f8f9d', cap: '#14284b' }, ground: 'ahmedabad', attack: 'seam',
+      bowlers: ['H Vaghela', 'M Solanki', 'C Trivedi', 'J Zala', 'B Rathwa'], batters: ['D Parikh', 'K Desai', 'R Dholakia', 'V Gohil', 'N Bhatt', 'A Thakkar'] },
+  ],
+  league: { name: 'Ranji Trophy', match: 'Ranji Trophy match', game: 'Ranji Trophy game', mode: 'Ranji', final: 'Ranji Trophy final', sides: 'states', each: 'state', feat: 'A Ranji Trophy hundred' },
+  test: {
+    series: { tests: 3, longer: { australia: 5, england: 5 } },
+    plan: [
+      { home: 'newzealand', away: ['england'] },
+      { home: 'australia', away: ['srilanka'] },
+      { home: 'southafrica', away: ['australia'] },
+      { home: 'england', away: ['bangladesh'] },
+      { home: 'westindies', away: ['southafrica'] },
+      { home: 'australia', away: ['newzealand'] },
+      { home: 'srilanka', away: ['england'] },
+      { home: 'pakistan', away: ['westindies'] },
+      { home: 'england', away: ['australia'] },
+      { home: 'afghanistan', away: ['southafrica'] },
+    ],
+    homeGrounds: { 5: ['ahmedabad', 'chinnaswamy', 'eden', 'wankhede', 'chepauk'], 3: ['eden', 'wankhede', 'chepauk'] },
+  },
+  trophies: { australia: 'The Border-Gavaskar Trophy', england: 'The Anderson-Tendulkar Trophy', southafrica: 'The Freedom Trophy' },
+  testCap: 330, caps: { crown: '#1b2f63', peak: '#12204a', badge: '#d9b03a' },
+  big: ['australia', 'england'],
+  legends: { club: ['B Phansalkar', 'S Oak', 'M Purandare', 1982, 2007], state: ['V Mirajkar', 'D Pagnis', 'K Kothare', 1994, 2012], nation: ['C Rajadhyaksha', 'H Venkatasubban', 'T Bhalerao', 1973, 2006] },
+  occasions: [
+    { id: 'eden-test', ground: 'eden', name: 'The Eden Gardens Test',
+      lines: ['Eden Gardens is filling from early morning, and the noise never stops.', 'Eden Gardens for a Test match: a wall of sound from the first ball.'],
+      heads: [{ head: 'Eden roars for {name}', text: '{runs}{notout} against {opp}, and Eden Gardens shakes to every one of them.' }, { head: 'A hundred at Eden', text: '{name} makes {runs}{notout} against {opp} in front of the biggest crowd of the season.' }] },
+    { id: 'chepauk-test', ground: 'chepauk', name: 'The Chepauk Test',
+      lines: ['Chepauk: the sea breeze, a turning pitch and a crowd that knows its cricket.', 'The last Test of the series at Chepauk, where they clap good cricket from anyone.'],
+      heads: [{ head: 'Chepauk stands for {name}', text: '{runs}{notout} against {opp}, and the most knowing crowd in the land rises as one.' }, { head: '{name} masters Chepauk', text: 'Heat, turn and pressure: {name} answers it all with {runs}{notout} against {opp}.' }] },
+  ],
+  offseason: { 'spin-camp': { name: 'A spin camp in Chennai' } },
+});
+const PAKISTAN = countryFrom({
+  id: 'pakistan', name: 'Pakistan', adjective: 'Pakistani', face: 'brown',
+  club: { id: 'jasminegardens', name: 'Jasmine Gardens', cap: '#c9a227', mates: ['T Bajwa', 'N Warraich', 'A Cheema', 'Q Sandhu', 'R Virk', 'I Bhatti', 'K Dogar', 'M Gill-Masih', 'F Randhawa', 'S Tarar'] },
+  clubs: [
+    { id: 'oldbazaar', name: 'Old Bazaar', bowlers: ['W Chattha', 'H Ghumman', 'Z Kahloon', 'A Mughal', 'B Lodhi'] },
+    { id: 'canalroad', name: 'Canal Road', bowlers: ['J Sahi', 'U Gondal', 'N Qadri', 'E Siddiqi', 'L Bukhari'] },
+    { id: 'brickkiln', name: 'Brick Kiln', bowlers: ['O Wattoo', 'R Kharal', 'M Gillani', 'D Tiwana', 'Y Hashmi'] },
+  ],
+  state: { id: 'lahorewhites', name: 'Lahore Whites', colours: { kit: '#f0f0ea', cap: '#1f6b4f' }, ground: 'gaddafi', opener: 'H Pirzada',
+    mates: ['S Kardar', 'A Butt-Raza', 'M Niazi', 'W Kirmani', 'F Sethi', 'B Joiya', 'T Awan', 'N Rajput', 'G Minto', 'Z Chishti'] },
+  states: [
+    { id: 'peshawar', name: 'Peshawar', colours: { kit: '#c8762e', cap: '#3b2418' }, ground: 'imrankhan', attack: 'pace',
+      bowlers: ['S Yousafzai', 'J Khattak', 'I Bangash', 'N Mohmand', 'T Durrani'], batters: ['A Wazir', 'H Marwat', 'F Khalil', 'K Orakzai', 'M Swati', 'B Shinwari'] },
+    { id: 'karachiblues', name: 'Karachi Blues', colours: { kit: '#2f6fb3', cap: '#14284b' }, ground: 'karachi', attack: 'spin',
+      bowlers: ['D Ansari', 'A Zaidi', 'O Memon', 'R Baloch', 'E Naqvi'], batters: ['K Jafri', 'S Qureshi', 'M Zuberi', 'T Farooqui', 'I Lakhani', 'H Shirazi'] },
+    { id: 'multan', name: 'Multan', colours: { kit: '#4a9a8c', cap: '#1f4a5c' }, ground: 'multan', attack: 'accurate',
+      bowlers: ['G Khosa', 'S Laghari', 'Q Gardezi', 'A Buzdar', 'M Dasti'], batters: ['N Mazari', 'R Langrial', 'F Khakwani', 'U Tareen', 'B Qaisrani', 'J Leghari'] },
+    { id: 'abbottabad', name: 'Abbottabad', colours: { kit: '#1f6b4f', cap: '#d9b03a' }, ground: 'abbottabad', attack: 'swing',
+      bowlers: ['Y Jadoon', 'T Abbasi', 'K Tanoli', 'H Gujjar', 'W Karlal'], batters: ['S Hazarvi', 'A Dhund', 'M Turk', 'I Sulemani', 'R Kohistani', 'P Mashwani'] },
+    { id: 'faisalabad', name: 'Faisalabad', colours: { kit: '#8a1f2d', cap: '#e8ecef' }, ground: 'iqbal', attack: 'seam',
+      bowlers: ['M Sial', 'B Kamboh', 'N Bhatti-Joseph', 'A Ranjha', 'E Chaddar'], batters: ['T Kharl', 'Z Sipra', 'O Bhinder', 'F Nagra', 'H Bharwana', 'S Lali'] },
+  ],
+  league: { name: 'Quaid-e-Azam Trophy', match: 'Quaid-e-Azam Trophy match', game: 'Quaid-e-Azam game', mode: 'Quaid', final: 'Quaid-e-Azam final', sides: 'regions', each: 'region', feat: 'A Quaid-e-Azam hundred' },
+  test: {
+    series: { tests: 3, longer: {} },
+    plan: [
+      { home: 'bangladesh', away: ['india'] },
+      { home: 'england', away: ['australia'] },
+      { home: 'westindies', away: ['bangladesh'] },
+      { home: 'southafrica', away: ['england'] },
+      { home: 'srilanka', away: ['newzealand'] },
+      { home: 'australia', away: ['westindies'] },
+      { home: 'newzealand', away: ['southafrica'] },
+      { home: 'england', away: ['srilanka'] },
+      { home: 'newzealand', away: ['australia'] },
+      { home: 'afghanistan', away: ['england'] },
+    ],
+    homeGrounds: { 3: ['pindi', 'karachi', 'gaddafi'] },
+  },
+  trophies: { australia: 'The Benaud-Qadir Trophy' },
+  testCap: 280, caps: { crown: '#14502f', peak: '#0d3a21', badge: '#d9b03a' },
+  big: ['india', 'england'],
+  legends: { club: ['K Pasha', 'I Mirza', 'S Dar', 1981, 2005], state: ['J Kizilbash', 'N Effendi', 'A Barlas', 1992, 2011], nation: ['M Noorani', 'R Daultana', 'H Isfahani', 1969, 2003] },
+  occasions: [
+    { id: 'karachi-test', ground: 'karachi', name: 'The Karachi Test',
+      lines: ['Karachi: the sea wind, the drums and a crowd that never sits down.', 'The National Stadium is loud before a ball is bowled.'],
+      heads: [{ head: 'Karachi sings for {name}', text: '{runs}{notout} against {opp}, with the drums going all day.' }, { head: '{name} lights up Karachi', text: '{name} makes {runs}{notout} against {opp} at the National Stadium.' }] },
+    { id: 'lahore-test', ground: 'gaddafi', name: 'The Lahore Test',
+      lines: ['Lahore for the last Test: red brick arches and a full house at the Gaddafi.', 'The series ends where the city wants it to, at the Gaddafi Stadium.'],
+      heads: [{ head: "Lahore's own evening", text: '{name} makes {runs}{notout} against {opp}, and the Gaddafi Stadium will not go home.' }, { head: 'The arches ring out', text: '{runs}{notout} against {opp} at Lahore: {name} saves the best for the last Test.' }] },
+  ],
+});
+const NEWZEALAND = countryFrom({
+  id: 'newzealand', name: 'New Zealand', adjective: 'New Zealand', face: 'fair',
+  club: { id: 'kowhaibay', name: 'Kowhai Bay', cap: '#c9a227', mates: ['D Rutherglen', 'T Ngata-Hill', 'S McAuley', 'B Cuthbertson', 'J Tamihana', 'P Wetere', 'C Lockhart', 'R Fairweather', 'G Mackersey', 'H Pohatu'] },
+  clubs: [
+    { id: 'fernleigh', name: 'Fernleigh', bowlers: ['N Dalgety', 'A Birchfield', 'W Paraone', 'K Meikle', 'E Strathmore'] },
+    { id: 'stonycreek', name: 'Stony Creek', bowlers: ['L Abercrombie', 'M Tautahi', 'F Gillanders', 'I Lattimer', 'V Prasad-Lal'] },
+    { id: 'pukekopoint', name: 'Pukeko Point', bowlers: ['O Haldane', 'S Ruawai', 'D Kilgour', 'J Ballantrae', 'T Muir'] },
+  ],
+  state: { id: 'canterbury', name: 'Canterbury', colours: { kit: '#c8102e', cap: '#1a1a1a' }, ground: 'hagley', opener: 'P Akaroa-Jones',
+    mates: ['G Tekapo', 'H Selwyn', 'R Ashburton', 'M Hororata', 'C Templeton', 'L Rakaia', 'B Waimate', 'S Fa\'aleo', 'N Oxenham', 'D Cashmere'] },
+  states: [
+    { id: 'auckland', name: 'Auckland', colours: { kit: '#1f4e9e', cap: '#14284b' }, ground: 'edenouter', attack: 'pace',
+      bowlers: ['T Manukau', 'J Leilua', 'K Remuera', 'A Devonport', 'R Naidu-Singh'], batters: ['C Onehunga', 'W Herne', 'S Titirangi', 'P Folau', 'M Glenfield', 'E Orakei'] },
+    { id: 'northerndistricts', name: 'Northern Districts', colours: { kit: '#e8a317', cap: '#1a1a1a' }, ground: 'seddon', attack: 'spin',
+      bowlers: ['H Raglan', 'B Matamata', 'F Tauranga', 'O Kaitaia', 'I Te Aroha'], batters: ['D Whangarei', 'L Putaruru', 'N Cambridge-Ross', 'J Rotorua', 'G Paeroa', 'T Hautapu'] },
+    { id: 'wellington', name: 'Wellington', colours: { kit: '#1a1a1a', cap: '#e8b832' }, ground: 'basin', attack: 'accurate',
+      bowlers: ['S Karori', 'P Miramar', 'V Petone', 'C Thorndon', 'A Tawa'], batters: ['R Wadestown', 'K Porirua', 'M Kilbirnie', 'B Eastbourne', 'H Johnsonville', 'J Hataitai'] },
+    { id: 'otago', name: 'Otago', colours: { kit: '#14284b', cap: '#e8b832' }, ground: 'universityoval', attack: 'swing',
+      bowlers: ['E Balclutha', 'D Moeraki', 'L Oamaru', 'W Dunstan', 'N Portobello'], batters: ['A Cromwell-Reid', 'T Lawrence-Orr', 'S Wanaka', 'G Mosgiel', 'C Ranfurly', 'F Milton'] },
+    { id: 'centraldistricts', name: 'Central Districts', colours: { kit: '#1f6b4f', cap: '#e8ecef' }, ground: 'mcleanpark', attack: 'seam',
+      bowlers: ['M Waipukurau', 'K Dannevirke', 'R Feilding', 'J Nelson-Tui', 'O Hawera'], batters: ['B Taradale', 'P Masterton', 'H Levin', 'D Waitara', 'S Motueka', 'L Bulls'] },
+  ],
+  league: { name: 'Plunket Shield', match: 'Plunket Shield match', game: 'Plunket Shield game', mode: 'Plunket', final: 'Plunket Shield final', sides: 'provinces', each: 'province', feat: 'A Plunket Shield hundred' },
+  test: {
+    series: { tests: 3, longer: {} },
+    plan: [
+      { home: 'india', away: ['bangladesh'] },
+      { home: 'england', away: ['australia'] },
+      { home: 'southafrica', away: ['india'] },
+      { home: 'westindies', away: ['pakistan'] },
+      { home: 'bangladesh', away: ['england'] },
+      { home: 'australia', away: ['southafrica'] },
+      { home: 'srilanka', away: ['england'] },
+      { home: 'england', away: ['srilanka'] },
+      { home: 'pakistan', away: ['westindies'] },
+      { home: 'australia', away: ['afghanistan'] },
+    ],
+    homeGrounds: { 3: ['hagley', 'seddon', 'basin'] },
+  },
+  trophies: { australia: 'The Trans-Tasman Trophy', england: 'The Crowe-Thorpe Trophy', southafrica: 'The Tangiwai Shield' },
+  testCap: 300, caps: { crown: '#1a1a1a', peak: '#0e0e0e', badge: '#c9ced4' },
+  big: ['australia', 'england'],
+  legends: { club: ['A Whitcombe', 'R Tangaroa', 'J Penrose', 1979, 2004], state: ['E Lyttelton-Grey', 'M Akuhata', 'S Rolleston', 1991, 2010], nation: ['W Heathcote', 'T Arapeta', 'G Lindsay-Moir', 1972, 2008] },
+  occasions: [
+    { id: 'hagley-test', ground: 'hagley', name: 'The Hagley Oval Test',
+      lines: ['Hagley Oval: picnic rugs on the bank, and a green pitch in the middle.', 'A Test at Hagley, with the oaks all around and the ball sure to do something.'],
+      heads: [{ head: 'The bank rises for {name}', text: '{runs}{notout} against {opp}: every rug at Hagley Oval is empty as they stand.' }, { head: 'Home comforts', text: '{name} makes {runs}{notout} against {opp} at Hagley Oval.' }] },
+    { id: 'basin-test', ground: 'basin', name: 'The Basin Reserve Test',
+      lines: ['The Basin Reserve: wind across the ground and traffic all the way around it.', 'The last Test of the summer at the Basin. Hold on to your cap.'],
+      heads: [{ head: '{name} into the wind', text: '{runs}{notout} against {opp} at the Basin Reserve, and the wind never stopped once.' }, { head: 'The Basin belongs to {name}', text: '{name} ends the summer with {runs}{notout} against {opp} at the Basin Reserve.' }] },
+  ],
+});
+const SOUTHAFRICA = countryFrom({
+  id: 'southafrica', name: 'South Africa', adjective: 'South African', face: 'fair',
+  club: { id: 'proteavale', name: 'Protea Vale', cap: '#c9a227', mates: ['J Oosthuizen', 'L Daniels', 'S Nkosi', 'P Hattingh', 'R Adams-Petersen', 'M September', 'T Mabuza', 'C Swanepoel', 'W Isaacs', 'K Dlamini'] },
+  clubs: [
+    { id: 'disaheights', name: 'Disa Heights', bowlers: ['D Terblanche', 'N Jantjies', 'A Moosa', 'H Coetsee', 'F Arendse'] },
+    { id: 'oudebrug', name: 'Oude Brug', bowlers: ['G Lombard', 'V Zwane', 'E Hendricks-Lee', 'B Vosloo', 'Y Kajee'] },
+    { id: 'gannetbay', name: 'Gannet Bay', bowlers: ['I Rautenbach', 'O Fortuin', 'S Pather', 'J Mokwena', 'L Titus'] },
+  ],
+  state: { id: 'westernprovince', name: 'Western Province', colours: { kit: '#2f6fb3', cap: '#14284b' }, ground: 'newlands', opener: 'A Fourie',
+    mates: ['M Labuschagne-Nel', 'D Kruger', 'T Maseko', 'R Brink', 'H Benjamin', 'G Solomons', 'S Khumalo', 'L Mthembu', 'P Joubert', 'N Davids'] },
+  states: [
+    { id: 'lions', name: 'Lions', colours: { kit: '#c8102e', cap: '#e8b832' }, ground: 'wanderers', attack: 'pace',
+      bowlers: ['B Radebe', 'E Viljoen', 'K Mokoena', 'J Pienaar', 'A Cassim'], batters: ['C Grobler', 'O Sithole', 'W Naudé', 'T Motaung', 'D Stander', 'F Rens'] },
+    { id: 'dolphins', name: 'Dolphins', colours: { kit: '#1f8f8a', cap: '#14284b' }, ground: 'kingsmead', attack: 'spin',
+      bowlers: ['M Mkhize', 'V Govender', 'R Chetty', 'S Cele', 'I Naicker'], batters: ['G Shepstone', 'L Zulu', 'P Pillay', 'N Hathorn', 'Z Ngcobo', 'H Mostert'] },
+    { id: 'titans', name: 'Titans', colours: { kit: '#5fb0e0', cap: '#8a1f2d' }, ground: 'centurion', attack: 'accurate',
+      bowlers: ['W Bezuidenhout', 'T Baloyi', 'O Ismail', 'C Vermaak', 'D Mahlangu'], batters: ['J Snyman', 'K Tshabalala', 'S Erwee-Botha', 'R Prinsloo', 'M Molefe', 'A Roodt'] },
+    { id: 'boland', name: 'Boland', colours: { kit: '#8a1f3d', cap: '#e8b832' }, ground: 'bolandpark', attack: 'swing',
+      bowlers: ['L Engelbrecht', 'F Booysen', 'Q Afrika', 'G Theron', 'E Kleinhans'], batters: ['P Conradie', 'I Witbooi', 'B Marais', 'S Willemse', 'D Cupido', 'T Rossouw-Smit'] },
+    { id: 'warriors', name: 'Warriors', colours: { kit: '#1a1a1a', cap: '#c8762e' }, ground: 'stgeorges', attack: 'seam',
+      bowlers: ['A Gqeba', 'N Potgieter', 'M Sokupa', 'H Jordaan', 'R Mqhayi'], batters: ['V Ntini-Bell', 'J Ferreira-Louw', 'L Sigcau', 'C Whitehead', 'O Mfeketo', 'K Gerber'] },
+  ],
+  league: { name: 'Four-Day Series', match: 'Four-Day Series match', game: 'Four-Day Series game', mode: 'Four-Day', final: 'Four-Day Series final', sides: 'provinces', each: 'side', feat: 'A Four-Day Series hundred' },
+  test: {
+    series: { tests: 3, longer: { australia: 4, england: 4 } },
+    plan: [
+      { home: 'india', away: ['srilanka'] },
+      { home: 'srilanka', away: ['england'] },
+      { home: 'australia', away: ['pakistan'] },
+      { home: 'westindies', away: ['india'] },
+      { home: 'england', away: ['bangladesh'] },
+      { home: 'newzealand', away: ['australia'] },
+      { home: 'pakistan', away: ['newzealand'] },
+      { home: 'australia', away: ['westindies'] },
+      { home: 'india', away: ['england'] },
+      { home: 'england', away: ['afghanistan'] },
+    ],
+    homeGrounds: { 4: ['stgeorges', 'centurion', 'newlands', 'wanderers'], 3: ['centurion', 'newlands', 'wanderers'] },
+  },
+  trophies: { england: "The Basil D'Oliveira Trophy", india: 'The Freedom Trophy', westindies: 'The Sir Vivian Richards Trophy', newzealand: 'The Tangiwai Shield' },
+  testCap: 385, caps: { crown: '#14502f', peak: '#0d3a21', badge: '#e8b832' },
+  big: ['australia', 'england'],
+  legends: { club: ['G Hofmeyr', 'S Abrahams', 'D Louwrens', 1983, 2008], state: ['T van Rensburg', 'A Salie', 'N Mbatha', 1995, 2014], nation: ['H Cloete', 'B Malherbe', 'S Vilakazi', 1970, 2009] },
+  occasions: [
+    { id: 'centurion-test', ground: 'centurion', name: 'The Boxing Day Test',
+      lines: ['Boxing Day at Centurion: smoke from the grass banks, and a pitch with some spite in it.', 'The holiday crowd is in early at Centurion for the Boxing Day Test.'],
+      heads: [{ head: 'A Boxing Day to remember', text: '{name} makes {runs}{notout} against {opp}, and the banks at Centurion are on their feet.' }, { head: '{name} unwraps a hundred', text: '{runs}{notout} against {opp} at Centurion, the best present of the lot.' }] },
+    { id: 'newlands-test', ground: 'newlands', name: "The New Year's Test",
+      lines: ["The New Year's Test at Newlands, with the mountain looking on.", 'Newlands in the first week of January: there is no better place to bat.'],
+      heads: [{ head: 'Under the mountain', text: "{runs}{notout} against {opp}: {name} starts the year at Newlands with a hundred." }, { head: 'Happy new year, {name}', text: '{name} makes {runs}{notout} against {opp}, and Newlands cheers every run.' }] },
+  ],
+});
+const WESTINDIES = countryFrom({
+  id: 'westindies', name: 'West Indies', the: 'the West Indies', adjective: 'West Indian', face: 'dark',
+  club: { id: 'sugarmill', name: 'Sugar Mill', cap: '#c9a227', mates: ['C Alleyne', 'R Bourne', 'D Greenidge-Cole', 'S Yearwood', 'M Catwell', 'T Forde', 'K Padmore', 'J Worme', 'A Skeete', 'L Clarke-Bynoe'] },
+  clubs: [
+    { id: 'coralpoint', name: 'Coral Point', bowlers: ['E Applewhaite', 'N Boyce', 'G Hinds', 'O Broomes', 'V Sealy'] },
+    { id: 'breadfruithill', name: 'Breadfruit Hill', bowlers: ['H Gittens', 'P Maynard', 'F Trotman', 'B Lashley', 'I Cumberbatch'] },
+    { id: 'pelicanrow', name: 'Pelican Row', bowlers: ['W Springer', 'Z Mayers-King', 'S Blackman', 'D Cadogan', 'R Pilgrim'] },
+  ],
+  state: { id: 'barbados', name: 'Barbados', colours: { kit: '#1f4e9e', cap: '#e8b832' }, ground: 'kensington', opener: 'N Holder-Best',
+    mates: ['K Brancker', 'S Goodridge', 'A Farnum', 'J Inniss', 'T Husbands', 'D Lorde', 'M Rudder', 'C Harewood', 'O Jemmott', 'G Weekes-Hall'] },
+  states: [
+    { id: 'jamaica', name: 'Jamaica', colours: { kit: '#1f8f4f', cap: '#1a1a1a' }, ground: 'sabina', attack: 'pace',
+      bowlers: ['R Bogle', 'O Whyte', 'D Facey', 'L McCalla', 'P Nembhard'], batters: ['T Dacres', 'A Wedderburn', 'S Chisholm', 'C Pennant', 'H Lindo', 'K Rattray'] },
+    { id: 'guyana', name: 'Guyana', colours: { kit: '#e8b832', cap: '#1f6b4f' }, ground: 'providence', attack: 'spin',
+      bowlers: ['J Dhanraj', 'V Ramdeen', 'M Bisnauth', 'F Adonis', 'S Tiwari-Khan'], batters: ['E Jaikaran', 'B La Rose', 'N Sukhdeo', 'W Fredericks-Moe', 'A Persaud-Gray', 'I Hetsberger'] },
+    { id: 'trinidad', name: 'Trinidad and Tobago', colours: { kit: '#c8102e', cap: '#1a1a1a' }, ground: 'queenspark', attack: 'accurate',
+      bowlers: ['G Lezama', 'C Quashie', 'K Maharajh', 'D Regis', 'R Boodram'], batters: ['L Baptiste', 'S Seepersad', 'M Guerra', 'O Joefield', 'T Rampaul-Cox', 'H Alexis'] },
+    { id: 'windwards', name: 'Windward Islands', colours: { kit: '#1f6b4f', cap: '#8a1f2d' }, ground: 'darensammy', attack: 'swing',
+      bowlers: ['A Hippolyte', 'J Charlery', 'E St Rose', 'B Polius', 'N Theophile'], batters: ['D Mathurin', 'P Cenac', 'K Laborde', 'F Bertrand', 'V Casimir', 'S Emmanuel'] },
+    { id: 'leewards', name: 'Leeward Islands', colours: { kit: '#1a1a1a', cap: '#c8102e' }, ground: 'svrichards', attack: 'seam',
+      bowlers: ['T Browne-Lake', 'M Liburd', 'W Tonge', 'H Archibald', 'C Nisbett'], batters: ['R Warde', 'G Hodge-Penn', 'A Southwell', 'J Merchant', 'O Daley', 'L Carty-Webb'] },
+  ],
+  league: { name: 'West Indies Championship', match: 'Championship match', game: 'Championship game', mode: 'Islands', final: 'Championship final', sides: 'territories', each: 'territory', feat: 'A Championship hundred' },
+  test: {
+    series: { tests: 3, longer: { england: 5 } },
+    plan: [
+      { home: 'srilanka', away: ['newzealand'] },
+      { home: 'england', away: ['india'] },
+      { home: 'australia', away: ['bangladesh'] },
+      { home: 'southafrica', away: ['england'] },
+      { home: 'india', away: ['pakistan'] },
+      { home: 'bangladesh', away: ['australia'] },
+      { home: 'newzealand', away: ['srilanka'] },
+      { home: 'england', away: ['southafrica'] },
+      { home: 'pakistan', away: ['england'] },
+      { home: 'australia', away: ['afghanistan'] },
+    ],
+    homeGrounds: { 5: ['providence', 'queenspark', 'svrichards', 'sabina', 'kensington'], 3: ['queenspark', 'sabina', 'kensington'] },
+  },
+  trophies: { australia: 'The Frank Worrell Trophy', england: 'The Richards-Botham Trophy', southafrica: 'The Sir Vivian Richards Trophy', srilanka: 'The Sobers-Tissera Trophy' },
+  testCap: 360, caps: { crown: '#6b1f33', peak: '#4e1424', badge: '#e8b832' },
+  big: ['england', 'australia'],
+  legends: { club: ['E Clairmonte', 'V Babb', 'A Prescod', 1976, 2002], state: ['L Haynes-Ward', 'C Sobrian', 'W Thorne', 1989, 2009], nation: ['F Challenor-Cox', 'S Barrow', 'R Durant', 1965, 1998] },
+  occasions: [
+    { id: 'sabina-test', ground: 'sabina', name: 'The Sabina Park Test',
+      lines: ['Sabina Park: a shining pitch, the Blue Mountains and a crowd with plenty to say.', 'Kingston, and the pitch at Sabina is polished like glass.'],
+      heads: [{ head: 'Kingston rocks for {name}', text: '{runs}{notout} against {opp} at Sabina Park, and the sound system plays on.' }, { head: '{name} rules Sabina', text: '{name} makes {runs}{notout} against {opp} in Kingston.' }] },
+    { id: 'kensington-test', ground: 'kensington', name: 'The Kensington Oval Test',
+      lines: ['Bridgetown for the last Test: a full Kensington Oval and rum punch by lunch.', 'Kensington Oval, where the great ones made their names.'],
+      heads: [{ head: 'Bridgetown bows to {name}', text: '{runs}{notout} against {opp} at Kensington Oval, an innings to set beside the great ones.' }, { head: 'Party at Kensington', text: '{name} makes {runs}{notout} against {opp}, and Bridgetown dances home.' }] },
+  ],
+});
+const SRILANKA = countryFrom({
+  id: 'srilanka', name: 'Sri Lanka', adjective: 'Sri Lankan', face: 'brown',
+  club: { id: 'cinnamonlane', name: 'Cinnamon Lane', cap: '#c9a227', mates: ['N Abeyratne', 'S Wickramage', 'P Goonetilleke', 'R Dissanayaka', 'T Hettige', 'M Pathmanathan', 'K Liyanarachchi', 'A Gamlath', 'D Ranatungage', 'H Samarakoon'] },
+  clubs: [
+    { id: 'templeroad', name: 'Temple Road', bowlers: ['J Edirisooriya', 'B Kodikara', 'L Munasinghe', 'C Alwis', 'U Weerakkody'] },
+    { id: 'coconutgrove', name: 'Coconut Grove', bowlers: ['G Nanayakkara', 'I Hapuarachchi', 'W Senanayaka', 'V Rajaratnam', 'E Kiriella'] },
+    { id: 'lagoonview', name: 'Lagoon View', bowlers: ['O Peiris', 'F Marikkar', 'S Galappaththi', 'Y Thenuwara', 'K Moonesinghe'] },
+  ],
+  state: { id: 'sinhalese', name: 'Sinhalese SC', colours: { kit: '#f0f0ea', cap: '#1f3a6b' }, ground: 'ssc', opener: 'D Ratwatte',
+    mates: ['A Wijesekera', 'P Kotelawala', 'M Jayatilleke', 'S Tennekoon', 'R Obeyesekere', 'C Gunaratna', 'N Bandaranayake', 'T Ekanayaka', 'L Amarasuriya', 'H Illangakoon'] },
+  states: [
+    { id: 'colts', name: 'Colts CC', colours: { kit: '#1a1a1a', cap: '#e8b832' }, ground: 'coltsground', attack: 'pace',
+      bowlers: ['K Dodangoda', 'J Muthiah', 'V Hewage', 'R Palihakkara', 'B Zoysa'], batters: ['S Elapata', 'M Karawita', 'G Ondaatje', 'T Rambukwella', 'P Yapa', 'D Welagedara'] },
+    { id: 'tamilunion', name: 'Tamil Union', colours: { kit: '#8a1f2d', cap: '#e8b832' }, ground: 'psara', attack: 'spin',
+      bowlers: ['S Sivakumaran', 'T Kanagaratnam', 'N Jeganathan', 'A Balendra', 'M Yogarajah'], batters: ['R Coomaraswamy', 'K Selvadurai', 'V Nadesan', 'E Chelvanayagam', 'L Tissanayake', 'C Ponniah'] },
+    { id: 'nondescripts', name: 'Nondescripts CC', colours: { kit: '#1f6b4f', cap: '#8a1f2d' }, ground: 'nccground', attack: 'accurate',
+      bowlers: ['H Senarath', 'P Kuruppu-Dias', 'F Saldin', 'W Atapattuge', 'D Boteju'], batters: ['J Schokman', 'A Wettasinghe', 'M Deraniyagala', 'S Mapalagama', 'N Vanderwall', 'B Halangode'] },
+    { id: 'bloomfield', name: 'Bloomfield', colours: { kit: '#2f6fb3', cap: '#e8b832' }, ground: 'bloomfield', attack: 'swing',
+      bowlers: ['C Siriwardhana', 'G Kahawatte', 'R Malalgoda', 'T Pinnaduwa', 'U Ramanayaka'], batters: ['K Dahanayake', 'O Jansz', 'H Gallage', 'D Seneviratna', 'I Buultjens', 'P Matara-Silva'] },
+    { id: 'colombocc', name: 'Colombo CC', colours: { kit: '#c8762e', cap: '#14284b' }, ground: 'cccground', attack: 'seam',
+      bowlers: ['M Welikala', 'L Rodrigo-Pinto', 'S Udugama', 'A Hettiaratchy', 'N Kannangara'], batters: ['W Molligoda', 'E Loos', 'T Madawala', 'R Attygalle', 'J Nugawela', 'V Pilapitiya'] },
+  ],
+  league: { name: 'Major League Tournament', match: 'Major League match', game: 'Major League game', mode: 'League', final: 'Major League final', sides: 'first-class clubs', each: 'club', feat: 'A Major League hundred' },
+  test: {
+    series: { tests: 3, longer: {} },
+    plan: [
+      { home: 'newzealand', away: ['westindies'] },
+      { home: 'australia', away: ['england'] },
+      { home: 'bangladesh', away: ['southafrica'] },
+      { home: 'india', away: ['newzealand'] },
+      { home: 'pakistan', away: ['australia'] },
+      { home: 'england', away: ['bangladesh'] },
+      { home: 'southafrica', away: ['india'] },
+      { home: 'westindies', away: ['pakistan'] },
+      { home: 'afghanistan', away: ['england'] },
+      { home: 'australia', away: ['newzealand'] },
+    ],
+    homeGrounds: { 3: ['galle', 'pallekele', 'ssc'] },
+  },
+  trophies: { australia: 'The Warne-Muralidaran Trophy', westindies: 'The Sobers-Tissera Trophy' },
+  testCap: 185, caps: { crown: '#14284b', peak: '#0d1b33', badge: '#e8b832' },
+  big: ['india', 'england'],
+  legends: { club: ['B Wijewardene', 'E Koch', 'S Panabokke', 1984, 2006], state: ['F Gunesekere', 'L Kelaart', 'M Aluwihare', 1993, 2012], nation: ['R Dias-Bandara', 'T Ilangaratne', 'A Molamure', 1986, 2007] },
+  occasions: [
+    { id: 'galle-test', ground: 'galle', name: 'The Galle Test',
+      lines: ['Galle: the fort full of people watching for nothing, and a pitch that will turn.', 'The sea on two sides, the fort on the third, and spin from the first morning.'],
+      heads: [{ head: 'The fort salutes {name}', text: '{runs}{notout} against {opp}, watched from the ramparts at Galle.' }, { head: '{name} beats the turn', text: 'On a Galle turner, {name} makes {runs}{notout} against {opp}.' }] },
+    { id: 'ssc-test', ground: 'ssc', name: 'The SSC Test',
+      lines: ['The last Test, at the Sinhalese Sports Club: old stands, papare bands and runs to be had.', 'Colombo for the last Test, and the papare band is already playing.'],
+      heads: [{ head: 'The band plays for {name}', text: '{runs}{notout} against {opp} at the SSC, with the papare band in full voice.' }, { head: 'Colombo has its hundred', text: '{name} makes {runs}{notout} against {opp} at the SSC.' }] },
+  ],
+});
+const BANGLADESH = countryFrom({
+  id: 'bangladesh', name: 'Bangladesh', adjective: 'Bangladeshi', face: 'brown',
+  club: { id: 'shapla', name: 'Shapla Sangha', cap: '#c9a227', mates: ['A Talukder', 'R Majumder', 'S Bhuiyan', 'M Chowdhury-Rafi', 'N Patwary', 'K Sikder', 'T Mollah', 'J Howlader', 'F Khandaker', 'I Sarker'] },
+  clubs: [
+    { id: 'riverbend', name: 'River Bend', bowlers: ['H Bepari', 'Z Miah', 'B Gazi', 'O Pramanik', 'D Biswas-Roy'] },
+    { id: 'jutemill', name: 'Jute Mill', bowlers: ['L Akhand', 'S Fakir', 'E Munshi', 'P Barua', 'Y Dewan'] },
+    { id: 'krishnachura', name: 'Krishnachura', bowlers: ['G Mridha', 'A Laskar', 'W Kazi', 'U Matubbar', 'N Bakshi'] },
+  ],
+  state: { id: 'dhakadivision', name: 'Dhaka', colours: { kit: '#1f8f8a', cap: '#14284b' }, ground: 'mirpur', opener: 'R Shikdar',
+    mates: ['T Ahsan-Zaman', 'S Mirdha', 'F Alamgir', 'N Sohel', 'A Quader', 'M Jamil-Hasan', 'K Rubayet', 'B Sharif-Uddin', 'E Monsur', 'H Tanvir'] },
+  states: [
+    { id: 'rangpur', name: 'Rangpur', colours: { kit: '#4a6fd0', cap: '#e8b832' }, ground: 'rangpur', attack: 'pace',
+      bowlers: ['S Barman', 'N Mahbub', 'J Rana-Dev', 'A Shahriar', 'M Pradhan'], batters: ['K Nayeem', 'R Anisul', 'T Basunia', 'F Ziaul', 'I Lohani', 'O Mamunur'] },
+    { id: 'chattogramdivision', name: 'Chattogram', colours: { kit: '#c8102e', cap: '#14284b' }, ground: 'chattogram', attack: 'spin',
+      bowlers: ['P Chakma', 'R Tripura', 'S Nasiruddin', 'T Morshed', 'I Selim'], batters: ['A Jashim', 'M Irfanul', 'D Marma', 'H Kaiser', 'N Belal', 'Y Osman-Gani'] },
+    { id: 'khulna', name: 'Khulna', colours: { kit: '#1f6b4f', cap: '#e8b832' }, ground: 'khulna', attack: 'accurate',
+      bowlers: ['Z Sardar', 'B Moral', 'F Shamsul', 'K Nuruzzaman', 'E Golder'], batters: ['S Tauhid', 'L Mizan', 'R Kuddus', 'A Bachchu', 'J Mondal', 'T Enamul-Karim'] },
+    { id: 'sylhet', name: 'Sylhet', colours: { kit: '#8a1f2d', cap: '#e8ecef' }, ground: 'sylhet', attack: 'swing',
+      bowlers: ['M Kibria', 'A Lutfur', 'S Choudhury-Bakht', 'N Rasel', 'O Tarafdar'], batters: ['D Shafiqur', 'I Muhit', 'F Jaigirdar', 'K Azmal', 'R Saifur', 'P Singha'] },
+    { id: 'rajshahi', name: 'Rajshahi', colours: { kit: '#e8a317', cap: '#1f6b4f' }, ground: 'rajshahi', attack: 'seam',
+      bowlers: ['H Zillur', 'T Pramanick', 'W Farid', 'B Sattar', 'G Mokbul'], batters: ['N Shahin-Reza', 'E Badal', 'M Kamruzzaman', 'S Lalon', 'A Hafizur', 'J Delwar'] },
+  ],
+  league: { name: 'National Cricket League', match: 'National League match', game: 'National League game', mode: 'League', final: 'National League final', sides: 'divisions', each: 'division', feat: 'A National League hundred' },
+  test: {
+    series: { tests: 3, longer: {} },
+    plan: [
+      { home: 'newzealand', away: ['srilanka'] },
+      { home: 'afghanistan', away: ['westindies'] },
+      { home: 'england', away: ['india'] },
+      { home: 'australia', away: ['newzealand'] },
+      { home: 'pakistan', away: ['england'] },
+      { home: 'srilanka', away: ['southafrica'] },
+      { home: 'westindies', away: ['pakistan'] },
+      { home: 'india', away: ['australia'] },
+      { home: 'southafrica', away: ['westindies'] },
+      { home: 'newzealand', away: ['england'] },
+    ],
+    homeGrounds: { 3: ['sylhet', 'chattogram', 'mirpur'] },
+  },
+  trophies: {},
+  testCap: 120, caps: { crown: '#0f4d38', peak: '#0a3627', badge: '#f0c63a' },
+  big: ['india', 'england'],
+  legends: { club: ['M Azizul', 'S Harun', 'R Quamrul', 1988, 2008], state: ['A Mahmudul-Alam', 'K Shahjahan', 'T Obaidul', 2001, 2015], nation: ['N Fazlul', 'J Imtiaz-Kabir', 'H Rezaul', 2003, 2014] },
+  occasions: [
+    { id: 'chattogram-test', ground: 'chattogram', name: 'The Chattogram Test',
+      lines: ['Chattogram by the sea: a good pitch first, then a spinner on every corner.', 'The port city turns out for its Test.'],
+      heads: [{ head: 'The port city cheers {name}', text: '{name} makes {runs}{notout} against {opp} in Chattogram.' }, { head: 'High tide for {name}', text: '{runs}{notout} against {opp}, and Chattogram loves every run.' }] },
+    { id: 'mirpur-test', ground: 'mirpur', name: 'The Mirpur Test',
+      lines: ['Mirpur for the last Test: low, slow and turning, with drums in every stand.', 'The home of cricket in Dhaka, full to the gates.'],
+      heads: [{ head: 'Mirpur erupts for {name}', text: '{runs}{notout} against {opp}, on a pitch where runs have to be dug out.' }, { head: 'Tigers roar at Mirpur', text: '{name} makes {runs}{notout} against {opp}, and Dhaka is out on the streets.' }] },
+  ],
+});
+const AFGHANISTAN = countryFrom({
+  id: 'afghanistan', name: 'Afghanistan', adjective: 'home', face: 'tan',
+  club: { id: 'anarbagh', name: 'Anar Bagh', cap: '#c9a227', mates: ['S Noorzai', 'M Popal', 'A Sediqi', 'H Barakzai', 'R Wardak', 'N Hotak', 'K Tarzi', 'F Rasuli', 'J Amiri', 'W Kohi'] },
+  clubs: [
+    { id: 'kitehill', name: 'Kite Hill', bowlers: ['T Hakimi', 'B Azimi', 'I Samadi', 'G Nazari', 'O Karimi'] },
+    { id: 'poplargate', name: 'Poplar Gate', bowlers: ['D Rahimi', 'E Faqiri', 'L Yaqubi', 'P Sharifi', 'Z Hamidi'] },
+    { id: 'walnutvalley', name: 'Walnut Valley', bowlers: ['Y Osmani', 'U Haidari', 'M Farahi', 'S Qaderi', 'A Mangal'] },
+  ],
+  state: { id: 'kabul', name: 'Kabul', colours: { kit: '#1f4e9e', cap: '#c8102e' }, ground: 'kabulstadium', opener: 'B Nuristani',
+    mates: ['N Tokhi', 'I Ludin', 'H Sultani', 'S Ghafari', 'A Naseri', 'W Dostyar', 'M Zurmati', 'G Panjshiri', 'K Logari', 'R Safi-Khel'] },
+  states: [
+    { id: 'speenghar', name: 'Speen Ghar', colours: { kit: '#e8ecef', cap: '#1f6b4f' }, ground: 'ghaziamanullah', attack: 'pace',
+      bowlers: ['J Shinwari', 'T Momand', 'D Khogyani', 'Q Hisarak', 'Z Pashai'], batters: ['F Sahak', 'L Ahmadkhel', 'O Kakar', 'E Surkhrod', 'P Chaprahar', 'V Batikot'] },
+    { id: 'boost', name: 'Boost', colours: { kit: '#c8762e', cap: '#14284b' }, ground: 'kandahar', attack: 'spin',
+      bowlers: ['A Achakzai', 'S Alokozai', 'N Popalzai', 'M Ishaqzai', 'H Alizai'], batters: ['K Tarin', 'R Helmandi', 'I Baraki', 'T Arghandab', 'W Zirak', 'J Mirwais'] },
+    { id: 'misainak', name: 'Mis Ainak', colours: { kit: '#8a4a2a', cap: '#e8b832' }, ground: 'khost', attack: 'accurate',
+      bowlers: ['G Zazi', 'F Tani', 'B Gurbuzkhel', 'Y Jaji', 'E Sabari'], batters: ['D Paktiawal', 'S Babrak', 'A Mandozai', 'U Totakhel', 'M Khostwal', 'P Kharoti'] },
+    { id: 'amo', name: 'Amo', colours: { kit: '#1f8f8a', cap: '#1a1a1a' }, ground: 'balkh', attack: 'swing',
+      bowlers: ['R Balkhi', 'K Mazari-Beg', 'O Qaisar', 'N Samangani', 'T Uzbek'], batters: ['H Rozi', 'I Baghlani', 'Z Kunduzi', 'L Takhari', 'S Turkmani', 'J Faryabi'] },
+    { id: 'bandeamir', name: 'Band-e-Amir', colours: { kit: '#5a3d8a', cap: '#e8ecef' }, ground: 'ghazni', attack: 'seam',
+      bowlers: ['M Ghaznawi', 'A Andar', 'W Bamyani', 'V Hazara', 'D Qarabagh'], batters: ['E Nawur', 'G Sultankhel', 'F Moqor', 'R Zabuli', 'Y Deh Yak', 'B Jaghori'] },
+  ],
+  league: { name: 'Ahmad Shah Abdali Trophy', match: 'Abdali Trophy match', game: 'Abdali Trophy game', mode: 'Abdali', final: 'Abdali Trophy final', sides: 'regions', each: 'region', feat: 'An Abdali Trophy hundred' },
+  test: {
+    series: { tests: 3, longer: {} },
+    plan: [
+      { home: 'westindies', away: ['bangladesh'] },
+      { home: 'newzealand', away: ['england'] },
+      { home: 'srilanka', away: ['india'] },
+      { home: 'australia', away: ['newzealand'] },
+      { home: 'bangladesh', away: ['southafrica'] },
+      { home: 'england', away: ['pakistan'] },
+      { home: 'india', away: ['westindies'] },
+      { home: 'southafrica', away: ['srilanka'] },
+      { home: 'pakistan', away: ['australia'] },
+      { home: 'newzealand', away: ['england'] },
+    ],
+    homeGrounds: { 3: ['sharjah', 'abudhabi', 'sharjah'] },
+  },
+  trophies: {},
+  testCap: 50, caps: { crown: '#14409e', peak: '#0d2c70', badge: '#e8ecef' },
+  big: ['india', 'pakistan'],
+  legends: { club: ['K Habibi', 'S Rostami', 'N Wafa', 2006, 2016], state: ['M Durani-Shah', 'A Nabizada', 'T Akbari', 2012, 2019], nation: ['H Sarwari', 'J Nooristan', 'F Daudzai', 2019, 2022] },
+  occasions: [
+    { id: 'abudhabi-test', ground: 'abudhabi', name: 'The Abu Dhabi Test',
+      lines: ['Abu Dhabi: a long way from Kabul, but the flags in the stands say home.', 'Desert heat, a slow pitch and a crowd wrapped in black, red and green.'],
+      heads: [{ head: 'A home from home', text: '{name} makes {runs}{notout} against {opp} in Abu Dhabi, and Kabul stays up to watch.' }, { head: 'Flags out for {name}', text: '{runs}{notout} against {opp}, and the stands in Abu Dhabi are a sea of black, red and green.' }] },
+  ],
+});
 const COUNTRIES = [
   { id: 'australia', name: 'Australia', career: CAREER, test: TEST, domesticTeams: SHIELD_TEAMS, domestic: SHIELD_T, domesticFinal: SHIELD_FINAL_T },
   ENGLAND,
+  INDIA, PAKISTAN, NEWZEALAND, SOUTHAFRICA, WESTINDIES, SRILANKA, BANGLADESH, AFGHANISTAN,
 ];
 function countryPack(x) {
   const id = x && typeof x === 'object' ? x.country : x;
@@ -5140,6 +5690,67 @@ const GROUNDS_LIST = [
   aClubGround('millbeck', 'Millbeck Meadow', 'millbeck', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
   aClubGround('ashcombe', 'Ashcombe Green', 'ashcombe', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
   aClubGround('castlegate', 'Castlegate Park', 'castlegate', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
+  aStateGround('arunjaitley', 'Arun Jaitley Stadium', 'delhi', 66, { slow: 40, turner: 30, standard: 30 }, '#4a4a3d'),
+  aStateGround('imrankhan', 'Imran Khan Cricket Stadium', 'peshawar', 67, { standard: 50, road: 30, bouncy: 20 }, '#4a4a3d'),
+  aStateGround('multan', 'Multan Cricket Stadium', 'multan', 68, { road: 50, turner: 40, slow: 10 }, '#4a5240'),
+  aStateGround('abbottabad', 'Abbottabad Cricket Stadium', 'abbottabad', 65, { green: 50, standard: 50 }, '#3d523d'),
+  aStateGround('iqbal', 'Iqbal Stadium', 'faisalabad', 66, { road: 60, standard: 40 }, '#4a4a4a'),
+  aStateGround('edenouter', 'Eden Park Outer Oval', 'auckland', 65, { standard: 50, green: 50 }, '#3b4552'),
+  aStateGround('basin', 'Basin Reserve', 'wellington', 66, { green: 50, standard: 40, bouncy: 10 }, '#5a4a40'),
+  aStateGround('mcleanpark', 'McLean Park', 'centraldistricts', 67, { road: 50, standard: 40, green: 10 }, '#3d4a5c'),
+  aStateGround('universityoval', 'University of Otago Oval', 'otago', 65, { green: 40, standard: 40, slow: 20 }, '#4a5058'),
+  aStateGround('stgeorges', "St George's Park", 'warriors', 67, { standard: 50, slow: 30, green: 20 }, '#4a4a4a'),
+  aStateGround('bolandpark', 'Boland Park', 'boland', 67, { slow: 60, standard: 40 }, '#4a4a3d'),
+  aStateGround('svrichards', 'Sir Vivian Richards Stadium', 'leewards', 67, { standard: 50, road: 30, slow: 20 }, '#3d4a5c'),
+  aStateGround('darensammy', 'Daren Sammy Cricket Ground', 'windwards', 67, { standard: 40, bouncy: 30, green: 30 }, '#3d523d'),
+  aStateGround('ssc', 'Sinhalese Sports Club Ground', 'sinhalese', 67, { road: 40, standard: 30, turner: 30 }, '#4a3d3d'),
+  aStateGround('psara', 'P. Sara Oval', 'tamilunion', 66, { green: 30, standard: 40, turner: 30 }, '#4a5240'),
+  aStateGround('coltsground', 'Colts Cricket Club Ground', 'colts', 66, { standard: 60, turner: 40 }, '#4a4a4a'),
+  aStateGround('nccground', 'Nondescripts Cricket Club Ground', 'nondescripts', 66, { standard: 50, turner: 30, road: 20 }, '#3d523d'),
+  aStateGround('cccground', 'Colombo Cricket Club Ground', 'colombocc', 66, { green: 30, standard: 50, turner: 20 }, '#4a4a3d'),
+  aStateGround('bloomfield', 'Bloomfield Ground', 'bloomfield', 66, { slow: 40, turner: 30, standard: 30 }, '#3d4a5c'),
+  aStateGround('khulna', 'Sheikh Abu Naser Stadium', 'khulna', 67, { slow: 50, road: 30, turner: 20 }, '#4a4a3d'),
+  aStateGround('sylhet', 'Sylhet International Cricket Stadium', 'sylhet', 68, { standard: 50, green: 30, turner: 20 }, '#3d5240'),
+  aStateGround('rajshahi', 'Shaheed Qamaruzzaman Stadium', 'rajshahi', 67, { standard: 60, slow: 40 }, '#4a5240'),
+  aStateGround('rangpur', 'Rangpur Cricket Garden', 'rangpur', 66, { standard: 70, slow: 30 }, '#3d523d'),
+  aStateGround('kabulstadium', 'Kabul International Cricket Stadium', 'kabul', 66, { standard: 60, road: 40 }, '#3d4a5c'),
+  aStateGround('ghaziamanullah', 'Ghazi Amanullah Stadium', 'speenghar', 67, { standard: 50, bouncy: 30, slow: 20 }, '#4a4a3d'),
+  aStateGround('kandahar', 'Kandahar Cricket Stadium', 'boost', 67, { slow: 50, turner: 50 }, '#5a523d'),
+  aStateGround('khost', 'Khost Cricket Stadium', 'misainak', 66, { standard: 60, slow: 40 }, '#4a523d'),
+  aStateGround('balkh', 'Balkh Cricket Stadium', 'amo', 67, { standard: 50, green: 30, road: 20 }, '#4a4a4a'),
+  aStateGround('ghazni', 'Ghazni Cricket Ground', 'bandeamir', 66, { standard: 50, green: 30, bouncy: 20 }, '#4a4a3d'),
+  aClubGround('gulmohar', 'Gulmohar Gymkhana Ground', 'gulmohar', 67, { standard: 100 }, '#45503d'),
+  aClubGround('lotusmaidan', 'Lotus Maidan', 'lotusmaidan', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('railwaycolony', 'Railway Colony Ground', 'railwaycolony', 65, { standard: 100 }, '#52483d'),
+  aClubGround('mangogrove', 'Mango Grove Ground', 'mangogrove', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('jasminegardens', 'Jasmine Gardens Ground', 'jasminegardens', 67, { standard: 100 }, '#45503d'),
+  aClubGround('oldbazaar', 'Old Bazaar Ground', 'oldbazaar', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('canalroad', 'Canal Road Ground', 'canalroad', 65, { standard: 100 }, '#52483d'),
+  aClubGround('brickkiln', 'Brick Kiln Ground', 'brickkiln', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('kowhaibay', 'Kowhai Bay Domain', 'kowhaibay', 67, { standard: 100 }, '#45503d'),
+  aClubGround('fernleigh', 'Fernleigh Park', 'fernleigh', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('stonycreek', 'Stony Creek Domain', 'stonycreek', 65, { standard: 100 }, '#52483d'),
+  aClubGround('pukekopoint', 'Pukeko Point Reserve', 'pukekopoint', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('proteavale', 'Protea Vale Oval', 'proteavale', 67, { standard: 100 }, '#45503d'),
+  aClubGround('disaheights', 'Disa Heights Ground', 'disaheights', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('oudebrug', 'Oude Brug Sports Ground', 'oudebrug', 65, { standard: 100 }, '#52483d'),
+  aClubGround('gannetbay', 'Gannet Bay Oval', 'gannetbay', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('sugarmill', 'Sugar Mill Oval', 'sugarmill', 67, { standard: 100 }, '#45503d'),
+  aClubGround('coralpoint', 'Coral Point Ground', 'coralpoint', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('breadfruithill', 'Breadfruit Hill Ground', 'breadfruithill', 65, { standard: 100 }, '#52483d'),
+  aClubGround('pelicanrow', 'Pelican Row Ground', 'pelicanrow', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('cinnamonlane', 'Cinnamon Lane Ground', 'cinnamonlane', 67, { standard: 100 }, '#45503d'),
+  aClubGround('templeroad', 'Temple Road Ground', 'templeroad', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('coconutgrove', 'Coconut Grove Ground', 'coconutgrove', 65, { standard: 100 }, '#52483d'),
+  aClubGround('lagoonview', 'Lagoon View Ground', 'lagoonview', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('shapla', 'Shapla Sangha Ground', 'shapla', 67, { standard: 100 }, '#45503d'),
+  aClubGround('riverbend', 'River Bend Ground', 'riverbend', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('jutemill', 'Jute Mill Ground', 'jutemill', 65, { standard: 100 }, '#52483d'),
+  aClubGround('krishnachura', 'Krishnachura Field', 'krishnachura', 67, { standard: 100 }, '#3d4a52'),
+  aClubGround('anarbagh', 'Anar Bagh Ground', 'anarbagh', 67, { standard: 100 }, '#45503d'),
+  aClubGround('kitehill', 'Kite Hill Ground', 'kitehill', 66, { standard: 100 }, '#4a5240'),
+  aClubGround('poplargate', 'Poplar Gate Ground', 'poplargate', 65, { standard: 100 }, '#52483d'),
+  aClubGround('walnutvalley', 'Walnut Valley Ground', 'walnutvalley', 67, { standard: 100 }, '#3d4a52'),
 ];
 const lookTower = (a, R, h, extra = {}) => ({ kind: 'tower', a, R, h, ...extra });
 const CLUB_LOOK = (trees, carsFrom) => ({ club: true, trees, crowd: 0, features: [{ kind: 'clubhouse', a: -14, R: 84 }, { kind: 'cars', from: carsFrom, R: 80, n: 4 }] });
@@ -5223,6 +5834,67 @@ const GROUND_LOOKS = {
   ashcombe: CLUB_LOOK('mixed', 9),
   castlegate: CLUB_LOOK('mixed', 8),
   trentbridge: { standH: 9, features: [{ kind: 'treeLine', from: 8, to: 38, R: 116, seed: 71 }, lookTower(-11, 108, 26, { head: [8, 5] })] },
+  arunjaitley: { standH: 14, crowd: 1.2 },
+  imrankhan: { standH: 9, features: [{ kind: 'mountain', colour: '#7a7468', peaks: [[-60, 1.5], [-40, 3], [-22, 5], [-8, 4], [6, 5.6], [20, 4.4], [40, 3], [60, 1.5]] }] },
+  multan: { standH: 11, stand: '#4a5240' },
+  abbottabad: { standH: 5, features: [{ kind: 'mountain', colour: '#4f6e4a', peaks: [[-60, 3], [-40, 7], [-24, 10], [-10, 8.4], [2, 11], [16, 9], [30, 10.4], [46, 6], [60, 3]] }, { kind: 'treeLine', from: -38, to: 38, R: 114, seed: 127 }] },
+  iqbal: { standH: 9, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 131 }] },
+  edenouter: { hills: [[-96, 96]], features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 137 }] },
+  basin: { standH: 6, hills: [[-60, 10]], features: [{ kind: 'mountain', colour: '#4f6e4a', peaks: [[-60, 1], [-36, 3], [-18, 5], [-4, 4.2], [10, 5.4], [26, 3.4], [60, 1]] }, { kind: 'treeLine', from: -38, to: 38, R: 114, seed: 139 }] },
+  mcleanpark: { standH: 9, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 149 }] },
+  universityoval: { hills: [[-96, 96]], features: [{ kind: 'mountain', colour: '#4a6650', peaks: [[-60, 1], [-36, 3], [-18, 5], [-4, 4.2], [10, 5.4], [26, 3.4], [60, 1]] }, { kind: 'treeLine', from: -38, to: 38, R: 114, seed: 151 }] },
+  stgeorges: { standH: 9, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 157 }] },
+  bolandpark: { standH: 6, hills: [[-60, 0]], features: [{ kind: 'mountain', colour: '#7a8b99', peaks: [[-60, 3], [-40, 7], [-24, 10], [-10, 8.4], [2, 11], [16, 9], [30, 10.4], [46, 6], [60, 3]] }, { kind: 'treeLine', from: -38, to: 38, R: 114, seed: 163 }] },
+  svrichards: { standH: 9, features: [{ kind: 'palms', from: 6, to: 30, R: 104 }] },
+  darensammy: { standH: 9, features: [{ kind: 'mountain', colour: '#3f6044', peaks: [[-60, 1.5], [-40, 3], [-22, 5], [-8, 4], [6, 5.6], [20, 4.4], [40, 3], [60, 1.5]] }, { kind: 'palms', from: 6, to: 30, R: 104 }] },
+  ssc: { standH: 7, features: [{ kind: 'palms', from: 8, to: 32, R: 104 }] },
+  psara: { standH: 6, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 167 }] },
+  coltsground: { standH: 4, features: [{ kind: 'palms', from: 4, to: 30, R: 104 }] },
+  nccground: { standH: 4, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 173 }] },
+  cccground: { standH: 4, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 179 }] },
+  bloomfield: { standH: 4, features: [{ kind: 'palms', from: -30, to: -8, R: 104 }] },
+  khulna: { standH: 9 },
+  sylhet: { standH: 7, hills: [[-40, 0]], features: [{ kind: 'mountain', colour: '#3f6044', peaks: [[-60, 1], [-36, 3], [-18, 5], [-4, 4.2], [10, 5.4], [26, 3.4], [60, 1]] }, { kind: 'treeLine', from: -38, to: 38, R: 114, seed: 181 }] },
+  rajshahi: { standH: 7, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 191 }] },
+  rangpur: { standH: 5, features: [{ kind: 'treeLine', from: -38, to: 38, R: 114, seed: 193 }] },
+  kabulstadium: { standH: 7, features: [{ kind: 'mountain', colour: '#8a7a68', peaks: [[-60, 3], [-40, 7], [-24, 10], [-10, 8.4], [2, 11], [16, 9], [30, 10.4], [46, 6], [60, 3]] }] },
+  ghaziamanullah: { standH: 7, features: [{ kind: 'mountain', colour: '#7a7468', peaks: [[-60, 1.5], [-40, 3], [-22, 5], [-8, 4], [6, 5.6], [20, 4.4], [40, 3], [60, 1.5]] }, { kind: 'palms', from: 6, to: 30, R: 104 }] },
+  kandahar: { standH: 6, features: [{ kind: 'mountain', colour: '#9a8468', peaks: [[-60, 1.5], [-40, 3], [-22, 5], [-8, 4], [6, 5.6], [20, 4.4], [40, 3], [60, 1.5]] }] },
+  khost: { standH: 6, features: [{ kind: 'mountain', colour: '#6f7a5c', peaks: [[-60, 3], [-40, 7], [-24, 10], [-10, 8.4], [2, 11], [16, 9], [30, 10.4], [46, 6], [60, 3]] }] },
+  balkh: { standH: 6, features: [{ kind: 'mountain', colour: '#8a7a68', peaks: [[-60, 1], [-36, 3], [-18, 5], [-4, 4.2], [10, 5.4], [26, 3.4], [60, 1]] }] },
+  ghazni: { standH: 5, features: [{ kind: 'mountain', colour: '#8a7f72', peaks: [[-60, 3], [-40, 7], [-24, 10], [-10, 8.4], [2, 11], [16, 9], [30, 10.4], [46, 6], [60, 3]] }] },
+  gulmohar: CLUB_LOOK('mixed', 10),
+  lotusmaidan: CLUB_LOOK('mixed', 12),
+  railwaycolony: CLUB_LOOK('mixed', 9),
+  mangogrove: CLUB_LOOK('mixed', 8),
+  jasminegardens: CLUB_LOOK('mixed', 10),
+  oldbazaar: CLUB_LOOK('mixed', 12),
+  canalroad: CLUB_LOOK('mixed', 9),
+  brickkiln: CLUB_LOOK('mixed', 8),
+  kowhaibay: CLUB_LOOK('mixed', 10),
+  fernleigh: CLUB_LOOK('mixed', 12),
+  stonycreek: CLUB_LOOK('mixed', 9),
+  pukekopoint: CLUB_LOOK('mixed', 8),
+  proteavale: CLUB_LOOK('mixed', 10),
+  disaheights: CLUB_LOOK('mixed', 12),
+  oudebrug: CLUB_LOOK('mixed', 9),
+  gannetbay: CLUB_LOOK('mixed', 8),
+  sugarmill: CLUB_LOOK('mixed', 10),
+  coralpoint: CLUB_LOOK('mixed', 12),
+  breadfruithill: CLUB_LOOK('mixed', 9),
+  pelicanrow: CLUB_LOOK('mixed', 8),
+  cinnamonlane: CLUB_LOOK('mixed', 10),
+  templeroad: CLUB_LOOK('mixed', 12),
+  coconutgrove: CLUB_LOOK('mixed', 9),
+  lagoonview: CLUB_LOOK('mixed', 8),
+  shapla: CLUB_LOOK('mixed', 10),
+  riverbend: CLUB_LOOK('mixed', 12),
+  jutemill: CLUB_LOOK('mixed', 9),
+  krishnachura: CLUB_LOOK('mixed', 8),
+  anarbagh: CLUB_LOOK('mixed', 10),
+  kitehill: CLUB_LOOK('mixed', 12),
+  poplargate: CLUB_LOOK('mixed', 9),
+  walnutvalley: CLUB_LOOK('mixed', 8),
 };
 const GROUNDS = GROUNDS_LIST.map((g) => (GROUND_LOOKS[g.id] ? { ...g, look: { ...g.look, ...GROUND_LOOKS[g.id] } } : g));
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
@@ -5243,6 +5915,14 @@ const OVERCAST_CHANCE = {
     india: 0.08, pakistan: 0.08, srilanka: 0.15, bangladesh: 0.12, afghanistan: 0.05,
     tasmania: 0.35, westernaustralia: 0.1,
     nottinghamshire: 0.4, thornley: 0.35, millbeck: 0.35, ashcombe: 0.35, castlegate: 0.35,
+    delhi: 0.08, gulmohar: 0.08, lotusmaidan: 0.08, railwaycolony: 0.08, mangogrove: 0.08,
+    peshawar: 0.08, multan: 0.08, abbottabad: 0.08, faisalabad: 0.08, jasminegardens: 0.08, oldbazaar: 0.08, canalroad: 0.08, brickkiln: 0.08,
+    auckland: 0.35, wellington: 0.35, centraldistricts: 0.35, otago: 0.35, kowhaibay: 0.35, fernleigh: 0.35, stonycreek: 0.35, pukekopoint: 0.35,
+    warriors: 0.2, boland: 0.2, proteavale: 0.2, disaheights: 0.2, oudebrug: 0.2, gannetbay: 0.2,
+    leewards: 0.15, windwards: 0.15, sugarmill: 0.15, coralpoint: 0.15, breadfruithill: 0.15, pelicanrow: 0.15,
+    sinhalese: 0.15, tamilunion: 0.15, colts: 0.15, nondescripts: 0.15, colombocc: 0.15, bloomfield: 0.15, cinnamonlane: 0.15, templeroad: 0.15, coconutgrove: 0.15, lagoonview: 0.15,
+    khulna: 0.12, sylhet: 0.12, rajshahi: 0.12, rangpur: 0.12, shapla: 0.12, riverbend: 0.12, jutemill: 0.12, krishnachura: 0.12,
+    kabul: 0.05, speenghar: 0.05, boost: 0.05, misainak: 0.05, amo: 0.05, bandeamir: 0.05, anarbagh: 0.05, kitehill: 0.05, poplargate: 0.05, walnutvalley: 0.05,
   },
   others: 0.2,
 };
@@ -5314,7 +5994,7 @@ const GUIDE_PAGES = [
     points: [
       { h: 'Match', p: 'Chase a target in 10 overs against one of ten nations or a club side. Saved after every ball.' },
       { h: 'World Cup', p: 'Ten nations: nine group games, the top four to the semi-finals, then the final.' },
-      { h: 'Career', p: 'Your own batter, for Australia or England, from club cricket to the four-day Sheffield Shield or County Championship and then Tests. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame. Out in a Test or the Shield, watch the replay, then tap *Tip* for the better shot.' },
+      { h: 'Career', p: 'Your own batter, for any of the ten nations, from club cricket to four-day cricket (the Sheffield Shield, or that country\'s own) and then Tests. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame. Out in a Test or the Shield, watch the replay, then tap *Tip* for the better shot.' },
       { h: 'Nets', p: 'Practise against any bowler. A timing bar shows how early or late you were; Tuning sets the feel.' },
       { h: 'Records', p: 'The hall of fame, your player record (Match and World Cup) and the team sheets.' },
     ],
@@ -18761,13 +19441,14 @@ function showPromotion(career, level, data = careerDataOf(career)) {
   const test = level === 'national';
   $k('promo-text').textContent = test ? `You've been picked to play Test cricket for ${side.name}.` : `You've been picked for ${side.name} in the ${L.name}.`;
   const cap = test ? career.caps.test : career.caps.state;
-  $k('promo-capno').textContent = test ? `Your ${data.promoCaps.national.name}: Test cap ${cap}` : `${side.name} cap ${cap}`;
+  $k('promo-capno').textContent = test ? (data.promoCaps.national.name === 'Test cap' ? `Your Test cap: number ${cap}` : `Your ${data.promoCaps.national.name}: Test cap ${cap}`) : `${side.name} cap ${cap}`;
   $k('promo-note').textContent = promotionNote(L, test);
   $k('promo-go').textContent = test ? 'On to the Tests' : `On to the ${L.name}`;
   $k('promo-screen').hidden = false;
   window.scrollTo(0, 0);
   drawCap($k('promo-cap'), data.promoCaps[level]);
 }
+const sidesName = (n) => `${n}${n.endsWith('s') ? "'" : "'s"}`;
 const TOSS_COLOURS = {
   pitch: '#c9b37a', crease: '#f7f5ee', whites: '#f2f0e6', line: 'rgba(10,30,18,0.9)',
   coin: '#e8b847', coinEdge: '#9c7a1e', coinMark: '#5a4410', bat: '#d8b07a', red: '#b3202a', pink: '#ff5fa2',
@@ -18878,11 +19559,11 @@ function drawTossFrame(c, w, h, { toss, sides, X, f, ballColour }) {
   }
 }
 function tossLines(toss, nameOf, captainOf) {
-  const who = (id) => captainOf(id) ? `${nameOf(id)}'s captain, ${captainOf(id)},` : `${nameOf(id)}'s captain`;
+  const who = (id) => captainOf(id) ? `${sidesName(nameOf(id))} captain, ${captainOf(id)},` : `${sidesName(nameOf(id))} captain`;
   return [
     `${who(toss.caller)} calls ${toss.call}.`,
     `It's ${toss.face}. ${nameOf(toss.winner)} win the toss.`,
-    `${captainOf(toss.winner) || `${nameOf(toss.winner)}'s captain`} chooses to ${toss.choice}${toss.choice === 'bowl' ? `, so ${nameOf(toss.batFirst)} bat first` : ''}.`,
+    `${captainOf(toss.winner) || `${sidesName(nameOf(toss.winner))} captain`} chooses to ${toss.choice}${toss.choice === 'bowl' ? `, so ${nameOf(toss.batFirst)} bat first` : ''}.`,
   ];
 }
 function setupToss({ ctx: ctxIn, nameOf, captainOf, sideLook, testToss }) {
@@ -18933,7 +19614,7 @@ function setupToss({ ctx: ctxIn, nameOf, captainOf, sideLook, testToss }) {
       let toss = ask(answers);
       const mine = test.player.side;
       const lines = () => (toss.choice ? tossLines(toss, nameOf, captainOf) : [
-        toss.needCall ? 'You call, as the visiting captain.' : toss.caller === mine ? `You call ${toss.call}.` : `${nameOf(toss.caller)}'s captain calls ${toss.call}.`,
+        toss.needCall ? 'You call, as the visiting captain.' : toss.caller === mine ? `You call ${toss.call}.` : `${sidesName(nameOf(toss.caller))} captain calls ${toss.call}.`,
         toss.face ? `It's ${toss.face}. ${nameOf(mine)} win the toss.` : '',
         toss.needChoice ? 'Bat or bowl?' : '',
       ]);
