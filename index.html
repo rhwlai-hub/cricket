@@ -62,7 +62,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 body.posing #start-panel { visibility: hidden; }
 .sheethead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .sheethead h2 { font: 800 1.2rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
-#done, #m-done, #pv-done { background: var(--gold); color: var(--ground); border: 0; font-weight: 700; min-height: 44px; min-width: 88px; border-radius: 8px; }
+#done, #m-done, #pv-done, #bw-done { background: var(--gold); color: var(--ground); border: 0; font-weight: 700; min-height: 44px; min-width: 88px; border-radius: 8px; }
 .tune { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; max-width: 560px; }
 .tune label { display: grid; gap: 4px; font-size: 0.85rem; }
 .tune output { color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -639,6 +639,35 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 #sheet-squad td:nth-child(2), #sheet-squad td:nth-child(3), #sheet-squad th:nth-child(2), #sheet-squad th:nth-child(3) { text-align: right; }
 #sheet-squad td:first-child b { white-space: nowrap; }
 #sheet-squad td:first-child small:not(.lh), #sheet-bowl td:first-child small { display: block; }
+#bowl-view { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; touch-action: none; }
+#bw-bat, #bw-setup { display: none; }
+body.bowling #bowl-view, body.bowling #bw-bat, body.bowling #bw-setup { display: block; }
+body.bowling #bowler, body.bowling #tuneBtn { display: none; }
+body.bowling .bar, body.bowling .bar .tools { gap: 6px; }
+body:not([data-mode="nets"]) #bw-open, body:not([data-mode="nets"]) #duel-open { display: none; }
+#bw-open, #duel-open { min-height: 44px; }
+#bw-scheme { width: 100%; min-width: 0; }
+#bw-help { margin: 0; font-size: 0.9rem; }
+#bw-figures { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+#bw-figures b { color: var(--gold); }
+#bw-figures p { margin: 0 0 6px; }
+#bowl-sheet button { min-height: 44px; }
+#duel-swap { display: none; }
+body.duel-bat #duel-swap { display: block; }
+body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
+#duel-note { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); z-index: 3; white-space: nowrap; padding: 8px 14px; border-radius: 8px; background: rgba(14, 35, 24, 0.88); color: var(--gold); font-weight: 700; }
+#pair-screen { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--ground); padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+#pair-screen > div { max-width: 360px; margin: 0 auto; display: grid; gap: 14px; }
+#pair-screen h2 { font: 800 1.8rem/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; margin: 0; }
+#pair-screen p { margin: 0; }
+#pair-words.bad { color: #ff9a7a; }
+#pair-start, #pair-show, #pair-scan { display: grid; gap: 12px; }
+#pair-screen button { min-height: 48px; background: var(--gold); color: var(--ground); border: 0; font-weight: 700; }
+#pair-screen button.plain { background: var(--board); color: var(--chalk); border: 1px solid var(--key-edge); }
+#pair-code, #pair-video { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+#pair-code { image-rendering: pixelated; }
+#pair-video { background: #000; }
+#pair-text { flex: 1; min-width: 0; font-size: 16px; min-height: 44px; box-sizing: border-box; background: var(--board); color: var(--chalk); border: 1px solid var(--key-edge); border-radius: 6px; padding: 6px 8px; }
 #leave { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
 #leave > div { background: var(--board); border-radius: 12px; padding: 18px; max-width: 340px; display: grid; gap: 10px; }
 #leave h2 { font: 800 1.3rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
@@ -654,6 +683,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <button id="muteBtn" aria-pressed="false" aria-label="Mute the sound">Sound</button>
       <select id="bowler" aria-label="Bowler"><option value="mixed">Mixed bowlers</option></select>
       <button id="tuneBtn" aria-controls="sheet">Tuning</button>
+      <button id="bw-bat">Bat</button>
+      <button id="bw-setup" aria-controls="bowl-sheet">Setup</button>
+      <button id="duel-swap">Swap</button>
       <button id="optionsBtn" aria-controls="options">Options</button>
     </div>
   </div>
@@ -667,8 +699,12 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 
   <div class="viewwrap">
     <canvas id="view" aria-label="View down the pitch from behind the batter"></canvas>
+    <canvas id="bowl-view" aria-label="Bowling controls"></canvas>
+    <div id="duel-note" hidden role="status">Waiting for the other phone...</div>
     <div id="start-panel">
       <button id="start">Tap to bat</button>
+      <button id="bw-open" type="button">Or bowl (trial)</button>
+      <button id="duel-open" type="button">Two players (trial)</button>
       <p id="start-ground" hidden></p>
       <p id="start-day" hidden></p>
       <p id="start-partner" hidden></p>
@@ -724,6 +760,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   <div id="sheet" class="sheet" hidden role="dialog" aria-label="Tuning">
     <div class="sheethead"><h2>Tuning</h2><button id="done">Done</button></div>
     <div class="tune">
+      <div class="row"><button id="bw-switch">Bowl instead of batting (trial)</button></div>
       <label>Batter <select id="hand"><option value="right">Right-handed</option><option value="left">Left-handed (from the next ball: the view and the controls mirrored)</option></select></label>
       <label>Bat sound <select id="speaker"><option value="auto">Auto: built-in crack on a phone</option><option value="phone">Built-in crack</option><option value="full">Recorded crack</option></select></label>
       <label>Controls <select id="controls"><option value="swipe">Swipe to aim the shot</option><option value="halves">Two buttons: tap the left or right half</option><option value="six">Six buttons: tap the direction</option></select></label>
@@ -748,6 +785,16 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     </div>
   </div>
 
+  <div id="bowl-sheet" class="sheet" hidden role="dialog" aria-label="Bowling setup">
+    <div class="sheethead"><h2>Bowling</h2><button id="bw-done">Done</button></div>
+    <div class="tune">
+      <label>Controls <select id="bw-scheme"><option value="hold">Hold to run in, slide to aim, let go to bowl</option><option value="six">Tap to run in, then tap one of six balls</option></select></label>
+      <p id="bw-help"></p>
+      <div id="bw-figures"></div>
+      <div class="row"><button id="bw-copy">Copy my timing</button><button id="bw-clear">Clear it</button></div>
+    </div>
+  </div>
+
   <div id="posebar" class="sheet" hidden role="dialog" aria-label="Pose viewer">
     <div class="sheethead"><h2>Pose viewer</h2><button id="pv-done">Done</button></div>
     <div class="tune">
@@ -767,6 +814,17 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
       <label class="row"><input type="checkbox" id="m-balltrail"> Show the ball's trail from the hand, so its line and swing show</label>
       <p class="note">The match is paused. Game speed, the timing window and the other feel settings are set in the nets, and stay as they were when the match started.</p>
     </div>
+  </div>
+</div>
+
+<div id="pair-screen" hidden role="dialog" aria-label="Two players">
+  <div>
+    <h2>Two players</h2>
+    <p id="pair-words" role="status"></p>
+    <div id="pair-start"><button id="pair-bowl">I'll bowl first</button><button id="pair-bat">I'll bat first</button></div>
+    <div id="pair-show" hidden><canvas id="pair-code" role="img" aria-label="Pairing code"></canvas><button id="pair-next">They've read it: read theirs</button><button id="pair-send" class="plain">Send it as text</button></div>
+    <div id="pair-scan" hidden><video id="pair-video" playsinline muted></video><p class="note">No luck with the camera? Paste their code here.</p><div class="row"><input id="pair-text" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Their code"><button id="pair-use" class="plain">Use it</button></div></div>
+    <button id="pair-back" class="plain">Cancel</button>
   </div>
 </div>
 
@@ -835,7 +893,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 152</p>
+    <p id="game-version">Version 153</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -5378,6 +5436,78 @@ const WAGON = {
   sideLine: '{side} {score} ({overs} ov) v {opp}',
   notOut: 'not out',
 };
+const BOWLING = {
+  bowlerId: 'swing',
+  ballsPerOver: 6,
+  schemes: ['hold', 'six'],
+  scheme: 'hold',
+  runUp: {
+    minMs: 1200,
+    pullOutFrac: 0.5,
+    heldMs: 200,
+    nextAfterMs: 500,
+    showMs: 2600,
+  },
+  release: {
+    bands: [
+      { id: 'spot', ms: 15, name: 'Spot on', scatter: 0.4, move: 1.1, drift: false },
+      { id: 'good', ms: 50, name: 'Good', scatter: 0.6, move: 1, drift: true },
+      { id: 'loose', ms: 80, name: 'Loose', scatter: 1, move: 0.6, drift: true },
+    ],
+    lengthPerMs: 0.012,
+    early: { name: 'Too early', balls: [{ name: 'Overpitched', weight: 3 }, { name: 'Full toss', weight: 1 }] },
+    late: { name: 'Dragged down', balls: [{ name: 'Short and wide', weight: 1 }] },
+    aimBeforeMs: 80,
+  },
+  lengths: [
+    { id: 'yorker', name: 'Yorker', m: 1.0 },
+    { id: 'full', name: 'Full', m: 3.8 },
+    { id: 'good', name: 'Good length', m: 6.5 },
+    { id: 'back', name: 'Back of a length', m: 8.25 },
+    { id: 'short', name: 'Short', m: 10.0 },
+  ],
+  lines: [
+    { id: 'pads', name: 'the pads', x: -0.14 },
+    { id: 'stumps', name: 'the stumps', x: 0.02 },
+    { id: 'fourth', name: 'fourth stump', x: 0.22 },
+    { id: 'wide', name: 'wide of off', x: 0.45 },
+  ],
+  start: { length: 'good', line: 'fourth' },
+  moves: [
+    { id: 'in', name: 'In', swingCm: -30, inswing: true },
+    { id: 'straight', name: 'Straight', swingCm: 0 },
+    { id: 'away', name: 'Away', swingCm: 30 },
+  ],
+  six: {
+    L1: { move: 'in', length: 'back', line: 'stumps' },
+    L2: { move: 'in', length: 'good', line: 'stumps' },
+    L3: { move: 'in', length: 'full', line: 'stumps' },
+    R1: { move: 'away', length: 'back', line: 'fourth' },
+    R2: { move: 'away', length: 'good', line: 'fourth' },
+    R3: { move: 'away', length: 'full', line: 'fourth' },
+  },
+  sixDefault: 'R2',
+  batter: { spreadMs: 60, readInswing: 0.65, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.33, attackBad: 0.9, sixSplit: { sureMs: 0, sixShare: 0.12 } },
+  logKept: 200,
+  screen: {
+    notchPx: 24,
+    padHeightPx: 104, padGapPx: 6, padEdgePx: 10, padAbovePx: 4,
+    padReachPx: 30,
+    ring: { fromPx: 96, markPx: 12, closeMs: 900 },
+    map: { w: 66, h: 206, rightPx: 8, topFrac: { hold: 0.49, six: 0.2 }, toM: 12, halfM: 0.8 },
+    colours: { spot: '#b6f36b', good: '#6fd36f', loose: '#ffb15c', early: '#ff7a5c', late: '#ff7a5c' },
+  },
+};
+const DUEL = {
+  protocol: 1,
+  confirmBackMs: 40,
+  bufferMs: 30, smoothMs: 300, minRate: 0.5, maxRate: 1.6,
+  pingMs: 500,
+  quietMs: 2500,
+  gatherMs: 2500,
+  connectMs: 20000,
+  scanEveryMs: 120, scanPx: 560,
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -8441,9 +8571,18 @@ function howAgainst(how, kind) {
   return ms == null ? how : { ...how, spreadMs: ms };
 }
 function autoPlayBall(ball, seed, how, feel) {
-  const rng = makeRng((seed ^ AUTO_SALT) >>> 0);
   const release = ball.releaseWall;
   ball.update(release);
+  const plan = planAutoPress(ball, seed, how, feel);
+  for (let t = release; t < release + 60000; t += 5) {
+    const r = playAutoPress(ball, plan, t);
+    if (r) return r;
+  }
+  throw new Error('autoPlayBall: the ball never settled');
+}
+function planAutoPress(ball, seed, how, feel) {
+  const rng = makeRng((seed ^ AUTO_SALT) >>> 0);
+  const release = ball.releaseWall;
   const arrival = ball.snapshot(release + 1, 'flight').debug.arrivalMs;
   const at = release + arrival - feel.swingMs + (how.biasMs || 0) + rng.normal() * how.spreadMs;
   let side = ball.delivery.hit.x >= 0 ? 'off' : 'leg';
@@ -8451,27 +8590,304 @@ function autoPlayBall(ball, seed, how, feel) {
   let play = how.attack == null ? 'attack' : testIntent(ball.delivery, rng, how);
   if (play === 'attack' && side === 'off' && how.readInswing && ball.delivery.offSideMisses
     && makeRng((seed ^ READ_SALT) >>> 0).next() < how.readInswing) play = 'block';
-  let pressed = false, decided = false;
   const pushRoll = makeRng((seed ^ PUSH_SALT) >>> 0).next();
-  for (let t = release; t < release + 60000; t += 5) {
-    const cp = !decided && ball.callPlan ? ball.callPlan(t) : null;
-    if (cp && cp.open) { decided = true; if (pushRoll < cp.autoChance) ball.call(t, true); }
-    if (!pressed && t >= at) {
-      pressed = true;
-      const when = Math.max(at, release);
-      if (play === 'attack') ball.pressHalf(side, when);
-      else if (play === 'block') ball.press('block', when);
-      else ball.press('down', when);
-    }
-    const r = ball.update(t);
+  return { at, side, play, pushRoll, pressed: false, decided: false };
+}
+function playAutoPress(ball, plan, t) {
+  const cp = !plan.decided && ball.callPlan ? ball.callPlan(t) : null;
+  if (cp && cp.open) { plan.decided = true; if (plan.pushRoll < cp.autoChance) ball.call(t, true); }
+  if (!plan.pressed && t >= plan.at && t >= ball.releaseWall) {
+    plan.pressed = true;
+    const when = Math.max(plan.at, ball.releaseWall);
+    const r = ball.update(when);
     if (r) return r;
+    if (plan.play === 'attack') ball.pressHalf(plan.side, when);
+    else if (plan.play === 'block') ball.press('block', when);
+    else ball.press('down', when);
   }
-  throw new Error('autoPlayBall: the ball never settled');
+  return ball.update(t);
 }
 function testIntent(d, rng, how) {
   const r = rng.next();
   if (d.hit.x >= how.offX && !d.stumps.hits) return r < how.leave ? 'leave' : 'attack';
   return r < (d.badBall ? how.attackBad : how.attack) ? 'attack' : 'block';
+}
+const CUSTOM_BALL = 'Bowled by the player';
+const BOWL_SALT = 0x37c1b5e9;
+const byId = (list, id) => list.find((x) => x.id === id);
+function releaseBand(errorMs, R) {
+  const off = Math.abs(errorMs), late = errorMs > 0;
+  const band = R.bands.find((b) => off <= b.ms);
+  if (!band) return { id: late ? 'late' : 'early', name: (late ? R.late : R.early).name, side: late ? 'late' : 'early', band: null, bad: true };
+  return { id: band.id, name: band.name, side: band.id === 'spot' ? null : late ? 'late' : 'early', band, bad: false };
+}
+function aimedDelivery(bowler, move, length, x, feel, swingShare = 1) {
+  const d = { name: CUSTOM_BALL, weight: 1, length: [length, length], line: 0, swingCm: move.swingCm * swingShare, ...(move.inswing ? { offSideMisses: true } : {}) };
+  const true_ = { ...bowler, seamSdDeg: 0, accuracy: { length: 0, line: 0 } };
+  const at = (line) => planDelivery({ ...true_, deliveries: [{ ...d, line }] }, 1, feel, CUSTOM_BALL, 'over').hit.x;
+  const x0 = at(0), x1 = at(1);
+  return { ...d, line: (x - x0) / (x1 - x0) };
+}
+function meantSpot(meant, bowler, B, feel) {
+  const length = byId(B.lengths, meant.length).m;
+  return [aimedDelivery(bowler, byId(B.moves, meant.move), length, byId(B.lines, meant.line).x, feel).line, length];
+}
+function ballFor(meant, errorMs, bowler, seed, B, feel) {
+  const R = B.release;
+  const release = releaseBand(errorMs, R);
+  if (release.bad) {
+    const { name } = makeRng((seed ^ BOWL_SALT) >>> 0).weighted((errorMs > 0 ? R.late : R.early).balls);
+    return { bowler, forced: name, release };
+  }
+  const { scatter, move, drift } = release.band;
+  const [lo, hi] = feel.pitchLengthLimits;
+  const length = Math.min(hi, Math.max(lo, byId(B.lengths, meant.length).m + (drift ? errorMs * R.lengthPerMs : 0)));
+  const full = aimedDelivery(bowler, byId(B.moves, meant.move), length, byId(B.lines, meant.line).x, feel);
+  const d = { ...full, swingCm: full.swingCm * move };
+  return {
+    bowler: { ...bowler, deliveries: [d], accuracy: { length: bowler.accuracy.length * scatter, line: bowler.accuracy.line * scatter } },
+    forced: CUSTOM_BALL, release,
+  };
+}
+function meantWords(meant, B) {
+  return `${byId(B.moves, meant.move).name}, ${byId(B.lengths, meant.length).name.toLowerCase()}, ${byId(B.lines, meant.line).name}`;
+}
+function liftFigures(log, R) {
+  const errors = log.filter((x) => !x.held).map((x) => x.ms), n = errors.length;
+  if (!n) return null;
+  const mean = errors.reduce((a, e) => a + e, 0) / n;
+  const spread = Math.sqrt(errors.reduce((a, e) => a + (e - mean) ** 2, 0) / n);
+  const shares = { spot: 0, good: 0, loose: 0, missed: 0 };
+  for (const e of errors) { const r = releaseBand(e, R); shares[r.bad ? 'missed' : r.id] += 1 / n; }
+  return { n, mean, spread, shares };
+}
+const bowlRunMs = (bowler, B) => Math.max(B.runUp.minMs, bowler.runUpMs);
+function standingBowler({ bowler, B, feel, shotsData, start }) {
+  return createBall({ bowler: { ...bowler, runUpMs: bowlRunMs(bowler, B) }, seed: 1, feel, shotsData, now: start, forcedDelivery: bowler.deliveries[0].name });
+}
+function bowledBall({ meant, ms, seed, runMs, start, bowler, B, feel, shotsData }) {
+  const b = ballFor(meant, ms, bowler, seed, B, feel);
+  const ball = createBall({ bowler: { ...b.bowler, runUpMs: runMs + Math.max(0, ms) }, seed, feel, shotsData, now: start, forcedDelivery: b.forced, forcedWicket: 'over' });
+  return { ball, release: b.release };
+}
+function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.scheme, onBall = () => {}, far = null }) {
+  const master = makeRng(seed);
+  const runMs = bowlRunMs(bowler, B);
+  const li = (id) => B.lengths.findIndex((x) => x.id === id), ni = (id) => B.lines.findIndex((x) => x.id === id);
+  let phase = 'ready', since = 0;
+  let aim = { length: li(B.start.length), line: ni(B.start.line) };
+  let move = 'straight';
+  let run = null;
+  let ball = null, stand = null, held = false;
+  let plan = null;
+  let release = null;
+  let over = [];
+  const tally = { balls: 0, runs: 0, wickets: 0 };
+  const standIn = (start) => standingBowler({ bowler, B, feel, shotsData, start });
+  const idle = standIn(0);
+  const go = (p, t) => { phase = p; since = t; };
+  const meantNow = (a = aim, m = move) => ({ move: m, length: B.lengths[a.length].id, line: B.lines[a.line].id });
+  const canStart = (t) => phase === 'ready' || (phase === 'result' && t >= since + B.runUp.nextAfterMs);
+  function start(t) {
+    if (!canStart(t)) return false;
+    run = { start: t, mark: t + runMs, from: { ...aim }, aims: [{ t, aim: { ...aim } }] };
+    stand = standIn(t);
+    ball = null; plan = null; release = null;
+    if (over.length >= B.ballsPerOver) over = [];
+    if (far) far.start();
+    go('runup', t);
+    return true;
+  }
+  function bowl(meant, t, heldOn = false) {
+    held = heldOn;
+    const errorMs = far ? Math.round(t - run.mark) : t - run.mark, ballSeed = master.int();
+    const how = far ? feel : autoFeel(feel, B.batter);
+    const b = bowledBall({ meant, ms: errorMs, seed: ballSeed, runMs, start: far ? 0 : run.start, bowler, B, feel: how, shotsData });
+    ball = b.ball;
+    if (far) far.bowled({ meant, ms: errorMs, seed: ballSeed }, ball.releaseWall);
+    else plan = planAutoPress(ball, ballSeed, B.batter, how);
+    const spot = meantSpot(meant, bowler, B, feel), d = ball.delivery;
+    release = {
+      errorMs, id: b.release.id, name: b.release.name, side: b.release.side, bad: b.release.bad, meant, spot,
+      pitch: [d.pitch[0], d.pitch[2]], ball: b.release.bad ? d.name : null, fullToss: d.fullToss,
+      shorterCm: Math.round((d.pitch[2] - spot[1]) * 100),
+      held, landed: false,
+    };
+  }
+  function down(t, moveId) {
+    if (!start(t)) return false;
+    move = moveId;
+    return true;
+  }
+  const clamp = (v, list) => Math.max(0, Math.min(list.length - 1, v));
+  function slide(t, shorter, wider) {
+    if (phase !== 'runup' || release) return;
+    const next = { length: clamp(run.from.length + shorter, B.lengths), line: clamp(run.from.line + wider, B.lines) };
+    if (next.length === aim.length && next.line === aim.line) return;
+    aim = next;
+    run.aims.push({ t, aim: { ...aim } });
+  }
+  function up(t) {
+    if (phase !== 'runup' || release) return null;
+    if (t < run.start + runMs * B.runUp.pullOutFrac) { stop(t); return 'pulled'; }
+    const at = run.aims.filter((a) => a.t <= t - B.release.aimBeforeMs).pop() || run.aims[0];
+    aim = { ...at.aim };
+    bowl(meantNow(), t);
+    return 'bowled';
+  }
+  function stop(t) { if (far) far.stop(); go('ready', t); }
+  function cancel(t) { if (phase === 'runup' && !release) stop(t); }
+  function tap(t, id) {
+    if (phase !== 'runup') return start(t) ? 'started' : null;
+    if (release || !B.six[id] || t < run.start + runMs * B.runUp.pullOutFrac) return null;
+    const m = B.six[id];
+    move = m.move;
+    bowl({ ...m }, t);
+    return 'bowled';
+  }
+  function ballTime(now) {
+    if (!far) return now;
+    return phase === 'runup' ? Math.min(now - run.start, ball.releaseWall - 1) : far.time;
+  }
+  function update(now) {
+    if (phase === 'runup' && !release && now >= run.mark + B.runUp.heldMs) {
+      bowl(scheme === 'six' ? { ...B.six[B.sixDefault] } : meantNow(), run.mark + B.runUp.heldMs, true);
+    }
+    if (phase === 'runup' && release && now >= run.mark + Math.max(0, release.errorMs)) go('flight', run.mark + Math.max(0, release.errorMs));
+    if (phase === 'flight') {
+      const r = far ? far.step(ball, now) : playAutoPress(ball, plan, now);
+      if (!release.landed && (r || (ballTime(now) - ball.releaseWall) * feel.gameSpeed / 1000 >= ball.delivery.bounceTime)) { release.landed = true; over.push(release.pitch); }
+      if (r) {
+        tally.balls += 1;
+        if (r.dismissal) tally.wickets += 1; else tally.runs += r.runs;
+        go('result', now);
+        onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), ...release.meant, runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null });
+        return r;
+      }
+    }
+    if (phase === 'result' && far) far.step(ball, now);
+    if (phase === 'result' && now >= since + B.runUp.showMs) go('ready', now);
+    return null;
+  }
+  function snapshot(now) {
+    let s;
+    if (ball && phase !== 'ready') {
+      s = ball.snapshot(ballTime(now), phase);
+      if (s.batter) s.batter = { ...s.batter, verdict: null, errorMs: null };
+    } else if (phase === 'runup') s = stand.snapshot(Math.min(now, run.mark - 1), 'runup');
+    else s = idle.snapshot(0, 'runup');
+    const meant = release && phase !== 'ready' ? release.meant : scheme === 'six' ? B.six[B.sixDefault] : meantNow();
+    return {
+      ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally,
+      bowling: {
+        phase, scheme, meant, words: meantWords(meant, B), spot: meantSpot(meant, bowler, B, feel),
+        move: phase === 'ready' ? null : move,
+        toMarkMs: phase === 'runup' ? run.mark - now : null, runMs,
+        release: phase === 'ready' ? null : release, over, aiming: phase === 'runup' && !release,
+      },
+    };
+  }
+  return {
+    down, slide, up, cancel, tap, update, snapshot, canStart,
+    receive(m) { if (far) far.receive(m); },
+    get between() { return phase === 'ready' || phase === 'result'; },
+    setScheme(s) { if (B.schemes.includes(s)) { scheme = s; go('ready', since); } },
+    get scheme() { return scheme; },
+    get phase() { return phase; },
+    get ball() { return ball; },
+    get release() { return release; },
+    get mark() { return run && run.mark; },
+    tally,
+  };
+}
+const TOUCHES = { press: 1, pressHalf: 1, loftHalf: 0, pressButton: 1, loftButton: 0 };
+function createFarBatter({ send, D }) {
+  let t = 0, told = 0, lastNow = null, touches = [], end = null;
+  return {
+    start() { send({ k: 'run' }); },
+    stop() { send({ k: 'stop' }); },
+    bowled(msg, releaseAt) { t = told = releaseAt; lastNow = null; touches = []; end = null; send({ k: 'ball', ...msg }); },
+    receive(m) {
+      if (m.k === 'at' && Number.isFinite(m.t)) told = Math.max(told, m.t);
+      else if (m.k === 'act' && m.fn in TOUCHES && Array.isArray(m.args)) touches.push(m);
+      else if (m.k === 'end' && m.r) { end = m.r; told = Infinity; }
+    },
+    step(ball, now) {
+      const dt = lastNow == null ? 0 : Math.max(0, now - lastNow);
+      lastNow = now;
+      const rate = told === Infinity ? 1 : Math.max(D.minRate, Math.min(D.maxRate, 1 + (told - D.bufferMs - t) / D.smoothMs));
+      t = Math.max(t, Math.min(told, t + dt * rate));
+      while (touches.length && touches[0].args[TOUCHES[touches[0].fn]] <= t) {
+        const { fn, args } = touches.shift();
+        ball.update(args[TOUCHES[fn]]);
+        ball[fn](...args);
+      }
+      return ball.update(t) ? end || ball.result : null;
+    },
+    get time() { return t; },
+    get waiting() { return told !== Infinity && t >= told; },
+  };
+}
+function createFarBatting({ feel, bowler, shotsData, B, D, send }) {
+  const runMs = bowlRunMs(bowler, B), stand = standingBowler({ bowler, B, feel, shotsData, start: 0 });
+  let phase = 'waiting', zero = 0;
+  let ball = null, heldAt = null, told = 0;
+  const tally = { balls: 0, runs: 0, wickets: 0 };
+  const time = (now) => now - zero;
+  function receive(m, now) {
+    if (m.k === 'run') { phase = 'runup'; zero = now; ball = null; } else if (m.k === 'stop') { if (phase === 'runup' && !ball) phase = 'waiting'; } else if (m.k === 'ball' && phase === 'runup' && !ball) {
+      ball = bowledBall({ ...m, runMs, start: 0, bowler, B, feel, shotsData }).ball;
+      heldAt = null; told = 0;
+      if (time(now) > ball.releaseWall) zero = now - ball.releaseWall;
+    }
+  }
+  function update(now) {
+    if (!ball || (phase !== 'runup' && phase !== 'flight')) return null;
+    const t = time(now), r = ball.update(t);
+    if (phase === 'runup' && t >= ball.releaseWall) phase = 'flight';
+    if (r) {
+      phase = 'result';
+      tally.balls += 1;
+      if (r.dismissal) tally.wickets += 1; else tally.runs += r.runs;
+      send({ k: 'end', r: { runs: r.runs, dismissal: r.dismissal || null } });
+      return r;
+    }
+    if (phase === 'flight') {
+      if (heldAt != null && t > heldAt + feel.swipeWaitMs) heldAt = null;
+      const safe = Math.floor(Math.min(t - D.confirmBackMs, heldAt ?? Infinity));
+      if (safe > told) { told = safe; send({ k: 'at', t: told }); }
+    }
+    return null;
+  }
+  function touch(fn, args) {
+    if (phase !== 'flight') return false;
+    const i = TOUCHES[fn], a = args.slice();
+    a[i] = Math.round(time(a[i]));
+    if (!ball[fn](...a)) return false;
+    heldAt = null;
+    send({ k: 'act', fn, args: a });
+    return true;
+  }
+  return {
+    receive, update,
+    press: (key, now, swipeDeg = null, loft = false) => touch('press', [key, now, swipeDeg, loft]),
+    pressHalf: (side, now, loft = false) => touch('pressHalf', [side, now, loft]),
+    loftHalf: (now) => touch('loftHalf', [now]),
+    pressButton: (deg, now, loft = false) => touch('pressButton', [deg, now, loft]),
+    loftButton: (now) => touch('loftButton', [now]),
+    hold(now) { if (phase === 'flight') { heldAt = Math.round(time(now)); ball.hold(heldAt); } },
+    unhold() { heldAt = null; if (ball) ball.unhold(); },
+    snapshot(now) {
+      const t = time(now);
+      if (phase === 'waiting') return { ...stand.snapshot(0, 'runup'), phase: 'runup', pitchSpot: null, tally };
+      if (!ball) return { ...stand.snapshot(Math.min(t, runMs - 1), 'runup'), phase: 'runup', pitchSpot: null, tally };
+      return { ...ball.snapshot(t, phase), phase, tally };
+    },
+    get phase() { return phase; },
+    get ball() { return ball; },
+    get between() { return phase === 'waiting' || phase === 'result'; },
+    tally,
+  };
 }
 const isFair = (b) => !b.extra;
 const batRuns = (b) => b.runs - (b.extras || 0);
@@ -15861,6 +16277,7 @@ function createView(canvas, settings) {
         ctx.globalAlpha = 1;
       }
     }
+    if (snap.bowling) return;
     if (P.controls === 'halves') drawHalves(snap, overlay);
     if (P.controls === 'six') drawSix(snap, overlay);
     if (P.controls === 'swipe') drawSwipe(now, snap, overlay);
@@ -15882,7 +16299,8 @@ function createView(canvas, settings) {
     ctx.textAlign = 'start';
   }
   return {
-    resize, draw, deadPx, buttonRects, blockLineY,
+    resize, draw, deadPx, buttonRects, blockLineY, resultY,
+    project: (x, y, z) => (cam ? camFor(hand).project(x, y, z) : null),
     get pitchScreenDeg() { return hand === 'left' ? -pitchScreenDeg : pitchScreenDeg; },
     get hand() { return hand; },
     setSwipe(s) { lastSwipe = s; },
@@ -16143,6 +16561,22 @@ function updateRecord(fn) {
   return rec;
 }
 function resetRecord() { const rec = newRecord(); saveRecord(rec); return rec; }
+const BOWLING_KEY = 'cricket-bowling';
+const BOWLING_VERSION = 1;
+function migrateBowling(data) {
+  const ok = data && data.version === BOWLING_VERSION;
+  const log = ok && Array.isArray(data.log) ? data.log.filter((x) => x && BOWLING.schemes.includes(x.scheme) && Number.isFinite(x.ms)) : [];
+  return { version: BOWLING_VERSION, scheme: ok && BOWLING.schemes.includes(data.scheme) ? data.scheme : BOWLING.scheme, log };
+}
+function loadBowling() {
+  try { return migrateBowling(JSON.parse(localStorage.getItem(BOWLING_KEY) || 'null')); } catch (e) {  }
+  return migrateBowling(null);
+}
+function saveBowling(data) {
+  const kept = Object.fromEntries(BOWLING.schemes.map((s) => [s, data.log.filter((x) => x.scheme === s).slice(-BOWLING.logKept)]));
+  data.log = data.log.filter((x) => kept[x.scheme].includes(x));
+  try { localStorage.setItem(BOWLING_KEY, JSON.stringify(data)); } catch (e) {  }
+}
 const SETTINGS_KEY = 'cricket-settings';
 const OLD_SETTINGS_KEY = 'nets-tuning';
 const SETTINGS_VERSION = 3;
@@ -16323,6 +16757,809 @@ function setupNetsPage({ live, defaults, bowlers, getNets, saveSettings, onCamer
       $n('tally').textContent = `${tl.runs} run${tl.runs === 1 ? '' : 's'} · ${tl.balls} ball${tl.balls === 1 ? '' : 's'} · ${tl.fours}×4 · ${tl.sixes}×6 · out: ${tl.bowled} b, ${tl.caught} c, ${tl.lbw} lbw${tl.stumped ? `, ${tl.stumped} st` : ''}`;
     },
     closeSheet() { sheet.hidden = true; closePoseView(); },
+  };
+}
+const $b = (id) => document.getElementById(id);
+const BOWL_FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
+const BC = { board: 'rgba(14, 35, 24, 0.78)', chalk: '#f2f0e6', dim: 'rgba(242, 240, 230, 0.6)', line: 'rgba(242, 240, 230, 0.35)', gold: '#e8b847', dark: 'rgba(10, 30, 18, 0.85)' };
+const BOWL_HELP = {
+  hold: 'Touch a pad and hold: he runs in, and the pad sets which way the ball moves. Slide up for shorter, down for fuller, left or right for the line. Let go as the ring meets the small circle: early is fuller, late is shorter. Let go early in the run-up to pull out.',
+  six: 'Tap anywhere to start the run-up, then tap one of the six balls as the ring meets the small circle: early is fuller, late is shorter.',
+};
+function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onClose, onBat }) {
+  const B = BOWLING, S = B.screen;
+  const canvas = $b('bowl-view'), sheet = $b('bowl-sheet'), ctx = canvas.getContext('2d');
+  const bowler = bowlers.find((b) => b.id === B.bowlerId);
+  const saved = loadBowling();
+  let on = false, session = null, duel = null;
+  let touch = null;
+  let w = 0, h = 0;
+  const pads = () => {
+    const pw = (w - 2 * S.padEdgePx - 2 * S.padGapPx) / 3, y = h - view.deadPx() - S.padAbovePx - S.padHeightPx;
+    return B.moves.map((m, i) => ({ id: m.id, name: m.name, x: S.padEdgePx + i * (pw + S.padGapPx), y, w: pw, h: S.padHeightPx }));
+  };
+  function padAt(x, y) {
+    const ps = pads();
+    if (y < ps[0].y - S.padReachPx) return null;
+    return ps.reduce((a, p) => (Math.abs(x - p.x - p.w / 2) < Math.abs(x - a.x - a.w / 2) ? p : a)).id;
+  }
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  canvas.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    if (!on || touch || !sheet.hidden || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const p = at(e), t = e.timeStamp;
+    session.update(t);
+    if (session.scheme === 'six') { session.tap(t, buttonAt(p.x, p.y, view.buttonRects())); return; }
+    const pad = padAt(p.x, p.y);
+    if (!pad || !session.down(t, pad)) return;
+    touch = { id: e.pointerId, x: p.x, y: p.y, nowX: p.x, nowY: p.y };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {  }
+  });
+  const moveTo = (e) => {
+    const p = at(e);
+    touch.nowX = p.x; touch.nowY = p.y;
+    session.slide(e.timeStamp, Math.round((touch.y - p.y) / S.notchPx) + 0, Math.round((p.x - touch.x) / S.notchPx) + 0);
+  };
+  canvas.addEventListener('pointermove', (e) => { if (touch && e.pointerId === touch.id) moveTo(e); });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!touch || e.pointerId !== touch.id) return;
+    touch = null;
+    session.up(e.timeStamp);
+  });
+  canvas.addEventListener('pointercancel', (e) => {
+    if (!touch || e.pointerId !== touch.id) return;
+    touch = null;
+    session.cancel(e.timeStamp);
+  });
+  function rounded(x, y, rw, rh, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + rw, y, x + rw, y + rh, r); ctx.arcTo(x + rw, y + rh, x, y + rh, r);
+    ctx.arcTo(x, y + rh, x, y, r); ctx.arcTo(x, y, x + rw, y, r); ctx.closePath();
+  }
+  function pill(text, y, colour) {
+    ctx.font = `700 15px ${BOWL_FONT}`;
+    const tw = Math.min(ctx.measureText(text).width, w - 28);
+    rounded(6, y, tw + 16, 24, 6);
+    ctx.fillStyle = BC.board; ctx.fill();
+    ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = colour; ctx.textAlign = 'left'; ctx.fillText(text, 14, y + 17, w - 28);
+  }
+  function drawPads(b) {
+    for (const p of pads()) {
+      const lit = b.move === p.id;
+      rounded(p.x, p.y, p.w, p.h, 10);
+      ctx.fillStyle = lit ? 'rgba(232, 184, 71, 0.28)' : 'rgba(14, 35, 24, 0.45)'; ctx.fill();
+      ctx.strokeStyle = lit ? BC.gold : BC.line; ctx.lineWidth = lit ? 2 : 1; ctx.stroke();
+      ctx.fillStyle = BC.chalk;
+      ctx.font = `800 20px ${BOWL_FONT}`; ctx.textAlign = 'left';
+      ctx.fillText(p.name.toUpperCase(), p.x + 12, p.y + 27);
+      const bend = Math.sign(B.moves.find((m) => m.id === p.id).swingCm), px = p.x + p.w - 22, py = p.y + 12;
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px, py + 20, px + bend * 11, py + 32); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px + bend * 11, py + 32, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawThumb() {
+    if (!touch) return;
+    ctx.strokeStyle = BC.chalk; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(touch.x, touch.y, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(242, 240, 230, 0.4)';
+    ctx.beginPath(); ctx.arc(touch.nowX, touch.nowY, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  function drawSixBalls(b) {
+    ctx.textAlign = 'center';
+    for (const r of view.buttonRects()) {
+      const m = B.six[r.id], lit = b.release && !b.release.held && b.meant.move === m.move && b.meant.length === m.length && b.phase !== 'ready';
+      ctx.fillStyle = lit ? 'rgba(232, 184, 71, 0.4)' : BC.board; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeStyle = lit ? BC.gold : BC.line; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+      ctx.fillStyle = BC.chalk;
+      ctx.font = `800 17px ${BOWL_FONT}`;
+      ctx.fillText(B.moves.find((x) => x.id === m.move).name.toUpperCase(), r.x + r.w / 2, r.y + r.h / 2 - 2);
+      ctx.font = `600 13px ${BOWL_FONT}`;
+      ctx.fillText(B.lengths.find((x) => x.id === m.length).name.replace('Back of a length', 'Back of length'), r.x + r.w / 2, r.y + r.h / 2 + 15, r.w - 6);
+    }
+  }
+  function drawAim(b, colour) {
+    const p = view.project(b.spot[0], 0, b.spot[1]);
+    if (!p) return;
+    const R = S.ring, rate = (R.fromPx - R.markPx) / R.closeMs;
+    const cross = (c, lw) => {
+      ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x - 7, p.y); ctx.lineTo(p.x + 7, p.y); ctx.moveTo(p.x, p.y - 7); ctx.lineTo(p.x, p.y + 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, R.markPx, 0, Math.PI * 2); ctx.stroke();
+    };
+    cross(BC.dark, 5); cross(colour || BC.gold, 2);
+    const ms = b.release ? -b.release.errorMs : b.toMarkMs;
+    if (ms == null || (b.phase !== 'runup' && b.phase !== 'flight')) return;
+    const r = Math.max(1, Math.min(R.fromPx, R.markPx + ms * rate));
+    ctx.globalAlpha = !b.release && ms > R.closeMs ? 0.35 : 1;
+    ctx.strokeStyle = BC.dark; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = colour || BC.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  function drawMap(b) {
+    const M = S.map, x = w - M.rightPx - M.w, y = Math.round(h * M.topFrac[b.scheme]);
+    const below = b.scheme === 'six' ? view.buttonRects()[0].y : pads()[0].y, mh = Math.min(M.h, below - y - 8);
+    rounded(x, y, M.w, mh, 7); ctx.fillStyle = BC.board; ctx.fill();
+    ctx.fillStyle = BC.dim; ctx.font = `600 12px ${BOWL_FONT}`; ctx.textAlign = 'center';
+    ctx.fillText('THIS OVER', x + M.w / 2, y + 15);
+    const px = x + 7, py = y + 21, pw = M.w - 14, ph = mh - 40;
+    ctx.fillStyle = '#c9b27a'; ctx.fillRect(px, py, pw, ph);
+    const to = ([mx, mz]) => [
+      px + pw / 2 + (Math.max(-M.halfM, Math.min(M.halfM, mx)) / M.halfM) * (pw / 2),
+      py + ph - (Math.max(0, Math.min(M.toM, mz)) / M.toM) * ph,
+    ];
+    ctx.strokeStyle = 'rgba(90, 70, 30, 0.35)'; ctx.lineWidth = 1;
+    for (let i = 1; i < B.lengths.length; i++) { const ly = to([0, (B.lengths[i - 1].m + B.lengths[i].m) / 2])[1]; ctx.beginPath(); ctx.moveTo(px, ly); ctx.lineTo(px + pw, ly); ctx.stroke(); }
+    ctx.fillStyle = '#efe0b0';
+    for (const sx of [-0.11, 0, 0.11]) ctx.fillRect(to([sx, 0])[0] - 1, py + ph + 2, 2, 8);
+    ctx.fillStyle = BC.dim; ctx.font = `600 11px ${BOWL_FONT}`; ctx.textAlign = 'right';
+    ctx.fillText('OFF', px + pw, py + ph + 11);
+    if (b.scheme === 'hold' || b.release) {
+      const [ax, ay] = to(b.spot);
+      for (const [c, lw] of [[BC.dark, 4], [BC.gold, 2]]) {
+        ctx.strokeStyle = c; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(ax - 5, ay); ctx.lineTo(ax + 5, ay); ctx.moveTo(ax, ay - 5); ctx.lineTo(ax, ay + 5); ctx.stroke();
+      }
+    }
+    b.over.forEach((o, i) => {
+      const last = i === b.over.length - 1 && b.release && b.release.landed, [ox, oy] = to(o);
+      ctx.fillStyle = last ? '#c8242c' : BC.chalk; ctx.strokeStyle = last ? BC.chalk : BC.dark; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ox, oy, last ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+  function releaseWords(r) {
+    const ms = Math.round(Math.abs(r.errorMs));
+    const when = r.held ? 'held on too long' : ms === 0 ? null : `${ms} ms ${r.errorMs > 0 ? 'late' : 'early'}`;
+    const cm = Math.abs(r.shorterCm);
+    const where = r.bad ? r.ball.toLowerCase() : r.id === 'spot' || cm < 10 ? null : `${cm >= 100 ? `${(cm / 100).toFixed(1)} m` : `${Math.round(cm / 5) * 5} cm`} ${r.shorterCm > 0 ? 'shorter' : 'fuller'}`;
+    return [r.name, when, where].filter(Boolean).join(' · ');
+  }
+  function drawControls(snap) {
+    const dpr = window.devicePixelRatio || 1;
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    if (!w || !h) return;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const b = snap.bowling, r = b.release, colour = r ? S.colours[r.id] : null;
+    if (b.phase !== 'result') drawAim(b, colour);
+    drawMap(b);
+    if (b.scheme === 'six') drawSixBalls(b); else { drawPads(b); drawThumb(); }
+    if (b.scheme === 'hold' || r) pill(b.words, 62, BC.gold);
+    if (r) pill(releaseWords(r), 90, colour);
+    if (b.phase === 'ready') {
+      ctx.font = `800 21px ${BOWL_FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      const words = b.scheme === 'six' ? 'Tap to run in' : 'Hold a pad to run in', y = view.resultY();
+      ctx.strokeStyle = BC.dark; ctx.lineWidth = 5; ctx.strokeText(words, w / 2, y);
+      ctx.fillStyle = BC.chalk; ctx.fillText(words, w / 2, y);
+    }
+  }
+  function showBowlStrip(snap) {
+    const b = snap.bowling, tl = snap.tally;
+    $b('info').textContent = b.phase === 'ready' ? bowler.name : b.phase === 'runup' ? `${bowler.name} · running in` : `${bowler.name} · ${snap.info.kmh} km/h`;
+    $b('tally').textContent = `${tl.wickets} for ${tl.runs} · ${tl.balls} ball${tl.balls === 1 ? '' : 's'}${duel ? duel.note() : ''}`;
+  }
+  const pct = (x) => `${Math.round(x * 100)} %`;
+  function showFigures() {
+    $b('bw-scheme').value = saved.scheme;
+    $b('bw-help').textContent = BOWL_HELP[saved.scheme];
+    const line = (s, name) => {
+      const f = liftFigures(saved.log.filter((x) => x.scheme === s), B.release);
+      return `<p><b>${name}:</b> ${f ? `${f.n} ball${f.n === 1 ? '' : 's'}, on average ${Math.round(Math.abs(f.mean))} ms ${f.mean > 0 ? 'late' : 'early'}, spread ${Math.round(f.spread)} ms. Spot on ${pct(f.shares.spot)}, good ${pct(f.shares.good)}, loose ${pct(f.shares.loose)}, missed ${pct(f.shares.missed)}.` : 'none yet.'}</p>`;
+    };
+    $b('bw-figures').innerHTML = line('hold', 'Letting go') + line('six', 'Tapping');
+  }
+  function openSheet() { interrupt(); showFigures(); sheet.hidden = false; }
+  $b('bw-setup').addEventListener('click', () => { if (sheet.hidden) openSheet(); else sheet.hidden = true; });
+  $b('bw-done').addEventListener('click', () => { sheet.hidden = true; });
+  $b('bw-scheme').addEventListener('change', () => {
+    saved.scheme = $b('bw-scheme').value; saveBowling(saved);
+    session.setScheme(saved.scheme);
+    showFigures();
+  });
+  $b('bw-clear').addEventListener('click', () => { saved.log = []; saveBowling(saved); showFigures(); });
+  const logText = () => ['control,ms,move,length,line,result', ...saved.log.map((x) => [x.scheme, x.held ? 'held' : x.ms, x.move, x.length, x.line, x.out || x.runs].join(','))].join('\n');
+  $b('bw-copy').addEventListener('click', async () => {
+    const btn = $b('bw-copy');
+    let ok = false;
+    try { await navigator.clipboard.writeText(logText()); ok = true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = logText(); document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (err) {  }
+      ta.remove();
+    }
+    btn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
+    setTimeout(() => { btn.textContent = 'Copy my timing'; }, 1500);
+  });
+  function open(against = null) {
+    if (on) return;
+    on = true; duel = against;
+    session = createBowlingNets({
+      feel, bowler, shotsData, B, scheme: saved.scheme, far: duel ? duel.far : null, seed: (Date.now() % 100000) + 1,
+      onBall: (entry) => { saved.log.push(entry); saveBowling(saved); },
+    });
+    document.body.classList.add('bowling');
+    $b('bw-bat').textContent = duel ? 'Swap' : 'Bat';
+    onOpen();
+  }
+  function close() {
+    if (!on) return;
+    on = false; touch = null;
+    sheet.hidden = true;
+    document.body.classList.remove('bowling');
+    onClose();
+  }
+  function interrupt() { if (on) { touch = null; session.cancel(performance.now()); } }
+  $b('bw-open').addEventListener('click', () => open());
+  $b('bw-switch').addEventListener('click', () => open());
+  $b('bw-bat').addEventListener('click', () => { if (!on) return; if (duel) duel.onSwap(); else { close(); onBat(); } });
+  return {
+    open, close, interrupt,
+    receive(m) { if (on) session.receive(m); },
+    frame(now) {
+      session.update(now);
+      const snap = session.snapshot(now);
+      soundsFor(snap);
+      view.draw(snap, now);
+      drawControls(snap);
+      showBowlStrip(snap);
+    },
+    get on() { return on; },
+    get session() { return session; },
+  };
+}
+const QR_EC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+const QR_BLOCKS = [[16], [28], [44], [32, 32], [43, 43], [27, 27, 27, 27], [31, 31, 31, 31], [38, 38, 39, 39], [36, 36, 36, 37, 37], [43, 43, 43, 43, 44]];
+const QR_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+const QR_MASKS = [
+  (r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+  (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+];
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+for (let i = 0, x = 1; i < 255; i++) { GF_EXP[i] = GF_EXP[i + 255] = x; GF_LOG[x] = i; x = (x << 1) ^ (x & 128 ? 0x11d : 0); }
+const gfMul = (a, b) => (a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0);
+function checkBytes(data, n) {
+  let gen = [1];
+  for (let i = 0; i < n; i++) { const g = gen.concat(0); for (let j = 0; j < gen.length; j++) g[j + 1] ^= gfMul(gen[j], GF_EXP[i]); gen = g; }
+  const rem = [...data, ...new Array(n).fill(0)];
+  for (let i = 0; i < data.length; i++) { const f = rem[i]; if (f) for (let j = 0; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], f); }
+  return rem.slice(data.length);
+}
+function correctBlock(b, n) {
+  const syn = [];
+  let bad = false;
+  for (let i = 0; i < n; i++) { let s = 0; for (const v of b) s = gfMul(s, GF_EXP[i]) ^ v; syn.push(s); if (s) bad = true; }
+  if (!bad) return true;
+  let loc = [1], prev = [1], L = 0, m = 1, last = 1;
+  for (let i = 0; i < n; i++) {
+    let d = syn[i];
+    for (let j = 1; j <= L; j++) d ^= gfMul(loc[j] || 0, syn[i - j]);
+    if (!d) { m++; continue; }
+    const k = GF_EXP[(GF_LOG[d] - GF_LOG[last] + 255) % 255], next = loc.slice();
+    for (let j = 0; j < prev.length; j++) next[j + m] = (next[j + m] || 0) ^ gfMul(k, prev[j]);
+    if (2 * L <= i) { prev = loc; L = i + 1 - L; last = d; m = 1; } else m++;
+    loc = Array.from(next, (v) => v || 0);
+  }
+  if (2 * L > n) return false;
+  const evalAt = (p, x) => p.reduceRight((a, c) => gfMul(a, x) ^ c, 0);
+  const omega = Array.from({ length: n }, (_, i) => { let v = 0; for (let j = 0; j <= i; j++) v ^= gfMul(loc[j] || 0, syn[i - j]); return v; });
+  let found = 0;
+  for (let i = 0; i < b.length; i++) {
+    const inv = GF_EXP[(255 - i) % 255];
+    if (evalAt(loc, inv)) continue;
+    let der = 0;
+    for (let j = 1; j < loc.length; j += 2) der ^= gfMul(loc[j], GF_EXP[((255 - i) * (j - 1)) % 255]);
+    if (!der) return false;
+    b[b.length - 1 - i] ^= gfMul(GF_EXP[i], gfMul(evalAt(omega, inv), GF_EXP[255 - GF_LOG[der]]));
+    found++;
+  }
+  return found === L;
+}
+const bchCode = (v, bits, poly, total) => { let r = v << (total - bits); for (let i = total - 1; i >= total - bits; i--) if ((r >> i) & 1) r ^= poly << (i - (total - bits)); return (v << (total - bits)) | r; };
+const formatBits = (mask) => bchCode(mask, 5, 0x537, 15) ^ 0x5412;
+function qrFrame(v) {
+  const n = 17 + 4 * v, fixed = new Uint8Array(n * n), dark = new Uint8Array(n * n);
+  const set = (r, c, d) => { if (r >= 0 && c >= 0 && r < n && c < n) { fixed[r * n + c] = 1; dark[r * n + c] = d ? 1 : 0; } };
+  for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) for (let r = -1; r < 8; r++) for (let c = -1; c < 8; c++) {
+    const ring = Math.max(Math.abs(r - 3), Math.abs(c - 3));
+    set(r0 + r, c0 + c, ring < 2 || ring === 3);
+  }
+  for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const A = QR_ALIGN[v - 1], end = A[A.length - 1];
+  for (const r of A) for (const c of A) {
+    if ((r === 6 && c === 6) || (r === 6 && c === end) || (r === end && c === 6)) continue;
+    for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) set(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
+  }
+  for (let i = 0; i < 9; i++) { if (i !== 6) { set(8, i, 0); set(i, 8, 0); } if (i < 8) { set(8, n - 1 - i, 0); set(n - 1 - i, 8, 0); } }
+  set(n - 8, 8, 1);
+  if (v >= 7) {
+    const bits = bchCode(v, 6, 0x1f25, 18);
+    for (let i = 0; i < 18; i++) { const a = Math.floor(i / 3), b = n - 11 + (i % 3); set(a, b, (bits >> i) & 1); set(b, a, (bits >> i) & 1); }
+  }
+  return { n, fixed, dark };
+}
+function formatPlaces(n) {
+  const a = [], b = [];
+  for (let i = 0; i < 15; i++) {
+    a.push(i < 6 ? [i, 8] : i < 8 ? [i + 1, 8] : i === 8 ? [8, 7] : [8, 14 - i]);
+    b.push(i < 8 ? [8, n - 1 - i] : [n - 15 + i, 8]);
+  }
+  return [a, b];
+}
+function dataPath({ n, fixed }) {
+  const out = [];
+  for (let c = n - 1, up = true; c > 0; c -= 2, up = !up) {
+    if (c === 6) c--;
+    for (let i = 0; i < n; i++) for (const cc of [c, c - 1]) { const r = up ? n - 1 - i : i; if (!fixed[r * n + cc]) out.push([r, cc]); }
+  }
+  return out;
+}
+function makeQr(bytes) {
+  const v = QR_BLOCKS.findIndex((bl, i) => bl.reduce((a, x) => a + x, 0) >= bytes.length + (i < 9 ? 2 : 3)) + 1;
+  if (!v) throw new Error(`makeQr: ${bytes.length} bytes is too many`);
+  const bits = [], put = (x, len) => { for (let i = len - 1; i >= 0; i--) bits.push((x >> i) & 1); };
+  put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
+  for (const b of bytes) put(b, 8);
+  const blocks = QR_BLOCKS[v - 1], total = blocks.reduce((a, x) => a + x, 0);
+  put(0, Math.min(4, total * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let i = 0; data.length < total; i++) data.push(i % 2 ? 0x11 : 0xec);
+  let at = 0;
+  const parts = blocks.map((len) => data.slice(at, (at += len))), checks = parts.map((p) => checkBytes(p, QR_EC[v - 1]));
+  const all = [];
+  for (const set of [parts, checks]) for (let i = 0; i < Math.max(...set.map((s) => s.length)); i++) for (const s of set) if (i < s.length) all.push(s[i]);
+  const frame = qrFrame(v), { n } = frame, path = dataPath(frame);
+  let best = null;
+  QR_MASKS.forEach((mask, m) => {
+    const dark = frame.dark.slice();
+    path.forEach(([r, c], i) => { dark[r * n + c] = (((all[i >> 3] || 0) >> (7 - (i & 7))) & 1) ^ (mask(r, c) ? 1 : 0); });
+    const f = formatBits(m);
+    for (const places of formatPlaces(n)) places.forEach(([r, c], i) => { dark[r * n + c] = (f >> i) & 1; });
+    const score = qrPenalty(dark, n);
+    if (!best || score < best.score) best = { n, dark, score };
+  });
+  return { n: best.n, dark: best.dark };
+}
+function qrPenalty(d, n) {
+  let score = 0, sum = 0;
+  for (let r = 0; r < n; r++) for (const flip of [false, true]) {
+    let run = 0, prev = -1;
+    for (let c = 0; c < n; c++) {
+      const x = flip ? d[c * n + r] : d[r * n + c];
+      if (x === prev) { run++; if (run === 5) score += 3; else if (run > 5) score++; } else { run = 1; prev = x; }
+    }
+  }
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    sum += d[r * n + c];
+    if (r && c) { const x = d[r * n + c]; if (d[r * n + c - 1] === x && d[(r - 1) * n + c] === x && d[(r - 1) * n + c - 1] === x) score += 3; }
+  }
+  return score + Math.floor(Math.abs((sum / (n * n)) * 100 - 50) / 5) * 10;
+}
+function readGrid(at, v) {
+  const frame = qrFrame(v), { n } = frame;
+  let mask = -1, near = 4;
+  for (const places of formatPlaces(n)) {
+    let f = 0;
+    places.forEach(([r, c], i) => { if (at(r, c)) f |= 1 << i; });
+    for (let m = 0; m < 8; m++) { let x = f ^ formatBits(m), k = 0; while (x) { k += x & 1; x >>= 1; } if (k < near) { near = k; mask = m; } }
+  }
+  if (mask < 0) return null;
+  const blocks = QR_BLOCKS[v - 1], ec = QR_EC[v - 1], total = blocks.reduce((a, x) => a + x + ec, 0), all = new Uint8Array(total);
+  dataPath(frame).forEach(([r, c], i) => { if (i < total * 8 && (at(r, c) ? 1 : 0) ^ (QR_MASKS[mask](r, c) ? 1 : 0)) all[i >> 3] |= 128 >> (i & 7); });
+  const parts = blocks.map(() => []);
+  let k = 0;
+  for (let i = 0; i < Math.max(...blocks); i++) blocks.forEach((len, b) => { if (i < len) parts[b].push(all[k++]); });
+  for (let i = 0; i < ec; i++) for (const p of parts) p.push(all[k++]);
+  const data = [];
+  for (const p of parts) { if (!correctBlock(p, ec)) return null; data.push(...p.slice(0, p.length - ec)); }
+  let pos = 0;
+  const take = (len) => { let x = 0; for (; len; len--, pos++) x = (x << 1) | ((data[pos >> 3] >> (7 - (pos & 7))) & 1); return x; };
+  if (take(4) !== 4) return null;
+  const len = take(v < 10 ? 8 : 16);
+  if (pos + len * 8 > data.length * 8) return null;
+  return Uint8Array.from({ length: len }, () => take(8));
+}
+function readQr(grey, w, h) {
+  const sum = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += grey[y * w + x]; sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row; } }
+  const half = Math.max(8, Math.round(Math.min(w, h) / 14)), bits = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - half), y1 = Math.min(h, y + half + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - half), x1 = Math.min(w, x + half + 1);
+      const mean = (sum[y1 * (w + 1) + x1] - sum[y0 * (w + 1) + x1] - sum[y1 * (w + 1) + x0] + sum[y0 * (w + 1) + x0]) / ((y1 - y0) * (x1 - x0));
+      bits[y * w + x] = grey[y * w + x] < mean - 6 ? 1 : 0;
+    }
+  }
+  const dark = (x, y) => x >= 0 && y >= 0 && x < w && y < h && bits[Math.floor(y) * w + Math.floor(x)] === 1;
+  const ratioOk = (k) => { const m = (k[0] + k[1] + k[2] + k[3] + k[4]) / 7; return m >= 1 && Math.abs(k[2] - 3 * m) < 1.6 * m && [0, 1, 3, 4].every((i) => Math.abs(k[i] - m) < 0.75 * m); };
+  function across(x, y, dx, dy, max) {
+    const k = [0, 0, 0, 0, 0];
+    let i = 0, j = 1;
+    const go = (s, slot, want) => { let t = s > 0 ? j : i, c = 0; while (dark(x + dx * s * t, y + dy * s * t) === want && c < max && x + dx * s * t >= 0 && y + dy * s * t >= 0 && x + dx * s * t < w && y + dy * s * t < h) { t++; c++; } k[slot] += c; if (s > 0) j = t; else i = t; };
+    go(-1, 2, true); const back = i; go(-1, 1, false); go(-1, 0, true);
+    go(1, 2, true); const on = j; go(1, 3, false); go(1, 4, true);
+    return ratioOk(k) ? { size: k.reduce((a, b) => a + b, 0), mid: (on - back) / 2 } : null;
+  }
+  const marks = [];
+  for (let y = 1; y < h; y += 2) {
+    const k = [0, 0, 0, 0, 0];
+    let state = 0;
+    const seen = (x) => {
+      if (!ratioOk(k)) return;
+      const size = k.reduce((a, b) => a + b, 0);
+      let cx = x - k[4] - k[3] - k[2] / 2;
+      const down = across(cx, y + 0.5, 0, 1, size);
+      if (!down) return;
+      const cy = y + 0.5 + down.mid, over = across(cx, cy, 1, 0, size);
+      if (!over || Math.abs(down.size - over.size) > 0.6 * over.size) return;
+      cx += over.mid;
+      const near = marks.find((m) => Math.hypot(m.x - cx, m.y - cy) < m.size / 3);
+      const s = (down.size + over.size) / 2;
+      if (near) { const t = near.n + 1; near.x += (cx - near.x) / t; near.y += (cy - near.y) / t; near.size += (s - near.size) / t; near.n = t; } else marks.push({ x: cx, y: cy, size: s, n: 1 });
+    };
+    for (let x = 0; x < w; x++) {
+      const on = bits[y * w + x] === 1;
+      if (on === (state % 2 === 0)) { k[state]++; continue; }
+      if (state === 0 && !k[0]) continue;
+      if (state === 4) { seen(x); k[0] = k[2]; k[1] = k[3]; k[2] = k[4]; k[3] = 1; k[4] = 0; state = 3; } else { state++; k[state] = 1; }
+    }
+    if (state === 4) seen(w);
+  }
+  const best = marks.filter((m) => m.n > 1).sort((a, b) => b.n - a.n).slice(0, 8);
+  const sets = [];
+  for (let i = 0; i < best.length; i++) for (let j = i + 1; j < best.length; j++) for (let l = j + 1; l < best.length; l++) {
+    const t = [best[i], best[j], best[l]], sizes = t.map((m) => m.size);
+    if (Math.max(...sizes) > 1.7 * Math.min(...sizes)) continue;
+    const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const o = [[t[0], t[1], t[2]], [t[1], t[0], t[2]], [t[2], t[0], t[1]]].sort((a, b) => d(b[1], b[2]) - d(a[1], a[2]))[0];
+    let [tl, a, b] = o;
+    if ((a.x - tl.x) * (b.y - tl.y) - (a.y - tl.y) * (b.x - tl.x) < 0) [a, b] = [b, a];
+    const s1 = d(tl, a), s2 = d(tl, b);
+    if (Math.max(s1, s2) > 1.6 * Math.min(s1, s2)) continue;
+    const cos = ((a.x - tl.x) * (b.x - tl.x) + (a.y - tl.y) * (b.y - tl.y)) / (s1 * s2);
+    if (Math.abs(cos) > 0.45) continue;
+    sets.push({ tl, tr: a, bl: b, side: (s1 + s2) / 2, cos: Math.abs(cos) });
+  }
+  sets.sort((a, b) => a.cos - b.cos);
+  for (const { tl, tr, bl, side } of sets.slice(0, 6)) {
+    const unit = (m, to) => { const len = Math.hypot(to.x - m.x, to.y - m.y), dx = (to.x - m.x) / len, dy = (to.y - m.y) / len; let e = 0; for (const s of [1, -1]) { let t = 0, flips = 0, was = true; while (t < m.size * 1.5) { t += 0.5; const now = dark(m.x + dx * s * t, m.y + dy * s * t); if (now !== was) { flips++; was = now; if (flips === 3) break; } } e += t; } return e / 7; };
+    const mod = (unit(tl, tr) + unit(tr, tl) + unit(tl, bl) + unit(bl, tl)) / 4;
+    const guess = Math.round((side / mod + 7 - 17) / 4);
+    for (const v of [guess, guess + 1, guess - 1, guess + 2, guess - 2]) {
+      if (v < 1 || v > 10) continue;
+      const n = 17 + 4 * v;
+      const flat = { x: tr.x + bl.x - tl.x, y: tr.y + bl.y - tl.y };
+      const maps = [...(v === 1 ? [] : tilted(tl, tr, bl, n, side / (n - 7))), squareMap([[3.5, 3.5, tl], [n - 3.5, 3.5, tr], [3.5, n - 3.5, bl], [n - 3.5, n - 3.5, flat]])];
+      for (const map of maps) {
+        if (!map) continue;
+        const got = readGrid((r, c) => { const [x, y] = map(c + 0.5, r + 0.5); return dark(x, y); }, v);
+        if (got) return got;
+      }
+    }
+  }
+  return null;
+  function tilted(tl, tr, bl, n, px) {
+    const k = (n - 10) / (n - 7), ex = tl.x + k * (tr.x - tl.x + bl.x - tl.x), ey = tl.y + k * (tr.y - tl.y + bl.y - tl.y);
+    const reach = px * (3 + n / 5), step = Math.max(1, px / 3), out = [];
+    for (let y = ey - reach; y <= ey + reach; y += step) for (let x = ex - reach; x <= ex + reach; x += step) {
+      if (!dark(x, y)) continue;
+      const map = squareMap([[3.5, 3.5, tl], [n - 3.5, 3.5, tr], [3.5, n - 3.5, bl], [n - 6.5, n - 6.5, { x, y }]]);
+      if (!map) continue;
+      const is = (u, v) => { const [a, b] = map(u, v); return dark(a, b); };
+      let fit = 0;
+      for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) if (is(n - 6.5 + j, n - 6.5 + i) === (Math.max(Math.abs(i), Math.abs(j)) !== 1)) fit++;
+      if (fit < 20) continue;
+      let dots = 0;
+      for (let i = 8; i < n - 8; i++) dots += (is(i + 0.5, 6.5) === (i % 2 === 0) ? 1 : 0) + (is(6.5, i + 0.5) === (i % 2 === 0) ? 1 : 0);
+      if (dots > 1.5 * (n - 16)) out.push({ map, fit: fit + dots });
+    }
+    return out.sort((a, b) => b.fit - a.fit).slice(0, 12).map((o) => o.map);
+  }
+}
+function squareMap(pts) {
+  const M = [];
+  for (const [u, v, { x, y }] of pts) { M.push([u, v, 1, 0, 0, 0, -u * x, -v * x, x]); M.push([0, 0, 0, u, v, 1, -u * y, -v * y, y]); }
+  for (let i = 0; i < 8; i++) {
+    let p = i;
+    for (let r = i + 1; r < 8; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+    if (Math.abs(M[p][i]) < 1e-9) return null;
+    [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < 8; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c < 9; c++) M[r][c] -= f * M[i][c]; }
+  }
+  const [a, b, c, d, e, f, g, h] = M.map((r, i) => r[8] / r[i]);
+  return (u, v) => { const q = g * u + h * v + 1; return [(a * u + b * v + c) / q, (d * u + e * v + f) / q]; };
+}
+const CODE_MAGIC = [0x43, 0x4b];
+const CODE_TEXT = 'CK2.';
+const MAX_ADDRESSES = 5;
+const hexBytes = (s) => s.match(/../g).map((x) => parseInt(x, 16));
+const bytesHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+function addressBytes(a) {
+  if (/^\d+(\.\d+){3}$/.test(a)) return { kind: 4, bytes: a.split('.').map(Number) };
+  const name = a.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.local$/i);
+  if (name) return { kind: 1, bytes: hexBytes(name[1].replace(/-/g, '')) };
+  if (!/^[0-9a-f:]+$/i.test(a) || !a.includes(':')) return null;
+  const [l, r] = a.split('::').map((x) => (x ? x.split(':') : [])), left = l || [], right = r || [];
+  const parts = r === undefined ? left : [...left, ...new Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return parts.length === 8 ? { kind: 6, bytes: parts.flatMap((p) => { const v = parseInt(p, 16); return [v >> 8, v & 255]; }) } : null;
+}
+function addressText(kind, b) {
+  if (kind === 4) return b.join('.');
+  if (kind === 1) return `${bytesHex(b).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')}.local`;
+  return Array.from({ length: 8 }, (_, i) => ((b[2 * i] << 8) | b[2 * i + 1]).toString(16)).join(':');
+}
+function packSignal({ type, sdp, candidates, check }) {
+  const get = (re) => { const m = sdp.match(re); if (!m) throw new Error(`packSignal: no ${re}`); return m[1]; };
+  const text = (s) => [s.length, ...Array.from(s, (c) => c.charCodeAt(0))];
+  const seen = new Set(), adds = [];
+  for (const c of candidates) {
+    const m = c.match(/candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (?:host|srflx)/i), a = m && addressBytes(m[1]);
+    if (!a || seen.has(m[1] + m[2]) || (a.kind === 4 && a.bytes[0] === 127) || (a.kind === 6 && a.bytes[0] === 0xfe && (a.bytes[1] & 0xc0) === 0x80)) continue;
+    seen.add(m[1] + m[2]);
+    adds.push([a.kind, ...a.bytes, m[2] >> 8, m[2] & 255]);
+  }
+  const kept = adds.slice(0, MAX_ADDRESSES);
+  return Uint8Array.from([
+    ...CODE_MAGIC, type === 'offer' ? 0 : 1, check >> 8, check & 255,
+    ...text(get(/a=ice-ufrag:(\S+)/)), ...text(get(/a=ice-pwd:(\S+)/)), ...hexBytes(get(/a=fingerprint:sha-256 (\S+)/i).replace(/:/g, '')),
+    kept.length, ...kept.flat(),
+  ]);
+}
+function unpackSignal(bytes) {
+  let at = 0;
+  const take = (n) => { if (at + n > bytes.length) throw new Error('short'); at += n; return bytes.slice(at - n, at); };
+  const text = () => { const s = String.fromCharCode(...take(take(1)[0])); if (!/^[A-Za-z0-9+/=_-]+$/.test(s)) throw new Error('not a code'); return s; };
+  try {
+    if (take(2).some((b, i) => b !== CODE_MAGIC[i])) return null;
+    const type = take(1)[0] ? 'answer' : 'offer', [hi, lo] = take(2), ufrag = text(), pwd = text();
+    const print = Array.from(take(32), (x) => x.toString(16).padStart(2, '0').toUpperCase()).join(':');
+    const addresses = Array.from({ length: take(1)[0] }, () => { const [kind] = take(1), a = addressText(kind, take(kind === 4 ? 4 : 16)), [p, q] = take(2); return { address: a, port: (p << 8) | q }; });
+    const sdp = [
+      'v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0',
+      'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0',
+      `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, `a=fingerprint:sha-256 ${print}`, `a=setup:${type === 'offer' ? 'actpass' : 'active'}`,
+      'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:65536',
+      ...addresses.map((x, i) => `a=candidate:${i + 1} 1 udp ${2113937151 - i} ${x.address} ${x.port} typ host`), 'a=end-of-candidates', '',
+    ].join('\r\n');
+    return { type, check: (hi << 8) | lo, addresses, sdp };
+  } catch (e) { return null; }
+}
+const signalText = (bytes) => CODE_TEXT + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function textSignal(text) {
+  const m = String(text).match(/CK2\.([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  try { return Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); } catch (e) { return null; }
+}
+const $p = (id) => document.getElementById(id);
+function createConnection({ D, check, onOpen, onFail }) {
+  const pc = new RTCPeerConnection({ iceServers: [] });
+  let timer = null, over = false;
+  const done = (fn, x) => { if (over) return; over = true; clearTimeout(timer); fn(x); };
+  const listen = (ch) => { if (ch.readyState === 'open') done(onOpen, ch); else ch.addEventListener('open', () => done(onOpen, ch)); };
+  pc.addEventListener('datachannel', (e) => listen(e.channel));
+  pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed') done(onFail); });
+  async function own(desc) {
+    const candidates = [];
+    const found = new Promise((resolve) => {
+      pc.addEventListener('icecandidate', (e) => { if (e.candidate && e.candidate.candidate) candidates.push(e.candidate.candidate); else if (!e.candidate) resolve(); });
+      setTimeout(resolve, D.gatherMs);
+    });
+    await pc.setLocalDescription(desc);
+    await found;
+    return packSignal({ type: desc.type, sdp: pc.localDescription.sdp, candidates, check });
+  }
+  const wait = () => { timer = setTimeout(() => done(onFail), D.connectMs); };
+  return {
+    async offer() { listen(pc.createDataChannel('cricket')); return own(await pc.createOffer()); },
+    async answer(theirs) {
+      await pc.setRemoteDescription({ type: 'offer', sdp: theirs.sdp });
+      return own(await pc.createAnswer());
+    },
+    async accept(theirs) { wait(); await pc.setRemoteDescription({ type: 'answer', sdp: theirs.sdp }); },
+    close() { over = true; clearTimeout(timer); pc.close(); },
+  };
+}
+const places = (s) => s.addresses.map((x) => (x.address.endsWith('.local') ? 'hidden by the browser' : x.address)).join(', ');
+function drawQr(canvas, bytes) {
+  const q = makeQr(bytes), px = 8, edge = 4, ctx = canvas.getContext('2d');
+  canvas.width = canvas.height = (q.n + 2 * edge) * px;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  for (let r = 0; r < q.n; r++) for (let c = 0; c < q.n; c++) if (q.dark[r * q.n + c]) ctx.fillRect((c + edge) * px, (r + edge) * px, px, px);
+}
+const PAIR_WORDS = {
+  start: 'Two iPhones, one net: one of you bowls, the other bats. Both phones need the same Wi-Fi. If there is none, turn on Personal Hotspot on one phone and join it from the other. Then open this page on both.',
+  camera: 'Each phone reads a code from the other\'s screen, so allow the camera when it asks.',
+  bowlShow: 'On the other phone, choose I\'ll bat, then point it at this code.',
+  bowlScan: 'Now point this phone at the code on theirs.',
+  batScan: 'Point this phone at the code on the bowler\'s.',
+  batShow: 'Now show this code to the bowler\'s phone. The game starts by itself.',
+  wait: 'Finding your phone\'s place on the Wi-Fi...',
+  joining: 'Joining the two phones...',
+  failed: 'The two phones couldn\'t reach each other. Check both are on the same Wi-Fi or hotspot, that the camera was allowed on both, and try again.',
+  version: 'The two phones have different versions of the game. Open it on both while online, close it, and open it again.',
+  wrong: 'That code belongs to the other step. Start again on both phones.',
+  odd: 'That isn\'t a pairing code.',
+  noCamera: 'No camera, so send the codes as text instead.',
+  lost: 'The connection to the other phone was lost. Pair again to carry on.',
+  unsupported: 'This browser can\'t join two phones. Use Safari.',
+};
+function setupPairPage({ D, check, onPaired }) {
+  const screen = $p('pair-screen'), video = $p('pair-video'), code = $p('pair-code');
+  let met = {};
+  let conn = null, camera = null, scanning = null, bytes = null, role = null, go = 0;
+  const say = (text, bad = false) => { $p('pair-words').textContent = text; $p('pair-words').classList.toggle('bad', bad); };
+  function show(part, words, bad) {
+    for (const x of ['start', 'show', 'scan']) $p(`pair-${x}`).hidden = x !== part;
+    if (part !== 'scan') stopScan();
+    say(words, bad);
+  }
+  function stopScan() { clearInterval(scanning); scanning = null; }
+  function stopCamera() { stopScan(); if (camera) for (const t of camera.getTracks()) t.stop(); camera = null; video.srcObject = null; }
+  function reset() { go++; stopCamera(); if (conn) conn.close(); conn = null; bytes = null; }
+  function fail(words) { reset(); show('start', words, true); }
+  async function begin(as) {
+    reset();
+    const mine = go;
+    role = as; met = {};
+    if (typeof RTCPeerConnection === 'undefined') { show('start', PAIR_WORDS.unsupported, true); return; }
+    show('wait', PAIR_WORDS.wait);
+    let cam = null;
+    try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch (e) {  }
+    if (mine !== go) { if (cam) for (const t of cam.getTracks()) t.stop(); return; }
+    camera = cam;
+    conn = createConnection({
+      D, check,
+      onOpen: (channel) => { const c = conn; conn = null; reset(); screen.hidden = true; onPaired({ role, channel, close: () => c.close() }); },
+      onFail: () => { if (mine === go) fail(`${PAIR_WORDS.failed} (This phone: ${met.mine || 'none'}. Theirs: ${met.theirs || 'none'}.)`); },
+    });
+    if (as === 'bat') { scan(PAIR_WORDS.batScan); return; }
+    try { const b = await conn.offer(); if (mine === go) showCode(b, PAIR_WORDS.bowlShow); } catch (e) { console.warn('pairing:', e); if (mine === go) fail(PAIR_WORDS.failed); }
+  }
+  function showCode(b, words) {
+    bytes = b;
+    met.mine = places(unpackSignal(b));
+    drawQr(code, b);
+    show('show', words);
+    $p('pair-next').hidden = role !== 'bowl';
+  }
+  function scan(words) {
+    show('scan', camera ? words : PAIR_WORDS.noCamera);
+    video.hidden = !camera;
+    if (!camera) return;
+    video.srcObject = camera;
+    video.play().catch(() => {});
+    const small = document.createElement('canvas'), ctx = small.getContext('2d', { willReadFrequently: true });
+    small.width = small.height = D.scanPx;
+    const grey = new Uint8ClampedArray(D.scanPx * D.scanPx);
+    stopScan();
+    scanning = setInterval(() => {
+      const vw = video.videoWidth, vh = video.videoHeight, s = Math.min(vw, vh);
+      if (!s) return;
+      ctx.drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, D.scanPx, D.scanPx);
+      const px = ctx.getImageData(0, 0, D.scanPx, D.scanPx).data;
+      for (let i = 0; i < grey.length; i++) grey[i] = (px[4 * i] * 3 + px[4 * i + 1] * 6 + px[4 * i + 2]) / 10;
+      const got = readQr(grey, D.scanPx, D.scanPx);
+      if (got) read(got);
+    }, D.scanEveryMs);
+  }
+  async function read(b) {
+    const theirs = b && unpackSignal(b), mine = go;
+    if (!theirs) { say(PAIR_WORDS.odd, true); return; }
+    if (theirs.check !== check) { fail(PAIR_WORDS.version); return; }
+    if (theirs.type !== (role === 'bowl' ? 'answer' : 'offer')) { say(PAIR_WORDS.wrong, true); return; }
+    met.theirs = places(theirs);
+    show('wait', PAIR_WORDS.joining);
+    try {
+      if (role === 'bowl') await conn.accept(theirs);
+      else { const mineBack = await conn.answer(theirs); if (mine === go) showCode(mineBack, PAIR_WORDS.batShow); }
+    } catch (e) { console.warn('pairing:', e); if (mine === go) fail(PAIR_WORDS.failed); }
+  }
+  $p('pair-bowl').addEventListener('click', () => begin('bowl'));
+  $p('pair-bat').addEventListener('click', () => begin('bat'));
+  $p('pair-next').addEventListener('click', () => scan(PAIR_WORDS.bowlScan));
+  $p('pair-send').addEventListener('click', async () => {
+    const text = signalText(bytes);
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); $p('pair-send').textContent = 'Copied'; setTimeout(() => { $p('pair-send').textContent = 'Send it as text'; }, 1500); } } catch (e) {  }
+  });
+  $p('pair-use').addEventListener('click', () => { const b = textSignal($p('pair-text').value); $p('pair-text').value = ''; $p('pair-text').blur(); read(b); });
+  $p('pair-back').addEventListener('click', () => { reset(); screen.hidden = true; });
+  return {
+    open(words = null) { reset(); show('start', words || `${PAIR_WORDS.start} ${PAIR_WORDS.camera}`, !!words); screen.hidden = false; },
+    lost() { this.open(PAIR_WORDS.lost); },
+    close() { reset(); screen.hidden = true; },
+  };
+}
+const $d = (id) => document.getElementById(id);
+function sameGame(...data) {
+  let x = 0x811c9dc5;
+  for (const c of JSON.stringify(data)) x = Math.imul(x ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return (x ^ (x >>> 16)) & 0xffff;
+}
+function setupDuelPage({ view, feel, bowlers, shotsData, bowlPage, soundsFor, onStart, onEnd }) {
+  const bowler = bowlers.find((b) => b.id === BOWLING.bowlerId);
+  const pair = setupPairPage({
+    D: DUEL, check: sameGame(DUEL.protocol, BOWLING, feel, bowler, shotsData),
+    onPaired(link) { begin(link); },
+  });
+  let link = null, role = null, batting = null, far = null;
+  let innings = 0;
+  let first = null;
+  let heardAt = 0, pinging = null, wake = null;
+  const send = (m) => { if (link && link.channel.readyState === 'open') link.channel.send(JSON.stringify({ n: innings, ...m })); };
+  function begin(l) {
+    link = l; innings = 0; first = null; heardAt = performance.now();
+    link.channel.addEventListener('message', (e) => { if (link === l) hear(e.data); });
+    link.channel.addEventListener('close', () => { if (link === l) { close(); pair.lost(); } });
+    pinging = setInterval(() => send({ k: 'ping' }), DUEL.pingMs);
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (link === l) wake = w; else w.release(); }).catch(() => {});
+    play(l.role);
+  }
+  function play(as) {
+    role = as; batting = null; far = null;
+    bowlPage.close();
+    if (role === 'bowl') { far = createFarBatter({ send, D: DUEL }); bowlPage.open({ far, onSwap: swap, note: chaseWords }); } else batting = createFarBatting({ feel, bowler, shotsData, B: BOWLING, D: DUEL, send });
+    document.body.classList.add('duel');
+    document.body.classList.toggle('duel-bat', role === 'bat');
+    onStart(role === 'bowl' ? 'Bowl' : 'Bat');
+  }
+  function hear(data) {
+    let m = null;
+    try { m = JSON.parse(data); } catch (e) { return; }
+    heardAt = performance.now();
+    if (!m || typeof m !== 'object') return;
+    if (m.k === 'swap') { if (m.n > innings) turnOver(m.n); return; }
+    if (m.n !== innings) return;
+    if (role === 'bowl') bowlPage.receive(m); else batting.receive(m, performance.now());
+  }
+  const side = () => (role === 'bowl' ? bowlPage.session : batting);
+  function turnOver(n) {
+    first = n % 2 ? { ...side().tally } : null;
+    innings = n;
+    play(role === 'bowl' ? 'bat' : 'bowl');
+  }
+  function swap() {
+    if (!link || !side().between) return;
+    turnOver(innings + 1);
+    send({ k: 'swap' });
+  }
+  const chaseWords = () => (first ? ` · chasing ${first.runs} (${first.balls})` : '');
+  function close() {
+    if (!link) return;
+    const l = link;
+    link = null; role = null; batting = null; far = null;
+    clearInterval(pinging);
+    if (wake) wake.release().catch(() => {});
+    wake = null;
+    bowlPage.close();
+    document.body.classList.remove('duel', 'duel-bat');
+    $d('duel-note').hidden = true;
+    try { l.channel.close(); l.close(); } catch (e) {  }
+    onEnd();
+  }
+  $d('duel-open').addEventListener('click', () => pair.open());
+  return {
+    get batting() { return batting; },
+    get on() { return !!link; },
+    swap,
+    close() { pair.close(); close(); },
+    frame(now) {
+      const quiet = now - heardAt > DUEL.quietMs;
+      if ($d('duel-note').hidden === quiet) $d('duel-note').hidden = !quiet;
+      if (!batting) { bowlPage.frame(now); return; }
+      batting.update(now);
+      const snap = batting.snapshot(now), tl = batting.tally;
+      soundsFor(snap);
+      view.draw(snap, now);
+      $d('info').textContent = batting.phase === 'waiting' ? 'Waiting for the bowler' : batting.phase === 'runup' ? `${bowler.name} · running in` : `${bowler.name} · ${snap.info.kmh} km/h`;
+      $d('tally').textContent = `${tl.wickets} for ${tl.runs} · ${tl.balls} ball${tl.balls === 1 ? '' : 's'}${chaseWords()}`;
+    },
   };
 }
 const $m = (id) => document.getElementById(id);
@@ -18145,7 +19382,7 @@ const TEST_CTXS = new Map(COUNTRIES.map((c) => {
 }));
 const ctxOf = (t) => { const X = TEST_CTXS.get(CPACK()); return t && t.fc === 'final' ? X.final : t && t.fc ? X.domestic : X.long; };
 const tctx = () => ctxOf(test);
-window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
+window.__nets = { nets, get bowling() { return bowlPage; }, get duel() { return duelPage; }, FEEL, PREFS, VIEW, time: null };
 window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, get test() { return test; }, time: null };
 const rawClock = () => (window.__match.time ?? window.__nets.time ?? performance.now());
 let pauseStart = null, pausedTotal = 0;
@@ -18153,11 +19390,13 @@ function pauseMatch() { if (pauseStart == null) pauseStart = rawClock(); }
 function resumeMatch() { if (!$('partner-out').hidden) return; if (pauseStart != null) { pausedTotal += rawClock() - pauseStart; pauseStart = null; } }
 const matchNow = () => (pauseStart ?? rawClock()) - pausedTotal;
 let netsPauseStart = null, netsPausedTotal = 0;
+function pauseNets() { if (netsPauseStart == null) netsPauseStart = rawClock(); }
+function resumeNets() { if (netsPauseStart != null) { netsPausedTotal += rawClock() - netsPauseStart; netsPauseStart = null; } }
 const netsNow = () => (netsPauseStart ?? rawClock()) - netsPausedTotal;
-const session = () => (mode === 'nets' ? nets : mode === 'match' ? match : null);
-const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart == null : mode === 'match' ? matchStarted && pauseStart == null : false);
-const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
-const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
+const session = () => (mode === 'nets' ? (duelPage.on ? duelPage.batting : bowlPage.on ? null : nets) : mode === 'match' ? match : null);
+const sessionStarted = () => (mode === 'nets' ? !!duelPage.batting || netsStarted && netsPauseStart == null : mode === 'match' ? matchStarted && pauseStart == null : false);
+const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : duelPage.on ? t : t - netsPausedTotal);
+const activeFeel = () => (mode === 'match' && match ? match.feel : bowlPage.on || duelPage.on ? DEFAULTS.feel : FEEL);
 const LOOK_TEAMS = [...TEAMS, ...COUNTRIES.flatMap((c) => careerTeams(c.career))];
 const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...COUNTRIES.flatMap((c) => [...c.domesticTeams, ...careerTeams(c.career)])];
 const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
@@ -18185,7 +19424,7 @@ const groundLook = () => {
     const pink = tg && tg.pink ? pinkLook(tg, sky) : {};
     return g ? { pitch: g.pitchLook, ground: g.look && { ...g.look, end: groundEnd(), crowdScale: crowdScale() }, sky, ...cupLook, ...evening, ...pink } : null;
   }
-  return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null, sky: weatherRecord(nets.weather, WEATHER_DATA).sky } : null;
+  return mode === 'nets' && !bowlPage.on && !duelPage.on ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null, sky: weatherRecord(nets.weather, WEATHER_DATA).sky } : null;
 };
 function pinkLook(tg, sky) {
   const P = tctx().T.pink, D = DAY_NIGHT_DATA.DAY_NIGHT;
@@ -18208,6 +19447,18 @@ const lookOfPeople = (snap) => {
 };
 const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW, looks: lookOfMatch });
 const viewWrap = $('view').parentElement;
+const bowlPage = setupBowlPage({
+  view, feel: DEFAULTS.feel, bowlers: BOWLERS, shotsData: SHOTS_DATA, soundsFor,
+  onOpen: () => { startAudio(); netsPage.closeSheet(); pauseNets(); $('start-panel').hidden = true; $('mode-name').textContent = 'Bowl'; resetSoundWatch(); },
+  onClose: () => { resumeNets(); $('tally').textContent = ''; },
+  onBat: () => showNets(),
+});
+const duelPage = setupDuelPage({
+  view, feel: DEFAULTS.feel, bowlers: BOWLERS, shotsData: SHOTS_DATA, bowlPage, soundsFor,
+  onStart: (name) => { startAudio(); netsPage.closeSheet(); pauseNets(); view.clearMarks(); $('start-panel').hidden = true; $('mode-name').textContent = name; resetSoundWatch(); },
+  onEnd: () => { resumeNets(); if (mode === 'nets') showNets(); },
+});
+$('duel-swap').addEventListener('click', () => duelPage.swap());
 document.body.classList.add('fullview');
 dropBallLog();
 const netsPage = setupNetsPage({
@@ -18378,8 +19629,8 @@ document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseMatch();
     else if ($('options').hidden && $('leave').hidden) resumeMatch();
   }
-  if (document.hidden) { if (netsPauseStart == null) netsPauseStart = rawClock(); }
-  else if (netsPauseStart != null) { netsPausedTotal += rawClock() - netsPauseStart; netsPauseStart = null; }
+  if (document.hidden) bowlPage.interrupt();
+  if (document.hidden) pauseNets(); else if (!bowlPage.on && !duelPage.on) resumeNets();
 });
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -18388,6 +19639,8 @@ window.addEventListener('keydown', (e) => {
 });
 function showTitle() {
   duckWalk.stop();
+  duelPage.close();
+  bowlPage.close();
   resetPartnerOuts(0);
   cupWin.hide();
   montage.hide();
@@ -19313,7 +20566,9 @@ $('partner-out').addEventListener('click', () => { $('partner-out').hidden = tru
 window.__partnerOut = { get queue() { return partnerQueue; }, get open() { return !$('partner-out').hidden; } };
 function frame() {
   const s = session();
-  if (s && mode === 'match' && outView) drawOut();
+  if (mode === 'nets' && duelPage.on) duelPage.frame(rawClock());
+  else if (mode === 'nets' && bowlPage.on) bowlPage.frame(rawClock());
+  else if (s && mode === 'match' && outView) drawOut();
   else if (s && mode === 'match' && guardView) drawGuard();
   else if (s) {
     const now = mode === 'match' ? matchNow() : netsNow();
