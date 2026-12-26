@@ -811,8 +811,9 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
     </div>
     <div class="pair">
       <label>Skin tone <select id="career-skin"><option value="">The club's usual</option></select></label>
-      <label>Start at <select id="career-level"></select></label>
+      <label>Country <select id="career-country"></select></label>
     </div>
+    <label>Start at <select id="career-level"></select></label>
     <p id="career-level-text" class="note"></p>
     <label>Background <select id="career-bg"></select></label>
     <p id="career-bg-text" class="note"></p>
@@ -834,7 +835,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 151</p>
+    <p id="game-version">Version 152</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1092,7 +1093,7 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
 <div id="occasion-screen" class="screen" hidden role="dialog" aria-labelledby="oc-title">
   <h1 id="oc-title"></h1>
   <p id="oc-sub" class="sub"></p>
-  <canvas id="oc-cap" role="img" aria-label="Your baggy green" hidden></canvas>
+  <canvas id="oc-cap" role="img" aria-label="Your Test cap" hidden></canvas>
   <p id="oc-capno" hidden></p>
   <div id="oc-lines"></div>
   <button id="oc-go" class="big gold">On to the toss</button>
@@ -2941,7 +2942,7 @@ const CALLING = {
   outChance: [[-2.5, 0.92], [-1.5, 0.8], [-0.6, 0.24], [0, 0.15], [0.4, 0.1], [1, 0.05], [2, 0.02]],
   strikerShare: 0.5,
   directHit: 0.4,
-  sides: { default: 1, riverside: 0.75, redgum: 0.75, harbour: 0.75, afghanistan: 0.9, bangladesh: 0.9, westindies: 0.95 },
+  sides: { default: 1, riverside: 0.75, redgum: 0.75, harbour: 0.75, millbeck: 0.75, ashcombe: 0.75, castlegate: 0.75, afghanistan: 0.9, bangladesh: 0.9, westindies: 0.95 },
   overthrows: { shyOnPush: 0.6, shyBelowS: 0.6, shyOnRun: 0.3, chance: 0.08, runs: [{ runs: 1, weight: 70 }, { runs: 2, weight: 12 }, { runs: 4, weight: 18 }] },
   quickSingle: {
     wellMs: 40, chance: 0.3, offFromX: 0,
@@ -4396,7 +4397,7 @@ const CAREER = {
       boardRuns: 50,
     },
     {
-      id: 'state', name: 'Sheffield Shield', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 1, selection: { average: 25, to: 'national' }, crowd: 0.08,
+      id: 'state', name: 'Sheffield Shield', rivals: 'states', overs: 20, side: 'westernaustralia', opponents: ['newsouthwales', 'victoria', 'queensland', 'southaustralia', 'tasmania'], rounds: 1, selection: { average: 25, to: 'national' }, crowd: 0.08,
       fourDay: true, points: { won: 6, drawn: 1, tied: 3, lost: 0 }, drawn: 0.2,
       partner: { spreadMs: 70 }, targetScale: 0.78,
       startSkill: 1.0, drop: { average: 15, orEqual: true, to: 'club', minInnings: 1, seasons: 2 },
@@ -4419,7 +4420,7 @@ const CAREER = {
   national: { id: 'australia', name: 'Australia', teammates: [] },
   promoCaps: {
     state: { crown: '#1a1a1a', peak: '#0e0e0e', badge: '#e8a317', baggy: false },
-    national: { crown: '#1f4a2c', peak: '#163a22', badge: '#d9b03a', baggy: true },
+    national: { crown: '#1f4a2c', peak: '#163a22', badge: '#d9b03a', baggy: true, name: 'baggy green' },
   },
   partnerOut: { title: 'Out!', score: '{runs} off {balls}', tap: 'Tap to carry on' },
   duck: { delayMs: 250, walkMs: 3200, size: 0.24, feetFrac: 0.9, stepsPerSec: 4, bobFrac: 0.05, tiltDeg: 7, direction: 'right' },
@@ -4586,7 +4587,7 @@ const SHIELD = {
   autoBat: { spreadByKind: { fast: 64, seam: 64, spin: 52 } },
   wearDays: 4,
   pink: null,
-  name: 'Shield match', short: 'Shield game',
+  name: 'Shield match', short: 'Shield game', mode: 'Shield',
   farmWho: '{partner}, number {n}: first-class average {avg}', farmNoAverage: '{partner}, number {n}: no first-class average yet',
   final: { days: 5, wearDays: 5, name: 'Shield final' },
   bowlerEase: 1.2,
@@ -4606,7 +4607,7 @@ function shieldRules(T = TEST, S = SHIELD, final = false) {
     wear: T.wear.slice(0, wearDays),
     pink: S.pink === undefined ? T.pink : S.pink,
     ...(T.farm ? { farm: { ...T.farm, words: { ...T.farm.words, ...(S.farmWho ? { who: S.farmWho } : {}), ...(S.farmNoAverage ? { noAverage: S.farmNoAverage } : {}) } } } : {}),
-    shield: { name: F.name || S.name, short: S.short, final: !!final },
+    shield: { name: F.name || S.name, short: S.short, mode: S.mode, final: !!final },
   };
 }
 const AVG = { good: 40, handy: 31, keeper: 27, allround: 24, tail: 13 };
@@ -4625,6 +4626,7 @@ const WA_BOWLING = {
   'F Gallagher': { type: 'medseam', accuracy: 1.05 },
   'E Varley': { type: 'offspin', accuracy: 1.0 },
 };
+const SHIELD_SIDES = { batters: BATTERS, partTimers: PART_TIMER, bowling: WA_BOWLING, opener: 'J Ferrante' };
 const SPIN = ['offspin', 'legspin', 'leftspin', 'leftwrist'];
 const batter = (name, bats, average, at, extra = {}) => ({ name, bats, role: 'top order', average, matches: 40, at, ...extra });
 const bowler = (b, at, average, extra = {}) => ({ name: b.name, bats: b.bats || 'right', role: 'bowler', average, matches: 40, at, type: b.type, ...(b.pace ? { pace: b.pace } : {}), accuracy: b.accuracy ?? 1, ...(SHIELD.bowlerEase && SHIELD.bowlerEase !== 1 ? { timingEase: SHIELD.bowlerEase } : {}), ...extra });
@@ -4632,15 +4634,15 @@ function bowlersFrom(list, from, allround = (b, i) => i === 0) {
   const pace = list.filter((b) => !SPIN.includes(b.type)), spin = list.filter((b) => SPIN.includes(b.type));
   return [...pace, ...spin].map((b, i) => bowler(b, from + i, allround(b, i) ? AVG.allround : AVG.tail, i < 2 && !SPIN.includes(b.type) ? { newBall: true } : {}));
 }
-function withPartTimer(id, squad) {
-  const [at, type] = PART_TIMER[id] || [];
+function withPartTimer(D, id, squad) {
+  const [at, type] = D.partTimers[id] || [];
   return at ? squad.map((p) => (p.at === at && !p.type ? { ...p, partTime: type } : p)) : squad;
 }
-function stateSquad(s) {
-  const n = BATTERS[s.id];
+function stateSquad(s, D) {
+  const n = D.batters[s.id];
   return {
     id: s.id,
-    squad: withPartTimer(s.id, [
+    squad: withPartTimer(D, s.id, [
       batter(n[0], 'left', AVG.good, 1, { role: 'opener' }), batter(n[1], 'right', AVG.handy, 2, { role: 'opener' }),
       batter(n[2], 'right', AVG.good, 3, { captain: true }), batter(n[3], 'right', AVG.handy, 4), batter(n[4], 'left', AVG.handy, 5),
       batter(n[5], 'right', AVG.keeper, 6, { role: 'wicket-keeper', keeper: true }),
@@ -4648,26 +4650,341 @@ function stateSquad(s) {
     ]),
   };
 }
-function waSquad(st) {
+function hisSquad(st, D) {
   const m = st.teammates;
-  const bats = m.filter((p) => !WA_BOWLING[p.name]);
+  const bats = m.filter((p) => !D.bowling[p.name]);
   const keeper = bats.find((p) => p.keeper), top = bats.filter((p) => !p.keeper);
   const avg = (p) => (p.tier === 'good' ? AVG.good : AVG.handy);
   return {
     id: st.id,
-    squad: withPartTimer(st.id, [
-      batter('J Ferrante', 'right', AVG.handy, 1, { role: 'opener' }),
+    squad: withPartTimer(D, st.id, [
+      batter(D.opener, 'right', AVG.handy, 1, { role: 'opener' }),
       ...top.slice(0, 4).map((p, i) => batter(p.name, p.hand, avg(p), 2 + i, p.captain ? { captain: true } : {})),
       batter(keeper.name, keeper.hand, AVG.keeper, 6, { role: 'wicket-keeper', keeper: true }),
-      ...bowlersFrom(Object.keys(WA_BOWLING).map((name) => m.find((p) => p.name === name)).filter(Boolean).map((p) => ({ name: p.name, bats: p.hand, tier: p.tier, ...WA_BOWLING[p.name] })), 7, (b) => b.tier !== 'tail'),
+      ...bowlersFrom(Object.keys(D.bowling).map((name) => m.find((p) => p.name === name)).filter(Boolean).map((p) => ({ name: p.name, bats: p.hand, tier: p.tier, ...D.bowling[p.name] })), 7, (b) => b.tier !== 'tail'),
     ]),
   };
 }
-const SHIELD_SQUADS = [waSquad(CAREER.state), ...CAREER.stateSides.map(stateSquad)];
+const domesticSquads = (C, D) => [hisSquad(C.state, D), ...C.stateSides.map((x) => stateSquad(x, D))];
+const SHIELD_SQUADS = domesticSquads(CAREER, SHIELD_SIDES);
 const shell = (s) => ({ id: s.id, group: 'state', name: s.name, blurb: s.blurb || '', colours: s.colours, face: s.face, target: s.target || [110, 130], bowlers: s.bowlers || [] });
-const SHIELD_TEAMS = [CAREER.state, ...CAREER.stateSides].map((s) => testSideOf(shell(s), SHIELD_SQUADS.find((q) => q.id === s.id)));
+function domesticTeams(C, D) {
+  const squads = domesticSquads(C, D);
+  return [C.state, ...C.stateSides].map((s) => testSideOf(shell(s), squads.find((q) => q.id === s.id)));
+}
+const SHIELD_TEAMS = domesticTeams(CAREER, SHIELD_SIDES);
 const SHIELD_T = shieldRules(TEST, SHIELD);
 const SHIELD_FINAL_T = shieldRules(TEST, SHIELD, true);
+const ENGLAND_TEST = {
+  ...TEST,
+  side: 'england',
+  series: { tests: 3, longer: { australia: 5, india: 5 } },
+  plan: [
+    { home: 'newzealand', away: ['india'] },
+    { home: 'india', away: ['afghanistan'] },
+    { home: 'southafrica', away: ['australia'] },
+    { home: 'pakistan', away: ['southafrica'] },
+    { home: 'australia', away: ['bangladesh'] },
+    { home: 'westindies', away: ['india'] },
+    { home: 'southafrica', away: ['australia'] },
+    { home: 'india', away: ['newzealand'] },
+    { home: 'srilanka', away: ['pakistan'] },
+    { home: 'australia', away: ['westindies'] },
+  ],
+  homeGrounds: {
+    5: ['edgbaston', 'lords', 'headingley', 'oldtrafford', 'oval'],
+    3: ['lords', 'headingley', 'oval'],
+  },
+  pink: null,
+};
+const YORKSHIRE = {
+  id: 'yorkshire',
+  name: 'Yorkshire',
+  colours: { kit: '#6fa8dc', cap: '#14284b' },
+  face: 'fair',
+  teammates: [
+    { name: 'T Oldroyd', hand: 'right', tier: 'good', captain: true },
+    { name: 'J Metcalfe-Shaw', hand: 'left', tier: 'good' },
+    { name: 'S Birkinshaw', hand: 'right', tier: 'handy' },
+    { name: 'D Ackroyd', hand: 'right', tier: 'handy', keeper: true },
+    { name: 'R Thackray', hand: 'right', tier: 'handy' },
+    { name: 'L Hebden', hand: 'left', tier: 'handy' },
+    { name: 'M Sugden', hand: 'right', tier: 'tail' },
+    { name: 'A Ogunleye', hand: 'right', tier: 'tail' },
+    { name: 'C Priestman', hand: 'right', tier: 'tail' },
+    { name: 'N Wadsworth', hand: 'right', tier: 'tail' },
+  ],
+};
+const COUNTIES = [
+  {
+    id: 'surrey', group: 'state', name: 'Surrey', blurb: 'Genuine pace and bounce',
+    colours: { kit: '#5b3a29', cap: '#3b2418' }, face: 'fair', target: [116, 136],
+    bowlers: [
+      { name: 'J Adeyemi', type: 'short', pace: 1, accuracy: 0.95 },
+      { name: 'B Cranleigh', type: 'leftswing', accuracy: 0.95 },
+      { name: 'O Farnham', type: 'sling', pace: 2, accuracy: 0.95 },
+      { name: 'H Dorking-Ross', type: 'fastseam', pace: 1, accuracy: 0.9 },
+      { name: 'V Chandran', type: 'legspin', accuracy: 1.0 },
+    ],
+  },
+  {
+    id: 'lancashire', group: 'state', name: 'Lancashire', blurb: 'Spin-heavy: three spinners in the attack',
+    colours: { kit: '#c8102e', cap: '#1f4a2c' }, face: 'fair', target: [110, 130],
+    bowlers: [
+      { name: 'G Entwistle', type: 'leftshort', accuracy: 1.0 },
+      { name: 'I Farooqi', type: 'legspin', accuracy: 1.0 },
+      { name: 'W Ramsbottom', type: 'offspin', accuracy: 0.95 },
+      { name: 'P Clitheroe', type: 'fastseam', accuracy: 1.0 },
+      { name: 'E Rawtenstall', type: 'leftspin', accuracy: 0.95 },
+    ],
+  },
+  {
+    id: 'middlesex', group: 'state', name: 'Middlesex', blurb: 'Seam and swing, little width',
+    colours: { kit: '#e58fa8', cap: '#14284b' }, face: 'fair', target: [105, 125],
+    bowlers: [
+      { name: 'F Pinner', type: 'swing', accuracy: 1.0 },
+      { name: 'K Osterley', type: 'medseam', accuracy: 0.95 },
+      { name: 'A Winchmore', type: 'tall', pace: -2, accuracy: 1.05 },
+      { name: 'S Mahmood-Hale', type: 'offspin', accuracy: 1.0 },
+      { name: 'T Harefield', type: 'inswing', pace: -3, accuracy: 1.05 },
+    ],
+  },
+  {
+    id: 'warwickshire', group: 'state', name: 'Warwickshire', blurb: 'Accurate seam and a leg-spinner',
+    colours: { kit: '#1f4e9e', cap: '#d9b03a' }, face: 'fair', target: [110, 130],
+    bowlers: [
+      { name: 'D Kenilworth', type: 'medseam', accuracy: 1.05 },
+      { name: 'R Solihull', type: 'fastseam', accuracy: 1.0 },
+      { name: 'Z Hussain-Lea', type: 'legspin', accuracy: 0.95 },
+      { name: 'M Alcester', type: 'death', accuracy: 1.0 },
+      { name: 'C Bidford', type: 'offspin', accuracy: 1.0 },
+    ],
+  },
+  {
+    id: 'nottinghamshire', group: 'state', name: 'Nottinghamshire', blurb: 'Swing on a green deck',
+    colours: { kit: '#1f6b4f', cap: '#d9b03a' }, face: 'fair', target: [106, 126],
+    bowlers: [
+      { name: 'L Arnold-Beck', type: 'swing', accuracy: 1.0 },
+      { name: 'J Southwell', type: 'inswing', pace: -2, accuracy: 1.0 },
+      { name: 'N Retford', type: 'leftcut', accuracy: 0.95 },
+      { name: 'G Mapperley', type: 'medseam', accuracy: 1.0 },
+      { name: 'O Bassford', type: 'leftspin', accuracy: 0.95 },
+    ],
+  },
+];
+const COUNTY_SIDES = {
+  batters: {
+    surrey: ['R Esher', 'A Kingswood', 'T Oxted', 'M Addo', 'S Merstham', 'D Ripley'],
+    lancashire: ['C Ormskirk', 'H Bleasdale', 'J Accrington', 'U Siddiq', 'B Haslingden', 'P Leyland'],
+    middlesex: ['E Ruislip', 'N Harlesden', 'W Teddington', 'R Joshi-Hart', 'O Southgate', 'L Finchley'],
+    warwickshire: ['S Rugby-Cole', 'T Nuneaton', 'I Bedworth', 'A Sandhu', 'G Henley', 'F Atherstone'],
+    nottinghamshire: ['M Worksop', 'K Bingham', 'D Newark', 'J Carlton-Moss', 'P Hucknall', 'E Radcliffe'],
+  },
+  partTimers: { surrey: [4, 'offspin'], lancashire: [4, 'medseam'], middlesex: [5, 'legspin'], warwickshire: [3, 'offspin'], nottinghamshire: [5, 'medseam'], yorkshire: [5, 'medseam'] },
+  bowling: {
+    'M Sugden': { type: 'fastseam', pace: 1, accuracy: 1.0 },
+    'C Priestman': { type: 'swing', accuracy: 1.0 },
+    'A Ogunleye': { type: 'short', accuracy: 1.0 },
+    'L Hebden': { type: 'medseam', accuracy: 1.05 },
+    'N Wadsworth': { type: 'offspin', accuracy: 1.0 },
+  },
+  opener: 'W Haworth',
+};
+const COUNTY = {
+  ...SHIELD, name: 'Championship match', short: 'Championship game', mode: 'County',
+  final: { ...SHIELD.final, name: 'Championship final' },
+};
+const COUNTY_TEST = { ...ENGLAND_TEST, ball: { ...TEST.ball, byHost: { ...TEST.ball.byHost, ...Object.fromEntries([YORKSHIRE, ...COUNTIES].map((c) => [c.id, 'dukes'])) } } };
+const ENGLISH_CLUB = {
+  id: 'thornley',
+  name: 'Thornley',
+  colours: { kit: '#f2f0e6', cap: '#6b1f33' },
+  face: 'fair',
+  teammates: [
+    { name: 'G Halstead', hand: 'right', tier: 'handy', captain: true },
+    { name: 'P Tindall', hand: 'left', tier: 'handy' },
+    { name: 'A Rehman', hand: 'right', tier: 'handy' },
+    { name: 'J Copley', hand: 'right', tier: 'handy', keeper: true },
+    { name: 'S Dewhirst', hand: 'right', tier: 'handy' },
+    { name: 'M Farrar', hand: 'left', tier: 'tail' },
+    { name: 'D Illingham', hand: 'right', tier: 'tail' },
+    { name: 'K Naylor', hand: 'right', tier: 'tail' },
+    { name: 'R Stansfield', hand: 'right', tier: 'tail' },
+    { name: 'B Womersley', hand: 'right', tier: 'tail' },
+  ],
+};
+const ENGLISH_CLUBS = [
+  {
+    id: 'millbeck', group: 'club', name: 'Millbeck', blurb: 'Gentle medium pace and spin',
+    colours: { kit: '#f2f0e6', cap: '#2f6fb3' }, face: 'fair', target: [80, 95],
+    bowlers: [
+      { name: 'A Pickersgill', type: 'medseam', pace: -3, accuracy: 1.2 },
+      { name: 'H Murgatroyd', type: 'medseam', pace: -6, accuracy: 1.25 },
+      { name: 'E Lumb', type: 'offspin', accuracy: 1.2 },
+      { name: 'T Garside', type: 'medseam', accuracy: 1.15 },
+      { name: 'F Beaumont-Lee', type: 'leftspin', accuracy: 1.15, variation: { 'Into the pads': 1.5 } },
+    ],
+  },
+  {
+    id: 'ashcombe', group: 'club', name: 'Ashcombe', blurb: 'Medium pace, cutters and spin of every kind',
+    colours: { kit: '#f2f0e6', cap: '#9b2f2f' }, face: 'fair', target: [95, 115],
+    bowlers: [
+      { name: 'L Broadbent', type: 'medseam' },
+      { name: 'W Kitson', type: 'fastseam', pace: -4 },
+      { name: 'C Appleton', type: 'offspin' },
+      { name: 'N Greenhalgh', type: 'leftcut', pace: -6 },
+      { name: 'S Bhatti', type: 'legspin', accuracy: 1.1 },
+    ],
+  },
+  {
+    id: 'castlegate', group: 'club', name: 'Castlegate', blurb: 'Tight and nagging, the best of the clubs',
+    colours: { kit: '#f2f0e6', cap: '#1f6b4f' }, face: 'fair', target: [110, 130],
+    bowlers: [
+      { name: 'J Hardcastle', type: 'medseam', pace: 3, accuracy: 0.9 },
+      { name: 'O Lister', type: 'leftcut', pace: -2, accuracy: 0.85 },
+      { name: 'I Qadri', type: 'legspin', accuracy: 0.9, variation: { Googly: 1.5 } },
+      { name: 'D Whiteley-Roe', type: 'fastseam', pace: -2, accuracy: 0.85, variation: { 'Wobble seam': 1.5 } },
+      { name: 'V Sowerby', type: 'leftspin', accuracy: 0.85, roundChance: 0.6 },
+    ],
+  },
+];
+const [clubLevel, stateLevel, testLevel] = CAREER.levels;
+const byName = (over) => (row) => (over[row.id] ? { ...row, ...over[row.id] } : row);
+const ENGLAND_CAREER = {
+  ...CAREER,
+  club: ENGLISH_CLUB,
+  clubSides: ENGLISH_CLUBS,
+  state: YORKSHIRE,
+  stateSides: COUNTIES,
+  national: { id: 'england', name: 'England', teammates: [] },
+  levels: [
+    { ...clubLevel, side: ENGLISH_CLUB.id, opponents: ENGLISH_CLUBS.map((c) => c.id), grounds: { home: 'thornley', pitch: 'standard' } },
+    {
+      ...stateLevel, name: 'County Championship', rivals: 'counties', side: YORKSHIRE.id, opponents: COUNTIES.map((c) => c.id),
+      finals: { ...stateLevel.finals, name: 'Championship final' },
+      grounds: {
+        home: 'headingley',
+        away: { surrey: 'oval', lancashire: 'oldtrafford', middlesex: 'lords', warwickshire: 'edgbaston', nottinghamshire: 'trentbridge' },
+        pitches: {
+          headingley: { green: 50, standard: 50 },
+          oval: { bouncy: 40, standard: 30, road: 30 },
+          oldtrafford: { turner: 50, standard: 30, green: 20 },
+          lords: { standard: 50, green: 40, road: 10 },
+          edgbaston: { road: 40, standard: 40, green: 20 },
+        },
+      },
+    },
+    { ...testLevel, side: 'england', plan: ENGLAND_TEST.plan, series: ENGLAND_TEST.series },
+  ],
+  renamed: {},
+  promoCaps: {
+    state: { crown: '#14284b', peak: '#0d1b33', badge: '#e8ecef', baggy: false },
+    national: { crown: '#14284b', peak: '#0d1b33', badge: '#d9b03a', baggy: false, name: 'England cap' },
+  },
+  testCap: { from: 730, spread: 30 },
+  cap: { from: 190, spread: 60 },
+  season: { ...CAREER.season, strength: { surrey: 1.15, lancashire: 1.05, middlesex: 1, warwickshire: 1.1, nottinghamshire: 0.95, millbeck: 1, ashcombe: 1, castlegate: 1 } },
+  records: {
+    ...CAREER.records,
+    books: {
+      thornley: {
+        highest: { runs: 131, by: 'E Hargate', year: 1984 },
+        season: { runs: 412, by: 'W Sutcliffe-Dunn', year: 2006 },
+        stand: { runs: 164, by: 'E Hargate and R Lofthouse', year: 1984 },
+      },
+      yorkshire: {
+        highest: { runs: 212, by: 'A Kettlewell', year: 1996 },
+        season: { runs: 781, by: 'P Ravensworth', year: 2013 },
+        stand: { runs: 233, by: 'A Kettlewell and J Skelbeck', year: 1996 },
+      },
+      england: {
+        highest: { runs: 311, by: 'C Wetherington', year: 1968 },
+        season: { runs: 1288, by: 'H Marchbanks', year: 2004 },
+        stand: { runs: 402, by: 'C Wetherington and G Aldous', year: 1968 },
+      },
+    },
+  },
+  awards: {
+    ...CAREER.awards,
+    trophies: {
+      australia: 'The Ashes',
+      india: 'The Anderson-Tendulkar Trophy',
+      westindies: 'The Richards-Botham Trophy',
+      newzealand: 'The Crowe-Thorpe Trophy',
+      southafrica: "The Basil D'Oliveira Trophy",
+    },
+    renamed: {},
+  },
+  occasions: {
+    ...CAREER.occasions,
+    named: [
+      {
+        id: 'lords-test', ground: 'lords', name: "The Lord's Test",
+        lines: [
+          "The Lord's Test: the bell rings, the Long Room is full, and the whole summer looks this way.",
+          "Lord's in the summer. Down the pavilion steps, through the Long Room and out to the middle.",
+          "The Lord's Test, the one everyone wants a ticket for.",
+        ],
+      },
+      {
+        id: 'oval-test', ground: 'oval', name: 'The Oval Test',
+        lines: [
+          'The last Test of the summer, at The Oval, with the gasholders looking on.',
+          'The Oval in September: long shadows and one last Test before the winter.',
+          "The summer ends where it always does, at The Oval.",
+        ],
+      },
+    ],
+    milestones: { ...CAREER.occasions.milestones, line: 'Test number {n} for England. Only the best last this long.' },
+    captainFirst: { ...CAREER.occasions.captainFirst, title: 'Captain of England' },
+    lastTest: { ...CAREER.occasions.lastTest, line: 'Your last Test for England. The crowd have come to say goodbye.' },
+  },
+  backPage: {
+    ...CAREER.backPage,
+    headlines: CAREER.backPage.headlines.map(byName({
+      'boxing-day-hundred': { id: 'lords-test-hundred', when: { occasion: 'lords-test', runs: [100, null] }, lines: [
+        { head: "Lord's rises to {name}", text: "{runs}{notout} against {opp}: {name} walks back through the Long Room to a standing ovation." },
+        { head: "A Lord's hundred", text: "Every batter dreams of it. {name} makes {runs}{notout} against {opp} in the Lord's Test." },
+        { head: 'The home of cricket applauds', text: "{name}: {runs}{notout} against {opp} at Lord's, and a full house on its feet." },
+      ] },
+      'new-year-hundred': { id: 'oval-test-hundred', when: { occasion: 'oval-test', runs: [100, null] }, lines: [
+        { head: 'A summer signed off in style', text: '{name} makes {runs}{notout} against {opp} in the last Test of the summer.' },
+        { head: 'The Oval salutes {name}', text: '{runs}{notout} against {opp}, and The Oval sends {name} into the winter with a roar.' },
+        { head: 'Saved for last', text: 'The final Test of the summer belongs to {name}: {runs}{notout} against {opp} at The Oval.' },
+      ] },
+    })),
+    feats: CAREER.backPage.feats.map(byName({
+      'club-sides': { of: ENGLISH_CLUBS.map((c) => c.id) },
+      'shield-sides': { id: 'county-sides', name: 'A Championship hundred against every county', of: COUNTIES.map((c) => c.id) },
+      'shield-grounds': { id: 'county-grounds', name: 'A Championship hundred at every county ground', of: ['headingley', 'oval', 'oldtrafford', 'lords', 'edgbaston', 'trentbridge'] },
+      'aus-test-grounds': { id: 'eng-test-grounds', name: 'A Test hundred at every English Test ground', of: ENGLAND_TEST.homeGrounds[5] },
+      'test-nations': { of: ['australia', 'india', 'southafrica', 'newzealand', 'pakistan', 'srilanka', 'westindies', 'bangladesh', 'afghanistan'] },
+    })),
+  },
+  offseason: {
+    ...CAREER.offseason,
+    cards: CAREER.offseason.cards.map(byName({
+      county: { name: 'A winter of grade cricket in Australia', text: 'Six months on hard Australian pitches, in at the deep end every Saturday. You come home tired.' },
+    })),
+  },
+};
+const ENGLAND = {
+  id: 'england', name: 'England',
+  career: ENGLAND_CAREER,
+  test: ENGLAND_TEST,
+  domesticTeams: domesticTeams(ENGLAND_CAREER, COUNTY_SIDES),
+  domestic: shieldRules(COUNTY_TEST, COUNTY),
+  domesticFinal: shieldRules(COUNTY_TEST, COUNTY, true),
+};
+const COUNTRIES = [
+  { id: 'australia', name: 'Australia', career: CAREER, test: TEST, domesticTeams: SHIELD_TEAMS, domestic: SHIELD_T, domesticFinal: SHIELD_FINAL_T },
+  ENGLAND,
+];
+function countryPack(x) {
+  const id = x && typeof x === 'object' ? x.country : x;
+  return COUNTRIES.find((c) => c.id === id) || COUNTRIES[0];
+}
+const careerDataOf = (x) => countryPack(x).career;
 const PITCHES = {
   standard: {
     name: 'Standard',
@@ -4760,6 +5077,11 @@ const GROUNDS_LIST = [
   aClubGround('wattlepark', 'Wattle Park Oval', 'wattlepark', 67, { standard: 100 }, '#45503d'),
   aStateGround('waca', 'WACA Ground', 'westernaustralia', 68, { bouncy: 60, green: 20, standard: 20 }, '#4a4a58'),
   aStateGround('bellerive', 'Bellerive Oval', 'tasmania', 66, { green: 60, standard: 30, slow: 10 }, '#3d4a48'),
+  aStateGround('trentbridge', 'Trent Bridge', 'nottinghamshire', 66, { green: 60, standard: 40 }, '#4a5058'),
+  aClubGround('thornley', 'Thornley Cricket Ground', 'thornley', 67, { standard: 100 }, '#45503d'),
+  aClubGround('millbeck', 'Millbeck Meadow', 'millbeck', 66, { slow: 60, green: 20, standard: 20 }, '#4a5240'),
+  aClubGround('ashcombe', 'Ashcombe Green', 'ashcombe', 65, { slow: 60, turner: 20, standard: 20 }, '#52483d'),
+  aClubGround('castlegate', 'Castlegate Park', 'castlegate', 67, { slow: 50, green: 30, standard: 20 }, '#3d4a52'),
 ];
 const lookTower = (a, R, h, extra = {}) => ({ kind: 'tower', a, R, h, ...extra });
 const CLUB_LOOK = (trees, carsFrom) => ({ club: true, trees, crowd: 0, features: [{ kind: 'clubhouse', a: -14, R: 84 }, { kind: 'cars', from: carsFrom, R: 80, n: 4 }] });
@@ -4838,6 +5160,11 @@ const GROUND_LOOKS = {
   redgum: CLUB_LOOK('gum', 12),
   harbour: CLUB_LOOK('mixed', 8),
   wattlepark: CLUB_LOOK('gum', 10),
+  thornley: CLUB_LOOK('mixed', 10),
+  millbeck: CLUB_LOOK('mixed', 12),
+  ashcombe: CLUB_LOOK('mixed', 9),
+  castlegate: CLUB_LOOK('mixed', 8),
+  trentbridge: { standH: 9, features: [{ kind: 'treeLine', from: 8, to: 38, R: 116, seed: 71 }, lookTower(-11, 108, 26, { head: [8, 5] })] },
 };
 const GROUNDS = GROUNDS_LIST.map((g) => (GROUND_LOOKS[g.id] ? { ...g, look: { ...g.look, ...GROUND_LOOKS[g.id] } } : g));
 const GROUNDS_DATA = { GROUNDS, SMALL_GROUNDS };
@@ -4857,6 +5184,7 @@ const OVERCAST_CHANCE = {
     england: 0.4, newzealand: 0.35, southafrica: 0.2, australia: 0.15, westindies: 0.15,
     india: 0.08, pakistan: 0.08, srilanka: 0.15, bangladesh: 0.12, afghanistan: 0.05,
     tasmania: 0.35, westernaustralia: 0.1,
+    nottinghamshire: 0.4, thornley: 0.35, millbeck: 0.35, ashcombe: 0.35, castlegate: 0.35,
   },
   others: 0.2,
 };
@@ -4917,7 +5245,7 @@ const GUIDE_PAGES = [
     points: [
       { h: 'The ball decides the shot', p: 'Your direction and the ball\'s line and height make the shot *good*, *risky* (an edge about one time in three) or a *miss*.' },
       { h: 'Off side: cover, point, third man', p: 'For balls outside off. At a ball on middle or leg it is risky; down leg it misses.' },
-      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses. In Tests and the Shield, a ball on off stump or just outside is a gamble: a leading edge.' },
+      { h: 'Leg side: midwicket, square leg, fine leg', p: 'For balls on the stumps and the pads. Outside off it misses. In Tests and four-day games, a ball on off stump or just outside is a gamble: a leading edge.' },
       { h: 'Which button', p: 'Cover and midwicket most balls; point a full ball wide of off; fine leg one just down leg; third man a quick\'s short-of-a-length ball just outside off; square leg the short ball. Straight needs middle or off.' },
       { h: 'Watch the movement', p: 'An off-side shot at an *inswinger* is a gamble: an inside edge, sometimes bowled. Seam movement finds the edge on both sides.' },
       { h: 'When to loft', p: 'Full balls, half-volleys, full tosses and spinners (but not against the turn). A quick\'s good length is risky to loft; his short ball can\'t be lofted on the off side.' },
@@ -4928,7 +5256,7 @@ const GUIDE_PAGES = [
     points: [
       { h: 'Match', p: 'Chase a target in 10 overs against one of ten nations or a club side. Saved after every ball.' },
       { h: 'World Cup', p: 'Ten nations: nine group games, the top four to the semi-finals, then the final.' },
-      { h: 'Career', p: 'Your own batter, from club cricket to the four-day Sheffield Shield and Tests for Australia. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame. Out in a Test or the Shield, watch the replay, then tap *Tip* for the better shot.' },
+      { h: 'Career', p: 'Your own batter, for Australia or England, from club cricket to the four-day Sheffield Shield or County Championship and then Tests. You bat only your own balls, and out ends your innings. Your runs buy *skill traits*: that is how you get better. Average about 20 in club cricket for the Shield, 25 in the Shield for Tests; two poor seasons running and you\'re dropped. Retire at 40 into the hall of fame. Out in a Test or the Shield, watch the replay, then tap *Tip* for the better shot.' },
       { h: 'Nets', p: 'Practise against any bowler. A timing bar shows how early or late you were; Tuning sets the feel.' },
       { h: 'Records', p: 'The hall of fame, your player record (Match and World Cup) and the team sheets.' },
     ],
@@ -10907,7 +11235,8 @@ function nextLevel(C, id) {
   return l.selection ? C.levels.find((x) => x.id === l.selection.to) || null : null;
 }
 const careerSide = (C, levelId) => [C.club, C.state, C.national].find((x) => x.id === careerLevel(C, levelId).side);
-const careerTeams = (C) => [C.club, C.state, ...C.stateSides];
+const careerTeams = (C) => [C.club, C.state, ...ownOpponents(C)];
+const ownOpponents = (C) => [...C.stateSides, ...(C.clubSides || [])];
 const seriesLength = (series, opp) => (series.longer && series.longer[opp]) || series.tests;
 const careerLongForm = (L) => !!(L && (L.test || L.fourDay));
 const longFixture = (f) => !!(f && (f.test || f.fc));
@@ -10999,7 +11328,7 @@ function careerName(name) {
   return n || 'The new kid';
 }
 const capitalWords = (s) => s.replace(/(^|[\s-])(\S)/gu, (m, a, c) => a + c.toLocaleUpperCase('en-AU'));
-function newCareer({ name, hand = 'right', skin = null, seed, age = null, background = null, mentor = null, start = null, data: C }) {
+function newCareer({ name, hand = 'right', skin = null, seed, age = null, background = null, mentor = null, start = null, country = null, data: C }) {
   const a = careerAge(age, C);
   const bg = backgroundOf(C.backgrounds, background);
   const L0 = careerStartLevels(C).find((l) => l.id === start) || C.levels[0];
@@ -11007,6 +11336,7 @@ function newCareer({ name, hand = 'right', skin = null, seed, age = null, backgr
   const career = {
     ...(bg ? { background: bg.id } : {}),
     ...(mentor ? { mentor: { ...mentor } } : {}),
+    ...(country ? { country } : {}),
     age: a, startAge: a,
     version: CAREER_STATE_VERSION, seed, name: careerName(name), hand: hand === 'left' ? 'left' : 'right',
     skin: typeof skin === 'string' && skin ? skin : null,
@@ -11030,7 +11360,7 @@ const nextCareerFixture = (career) => career.fixtures.find((f) => !f.result) || 
 function careerMatchSeed(career, n) {
   return makeRng((career.seed ^ Math.imul(career.season * 64 + n + 1, 0x9e3779b1) ^ CAREER_SALT) >>> 0).int() >>> 0;
 }
-const careerOppBase = (C, teams, id) => teams.find((t) => t.id === id) || C.stateSides.find((t) => t.id === id);
+const careerOppBase = (C, teams, id) => teams.find((t) => t.id === id) || ownOpponents(C).find((t) => t.id === id);
 function careerXI(career, C) {
   const xi = [
     { name: batterCardName(career.name), hand: career.hand, career: true, ...(career.skin ? { skin: career.skin } : {}) },
@@ -11512,7 +11842,7 @@ function careerSquadNow(career, C, key, base, bowlers) {
   return { squad, last };
 }
 const careerSquad = (career, C, key, base, bowlers) => careerSquadNow(career, C, key, base, bowlers).squad;
-const turnsOver = (C, team) => !!C.turnover && (team.group === 'club' || C.stateSides.some((x) => x.id === team.id));
+const turnsOver = (C, team) => !!C.turnover && (team.group === 'club' || ownOpponents(C).some((x) => x.id === team.id));
 function careerTeamNow(career, C, team) {
   return turnsOver(C, team) ? { ...team, bowlers: careerSquad(career, C, team.id, team.bowlers, true) } : team;
 }
@@ -11525,7 +11855,7 @@ function careerMates(career, C) {
 function careerTurnover(career, C, teams) {
   if (!C.turnover || career.season < 2 || careerLevel(C, career.level).test) return [];
   const L = careerLevel(C, career.level);
-  const sides = [careerSide(C, career.level), ...[...teams, ...C.stateSides].filter((t) => L.opponents && L.opponents.includes(t.id))];
+  const sides = [careerSide(C, career.level), ...[...teams, ...ownOpponents(C)].filter((t) => L.opponents && L.opponents.includes(t.id))];
   const out = [];
   for (const side of sides) {
     const mine = side.id === careerSide(C, career.level).id;
@@ -11867,6 +12197,7 @@ function careerRecord(career, C) {
   const testBest = tests.reduce((b, p) => (p.runs != null && (p.best > b.best || (p.best === b.best && b.bestOut && !p.bestOut)) ? { best: p.best, bestOut: p.bestOut } : b), { best: 0, bestOut: true });
   return {
     key: `${career.seed}`, name: career.name, strongest: careerSkills(career, C).reduce((a, b) => (b.xp > a.xp ? b : a)).id, hand: career.hand, startAge: career.startAge, age: career.age, seasons: career.retired ? career.retired.season : career.season,
+    ...(career.country ? { country: career.country } : {}),
     level: career.level, capState: career.caps.state ?? null, capTest: career.caps.test ?? null,
     innings: t.innings, outs: t.outs, runs: t.runs, average: battingAverage(t), best: t.best, bestOut: t.bestOut, hundreds: t.hundreds, fifties: t.fifties, played: t.played, won: t.won,
     tests: sum(tests, 'played'), testInnings: sum(tests, 'innings'), testOuts, testRuns, testAverage: testOuts ? testRuns / testOuts : testRuns, testBest: testBest.best, testBestOut: testBest.bestOut,
@@ -15738,7 +16069,7 @@ function saveCup(cup, match = null) {
 function clearCup() { saveCup(null); }
 const CAREER_KEY = 'cricket-career';
 const CAREER_STORE_VERSION = 1;
-function migrateCareerStore(s, feelDefaults = FEEL, data = CAREER) {
+function migrateCareerStore(s, feelDefaults = FEEL, data = careerDataOf(s && s.career)) {
   const none = { version: CAREER_STORE_VERSION, career: null, match: null };
   if (!s || typeof s !== 'object' || s.version !== CAREER_STORE_VERSION) return none;
   const career = migrateCareer(s.career, data);
@@ -15788,7 +16119,7 @@ function loadHall() {
     const s = JSON.parse(localStorage.getItem(HALL_KEY) || 'null');
     if (s && s.version === HALL_VERSION && Array.isArray(s.players)) return s.players.filter((r) => r && typeof r.key === 'string' && typeof r.testRuns === 'number')
       .map((r) => (typeof r.name === 'string' ? { ...r, name: capitalWords(r.name) } : r))
-      .map((r) => (r.montage && Array.isArray(r.montage.scenes) ? { ...r, montage: { ...r.montage, scenes: r.montage.scenes.map((x) => renamedTrophy(x, CAREER.awards)) } } : r));
+      .map((r) => (r.montage && Array.isArray(r.montage.scenes) ? { ...r, montage: { ...r.montage, scenes: r.montage.scenes.map((x) => renamedTrophy(x, COUNTRIES[0].career.awards)) } } : r));
   } catch (e) {  }
   return [];
 }
@@ -16652,7 +16983,7 @@ function setupTestPage({ ctx: ctxIn, nameOf }) {
   };
 }
 const $k = (id) => document.getElementById(id);
-const careerTeam = (id) => [...TEAMS, ...careerTeams(CAREER)].find((t) => t.id === id) || { name: id };
+const careerTeam = (id) => [...TEAMS, ...COUNTRIES.flatMap((c) => careerTeams(c.career))].find((t) => t.id === id) || { name: id };
 const milestoneText = (m, data = CAREER) => careerMilestoneText(m, data, (id) => careerTeam(id).name);
 const careerAveText = (s) => (s.innings ? battingAverage(s).toFixed(1) : '–');
 const careerBestText = (s) => (s.innings ? `${s.best}${s.bestOut ? '' : '*'}` : '–');
@@ -16679,7 +17010,7 @@ function careerSeasonText(p, data = CAREER) {
 const careerInningsText = (r) => (r.innings ? r.innings.map(careerInningsText).join(' and ') || 'did not bat' : r.dnb ? 'did not bat' : `${r.runs}${r.out ? '' : '*'} (${r.balls})`);
 const gameWord = (f) => (f.test ? 'Test' : f.final ? 'Final' : 'Game');
 const DAY_COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-function gainText(r, career, data = CAREER) {
+function gainText(r, career, data = careerDataOf(career)) {
   const runs = Math.round((r.runs || 0) * (career.traitRate || 1));
   if (!runs) return 'No runs, so nothing to spend on traits.';
   return `This game added ${careerPlural(runs, 'run')} to spend on traits.`;
@@ -16697,7 +17028,7 @@ function traitsTodayText(r, data = CAREER) {
   const ids = (data.traits ? data.traits.list.map((x) => x.id) : Object.keys(TRAIT_DID)).filter((k) => all[k] && TRAIT_DID[k]);
   return ids.length ? `Traits today: ${ids.map((k) => TRAIT_DID[k](all[k])).join('; ')}.` : '';
 }
-function bankText(career, data = CAREER) {
+function bankText(career, data = careerDataOf(career)) {
   if (!data.traits) return '';
   const free = traitRuns(career, data.traits).free;
   const next = careerTraits(career, data.traits).filter((x) => x.cost != null).sort((a, b) => a.cost - b.cost)[0];
@@ -16745,8 +17076,9 @@ function ratingText(x) {
   const ch = x.change == null ? ' (your first)' : x.change > 0 ? ` (up ${x.change})` : x.change < 0 ? ` (down ${-x.change})` : '';
   return `Test rating ${x.value}${ch}${x.rank ? `, ${ordinal(x.rank)} in the world` : ''}.`;
 }
-function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shieldFinalT = null, grounds = null }) {
+function setupCareerPage({ rules, grounds = null }) {
   function show(career, { resume = null, note = null } = {}) {
+    const { career: data, test: T, domestic: shieldT, domesticFinal: shieldFinalT } = countryPack(career);
     const next = nextCareerFixture(career);
     const played = career.fixtures.filter((f) => f.result);
     const season = seasonFigures(career);
@@ -16842,7 +17174,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
       const eye = careerEye(career, data, next.n, T);
       $k('car-next-eye').hidden = !eye.notes.length;
       $k('car-next-notice').hidden = !onNotice;
-      if (onNotice) $k('car-next-notice').textContent = `On notice: the selectors want a season average ${L.drop.orEqual ? 'over' : 'of at least'} ${L.drop.average} from you this season, or it's back to ${dropLevelName(L.drop.to)}.`;
+      if (onNotice) $k('car-next-notice').textContent = `On notice: the selectors want a season average ${L.drop.orEqual ? 'over' : 'of at least'} ${L.drop.average} from you this season, or it's back to ${dropLevelName(L.drop.to, data)}.`;
       const start = (k) => (k > 1 ? ', a quicker start' : k < 1 ? ', a slower start' : '');
       const win = (k) => (k !== 1 ? `, timing ×${k.toFixed(2)}` : '');
       const fresh = career.formFresh === 'cold' && data.eye && data.eye.form.cold ? data.eye.form.cold.fresh : '';
@@ -16886,8 +17218,8 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
       const { drop: dropNow, notice: noticeNow } = seasonDrop;
       const W = data.seasonWords, ave = careerAveText(season);
       const said = (key, vars) => seasonLine(W[key], key, career.seed, career.season, { ave, up: upName, mark, ...vars });
-      $k('car-season-end').textContent = climax + (dropNow ? said('dropped', { down: dropLevelName(dropNow.to) })
-        : noticeNow ? said('notice', { down: dropLevelName(L.drop.to) })
+      $k('car-season-end').textContent = climax + (dropNow ? said('dropped', { down: dropLevelName(dropNow.to, data) })
+        : noticeNow ? said('notice', { down: dropLevelName(L.drop.to, data) })
         : !L.selection ? `A season average of ${ave}.`
         : pickedNow ? `${said('picked')}${up ? (up.test ? ' Next season you play Test cricket.' : ` Next season you play in the ${up.name}.`) : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name} for now.`}`
           : pickedUp ? `A season average of ${ave}.${up ? '' : ` ${capFirst(upName)} isn't built yet, so carry on with ${side.name}.`}`
@@ -17008,7 +17340,7 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
   function showResultCard(career) {
     const last = career.fixtures.filter((f) => f.result).at(-1);
     if (!last) return false;
-    const r = last.result;
+    const r = last.result, data = careerDataOf(career);
     const paper = headlineWords(r.headline, data.backPage, { team: (id) => careerTeam(id).name, ground: (id) => careerGroundTitle(id, grounds) });
     $k('cr-head').textContent = paper ? paper.head : 'Full time';
     $k('cr-text').textContent = paper ? paper.text : '';
@@ -17025,12 +17357,12 @@ function setupCareerPage({ rules, data = CAREER, T = null, shieldT = null, shiel
     hide(keepPane = false) { if (!keepPane) openTab = null; $k('career-screen').hidden = true; $k('car-confirm').hidden = true; $k('car-announce-confirm').hidden = true; $k('car-result').hidden = true; },
   };
 }
-function almanackNote(career, data = CAREER) {
+function almanackNote(career, data = careerDataOf(career)) {
   if (career.retired) return '';
   if (nextCareerFixture(career)) return (career.past || []).length ? '' : 'Your first page is written at the end of your first season.';
   return career.age + 1 >= data.age.retire ? `Season ${career.season}'s page is written when you retire.` : `Season ${career.season}'s page is written when you start season ${career.season + 1}.`;
 }
-function showAlmanack(career, i = null, data = CAREER) {
+function showAlmanack(career, i = null, data = careerDataOf(career)) {
   const n = (career.past || []).length;
   const at = i == null ? n - 1 : Math.max(0, Math.min(n - 1, i));
   const empty = n === 0;
@@ -17058,7 +17390,7 @@ function showAlmanack(career, i = null, data = CAREER) {
   $k('almanack-screen').hidden = false;
   window.scrollTo(0, 0);
 }
-function showHonours(career, { data = CAREER, grounds = null } = {}) {
+function showHonours(career, { data = careerDataOf(career), grounds = null } = {}) {
   const ms = career.milestones || [];
   const name = (kind, id) => (kind === 'grounds' ? careerGroundTitle(id, grounds) : careerTeam(id).name);
   const feats = featProgress(ms, data.backPage);
@@ -17083,7 +17415,7 @@ function showHonours(career, { data = CAREER, grounds = null } = {}) {
   $k('honours-screen').hidden = false;
   window.scrollTo(0, 0);
 }
-function careerSummary(career, data = CAREER) {
+function careerSummary(career, data = careerDataOf(career)) {
   const next = nextCareerFixture(career);
   const t = career.totals;
   if (career.retired) return `${career.name}: retired at ${career.retired.age} · ${careerPlural(t.runs, 'run')}${t.innings ? ` at ${careerAveText(t)}` : ''}`;
@@ -17093,13 +17425,13 @@ function careerResumeText(saved, baseRules) {
   const rules = matchRules(saved, baseRules);
   return `In progress: ${scoreText(saved.runs, saved.wickets)} after ${saved.over}.${saved.ballInOver} overs, need ${Math.max(0, saved.target - saved.runs)} off ${rules.overs * rules.ballsPerOver - (saved.over * rules.ballsPerOver + saved.ballInOver)}`;
 }
-function showFarewell(rec, place, data = CAREER, worthy = true) {
+function showFarewell(rec, place, data = careerDataOf(rec), worthy = true) {
   $k('fw-head').textContent = rec.name;
   $k('fw-sub').textContent = `Retired at ${rec.age} after ${careerPlural(rec.seasons, 'season')}, from age ${rec.startAge}`;
   $k('fw-figures').innerHTML = figuresTable({ split: recordSplit(rec, data.figures), totals: rec, data });
   const rows = [
     ['Seasons', rec.seasons], ['Won', `${rec.won} of ${rec.played}`],
-    ...(rec.capState != null ? [['Western Australia cap', rec.capState]] : []),
+    ...(rec.capState != null ? [[`${data.state.name} cap`, rec.capState]] : []),
     ...(rec.capTest != null ? [['Test cap', rec.capTest]] : []),
     ...(rec.bestRating != null ? [['Best Test rating', `${rec.bestRating}${rec.bestRank ? ` (${ordinal(rec.bestRank)} in the world)` : ''}`]] : []),
   ];
@@ -17174,7 +17506,7 @@ function drawCapOn(g, w, h, look) {
   }
   g.closePath(); g.fill();
 }
-function showLeadership(career, role, data = CAREER) {
+function showLeadership(career, role, data = careerDataOf(career)) {
   const side = careerSide(data, 'national');
   const cap = role === 'captain';
   $k('promo-text').textContent = cap ? `You've been named captain of ${side.name}.` : `You've been named vice-captain of ${side.name}.`;
@@ -17186,13 +17518,13 @@ function showLeadership(career, role, data = CAREER) {
   drawCap($k('promo-cap'), data.promoCaps.national);
 }
 const promotionNote = (L, test) => (test ? 'Five-day Tests from this season: a home series and a tour.'
-  : `${L.fourDay ? 'Four-day games' : L.overs ? `${L.overs}-over games` : 'Games'} against the other states from this season.`);
-function showPromotion(career, level, data = CAREER) {
+  : `${L.fourDay ? 'Four-day games' : L.overs ? `${L.overs}-over games` : 'Games'} against the other ${L.rivals || 'states'} from this season.`);
+function showPromotion(career, level, data = careerDataOf(career)) {
   const side = careerSide(data, level), L = careerLevel(data, level);
   const test = level === 'national';
   $k('promo-text').textContent = test ? `You've been picked to play Test cricket for ${side.name}.` : `You've been picked for ${side.name} in the ${L.name}.`;
   const cap = test ? career.caps.test : career.caps.state;
-  $k('promo-capno').textContent = test ? `Your baggy green: Test cap ${cap}` : `${side.name} cap ${cap}`;
+  $k('promo-capno').textContent = test ? `Your ${data.promoCaps.national.name}: Test cap ${cap}` : `${side.name} cap ${cap}`;
   $k('promo-note').textContent = promotionNote(L, test);
   $k('promo-go').textContent = test ? 'On to the Tests' : `On to the ${L.name}`;
   $k('promo-screen').hidden = false;
@@ -17646,8 +17978,9 @@ function drawMedal(g, cx, top, s, tr, m) {
   g.fillStyle = tr.ball; g.beginPath(); g.arc(cx - r * 0.36, cy + r * 0.28, r * 0.15, 0, Math.PI * 2); g.fill();
   g.restore();
 }
-function createMontage(doc, { data, trophy, teams = [], feel, view, grounds, onCheer = () => {}, now = () => performance.now(), frame = (f) => requestAnimationFrame(f) }) {
+function createMontage(doc, { dataOf, trophy, teams = [], feel, view, grounds, onCheer = () => {}, now = () => performance.now(), frame = (f) => requestAnimationFrame(f) }) {
   const $m = (id) => doc.getElementById(id);
+  let data = dataOf(null);
   const M = data.montage;
   const screen = $m('montage-screen'), canvas = $m('mt-view');
   let rec = null, reel = null, at = 0, ms = 0, last = 0, playing = false, ticking = false;
@@ -17732,6 +18065,7 @@ function createMontage(doc, { data, trophy, teams = [], feel, view, grounds, onC
   }
   return {
     show(record, montage) {
+      data = dataOf(record);
       open(record, montage);
       go(0); cheer();
       playing = true; last = now();
@@ -17785,26 +18119,31 @@ function recordCupResult(state, conceded = false) {
   });
 }
 let career = loadCareer().career;
+const CPACK = () => countryPack(career);
+const CDATA = () => CPACK().career;
 let careerGame = null;
 let lastCareerCard = null;
 function careerHasNews() {
   if (!career || !nextCareerFixture(career)) return true;
   const last = career.fixtures.filter((f) => f.result).at(-1);
   if (!last || (last.result.milestones || []).length) return true;
-  return !!CAREER.traits && traitNewlyAffordable(career, CAREER.traits, careerGameTraitRuns(career, last.result));
+  return !!CDATA().traits && traitNewlyAffordable(career, CDATA().traits, careerGameTraitRuns(career, last.result));
 }
-const CAREER_CTX = { types: BOWLERS, data: CAREER, teams: TEST_TEAMS };
+const careerCtx = () => ({ types: BOWLERS, data: CDATA(), teams: TEST_TEAMS });
 function recordCareerResult(state, conceded = false) {
-  recordCareerMatch(career, careerGame, state, { ...CAREER_CTX, conceded });
+  recordCareerMatch(career, careerGame, state, { ...careerCtx(), conceded });
   saveCareer(career, null);
 }
 let test = loadTest();
 if (test && !test.career) { test = null; saveTest(null); }
 let testGame = false;
-const TEST_CTX = { teams: TEST_TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, T: TEST, grounds: PLACES };
-const SHIELD_CTX = { ...TEST_CTX, teams: SHIELD_TEAMS, T: SHIELD_T };
-const SHIELD_FINAL_CTX = { ...SHIELD_CTX, T: SHIELD_FINAL_T };
-const ctxOf = (t) => (t && t.fc === 'final' ? SHIELD_FINAL_CTX : t && t.fc ? SHIELD_CTX : TEST_CTX);
+const TEST_BASE = { rules: MATCH, feel: FEEL, types: BOWLERS, tiers: BATTING_TIERS, shotsData: SHOTS_DATA, fieldsData: FIELDS_DATA, grounds: PLACES };
+const TEST_CTXS = new Map(COUNTRIES.map((c) => {
+  const long = { ...TEST_BASE, teams: TEST_TEAMS, T: c.test };
+  const domestic = { ...long, teams: c.domesticTeams, T: c.domestic };
+  return [c, { long, domestic, final: { ...domestic, T: c.domesticFinal } }];
+}));
+const ctxOf = (t) => { const X = TEST_CTXS.get(CPACK()); return t && t.fc === 'final' ? X.final : t && t.fc ? X.domestic : X.long; };
 const tctx = () => ctxOf(test);
 window.__nets = { nets, FEEL, PREFS, VIEW, time: null };
 window.__match = { get match() { return match; }, get state() { return match && match.state; }, get cup() { return cup; }, get career() { return career; }, get test() { return test; }, time: null };
@@ -17819,8 +18158,8 @@ const session = () => (mode === 'nets' ? nets : mode === 'match' ? match : null)
 const sessionStarted = () => (mode === 'nets' ? netsStarted && netsPauseStart == null : mode === 'match' ? matchStarted && pauseStart == null : false);
 const sessionTime = (t) => (mode === 'match' ? t - pausedTotal : t - netsPausedTotal);
 const activeFeel = () => (mode === 'match' && match ? match.feel : FEEL);
-const LOOK_TEAMS = [...TEAMS, ...careerTeams(CAREER)];
-const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...SHIELD_TEAMS, ...careerTeams(CAREER)];
+const LOOK_TEAMS = [...TEAMS, ...COUNTRIES.flatMap((c) => careerTeams(c.career))];
+const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...COUNTRIES.flatMap((c) => [...c.domesticTeams, ...careerTeams(c.career)])];
 const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
 const groundEnd = () => {
   const st = match.state;
@@ -17829,9 +18168,9 @@ const groundEnd = () => {
   return groundEndFor(st.seed, b && b.over != null ? b.over : st.over);
 };
 const crowdScale = () => {
-  if (testGame && test && test.fc && career) { const L = careerLevel(CAREER, career.level); return L && L.crowd != null ? L.crowd : null; }
+  if (testGame && test && test.fc && career) { const L = careerLevel(CDATA(), career.level); return L && L.crowd != null ? L.crowd : null; }
   if (careerGame == null || !career) return null;
-  const L = careerLevel(CAREER, career.level);
+  const L = careerLevel(CDATA(), career.level);
   return L && L.crowd != null ? L.crowd : null;
 };
 const groundLook = () => {
@@ -17849,7 +18188,7 @@ const groundLook = () => {
   return mode === 'nets' ? { pitch: pitchRecord(nets.pitch, PITCHES_DATA).look, ground: null, sky: weatherRecord(nets.weather, WEATHER_DATA).sky } : null;
 };
 function pinkLook(tg, sky) {
-  const P = TEST.pink, D = DAY_NIGHT_DATA.DAY_NIGHT;
+  const P = tctx().T.pink, D = DAY_NIGHT_DATA.DAY_NIGHT;
   const day = sky || { top: '#7fb2dc', low: '#cfe3ef' };
   const frames = (tg.skyId === WEATHER_DATA.OVERCAST ? P.overcastSky : P.sky).map((f) => ({ at: f.at, top: f.top || day.top, low: f.low || day.low }));
   return { whiteBall: P.look, evening: { share: tg.dayShare, overcast: false, data: { ...D, sky: frames, overcastSky: frames, lights: P.lights } } };
@@ -18101,7 +18440,7 @@ function showPitchReport() {
 function enterGame() {
   $('title').hidden = true;
   document.body.dataset.mode = mode;
-  $('mode-name').textContent = mode === 'match' ? (testGame ? (test && test.fc ? 'Shield' : 'Test') : careerGame != null ? 'Career' : 'Match') : 'Nets';
+  $('mode-name').textContent = mode === 'match' ? (testGame ? (test && test.fc ? tctx().T.shield.mode : 'Test') : careerGame != null ? 'Career' : 'Match') : 'Nets';
   resetSoundWatch();
   applyControls();
 }
@@ -18212,7 +18551,7 @@ $('rec-reset-no').addEventListener('click', () => { $('rec-confirm').hidden = tr
 $('rec-reset-yes').addEventListener('click', () => { recordPage.show(resetRecord()); });
 const sheetPage = setupSheetPage();
 $('go-sheets').addEventListener('click', () => { $('records-screen').hidden = true; sheetPage.show(PREFS.battingTeam, 'odi'); });
-$('go-sheets-tests').addEventListener('click', () => { $('records-screen').hidden = true; sheetPage.show(careerSide(CAREER, 'national').id, 'test'); });
+$('go-sheets-tests').addEventListener('click', () => { $('records-screen').hidden = true; sheetPage.show(careerSide(CDATA(), 'national').id, 'test'); });
 $('sheet-title').addEventListener('click', () => showRecords());
 const cupPage = setupCupPage({ comp: WORLD_CUP, rules: MATCH, dayNight: DAY_NIGHT_DATA.DAY_NIGHT });
 const cupWin = createCupWin(document, WORLD_CUP.celebration);
@@ -18303,7 +18642,7 @@ $('cup-start').addEventListener('click', () => {
   $('cup-pick').hidden = true;
   showCup();
 });
-const careerPage = setupCareerPage({ rules: MATCH, T: TEST, shieldT: SHIELD_T, shieldFinalT: SHIELD_FINAL_T, grounds: PLACES });
+const careerPage = setupCareerPage({ rules: MATCH, grounds: PLACES });
 function showCareer(note = null) {
   if (!career) return;
   const saved = loadCareer().match;
@@ -18320,7 +18659,8 @@ function showCareerNew() {
   $('career-skin').value = career && career.skin ? career.skin : '';
   $('career-age').value = String(CAREER.age.default);
   $('career-bg').value = CAREER.backgrounds.rows[0].id; careerBgText();
-  $('career-level').value = CAREER.levels[0].id; careerLevelText();
+  $('career-country').value = countryPack(career).id;
+  careerCountryLevels(); $('career-level').value = CAREER.levels[0].id; careerLevelText();
   const mentor = legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds);
   $('career-mentor').hidden = !mentor;
   if (mentor) $('career-mentor').textContent = `★ ${mentor.name}, from the hall of fame, will mentor you: +${mentor.runs} runs to spend on traits.`;
@@ -18331,9 +18671,17 @@ function showCareerNew() {
 for (const k of SKIN_TONES) $('career-skin').append(new Option(k.name, k.id));
 for (let a = CAREER.age.min; a <= CAREER.age.max; a++) $('career-age').append(new Option(String(a), String(a)));
 for (const b of CAREER.backgrounds.rows) $('career-bg').append(new Option(b.name, b.id));
-for (const l of careerStartLevels(CAREER)) $('career-level').append(new Option(l.name, l.id));
+for (const c of COUNTRIES) $('career-country').append(new Option(c.name, c.id));
+const newCareerData = () => countryPack($('career-country').value).career;
+function careerCountryLevels() {
+  const at = $('career-level').value;
+  $('career-level').replaceChildren(...careerStartLevels(newCareerData()).map((l) => new Option(l.name, l.id)));
+  if (at) $('career-level').value = at;
+}
+careerCountryLevels();
+$('career-country').addEventListener('change', () => { careerCountryLevels(); careerLevelText(); });
 function careerLevelText() {
-  $('career-level-text').textContent = levelStartWords(careerLevel(CAREER, $('career-level').value), CAREER);
+  $('career-level-text').textContent = levelStartWords(careerLevel(newCareerData(), $('career-level').value), newCareerData());
 }
 $('career-level').addEventListener('change', careerLevelText);
 function careerBgText() {
@@ -18352,8 +18700,10 @@ $('career-new-back').addEventListener('click', () => { $('career-new').hidden = 
 $('career-start').addEventListener('click', () => {
   const seed = ((Date.now() % 1e9) ^ Math.floor(Math.random() * 1e9)) >>> 0;
   career = newCareer({ name: $('career-name').value, hand: $('career-hand').value, skin: SKIN_TONES.some((k) => k.id === $('career-skin').value) ? $('career-skin').value : null, seed, age: Number($('career-age').value),
-    background: $('career-bg').value, mentor: legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds), start: $('career-level').value, data: CAREER });
+    background: $('career-bg').value, mentor: legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds), start: $('career-level').value,
+    country: countryPack($('career-country').value) === COUNTRIES[0] ? null : $('career-country').value, data: newCareerData() });
   saveCareer(career, null);
+  test = null; saveTest(null);
   $('career-new').hidden = true;
   showCareer();
 });
@@ -18364,7 +18714,7 @@ $('car-play').addEventListener('click', () => {
   const next = career && nextCareerFixture(career);
   if (!next) return;
   if (next.test || next.fc) { careerTest(); return; }
-  const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CAREER, grounds: PLACES });
+  const state = loadCareer().match || newCareerMatch({ career, n: next.n, teams: TEAMS, rules: MATCH, feel: FEEL, types: BOWLERS, data: CDATA(), grounds: PLACES });
   careerPage.hide();
   startMatch(state, null, next.n);
 });
@@ -18377,7 +18727,7 @@ $('car-announce').addEventListener('click', () => {
     showCareer();
     return;
   }
-  const L = CAREER.occasions.lastTest;
+  const L = CDATA().occasions.lastTest;
   $('car-ann-title').textContent = L.confirmTitle;
   $('car-ann-text').textContent = L.confirmText;
   $('car-ann-yes').textContent = L.yes;
@@ -18388,7 +18738,7 @@ $('car-ann-no').addEventListener('click', () => { $('car-announce-confirm').hidd
 $('car-ann-yes').addEventListener('click', () => {
   $('car-announce-confirm').hidden = true;
   const next = career && nextCareerFixture(career);
-  if (!next || !announceLast(career, CAREER, next)) return;
+  if (!next || !announceLast(career, CDATA(), next)) return;
   saveCareer(career, null);
   showCareer();
 });
@@ -18407,15 +18757,15 @@ $('car-off-cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-card]');
   if (!b) return;
   const now = career.offseason && career.offseason.season === career.season ? career.offseason.card : null;
-  chooseOffseason(career, now === b.dataset.card ? null : b.dataset.card, CAREER.offseason);
+  chooseOffseason(career, now === b.dataset.card ? null : b.dataset.card, CDATA().offseason);
   saveCareer(career, null);
   showCareer();
 });
 $('car-season').addEventListener('click', () => {
   const was = career.level;
-  startNextSeason(career, CAREER); saveCareer(career, null);
+  startNextSeason(career, CDATA()); saveCareer(career, null);
   if (career.retired) farewell(true);
-  else if (career.level !== was && CAREER.promoCaps[career.level] && career.milestones.some((m) => m.id === 'debut' && m.to === career.level && m.season === career.season)) {
+  else if (career.level !== was && CDATA().promoCaps[career.level] && career.milestones.some((m) => m.id === 'debut' && m.to === career.level && m.season === career.season)) {
     careerPage.hide(); $('title').hidden = true;
     showPromotion(career, career.level);
     startAudio(); sound('cheer');
@@ -18437,11 +18787,11 @@ function farewell(highlights = false) {
   saveHall(hall);
   const i = hallShown(hall, CAREER).findIndex((r) => r.key === rec.key);
   careerPage.hide(); $('title').hidden = true;
-  showFarewell(rec, i >= 0 && i < CAREER.age.hallSize ? i + 1 : null, CAREER, worthy);
+  showFarewell(rec, i >= 0 && i < CAREER.age.hallSize ? i + 1 : null, CDATA(), worthy);
   if (highlights) playMontage(rec);
 }
-const retiredRecord = () => ({ ...careerRecord(career, CAREER), montage: careerMontage(career, CAREER, CAREER.montage) });
-const montage = createMontage(document, { data: CAREER, trophy: WORLD_CUP.celebration.trophy, teams: LOOK_TEST_TEAMS, feel: FEEL, view: VIEW, grounds: PLACES, onCheer: () => { startAudio(); sound('cheer'); } });
+const retiredRecord = () => ({ ...careerRecord(career, CDATA()), montage: careerMontage(career, CDATA(), CDATA().montage) });
+const montage = createMontage(document, { dataOf: careerDataOf, trophy: WORLD_CUP.celebration.trophy, teams: LOOK_TEST_TEAMS, feel: FEEL, view: VIEW, grounds: PLACES, onCheer: () => { startAudio(); sound('cheer'); } });
 window.__montage = montage;
 function playMontage(rec) { montage.show(rec, montageOf(rec)); }
 $('fw-montage').addEventListener('click', () => { if (career && career.retired) playMontage(retiredRecord()); });
@@ -18460,16 +18810,16 @@ function hallOfFame(mine = null) {
 }
 $('go-hall').addEventListener('click', () => hallOfFame());
 $('hall-title').addEventListener('click', () => showRecords());
-$('fw-hall-go').addEventListener('click', () => hallOfFame(career ? careerRecord(career, CAREER).key : null));
+$('fw-hall-go').addEventListener('click', () => hallOfFame(career ? careerRecord(career, CDATA()).key : null));
 $('fw-title').addEventListener('click', () => { $('farewell-screen').hidden = true; showTitle(); });
 $('fw-new').addEventListener('click', () => { $('farewell-screen').hidden = true; showCareerNew(); });
 $('car-title').addEventListener('click', () => { if (careerPage.back()) return; careerPage.hide(); showTitle(); });
-$('car-honours').addEventListener('click', () => { if (!career) return; careerPage.hide(true); showHonours(career, { data: CAREER, grounds: PLACES }); });
+$('car-honours').addEventListener('click', () => { if (!career) return; careerPage.hide(true); showHonours(career, { data: CDATA(), grounds: PLACES }); });
 $('hon-back').addEventListener('click', () => { $('honours-screen').hidden = true; showCareer(); });
 $('car-almanack').addEventListener('click', () => { if (!career) return; careerPage.hide(true); showAlmanack(career); });
 $('alm-back').addEventListener('click', () => { $('almanack-screen').hidden = true; showCareer(); });
 $('car-new').addEventListener('click', () => {
-  const can = canRetireCareer(career, CAREER);
+  const can = canRetireCareer(career, CDATA());
   $('car-new-retire').hidden = !can; $('car-new-retire-text').hidden = !can; $('car-new-wipe-text').hidden = can;
   $('car-new-yes').textContent = can ? 'Abandon him' : 'Start a new career';
   $('car-new-no').classList.toggle('gold', !can);
@@ -18479,7 +18829,7 @@ $('car-new-no').addEventListener('click', () => { $('car-confirm').hidden = true
 $('car-new-yes').addEventListener('click', () => { $('car-confirm').hidden = true; showCareerNew(); });
 $('car-new-retire').addEventListener('click', () => {
   $('car-confirm').hidden = true;
-  if (!retireCareer(career, CAREER)) return;
+  if (!retireCareer(career, CDATA())) return;
   saveCareer(career, null);
   if (test && test.career) { test = null; saveTest(null); }
   farewell(true);
@@ -18526,7 +18876,7 @@ function showTest(note = null) {
   }
   if (test.decision && !test.result) {
     testPage.hide();
-    testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
+    testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CDATA().captaincy.words), testSittingSub(test), (yes) => {
       testAnswer(test, tctx(), yes);
       playTest(test, tctx(), { untilPlayer: true });
       recordTestInCareer(); saveTest(test); showTest(note);
@@ -18551,7 +18901,7 @@ function showTest(note = null) {
   const res = fx && fx.test ? fx.result : null;
   if (res && res.awards) {
     testPage.hide();
-    showAwards({ res, sub: testSittingSub(test), side: testTeamName(test.player ? test.player.side : TEST.side), nameOf: testTeamName, onDone: () => { test.awardShown = true; saveTest(test); showTest(note); } });
+    showAwards({ res, sub: testSittingSub(test), side: testTeamName(test.player ? test.player.side : tctx().T.side), nameOf: testTeamName, onDone: () => { test.awardShown = true; saveTest(test); showTest(note); } });
     return;
   }
   if (batAfterCards) { batAfterCards = false; if (!test.result) { startTestInnings(); return; } }
@@ -18562,14 +18912,14 @@ function testSeriesText(t) {
   if (!c || t.fc || !career || c.season !== career.season) return '';
   const f = career.fixtures[c.fixture];
   if (!f || !f.test) return '';
-  const mine = t.player ? t.player.side : TEST.side;
+  const mine = t.player ? t.player.side : ctxOf(t).T.side;
   return seriesScoreText(seriesSoFar(career, f), testTeamName(mine), testTeamName(mine === t.home ? t.away : t.home));
 }
 window.__awards = { show: showAwards };
 let batAfterCards = false;
 function testSittingSub(t) {
   const g = testGroundInfo(t, tctx()), c = t.career;
-  const named = c && (c.occasions || []).find((o) => (CAREER.occasions.named || []).some((r) => r.id === o.id));
+  const named = c && (c.occasions || []).find((o) => (CDATA().occasions.named || []).some((r) => r.id === o.id));
   return `${named ? `${named.title} · ` : ''}${testTeamName(t.home)} v ${testTeamName(t.away)}${c ? ` · ${testPlaceText({ career: { ...c, home: null } }, ctxOf(t).T)}` : ''}${g ? ` · ${g.name}` : ''}`;
 }
 function testOnward() {
@@ -18582,7 +18932,7 @@ function testOnward() {
 }
 function recordTestInCareer() {
   if (!test || !test.result || !test.career || !career || !careerTestFits(career, test)) return;
-  recordCareerTest(career, test.career.fixture, test, CAREER_CTX);
+  recordCareerTest(career, test.career.fixture, test, careerCtx());
   saveCareer(career, null);
 }
 function careerTest() {
@@ -18590,8 +18940,8 @@ function careerTest() {
   if (careerTestFits(career, saved)) test = saved;
   else {
     const next = nextCareerFixture(career);
-    const X = next.fc ? (next.final ? SHIELD_FINAL_CTX : SHIELD_CTX) : TEST_CTX;
-    test = newCareerTest({ career, n: next.n, teams: X.teams, data: CAREER, T: X.T, grounds: PLACES, types: BOWLERS });
+    const X = ctxOf({ fc: next.fc ? (next.final ? 'final' : 'shield') : null });
+    test = newCareerTest({ career, n: next.n, teams: X.teams, data: CDATA(), T: X.T, grounds: PLACES, types: BOWLERS });
     if (test.player && test.player.captain) test.tossDue = 'captain';
     else {
       if (tctx().T.toss) test.tossDue = true;
@@ -18643,7 +18993,7 @@ function finishTestInnings() {
   showTitle();
   const nth = test.innings.filter((i) => i.bat === inn.bat).indexOf(inn) === 0 ? 'first' : 'second';
   const note = me.length ? `In the ${nth} innings you made ${runs}${out ? '' : ' not out'} off ${me.length} ball${me.length === 1 ? '' : 's'}.` : null;
-  const board = runs >= 100 && test && !test.fc && test.player && test.ground ? honoursBoardAt(CAREER.occasions, test.ground.id) : null;
+  const board = runs >= 100 && test && !test.fc && test.player && test.ground ? honoursBoardAt(CDATA().occasions, test.ground.id) : null;
   if (board) {
     const opp = test.home === test.player.side ? test.away : test.home;
     const names = [...boardNames(career, board.ground).map((m) => ({ name: career.name, runs: m.runs, out: m.out, opp: testTeamName(m.opp) })), { name: career.name, runs, out, opp: testTeamName(opp), now: true }];
@@ -18670,9 +19020,10 @@ function showOccasion(list, sub, onDone) {
   $('oc-cap').hidden = !withCap;
   $('oc-capno').hidden = !withCap;
   if (withCap) {
-    const r = careerRecord(career, CAREER);
+    const r = careerRecord(career, CDATA());
     $('oc-capno').textContent = `Test cap ${career.caps.test} · ${r.tests} Test${r.tests === 1 ? '' : 's'}, ${r.testRuns.toLocaleString('en-AU')} runs at ${r.testOuts ? r.testAverage.toFixed(2) : r.testRuns}`;
-    drawCap($('oc-cap'), CAREER.promoCaps.national);
+    drawCap($('oc-cap'), CDATA().promoCaps.national);
+      $('oc-cap').setAttribute('aria-label', `Your ${CDATA().promoCaps.national.name}`);
   }
   $('oc-go').onclick = () => { $('occasion-screen').hidden = true; onDone(); };
   $('occasion-screen').hidden = false;
@@ -18703,7 +19054,7 @@ $('tt-back').addEventListener('click', () => {
   testPage.hide(); showTitle();
   if (career && career.farewellDue) {
     delete career.farewellDue;
-    if (retireCareer(career, CAREER)) { saveCareer(career, null); farewell(true); return; }
+    if (retireCareer(career, CDATA())) { saveCareer(career, null); farewell(true); return; }
     saveCareer(career, null);
   }
   showCareer();
@@ -18796,7 +19147,7 @@ function openOut(st) {
   const left = outLeftWords(afterOutBoard(rec), rec.board, (st.batting && st.batting.name) || 'Your side');
   $('op-left').hidden = !left;
   if (left) $('op-left').textContent = left;
-  const proud = applauded(CAREER.occasions, me.runs);
+  const proud = applauded(CDATA().occasions, me.runs);
   const replay = createReplay(rec, VIEW.replay, 0);
   let t = 0;
   for (; t < 120000 && replay.snapshot(replay.at(t)).phase !== 'done'; t += 20) replay.update(t);
@@ -18993,7 +19344,7 @@ function frame() {
           setFarm(st, crease(st), yes); persist(st); resumeMatch();
         });
       } else if (testGame && test.decision && !testPage.callShowing && snap.phase !== 'done') {
-        testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CAREER.captaincy.words), testSittingSub(test), (yes) => {
+        testPage.showCall(testDecisionInfo(test, tctx(), testTeamName, CDATA().captaincy.words), testSittingSub(test), (yes) => {
           testAnswer(test, tctx(), yes);
           saveTest(test);
           if (yes) { match.state.result = 'over'; persist(match.state); finishTestInnings(); }
