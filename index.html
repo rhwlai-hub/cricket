@@ -908,7 +908,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 155</p>
+    <p id="game-version">Version 156</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -6168,7 +6168,7 @@ const BOWLING = {
     { id: 'fourth', name: 'fourth stump', x: 0.22 },
     { id: 'wide', name: 'wide of off', x: 0.45 },
   ],
-  start: { length: 'good', line: 'fourth' },
+  start: { length: 'short', line: 'stumps', x: 0, glideMs: 250 },
   moves: [
     { id: 'in', name: 'In', swingCm: -30, inswing: true },
     { id: 'straight', name: 'Straight', swingCm: 0 },
@@ -6201,7 +6201,7 @@ const BOWLING = {
   batter: { spreadMs: 60, readInswing: 0.65, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.33, attackBad: 0.9, sixSplit: { sureMs: 0, sixShare: 0.12 } },
   logKept: 200,
   screen: {
-    notchPx: 24,
+    lineStepPx: 24, lengthStepPx: 16,
     padHeightPx: 104, padGapPx: 6, padEdgePx: 10, padAbovePx: 4,
     padReachPx: 30,
     ring: { fromPx: 96, markPx: 12, closeMs: 900 },
@@ -6210,7 +6210,7 @@ const BOWLING = {
   },
 };
 const DUEL = {
-  protocol: 2,
+  protocol: 3,
   relay: 'wss://cricket-relay.stives.workers.dev',
   cushionMs: 80,
   confirmBackMs: 40, tellEveryMs: 40,
@@ -9359,9 +9359,15 @@ function aimedDelivery(bowler, move, length, x, feel, { hand = 'right', pitch = 
   const x0 = at(0), x1 = at(1);
   return { ...d, line: (x - x0) / (x1 - x0) };
 }
+const meantLength = (meant, B) => meant.m ?? byId(B.lengths, meant.length).m;
+const meantLine = (meant, B) => meant.x ?? byId(B.lines, meant.line).x;
+function partWay(list, i, key) {
+  const a = Math.min(list.length - 1, Math.floor(i)), b = Math.min(list.length - 1, a + 1);
+  return Math.round((list[a][key] + (list[b][key] - list[a][key]) * (i - a)) * 100) / 100;
+}
 function meantSpot(meant, bowler, B, feel, place) {
-  const length = byId(B.lengths, meant.length).m;
-  return [aimedDelivery(bowler, byId(B.moves, meant.move), length, byId(B.lines, meant.line).x, feel, place).line, length];
+  const length = meantLength(meant, B);
+  return [aimedDelivery(bowler, byId(B.moves, meant.move), length, meantLine(meant, B), feel, place).line, length];
 }
 function ballFor(meant, errorMs, bowler, seed, B, feel, place) {
   const R = B.release;
@@ -9372,8 +9378,8 @@ function ballFor(meant, errorMs, bowler, seed, B, feel, place) {
   }
   const { scatter, move, drift } = release.band;
   const [lo, hi] = feel.pitchLengthLimits;
-  const length = Math.min(hi, Math.max(lo, byId(B.lengths, meant.length).m + (drift ? errorMs * R.lengthPerMs : 0)));
-  const full = aimedDelivery(bowler, byId(B.moves, meant.move), length, byId(B.lines, meant.line).x, feel, place);
+  const length = Math.min(hi, Math.max(lo, meantLength(meant, B) + (drift ? errorMs * R.lengthPerMs : 0)));
+  const full = aimedDelivery(bowler, byId(B.moves, meant.move), length, meantLine(meant, B), feel, place);
   const d = { ...full, swingCm: full.swingCm * move, ...(full.cutDeg ? { cutDeg: full.cutDeg * move } : {}), ...(full.turnDeg ? { turnDeg: full.turnDeg * move } : {}) };
   return {
     bowler: { ...bowler, deliveries: [d], accuracy: { length: bowler.accuracy.length * scatter, line: bowler.accuracy.line * scatter } },
@@ -9411,7 +9417,8 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
   }
   const li = (id) => B.lengths.findIndex((x) => x.id === id), ni = (id) => B.lines.findIndex((x) => x.id === id);
   let phase = 'ready', since = 0;
-  let aim = { length: li(B.start.length), line: ni(B.start.line) };
+  const startAim = () => ({ length: li(B.start.length), line: ni(B.start.line) });
+  let aim = startAim();
   let move = 'straight';
   let run = null;
   let ball = null, stand = null, held = false;
@@ -9422,12 +9429,16 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
   const standIn = (start) => standingBowler({ bowler, B, feel, shotsData, start, extra });
   deal();
   const nextAfterMs = game ? game.nextAfterMs : B.runUp.nextAfterMs, showMs = game ? game.showMs : B.runUp.showMs;
-  const go = (p, t) => { if (game && p === 'ready' && phase === 'result') deal(); phase = p; since = t; };
-  const meantNow = (a = aim, m = move) => ({ move: m, length: B.lengths[a.length].id, line: B.lines[a.line].id });
+  const go = (p, t) => { if (game && p === 'ready' && phase === 'result') deal(); if (p === 'ready') { aim = startAim(); move = 'straight'; } phase = p; since = t; };
+  const meantNow = (a = aim, m = move) => ({
+    move: m, length: B.lengths[Math.round(a.length)].id, line: B.lines[Math.round(a.line)].id,
+    m: partWay(B.lengths, a.length, 'm'), x: partWay(B.lines, a.line, 'x'),
+  });
   const canStart = (t) => (!game || game.open()) && (phase === 'ready' || (phase === 'result' && t >= since + nextAfterMs));
   function start(t) {
     if (!canStart(t)) return false;
     if (game && phase === 'result') deal();
+    aim = startAim();
     run = { start: t, mark: t + runMs, from: { ...aim }, aims: [{ t, aim: { ...aim } }] };
     stand = standIn(t);
     ball = null; plan = null; release = null;
@@ -9500,7 +9511,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
         if (r.dismissal) tally.wickets += 1; else tally.runs += r.runs;
         if (game) game.settled(r);
         go('result', now);
-        onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), ...release.meant, runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null });
+        onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), move: release.meant.move, length: release.meant.length, line: release.meant.line, runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null });
         return r;
       }
     }
@@ -9516,10 +9527,15 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     } else if (phase === 'runup') s = stand.snapshot(Math.min(now, run.mark - 1), 'runup');
     else s = idle.snapshot(0, 'runup');
     const meant = release && phase !== 'ready' ? release.meant : scheme === 'six' ? B.six[B.sixDefault] : meantNow();
+    const picked = release && phase !== 'ready' ? true : scheme === 'hold' && phase === 'runup';
+    const waits = [B.start.x, B.lengths[startAim().length].m];
+    let spot = picked ? meantSpot(meant, bowler, B, feel, extra) : waits;
+    const left = picked && !release ? 1 - (now - run.start) / B.start.glideMs : 0;
+    if (left > 0) spot = [spot[0] + (waits[0] - spot[0]) * Math.min(1, left), spot[1]];
     return {
       ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally,
       bowling: {
-        phase, scheme, meant, words: meantWords(meant, B), spot: meantSpot(meant, bowler, B, feel, extra),
+        phase, scheme, meant, words: meantWords(meant, B), spot,
         move: phase === 'ready' ? null : move,
         toMarkMs: phase === 'runup' ? run.mark - now : null, runMs,
         release: phase === 'ready' ? null : release, over, aiming: phase === 'runup' && !release,
@@ -17637,7 +17653,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   const moveTo = (e) => {
     const p = at(e);
     touch.nowX = p.x; touch.nowY = p.y;
-    session.slide(e.timeStamp, Math.round((touch.y - p.y) / S.notchPx) + 0, (session.hand === 'left' ? -1 : 1) * Math.round((p.x - touch.x) / S.notchPx) + 0);
+    session.slide(e.timeStamp, (touch.y - p.y) / S.lengthStepPx, (session.hand === 'left' ? -1 : 1) * (p.x - touch.x) / S.lineStepPx);
   };
   canvas.addEventListener('pointermove', (e) => { if (touch && e.pointerId === touch.id) moveTo(e); });
   canvas.addEventListener('pointerup', (e) => {
