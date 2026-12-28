@@ -908,7 +908,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 156</p>
+    <p id="game-version">Version 157</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -1498,6 +1498,7 @@ const VIEW = {
     },
   },
   walkOff: { ms: 4200, to: [1.6, -3.4], stepMs: 560, headDownM: 0.16, fadeMs: 700, proud: { raiseMs: 700, handY: 0.95 } },
+  whites: '#f2f0e6',
   guard: { ms: 5200, walkMs: 4600, from: [2.2, -1.6], each: 5, apartM: 0.6, startM: 0.3, gapM: 0.6, clapMs: 420 },
   timingBar: { show: true, widthPx: 16, rightPx: 12, topFrac: 0.36, bottomFrac: 0.76, fadeMs: 500, capMs: 20, across: { widthFrac: 0.62, abovePx: 34 } },
 };
@@ -15985,11 +15986,11 @@ function drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running
   const bodyZ = moved ? moved.body[1] : 0;
   const ballFar = snap.ball && snap.padHitMs == null && snap.ball[2] > BATTER_SPOT[2] + bodyZ + 0.3;
   if (snap.field) {
-    const colours = (snap.match && snap.match.colours) || {};
+    const colours = (looks && looks.fielders) || (snap.match && snap.match.colours) || {};
     drawFielders(ctx, cam, snap.field, colours.kit || COL.kit, colours.cap || COL.helmet, now, looks && looks.fielders && looks.fielders.skin);
   }
   const held = snap.umpire && snap.umpire.wrong === 'notOut' ? Math.min(1, snap.umpire.ms / ((view.bowlerHoldsHead && view.bowlerHoldsHead.raiseMs) || 300)) : 0;
-  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, snap.match && snap.match.colours, looks && looks.bowler && looks.bowler.skin, view.extras ? view.extras.noBallStepM : 0, held);
+  if (snap.bowler) drawBowler(ctx, cam, snap.bowler, (looks && looks.bowler) || (snap.match && snap.match.colours), looks && looks.bowler && looks.bowler.skin, view.extras ? view.extras.noBallStepM : 0, held);
   if (ballFar) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view, whiteBall, prefs); }
   const bl = (looks && looks.batter) || {};
   if (runners) drawRunners(ctx, cam, runners, view.running);
@@ -16892,7 +16893,7 @@ function createView(canvas, settings) {
     ctx.globalAlpha = 1;
   }
   let insetKey = null, insetSince = 0;
-  function drawInset(snap, feel, now) {
+  function drawInset(snap, feel, now, kit) {
     const overNo = snap.match && snap.match.overs ? String(snap.match.overs).split('.')[0] : '';
     const key = snap.field && snap.field.moves ? `${overNo}:${snap.field.moves.map((m) => `${m.from}>${m.to}`).join(',')}` : null;
     if (key !== insetKey || snap.phase === 'break' || snap.phase === 'waiting') { insetKey = key; insetSince = now; }
@@ -16904,7 +16905,7 @@ function createView(canvas, settings) {
     ctx.globalAlpha = 0.9;
     drawFieldMap(ctx, cx, cy, r, snap.field, {
       boundary: feel.boundary, track: snap.shotTrack, hot: snap.fielding && snap.fielding.fielder, dot: 2.2, flash: flash > 0 ? flash : 0,
-      kit: snap.match && snap.match.colours ? snap.match.colours.kit : null, mirror: hand === 'left',
+      kit, mirror: hand === 'left',
     });
     ctx.globalAlpha = 1;
   }
@@ -17018,12 +17019,12 @@ function createView(canvas, settings) {
     const looks = settings.looks ? settings.looks(snap) : null;
     const walk = snap.walkOff ? walkOffAt(snap.walkOff.ms, V.walkOff, { proud: !!snap.walkOff.proud }) : null;
     const guard = snap.guard ? guardAt(snap.guard.ms, V.guard, V.walkOff) : null;
-    const fielderLook = snap.match && snap.match.colours ? { kit: snap.match.colours.kit, cap: snap.match.colours.cap, skin: looks && looks.fielders && looks.fielders.skin } : null;
+    const fielderLook = (looks && looks.fielders) || (snap.match && snap.match.colours) || null;
     const running = snap.walkOff ? { walkOff: true, striker: walk && { x: walk.x, z: walk.z, pose: walk.pose, look: (looks && looks.batter) || null } }
       : snap.guard ? { walkOff: true, striker: guard && { ...guard.me, look: (looks && looks.batter) || null }, guard: guard ? guard.guard.map((g) => ({ ...g, look: fielderLook, noBat: true })) : [] }
         : runningFor(snap, now, looks);
     drawScene(ctx, camFor(hand), snap, { feel, prefs: P, view: V, umpire: umpireFor(snap, now), looks, running }, now);
-    if (snap.field && !snap.walkOff && !snap.guard) drawInset(snap, feel, now);
+    if (snap.field && !snap.walkOff && !snap.guard) drawInset(snap, feel, now, fielderLook && fielderLook.kit);
     drawTimingBarFor(snap, now, snap.timingFeel || feel);
     drawWhy(snap);
     drawCoachLine(snap);
@@ -18014,14 +18015,15 @@ function breakCardTitle(t, next, overs = null) {
   if (part) return `After ${overs} overs`;
   return next.over === 1 ? 'The first over' : `End of over ${next.over - 1}`;
 }
-function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
+function setupMatchPage({ rules: baseRules, boundary, ground = () => null, whites = () => null }) {
   const board = $m('scoreboard');
   const card = $m('break-card');
   const mapCanvas = $m('bc-map');
   let mapDrawn = null;
   let battersShown = null;
   function drawCardMap(next, colours, hand = 'right') {
-    const key = `${next.over}:${mapCanvas.clientWidth}:${hand}`;
+    const kit = whites() || (colours && colours.kit);
+    const key = `${next.over}:${mapCanvas.clientWidth}:${hand}:${kit}`;
     if (mapDrawn === key || !next.field || !mapCanvas.clientWidth) return;
     mapDrawn = key;
     const size = mapCanvas.clientWidth, dpr = window.devicePixelRatio || 1;
@@ -18029,7 +18031,7 @@ function setupMatchPage({ rules: baseRules, boundary, ground = () => null }) {
     const ctx = mapCanvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    drawFieldMap(ctx, size / 2, size / 2, size / 2 - 2, next.field, { boundary: boundary(), cover: next.cover, labels: true, moves: true, dot: 4, font: 10, kit: colours && colours.kit, mirror: hand === 'left' });
+    drawFieldMap(ctx, size / 2, size / 2, size / 2 - 2, next.field, { boundary: boundary(), cover: next.cover, labels: true, moves: true, dot: 4, font: 10, kit, mirror: hand === 'left' });
   }
   function show(snap) {
     const m = snap.match;
@@ -19803,14 +19805,15 @@ function faceOf(team, name) {
   const p = [...(team.batters || []), ...(team.bowlers || [])].find((x) => x.name === name);
   return skinHex(p && p.skin) || skinHex(team.face);
 }
-function matchLooks(teams, { battingId, bowlingId, striker, nonStriker = null, bowler }) {
+function matchLooks(teams, { battingId, bowlingId, striker, nonStriker = null, bowler, whites = null }) {
   const bat = battingId ? teams.find((t) => t.id === battingId) : null;
   const bowl = bowlingId ? teams.find((t) => t.id === bowlingId) : null;
+  const dress = (t) => ({ kit: whites || t.colours.kit, cap: t.colours.cap });
   return {
-    batter: bat ? { kit: bat.colours.kit, cap: bat.colours.cap, skin: faceOf(bat, striker) } : null,
-    nonStriker: bat ? { kit: bat.colours.kit, cap: bat.colours.cap, skin: faceOf(bat, nonStriker) } : null,
-    bowler: bowl ? { skin: faceOf(bowl, bowler) } : null,
-    fielders: bowl ? { skin: skinHex(bowl.face) } : null,
+    batter: bat ? { ...dress(bat), skin: faceOf(bat, striker) } : null,
+    nonStriker: bat ? { ...dress(bat), skin: faceOf(bat, nonStriker) } : null,
+    bowler: bowl ? { ...dress(bowl), skin: faceOf(bowl, bowler) } : null,
+    fielders: bowl ? { ...dress(bowl), skin: skinHex(bowl.face) } : null,
   };
 }
 function montagePose(mood, i, ms, M) {
@@ -19853,7 +19856,7 @@ function createMontage(doc, { dataOf, trophy, teams = [], feel, view, grounds, o
   function look(s) {
     const side = careerSide(data, s.level);
     const team = teams.find((t) => t.id === side.id) || side;
-    return { kit: team.colours.kit, cap: team.colours.cap, skin: skinHex(reel.skin) || skinHex(team.face) };
+    return { kit: view.whites || team.colours.kit, cap: team.colours.cap, skin: skinHex(reel.skin) || skinHex(team.face) };
   }
   function drawField(g, w, h, s) {
     const ground = s.ground ? groundById(s.ground, grounds.groundsData) : null;
@@ -20065,13 +20068,14 @@ const lookOfMatch = (snap) => {
   const people = lookOfPeople(snap);
   return place || people ? { ...(people || {}), ...(place || {}) } : null;
 };
+const whitesOf = (st) => (testGame || LOOK_TEAMS.some((t) => t.id === st.team.id && t.group === 'state') ? VIEW.whites : null);
 const lookOfPeople = (snap) => {
   if (mode !== 'match' || !match || !snap.match) return null;
   const st = match.state, pair = snap.match.batters || [];
   const on = pair.find((b) => b.striker), off = pair.find((b) => !b.striker);
   const all = testGame ? LOOK_TEST_TEAMS : LOOK_TEAMS;
   const teams = st.career && st.batting ? all.map((t) => (t.id === st.batting.id ? { ...t, batters: st.batting.xi } : t)) : all;
-  return matchLooks(teams, { battingId: st.batting && st.batting.id, bowlingId: st.team.id, striker: on && on.name, nonStriker: off && off.name, bowler: snap.match.bowler });
+  return matchLooks(teams, { whites: whitesOf(st), battingId: st.batting && st.batting.id, bowlingId: st.team.id, striker: on && on.name, nonStriker: off && off.name, bowler: snap.match.bowler });
 };
 const view = createView($('view'), { feel: activeFeel, prefs: PREFS, view: VIEW, looks: lookOfMatch });
 const viewWrap = $('view').parentElement;
@@ -20105,7 +20109,7 @@ const netsPage = setupNetsPage({
   weathers: WEATHER_DATA,
   onPitch: () => showPitchReport(),
 });
-const matchPage = setupMatchPage({ rules: MATCH, boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: (st) => matchGround() || (st ? groundInfo(st, PLACES) : null) });
+const matchPage = setupMatchPage({ rules: MATCH, whites: () => (mode === 'match' && match ? whitesOf(match.state) : null), boundary: () => (match ? match.feel.boundary : FEEL.boundary), ground: (st) => matchGround() || (st ? groundInfo(st, PLACES) : null) });
 const inputMode = () => PREFS.controls;
 let lastHalfTap = null;
 function onHalf(half, t, loft, point) {
