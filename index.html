@@ -908,7 +908,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 157</p>
+    <p id="game-version">Version 158</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -11030,17 +11030,14 @@ const CAPTAIN_TOSS_SALT = 0x2f6b13d9;
 function captainToss(test, ctx, { call = null, choice = null } = {}) {
   const me = test.player.side;
   const other = (id) => (id === test.home ? test.away : test.home);
-  const caller = test.away;
   const rng = makeRng((test.seed ^ CAPTAIN_TOSS_SALT) >>> 0);
   const face = rng.next() < 0.5 ? 'heads' : 'tails';
-  const theirCall = rng.next() < 0.5 ? 'heads' : 'tails';
   const theyBat = rng.next() < tossBatChance(test, ctx);
-  if (caller === me && !call) return { caller, needCall: true };
-  const c = caller === me ? call : theirCall;
-  const winner = face === c ? caller : other(caller);
-  if (winner === me && !choice) return { caller, call: c, face, winner, needChoice: true };
+  if (!call) return { caller: me, needCall: true };
+  const winner = face === call ? me : other(me);
+  if (winner === me && !choice) return { caller: me, call, face, winner, needChoice: true };
   const ch = winner === me ? choice : theyBat ? 'bat' : 'bowl';
-  return { caller, call: c, face, winner, choice: ch, batFirst: ch === 'bat' ? winner : other(winner), captain: true };
+  return { caller: me, call, face, winner, choice: ch, batFirst: ch === 'bat' ? winner : other(winner), captain: true };
 }
 function applyToss(test, toss) {
   if (test.innings.length || !toss.batFirst) return test;
@@ -19562,8 +19559,8 @@ function setupToss({ ctx: ctxIn, nameOf, captainOf, sideLook, testToss }) {
       const answers = {};
       let toss = ask(answers);
       const mine = test.player.side;
-      const lines = () => (toss.choice ? tossLines(toss, nameOf, captainOf) : [
-        toss.needCall ? 'You call, as the visiting captain.' : toss.caller === mine ? `You call ${toss.call}.` : `${sidesName(nameOf(toss.caller))} captain calls ${toss.call}.`,
+      const lines = () => (toss.choice ? [`You call ${toss.call}.`, ...tossLines(toss, nameOf, captainOf).slice(1)] : [
+        toss.needCall ? 'Your call, captain: heads or tails?' : `You call ${toss.call}.`,
         toss.face ? `It's ${toss.face}. ${nameOf(mine)} win the toss.` : '',
         toss.needChoice ? 'Bat or bowl?' : '',
       ]);
@@ -19587,10 +19584,8 @@ function setupToss({ ctx: ctxIn, nameOf, captainOf, sideLook, testToss }) {
       run.onHold = () => { $s('toss-line-3').style.visibility = 'visible'; askFor('Bat', 'Bowl', (choice) => { answers.choice = choice; toss = ask(answers); go(landedMs); }); };
       $s('toss-screen').hidden = false;
       window.scrollTo(0, 0);
-      if (toss.needCall) {
-        paint(0);
-        askFor('Heads', 'Tails', (call) => { answers.call = call; toss = ask(answers); go(X.callMs, toss.needChoice ? landedMs : null); });
-      } else go(0, toss.needChoice ? landedMs : null);
+      paint(0);
+      askFor('Heads', 'Tails', (call) => { answers.call = call; toss = ask(answers); go(X.callMs, toss.needChoice ? landedMs : null); });
       return fr;
     },
     setSub(text) { $s('toss-sub').textContent = text; },
