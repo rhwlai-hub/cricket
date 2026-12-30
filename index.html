@@ -908,7 +908,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 158</p>
+    <p id="game-version">Version 159</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -3955,6 +3955,84 @@ const BACKGROUNDS = {
   ],
   legacy: { minTests: 1, runs: 80 },
 };
+const BACKGROUND_STORIES = {
+  england: {
+    club: ['A club kid from the Dales', 'Saturday league cricket, a good tea and sheep behind the bowler\'s arm: a bit of everything.'],
+    perth: ['A winter in the indoor nets', 'Rain all summer, so you learnt indoors on a hard, quick floor: pace holds no fear, but real turn is a mystery.'],
+    turning: ['Raised on Taunton turners', 'Dry pitches in cider country: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised under Headingley cloud', 'Grey skies and a ball that never goes straight: you play it late and leave it well, but the spinners tie you down.'],
+    prodigy: ['A public school prodigy', 'Perfect pitches and an old county pro for a coach: ahead of the rest, with less left to learn.'],
+    late: ['A late find from the leagues', 'Overlooked by the county for years while you piled up runs in the leagues: nothing to start with, but you learn fast.'],
+  },
+  india: {
+    club: ['A child of the Mumbai maidans', 'A dozen games on one maidan, and somebody else\'s cover point at your elbow: a bit of everything.'],
+    perth: ['Raised on red-soil bounce', 'Red-soil pitches that carry to the keeper: you stand tall against pace, but the slow turners find you out.'],
+    turning: ['Dust-bowl pitches down south', 'Chennai heat and a pitch cracked by lunch: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised in the Himalayan foothills', 'Cold mornings near Dharamsala and a ball that swings all day: you leave it well, but the spinners tie you down.'],
+    prodigy: ['A schools cricket record-breaker', 'A triple hundred at school and your picture in the paper: ahead of the rest, with less left to learn.'],
+    late: ['A small-town trialist', 'An overnight train to the trials with one bat and no letter of introduction: nothing to start with, but you learn fast.'],
+  },
+  pakistan: {
+    club: ['A club kid from the Lahore parks', 'Club games in the park from first light, and advice from every passer-by: a bit of everything.'],
+    perth: ['Raised on tape-ball cricket', 'A taped tennis ball bowled flat out under the street lights: fast yorkers are old friends, but spin is a stranger.'],
+    turning: ['Raised on Multan dust', 'Fierce heat and pitches baked bare: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised in the hills of Abbottabad', 'Cool air, green grass and tall seamers: you play the moving ball late, but the spinners tie you down.'],
+    prodigy: ['An academy prodigy', 'In the Lahore academy before you were a teenager: ahead of the rest, with less left to learn.'],
+    late: ['A find from the open trials', 'Thousands queued for a bat, and you were nearly the last one in: nothing to start with, but you learn fast.'],
+  },
+  newzealand: {
+    club: ['A club kid from Christchurch', 'Saturdays at Hagley Park, with a jersey on until Christmas: a bit of everything.'],
+    perth: ['Raised in the Wellington wind', 'Quick bowlers with a gale behind them: pace is nothing new, but the slow stuff has you guessing.'],
+    turning: ['Tired pitches up north', 'Worn ends in the Northland sun and canny old spinners: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised on South Island green-tops', 'You could lose the pitch in the outfield: you leave the ball well and play the seamers, but the spinners tie you down.'],
+    prodigy: ['A first-eleven prodigy', 'In the school first eleven at thirteen, batting with the prefects: ahead of the rest, with less left to learn.'],
+    late: ['A late switch from rugby', 'Rugby came first until your knee had its say: nothing to start with, but you learn fast.'],
+  },
+  southafrica: {
+    club: ['A club kid from Cape Town', 'Saturday club cricket with the south-easter blowing the bails off: a bit of everything.'],
+    perth: ['Raised on Highveld bounce', 'Hard pitches and thin air around Johannesburg: at home against pace, lost against spin.'],
+    turning: ['Slow pitches in the winelands', 'Paarl in the heat, where nothing gets above the knee: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised on Durban green-tops', 'Grass, sea air, and a ball they say swings with the tide: you leave it well, but the spinners tie you down.'],
+    prodigy: ['A big-school prodigy', 'First-team cricket at a famous old school, with half the town watching: ahead of the rest, with less left to learn.'],
+    late: ['A find from an Eastern Cape village', 'Years of village tournaments, proud and noisy, before a scout came by: nothing to start with, but you learn fast.'],
+  },
+  westindies: {
+    club: ['A club kid from Bridgetown', 'Saturday cricket, with the whole parish discussing your front elbow: a bit of everything.'],
+    perth: ['Raised on fast Bajan pitches', 'A pitch with a shine on it and a fast bowler in every street: at home against pace, lost against spin.'],
+    turning: ['Raised on Guyana turners', 'Low, slow pitches by the Demerara: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised on beach cricket', 'Wet sand, a sea breeze and a ball that skids and swings: you play it late, but the spinners tie you down.'],
+    prodigy: ['A schools cricket prodigy', 'Still at school and already making runs against the grown-ups: ahead of the rest, with less left to learn.'],
+    late: ['A late convert from the track', 'You were a sprinter until a hamstring disagreed: nothing to start with, but you learn fast.'],
+  },
+  srilanka: {
+    club: ['A club kid from Colombo', 'Club cricket in the city heat, done before the afternoon storm: a bit of everything.'],
+    perth: ['Raised on hill-country pitches', 'Up near Kandy, where the ball carries: you stand up to pace, but the turners down on the coast find you out.'],
+    turning: ['Raised on Galle turners', 'A sea breeze off the fort and the ball turning square: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised on monsoon mornings', 'Damp pitches between the showers: you play the seaming ball late, but the spinners tie you down.'],
+    prodigy: ['A Big Match hero', 'A hundred for your school in the Big Match, with the papare band at full blast: ahead of the rest, with less left to learn.'],
+    late: ['A find from the outstations', 'Softball cricket in a small town, far from the Colombo schools: nothing to start with, but you learn fast.'],
+  },
+  bangladesh: {
+    club: ['A club kid from Dhaka', 'League cricket across the city, if the traffic lets you get there: a bit of everything.'],
+    perth: ['A rooftop cricketer', 'A short pitch on a Dhaka rooftop, bowled flat out, and over the edge is out: quick hands against pace, lost against spin.'],
+    turning: ['Raised on Mirpur turners', 'Slow, low and turning from the first over: you read spin from the hand, but pace hurries you.'],
+    green: ['Raised among the Sylhet tea gardens', 'Green hills and some green left on the pitch: you leave the ball well, but the spinners tie you down.'],
+    prodigy: ['A sports school prodigy', 'A boarder at the national sports school, in the nets before breakfast: ahead of the rest, with less left to learn.'],
+    late: ['A find from the river country', 'Cricket on the sandbanks whenever the river was low: nothing to start with, but you learn fast.'],
+  },
+  afghanistan: {
+    club: ['A club kid from Kabul', 'Mountains all round and thin air to hit through: a bit of everything.'],
+    perth: ['Raised on concrete in Khost', 'Concrete pitches, where the ball hurries on to you: at home against pace, lost against slow turn.'],
+    turning: ['Raised on Nangarhar spin', 'Every second kid in Jalalabad bowls a googly: you read spin from the hand, but pace hurries you.'],
+    green: ['A cricketer from over the border', 'Your family came home from Peshawar with cricket in the luggage: you know the swinging ball, but the spinners tie you down.'],
+    prodigy: ['An under-age prodigy', 'Picked for the national youth sides while still at school: ahead of the rest, with less left to learn.'],
+    late: ['A World Cup convert', 'You saw Afghanistan at a World Cup, then went out and found a bat: nothing to start with, but you learn fast.'],
+  },
+};
+function backgroundsFor(country) {
+  const own = BACKGROUND_STORIES[country] || {};
+  return { ...BACKGROUNDS, rows: BACKGROUNDS.rows.map((r) => (own[r.id] ? { ...r, name: own[r.id][0], text: own[r.id][1] } : r)) };
+}
 const REPUTATION = {
   last: 12, min: 10, seasonMin: 8, keep: 40,
   strikeRateScale: { state: 0.5, national: 0.5 },
@@ -4423,6 +4501,589 @@ const PARTNER_TALK = {
     ] },
   ],
 };
+const SWAPS = {
+  grind: ['grind', 'Hard yakka'],
+  hosed: ['not-out-win', 'Home and hosed'],
+  round: ['cheap-win', 'Glad of the others'],
+  rooms: ['won', 'All smiles'],
+  ice: ['nineties', 'Back on ice'],
+  don: ['ninety-nine', 'The Don would understand'],
+};
+const FLAVOUR = {
+  england: {
+    summer: true, pal: 'old son', close: 'the first pint\'s on me', lunch: 'the pie and mash tastes better', cup: 'cuppa',
+    heads: {
+      title: [['Open-top bus, please', '{side} beat {opp} in the final, and {name} makes {score}. Nobody is going to work tomorrow.']],
+      double: [['Tea, then more tea', '{score} from {name}: {opp} took two teas and still couldn\'t get him out.']],
+      'first-hundred': [['Tell your mum', 'A first hundred for {name}, {score} against {opp}. She will want the cutting.']],
+      'captain-hundred': [['Captain sensible', '{name} does the sensible thing and makes {score} against {opp}.']],
+      'hundred-win': [['Get the kettle on', '{score} from {name}, {opp} beaten, and time for a well-earned brew.']],
+      'hundred-loss': [['Typical', '{name} makes {score} and {side} lose to {opp}. It will probably rain tomorrow as well.']],
+      'hundred-away': [['Mad dogs and Englishmen', '{name} bats through the midday sun at {ground}: {score} against {opp}.']],
+      hundred: [['Not bad at all', 'High praise in these parts: {name} makes {score} against {opp}.'], ['Better than a bank holiday', '{score} off {balls} balls from {name}, and the sun even came out.']],
+      'career-runs': [['Form an orderly queue', '{name} passes {total} career runs, one patient push at a time.']],
+      'first-fifty': [['Jolly good start', 'A first fifty for {name}: {score} against {opp}, and polite applause all round.']],
+      fifty: [['Worth getting the deckchair out', '{name} strokes {score} at {ground}.'], ['Cream on the scone', '{score} from {name}. Jam first or cream first, it went down well.']],
+      duck: [['Duck, with orange sauce', '{name} is served up for nought against {opp}.'], ['Bad light', 'None of it from {name}, out for nought before the clouds arrived.']],
+      'golden-duck': [['Mind the gap', 'Between bat and pad, first ball: {name} is on the way back already.']],
+      won: [['Mustn\'t grumble', '{side} beat {opp}, {name} makes {score}, and nobody can find a thing to moan about.'], ['Fish and chips all round', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['Bring back the rain', '{side} lose to {opp}. {name} makes {score}, and the clouds came a day late.'], ['Mustn\'t dwell on it', '{opp} beat {side}. {name}: {score}. Chin up.']],
+      drawn: [['After you. No, after you', '{side} and {opp} are too polite to win it. {name}: {score}.']],
+      'cheap-loss': [['A wet weekend', 'Out for {runs}, beaten by {opp}: {name} has had better days.']],
+    },
+    swap: {
+      grind: ['Hard graft', '{name} grinds out {score} off {balls} balls. Up north they call that entertainment.'],
+      hosed: ['Home in time for tea', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} gets the pints in as {side} win.'],
+      rooms: ['All smiles', 'The {side} balcony is a happy place after a win over {opp}. {name}: {score}.'],
+      ice: ['Put the Pimm\'s away', '{runs} for {name}, and the jug goes back in the fridge.'],
+      don: ['Ninety-nine, no flake', 'One short of a hundred, and not even an ice cream: {name} out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Sun\'s out. Make the most of it, it won\'t last.', 'Nice and steady. Like queuing at the post office.'],
+      'new-ball-cloud': ['Proper English morning, this. Leave anything you don\'t have to play.'],
+      collapse: ['We\'ve been in worse holes. Last week, mostly.'],
+      worn: ['It\'s gone all Delhi out there. Smother it.'],
+      save: ['Bat like you\'re waiting for a bus. It\'ll come eventually.'],
+      'big-score': ['Keep going. They\'re singing your name, sort of in tune.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. The travelling supporters have found the shade and the bar.',
+      milestone: 'Test number {n} for England. They\'ll be naming a sandwich after you.',
+      captain: 'Your first Test in charge. The best job in the country, until you lose one.',
+      last: 'Your last Test for England. They\'ve come with flasks and hankies to say goodbye.',
+    },
+    offseason: {
+      rest: { text: 'A cottage in Cornwall, long walks, no cricket. You start the season fresh.' },
+      fitness: { text: 'Hill runs in the drizzle: sharper from the start.' },
+      'grade-coach': { text: 'The coach who taught you as a junior opens up the sports hall for a winter of throwdowns.' },
+    },
+    events: {
+      rain: 'Rain, naturally: {overs} overs a side, and the target cut to suit.',
+      road: 'A dry week and a heavy roller: the flattest pitch in the county.',
+    },
+    annual: 'The Pavilion Annual',
+    verdicts: ['A golden summer. Bowlers up and down the land saw more of {name}\'s bat than of their own families.', 'A summer of good honest graft: {name} was as dependable as drizzle.', 'A summer like the weather: {name} promised a bright spell that never came.'],
+    picked: 'A season average of {ave}, and a brown envelope on the doormat: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. "Terribly sorry, old chap," say the selectors. Next season it\'s {down}.',
+    surnames: ['Aldersley', 'Barraclough', 'Cawthorne', 'Dunderdale', 'Eckersall', 'Fothergill', 'Gawthorpe', 'Heptonstall', 'Inskip', 'Jagger-Holt', 'Kirkbride', 'Lonsborough', 'Micklethwaite', 'Netherwood', 'Osbaldeston', 'Pumphrey', 'Quarmby', 'Ravenscroft', 'Sedgwick-Rao', 'Threlfall', 'Uttley', 'Wigglesworth', 'Yelland', 'Akinwale'],
+  },
+  india: {
+    pal: 'yaar', close: 'the chai\'s on me', lunch: 'the dal and rice tastes better', cup: 'chai',
+    heads: {
+      title: [['Dhol, drums and a trophy', '{side} beat {opp} in the final. {name} makes {score}, and the dancing goes on till morning.']],
+      double: [['Paisa vasool, twice over', '{score} from {name} against {opp}: full value for every ticket sold.']],
+      'first-hundred': [['Laddoos for the whole street', 'A first hundred for {name}: {score} against {opp}, and the sweet shop has sold out.']],
+      'captain-hundred': [['Captain saab leads', '{name} shows them how it is done: {score} against {opp}.']],
+      'hundred-win': [['Blockbuster', 'A hero, a chase and a happy ending: {name} makes {score}, and {opp} are beaten.']],
+      'hundred-loss': [['Good film, sad ending', '{name} stars with {score}, but {opp} have the last scene.']],
+      'hundred-away': [['The whole street tuned in', 'Every television back home had it on: {name} makes {score} at {ground} against {opp}.']],
+      hundred: [['Burst the crackers', '{name} makes {score} against {opp}, and it sounds like Diwali.'], ['A hundred, with extra masala', '{score} off {balls} balls from {name}. {opp} reach for the water.']],
+      'career-runs': [['The meter keeps running', 'Like an auto-rickshaw in traffic, {name} ticks past {total} career runs.']],
+      'first-fifty': [['Ma is watching', 'A first fifty for {name}, {score} against {opp}, and the phone at home won\'t stop ringing.']],
+      fifty: [['Paisa vasool', 'Money\'s worth from {name}: {score} at {ground}.'], ['Hot as a samosa', '{score} off {balls} balls from {name}, served fresh.']],
+      duck: [['Cut short, like the power', '{name} goes out for nought against {opp}, and everyone says "arre, yaar".'], ['Anda', 'An egg for {name}, and not the breakfast kind.']],
+      'golden-duck': [['Chai still hot', '{name} is back before anyone has taken a sip. First ball, gone.']],
+      won: [['Full marks', '{side} beat {opp}. {name} makes {score}, and even the uncles approve.'], ['Mithai in the dressing room', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['A thousand experts', '{side} lose to {opp}. {name} makes {score}, and every tea stall knows what went wrong.'], ['Kya hua?', '{opp} beat {side}, {name} makes {score}, and the questions have started.']],
+      drawn: [['Stuck in traffic', 'Neither {side} nor {opp} can get through. {name}: {score}.']],
+      'cheap-loss': [['TV sets in danger', 'Out for {runs} and beaten by {opp}: a bad day to be {name}.']],
+    },
+    swap: {
+      grind: ['Dal, roti and dead bats', '{name} serves plain food: {score} off {balls} balls.'],
+      hosed: ['Tension over', '{name} ({runs} not out) helps {side} past {opp}. Everyone may breathe out.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} pays for the chai as {side} win.'],
+      rooms: ['All smiles', 'Sweets are going round the {side} dressing room after a win over {opp}. {name}: {score}.'],
+      ice: ['Lid back on the laddoos', '{runs} for {name}, and the sweets go back in the box.'],
+      don: ['One rupee short', '{name} counts out ninety-nine against {opp} and can\'t find the last coin.'],
+    },
+    talk: {
+      any: ['Bat like it\'s the maidan and we lose our turn if we\'re out.', 'They\'ll chat all day. Smile and take the single.'],
+      worn: ['It\'s dust now. Same as home when we were kids. Play late.'],
+      collapse: ['Deep breath, yaar. Everybody\'s mother is watching.'],
+      'following-on': ['Eden Gardens, 2001. It\'s been done before. Bat.'],
+      nearly: ['Half the country isn\'t breathing. Finish it quickly.'],
+      'big-score': ['Don\'t throw it away. They\'ll bring it up at every wedding.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. The suitcase is half kit, half your mother\'s pickle.',
+      milestone: 'Test number {n} for India. Out of a billion hopefuls, very few get here.',
+      captain: 'Your first Test as captain. The toss is yours, and so are a billion opinions.',
+      last: 'Your last Test for India. They are chanting your name, and nobody wants the day to end.',
+    },
+    offseason: {
+      rest: { text: 'The family home in the hills, mangoes, no cricket. You start the season fresh.' },
+      fitness: { text: 'Yoga at dawn, sprints before breakfast: sharper from the start.' },
+      'grade-coach': { text: 'The old coach still has his whistle and his one-stump drill. Months of throwdowns.' },
+    },
+    events: {
+      rain: 'A late monsoon shower: {overs} overs a side, and the target cut to suit.',
+      road: 'Rolled flat as a chapati: a road.',
+    },
+    annual: 'The Maidan Almanac',
+    verdicts: ['A season they will tell grandchildren about: {name} batted, and shopkeepers forgot to serve.', 'Steady as the morning train, and more punctual: {name} was good value all season.', 'A season that never left the station: {name} will want a fresh ticket.'],
+    picked: 'A season average of {ave}, and the news reaches your street before the call does: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. There are fifty more in the queue, and the selectors have called one. Next season: {down}.',
+    surnames: ['Adarkar', 'Barot', 'Chandorkar', 'Dabholkar', 'Engineer-Shah', 'Phansekar', 'Gaekwar', 'Hattangadi', 'Inamdar', 'Jadeshwar', 'Kirloskar', 'Limaye', 'Mahimkar', 'Narvekar', 'Olkar', 'Panshikar', 'Redkar', 'Shirodkar', 'Talpade', 'Ullal', 'Vaidyar', 'Walimbe', 'Yelavarthi', 'Zaveri'],
+  },
+  pakistan: {
+    pal: 'yaar', close: 'the doodh patti\'s on me', lunch: 'the biryani tastes better', cup: 'chai',
+    heads: {
+      title: [['Dhol all night', '{side} beat {opp} in the final. {name} makes {score}, and nobody is going home.']],
+      double: [['Shahenshah', 'King for a day, and then another: {name} makes {score} against {opp}.']],
+      'first-hundred': [['Mithai for everyone', 'A first hundred for {name}: {score} against {opp}, and the sweet boxes are out.']],
+      'captain-hundred': [['Follow the captain', '{name} walks out first and stays longest: {score} against {opp}.']],
+      'hundred-win': [['Shabash!', '{score} from {name}, and {opp} are beaten. For once, nobody argued.']],
+      'hundred-loss': [['Only {side}', '{name} makes {score}, victory is certain, and {opp} win. Of course they do.']],
+      'hundred-away': [['Heard back home', '{name} makes {score} at {ground}, and the horns are going on every street in Lahore.']],
+      hundred: [['Wah, wah!', '{name} recites {score} against {opp}, and every line is applauded.'], ['Hot off the tandoor', '{score} off {balls} balls from {name}. Careful, {opp}.']],
+      'career-runs': [['Painted on every truck', '{total} career runs for {name}. The truck artists have been told.']],
+      'first-fifty': [['The street goes quiet, then loud', 'A first fifty for {name}: {score} against {opp}.']],
+      fifty: [['Kamaal', '{name} makes {score} at {ground}, wrists and all.'], ['Well seasoned', '{score} off {balls} balls from {name}, with a bit of extra chilli.']],
+      duck: [['Load-shedding', 'The lights go out on {name}: nought against {opp}.'], ['Anda', '{name} orders an egg and gets one. Out for nought.']],
+      'golden-duck': [['Gone before the chai came', 'First ball, {name} is out, and the cup is still too hot to hold.']],
+      won: [['Never in doubt', '{side} beat {opp}. {name}: {score}. It was in doubt the whole way.'], ['Biryani for all', '{side} see off {opp}, with {score} from {name}.']],
+      lost: [['An inquiry is expected', '{side} lose to {opp}. {name} makes {score}, and the TV panels sit until midnight.'], ['How?', '{opp} beat {side}. {name}: {score}. The rickshaw drivers want answers.']],
+      drawn: [['Chai, and no decision', '{side} and {opp} talk it over and settle nothing. {name}: {score}.']],
+      'cheap-loss': [['A long drive home', 'Out for {runs}, beaten by {opp}. {name} switches the radio off.']],
+    },
+    swap: {
+      grind: ['Sabr', 'Patience, and plenty of it: {name} makes {score} off {balls} balls.'],
+      hosed: ['Heart rates return to normal', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} orders the karahi as {side} win.'],
+      rooms: ['All smiles', 'The {side} dressing room is loud and full of sweets after a win over {opp}. {name}: {score}.'],
+      ice: ['The mithai can wait', '{runs} for {name}, and the box is tied up with string again.'],
+      don: ['Kite string cut', 'So high, so close: {name} falls for {runs} against {opp}, one short.'],
+    },
+    talk: {
+      any: ['Play your natural game. Unless it\'s the reckless one.', 'Bat time, yaar. We only panic when we hurry.'],
+      collapse: ['We do this every time. Then somebody\'s a hero. Your turn.'],
+      nearly: ['Don\'t make it exciting. We always make it exciting.'],
+      worn: ['The old ball\'s going to reverse. Watch the shiny side and play late.'],
+      save: ['Hanif once batted sixteen hours. I\'m only asking for two.'],
+      set: ['Lovely wrists. Keep them, and keep your wicket.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}, with green flags in one noisy corner.',
+      milestone: 'Test number {n} for Pakistan. Selectors have come and gone, and you are still here.',
+      captain: 'Your first Test as captain. The hottest seat in the country, and the toss is yours.',
+      last: 'Your last Test for Pakistan. Rose petals at the gate and a crowd that won\'t sit down.',
+    },
+    offseason: {
+      rest: { text: 'Cool air in the Hunza valley, apricots, no cricket. You start the season fresh.' },
+      fitness: { text: 'Hill runs with the army trainers at Kakul: sharper from the start.' },
+      'spin-camp': { name: 'A spin camp in Multan' },
+      'grade-coach': { text: 'The old ustad gives you his evenings: months of throwdowns, and no compliments.' },
+    },
+    events: {
+      rain: 'A cloudburst before the start: {overs} overs a side, and the target cut to suit.',
+      road: 'Rolled until it shines, flat as the motorway: a road.',
+    },
+    annual: 'The Green Crescent Annual',
+    verdicts: ['A season to set to music. {name} batted like a poet with a grudge, and bowlers paid for every couplet.', 'In a side of storms, {name} was the roof: useful runs, week after week.', 'A season of early walks back. {name} will be glad when the chat shows find someone else.'],
+    picked: 'A season average of {ave}, and even the TV experts agree: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. New selection committee, new broom, and you\'re swept out. Next season it\'s {down}.',
+    surnames: ['Abbasi-Khel', 'Burki', 'Chaudhary-Raza', 'Durrani-Beg', 'Faruqi', 'Gardezi', 'Hamdani', 'Isphahani', 'Janjua', 'Kasuri', 'Leghari', 'Mazari', 'Niazi-Khel', 'Orakzai', 'Paracha', 'Qizilbash', 'Rizwani', 'Soomro', 'Tareen', 'Usmani', 'Wasti', 'Yusufi', 'Zuberi', 'Khichi'],
+  },
+  newzealand: {
+    summer: true, pal: 'bro', close: 'the first pie\'s on me', lunch: 'the lamb rolls taste better', cup: 'cuppa',
+    heads: {
+      title: [['Told no one, won it all', '{side} quietly beat {opp} in the final. {name} makes {score} and thanks the groundsman.']],
+      double: [['Longer than a Sunday tramp', '{score} from {name} against {opp}, with good views the whole way.']],
+      'first-hundred': [['Shout it from the bach', 'A first hundred for {name}: {score} against {opp}. Even Dad said "good on ya".']],
+      'captain-hundred': [['Good keen captain', '{name} does the job without any fuss: {score} against {opp}.']],
+      'hundred-win': [['Sweet as', '{score} from {name}, and {opp} are beaten.']],
+      'hundred-loss': [['Close, but no pavlova', '{name} makes {score}, but {opp} take the win.']],
+      'hundred-away': [['Small country, big innings', '{name} makes {score} at {ground} against {opp}. Half of home stayed up for it.']],
+      hundred: [['Yeah, not bad', '{name} describes {score} against {opp} in full.'], ['Hokey pokey, two scoops', 'A treat from {name}: {score} off {balls} balls.']],
+      'career-runs': [['Counting past the sheep', '{total} career runs for {name}, and still nobody has fallen asleep.']],
+      'first-fifty': [['Good on ya', 'A first fifty for {name}: {score} against {opp}, and toots from the cars on the boundary.']],
+      fifty: [['Tidy', '{name} makes {score} at {ground}. No fuss, no bother.'], ['Solid as a kauri', '{score} off {balls} balls from {name}.']],
+      duck: [['Flightless bird', '{name} never gets off the ground: nought against {opp}.'], ['Yeah, nah', '{name} has a think about it and is out for nought.']],
+      'golden-duck': [['Jandals still on', 'First ball, gone. {name} has barely left the picnic rug.']],
+      won: [['Chuffed', '{side} beat {opp}. {name}: {score}. A few people even smiled.'], ['Punching up again', '{side} knock over {opp}, with {score} from {name}.']],
+      lost: [['Good effort, though', '{side} lose to {opp}. {name} makes {score}, and everyone shakes hands nicely.'], ['Blame the wind', '{opp} beat {side}. {name}: {score}. It was blowing both ways.']],
+      drawn: [['Yeah, nah', '{side} and {opp}: could have won it, didn\'t. {name}: {score}.']],
+      'cheap-loss': [['Four seasons, all bad', 'Out for {runs} and beaten by {opp}: a day in full for {name}.']],
+    },
+    swap: {
+      grind: ['Number eight wire', 'Not pretty, but it holds: {name} makes {score} off {balls} balls.'],
+      hosed: ['She\'ll be right', '{name} ({runs} not out) helps {side} past {opp}, and she was.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} is on barbecue duty as {side} win.'],
+      rooms: ['All smiles', 'The chilly bin is open in the {side} rooms after a win over {opp}. {name}: {score}.'],
+      ice: ['The pav stays in the oven', '{runs} for {name}, and no hundred to put the cream on.'],
+      don: ['Martin Crowe would understand', 'He once fell for 299. {name} falls for {runs} against {opp}: still one short.'],
+    },
+    talk: {
+      any: ['No rush, bro. Nobody\'s watching but the seagulls.', 'Keep it simple. Bat, tea, bat.'],
+      'new-ball': ['It\'s as green as the outfield. Which one\'s the pitch again?'],
+      collapse: ['We\'ve got them right where they want us. Dig in.'],
+      evening: ['Wind\'s swung round. Hold on to your cap and your wicket.'],
+      save: ['Bit of number eight wire needed here. Hold it together.'],
+      'big-score': ['Don\'t get flash now. Just keep doing that.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. A long way from the bach.',
+      milestone: 'Test number {n} for New Zealand. You\'d never mention it yourself, so we will.',
+      captain: 'Your first Test as captain. You lead them out, and nobody makes a fuss, though they\'d like to.',
+      last: 'Your last Test for New Zealand. The whole bank is standing, rugs and all, to say goodbye.',
+    },
+    offseason: {
+      rest: { text: 'The bach, a bit of fishing, no cricket. You start the season fresh.' },
+      fitness: { text: 'Up the hills and down again with a pack on: sharper from the start.' },
+      'grade-coach': { text: 'The old coach has the woolshed set up with a net: a winter of throwdowns.' },
+    },
+    events: {
+      rain: 'A southerly came through: {overs} overs a side, and the target cut to suit.',
+      road: 'They forgot to leave the grass on, for once: a road.',
+    },
+    annual: 'The Long White Annual',
+    verdicts: ['A summer of rare quality, and {name} would like it known that the others batted well too.', 'No fuss, plenty of runs: {name} was as handy as a pocket knife all summer.', 'A summer to leave out in the rain. {name} will say little, and fair enough.'],
+    picked: 'A season average of {ave}, and a call while you\'re at the dairy: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. "Yeah, nah," say the selectors, kindly. Next season it\'s {down}.',
+    surnames: ['Abernathy', 'Braithwaite-Moana', 'Corrigan', 'Drummond', 'Eketone', 'Farquharson', 'Glenorchy', 'Hape-Smith', 'Invercauld', 'Jardine-Hill', 'Kereama', 'Loughnan', 'Maniapoto', 'Nepia', 'Ormond', 'Parata', 'Rangihuna', 'Selwyn', 'Tuhoro', 'Urquhart', 'Vaipulu', 'Waitoa', 'Yeoman', 'McKerrow'],
+  },
+  southafrica: {
+    summer: true, pal: 'boet', close: 'the braai\'s at my place', lunch: 'the bunny chow tastes better', cup: 'rooibos',
+    heads: {
+      title: [['Light the fires', '{side} beat {opp} in the final. {name} makes {score}, and the braai goes on till Tuesday.']],
+      double: [['Bigger than the mountain', '{score} from {name}, and {opp} spend a very long time looking up at it.']],
+      'first-hundred': [['Lekker!', 'A first hundred for {name}: {score} against {opp}.']],
+      'captain-hundred': [['Lead lion', '{name} goes first and the rest follow: {score} against {opp}.']],
+      'hundred-win': [['Braai time', '{score} from {name}, {opp} well done, and the coals are ready.']],
+      'hundred-loss': [['Ag, shame', '{name} makes {score} and {side} still lose to {opp}.']],
+      'hundred-away': [['Boerewors goes abroad', '{name} brings the heat to {ground}: {score} against {opp}.']],
+      hundred: [['Big five? Big hundred', 'Spotted at {ground}: {name}, {score}, and in no hurry to move.'], ['Tough as biltong', '{opp} chew on {name} for {balls} balls and get nowhere: {score}.']],
+      'career-runs': [['Long trek, good roads', '{name} rolls past {total} career runs.']],
+      'first-fifty': [['Now now, not just now', 'It has finally come: a first fifty for {name}, {score} against {opp}.']],
+      fifty: [['Sharp-sharp', '{name} makes {score} off {balls} balls.'], ['Sweet as a koeksister', '{score} from {name} at {ground}, all timing and syrup.']],
+      duck: [['Load-shedding', 'No power from {name}: out for nought against {opp}.'], ['Eish', '{name}, nought. That is the whole report.']],
+      'golden-duck': [['Bakkie still running', '{name} is out first ball. The engine hadn\'t even been switched off.']],
+      won: [['Vuvuzelas out', '{side} beat {opp}, {name} makes {score}, and the neighbours know about it.'], ['All together now', '{side} get past {opp}, with {score} from {name}.']],
+      lost: [['Ja, well, no, fine', '{side} lose to {opp}. {name}: {score}. Nobody wants to talk about it.'], ['The calculators are out', '{opp} beat {side}. {name} makes {score}, and somebody checks the sums again.']],
+      drawn: [['Just now', '{side} would have won it, just now. {opp} hold on, and {name} makes {score}.']],
+      'cheap-loss': [['Coals gone cold', 'Out for {runs} and beaten by {opp}: {name} goes home early.']],
+    },
+    swap: {
+      grind: ['Vasbyt', 'Bite down and hold on: {name} makes {score} off {balls} balls.'],
+      hosed: ['Home before the storm', '{name} ({runs} not out) helps {side} past {opp} as the thunder rolls in.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} turns the boerewors as {side} win.'],
+      rooms: ['All smiles', 'There is singing in the {side} rooms after a win over {opp}. {name}: {score}.'],
+      ice: ['Nobody touch the melktert', '{runs} for {name}, and the cake goes back in the fridge.'],
+      don: ['One short of the summit', 'You can see the cable car from there: {name} out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Bat like you\'ve got nowhere to be, boet.', 'Let it go past. It\'s only noise and bounce.'],
+      'new-ball': ['It\'ll bounce like a springbok early on. Leave on length.'],
+      collapse: ['Vasbyt now. We don\'t fold, we dig.'],
+      nearly: ['No sums, no rain, no drama. Just the runs.'],
+      worn: ['Cracks are wide enough to lose a coin in. Play straight.'],
+      save: ['We once blocked all day in Adelaide. Same again, hey?'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. There\'s biltong in the kit bag for emergencies.',
+      milestone: 'Test number {n} for South Africa. A long road, and you\'ve walked every step.',
+      captain: 'Your first Test as captain. Eleven languages in the stands, one team in the middle, and the toss is yours.',
+      last: 'Your last Test for South Africa. They sing you all the way to the middle.',
+    },
+    offseason: {
+      rest: { text: 'The bushveld, a campfire, no cricket. You start the season fresh.' },
+      fitness: { text: 'Up Table Mountain twice before breakfast: sharper from the start.' },
+      'grade-coach': { text: 'The coach from your old school still shouts from the same corner of the net: a winter of throwdowns.' },
+    },
+    events: {
+      rain: 'A Highveld-sized thunderstorm: {overs} overs a side, and the target cut to suit.',
+      road: 'Baked hard and rolled flat as the Karoo: a road.',
+    },
+    annual: 'The Springveld Annual',
+    verdicts: ['A lion of a summer. {name} walked out, and bowlers looked for the nearest tree.', 'A summer built like a good dry-stone wall: {name} did not look flashy, and did not fall down.', 'A dry summer for {name}, with no rain in sight and precious few runs.'],
+    picked: 'A season average of {ave}, and somebody turns the music down to take the call: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. "Sorry, hey," say the selectors, and they mean it. Next season it\'s {down}.',
+    surnames: ['Appollis', 'Badenhorst', 'Cilliers-Nel', 'Dippenaar-Louw', 'Esterhuyse', 'Fredericks-May', 'Gqola', 'Hlatshwayo', 'Isaacson', 'Jacobsz', 'Khumalo-Reid', 'Lategan-Roos', 'Mthembu', 'Naidoo-Pillay', 'Odendaal', 'Potgieter', 'Qwabe', 'Ribeiro', 'Sithole', 'Tshabalala', 'Uys', 'Venter-Brink', 'Williamse', 'Xaba'],
+  },
+  westindies: {
+    pal: 'skipper', close: 'the mauby\'s on me', lunch: 'the macaroni pie tastes better', cup: 'tea',
+    heads: {
+      title: [['Carnival comes early', '{side} beat {opp} in the final. {name} makes {score}, and the road is closed for dancing.']],
+      double: [['Encore after encore', '{score} from {name} against {opp}. The band has run out of songs.']],
+      'first-hundred': [['Ring the church bell', 'A first hundred for {name}: {score} against {opp}, and Granny knew it all along.']],
+      'captain-hundred': [['Bandleader', '{name} calls the tune with {score}, and {opp} dance to it.']],
+      'hundred-win': [['Fire in the hole, fete in the stand', '{name} makes {score}, and {opp} are beaten.']],
+      'hundred-loss': [['Sweet innings, sour ending', '{name} makes {score}, but {opp} spoil the party.']],
+      'hundred-away': [['Sun in the suitcase', '{name} brings the islands to {ground}: {score} against {opp}.']],
+      hundred: [['Calypso hundred', 'Somebody will have to write a verse for {name}: {score} against {opp}.'], ['Pepper sauce', '{score} off {balls} balls from {name}, and {opp} are sweating.']],
+      'career-runs': [['Tell them in the rum shop', '{total} career runs for {name}, and an argument about who saw the first one.']],
+      'first-fifty': [['The conch shell sounds', 'A first fifty for {name}: {score} against {opp}.']],
+      fifty: [['Sweet like sugar cane', '{name} makes {score} at {ground}.'], ['Collar up, bat high', '{score} off {balls} balls from {name}, with style to spare.']],
+      duck: [['Coconut, straight on the head', '{name} never saw it coming: nought against {opp}.'], ['Steups', '{name}, out for nought. The whole stand sucks its teeth.']],
+      'golden-duck': [['Music hadn\'t even started', '{name} is out first ball, and the DJ is caught without a record.']],
+      won: [['Turn the speakers up', '{side} beat {opp}, with {score} from {name}.'], ['Flying fish for everyone', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['In my day, says everyone', '{side} lose to {opp}. {name} makes {score}, and the old fast bowlers shake their heads.'], ['Rain on the fete', '{opp} beat {side}. {name}: {score}.']],
+      drawn: [['Dominoes, blocked game', 'Nobody can play a card: {side} and {opp} share it. {name}: {score}.']],
+      'cheap-loss': [['Bus gone', 'Out for {runs}, beaten by {opp}. {name} misses that one as well.']],
+    },
+    swap: {
+      grind: ['Slow boil', 'Good pelau can\'t be rushed: {name} makes {score} off {balls} balls.'],
+      hosed: ['Easy, man, easy', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} buys the fish cakes as {side} win.'],
+      rooms: ['All smiles', 'You can hear the {side} dressing room from the beach after a win over {opp}. {name}: {score}.'],
+      ice: ['Black cake back in the tin', '{runs} for {name}, and the party is put off.'],
+      don: ['One wave short of the shore', 'Paddled all that way, and {name} is out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Play with style, but play straight first.', 'Listen to the crowd. They\'ll tell you what you did wrong.'],
+      'new-ball': ['Quick bowling? We grew up on that for breakfast. Leave well.'],
+      collapse: ['The music\'s stopped. Let\'s get it going again.'],
+      worn: ['It\'s keeping low now. Bend those knees like you\'re under the limbo bar.'],
+      nearly: ['Don\'t start the party yet. Two more pushes.'],
+      'big-score': ['Lara made 400. You\'ve got time.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. Pack a jumper, and a bottle of pepper sauce.',
+      milestone: 'Test number {n} for the West Indies. All the islands claim you now.',
+      captain: 'Your first Test as captain. Many islands, one maroon cap, and the toss is yours.',
+      last: 'Your last Test for the West Indies. The conch shells and the horns are out to say goodbye.',
+    },
+    offseason: {
+      rest: { text: 'A quiet bay, a hammock, no cricket. You start the season fresh.' },
+      fitness: { text: 'Sprints in soft sand, then a swim round the point: sharper from the start.' },
+      'spin-camp': { name: 'A spin camp in Guyana' },
+      'grade-coach': { text: 'The coach who taught you as a junior sets up a net by the cane fields: months of throwdowns.' },
+    },
+    events: {
+      rain: 'A tropical shower, heavy and gone in an hour: {overs} overs a side, and the target cut to suit.',
+      road: 'Rolled until you can see your face in it: a road.',
+    },
+    annual: 'The Islands Cricket Annual',
+    verdicts: ['A season with its own theme song. {name} batted, and conch shells were heard two islands away.', 'As regular as the trade wind: {name} blew runs in all season.', 'A season that never found the beat. {name} will want a new record on the turntable.'],
+    picked: 'A season average of {ave}, and the radio says it first: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. The rum shop saw it coming, or says so: you\'re dropped. Next season it\'s {down}.',
+    surnames: ['Archibald', 'Barnwell', 'Codrington', 'Devonish-Lee', 'Ellcock', 'Farnum', 'Goddard-Pile', 'Hoyte', 'Inniss', 'Jordan-Bovell', 'Kellman', 'Layne', 'Millington', 'Niles', 'Ottley-James', 'Persaud-Lall', 'Quintyne', 'Ramcharan-Cole', 'Sealy-Gill', 'Toppin', 'Vanterpool', 'Wiltshire-Ford', 'Yarde', 'Bascombe'],
+  },
+  srilanka: {
+    pal: 'machang', close: 'the plain tea\'s on me', lunch: 'the rice and curry tastes better', cup: 'Ceylon tea',
+    heads: {
+      title: [['Strike up the papare', '{side} beat {opp} in the final. {name} makes {score}, and the trumpets won\'t stop.']],
+      double: [['Longer than the Perahera', '{score} from {name}, and {opp} watch the whole procession go by.']],
+      'first-hundred': [['Milk rice for the neighbours', 'A first hundred for {name}: {score} against {opp}, and the kiribath is on the table.']],
+      'captain-hundred': [['Head elephant', '{name} walks in front, and nobody argues: {score} against {opp}.']],
+      'hundred-win': [['Light the crackers', '{score} from {name}, and {opp} are beaten.']],
+      'hundred-loss': [['Tea without sugar', '{name} makes {score}, but {opp} take the win and the sweetness with it.']],
+      'hundred-away': [['Small island, long shadow', '{name} makes {score} at {ground} against {opp}.']],
+      hundred: [['Aiyo, what an innings', '{name} makes {score} against {opp}, and nobody goes home early.'], ['High-grown, top quality', 'Picked with care and left to brew: {score} from {name} off {balls} balls.']],
+      'career-runs': [['The train climbs on', 'Round one more bend, and {name} passes {total} career runs.']],
+      'first-fifty': [['Amma will frame it', 'A first fifty for {name}: {score} against {opp}.']],
+      fifty: [['Kottu rhythm', 'Chop, chop, chop: {name} makes {score} off {balls} balls.'], ['Cool as a king coconut', '{score} from {name} at {ground}.']],
+      duck: [['Umbrella up, umbrella down', '{name} is there and back between showers: nought against {opp}.'], ['Aiyo', '{name} is out for nought. There is no other word for it.']],
+      'golden-duck': [['Three-wheeler still waiting', '{name} is out first ball. The fare has hardly moved.']],
+      won: [['Baila in the stands', '{side} beat {opp}, {name} makes {score}, and the uncles are dancing.'], ['Smiles all the way home', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['Too much chilli', '{side} choke on {opp}. {name}: {score}.'], ['The band packs up', '{opp} beat {side}. {name} makes {score}, and one trumpet plays on, sadly.']],
+      drawn: [['Rain at four, as usual', '{side} and {opp} finish level. {name}: {score}.']],
+      'cheap-loss': [['Slow train home', 'Out for {runs} and beaten by {opp}: a long ride for {name}.']],
+    },
+    swap: {
+      grind: ['Clay pot cooking', 'Low heat, long wait: {name} makes {score} off {balls} balls.'],
+      hosed: ['Safe in harbour', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} fetches the short eats as {side} win.'],
+      rooms: ['All smiles', 'Somebody has found a drum in the {side} dressing room after a win over {opp}. {name}: {score}.'],
+      ice: ['No milk rice today', '{runs} for {name}, and the pot goes back on the shelf.'],
+      don: ['One step short of the rock', 'All those stairs, and no view: {name} out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Play it late, machang. Later than that.', 'Smile. It annoys them more than sixes do.'],
+      worn: ['It\'s turning like a Galle taxi. Use your feet or stay right back.'],
+      collapse: ['Easy, machang. One over, then another. We\'ve seen worse storms.'],
+      save: ['Bat like Mahela and Sanga in 2006. Well, some of the way.'],
+      evening: ['The papare\'s getting louder. Good. They\'re tired, we\'re not.'],
+      'big-score': ['Keep going, the band knows plenty more songs.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. A cold wind, and one flag with a lion on it.',
+      milestone: 'Test number {n} for Sri Lanka. A small island doesn\'t forget its big players.',
+      captain: 'Your first Test as captain. The lion on the cap is yours to look after, and so is the toss.',
+      last: 'Your last Test for Sri Lanka. The papare band has saved its best tune for you.',
+    },
+    offseason: {
+      rest: { text: 'Down south, a slow surf, no cricket. You start the season fresh.' },
+      fitness: { text: 'Every step of Adam\'s Peak before sunrise: sharper from the start.' },
+      'spin-camp': { name: 'A spin camp in Galle' },
+      'grade-coach': { text: 'Your old school coach still knows your worst habit by name: months of throwdowns.' },
+    },
+    events: {
+      rain: 'The monsoon looked in early: {overs} overs a side, and the target cut to suit.',
+      road: 'Flat as a hopper pan, without the curve: a road.',
+    },
+    annual: 'The Serendib Cricket Annual',
+    verdicts: ['A season to brew slowly and remember. {name} was the finest leaf on the hill.', 'Rice and curry runs, there every day and never dull: {name} fed the side all season.', 'A season washed out. {name} waited for the sun, and it went somewhere else.'],
+    picked: 'A season average of {ave}, and the whole lane comes round to tell you: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. The selectors shake their heads, side to side, and this time it means no. Next season: {down}.',
+    surnames: ['Abeywardena', 'Bulathsinhala', 'Cooray', 'Devendra', 'Ekanayake', 'Fonseka', 'Gunatilleke-Mel', 'Hettiarachchige', 'Illeperuma', 'Jayakody', 'Kulasuriya', 'Lokuge', 'Mapalagama', 'Navaratnam', 'Obeyesekere', 'Pallewatte', 'Rambukwella', 'Seneviratne', 'Tillekeratne-Bandara', 'Udugama', 'Vithanage', 'Wijesundara', 'Yatawara', 'Kandiah'],
+  },
+  bangladesh: {
+    pal: 'bhai', close: 'the cha\'s on me', lunch: 'the khichuri tastes better', cup: 'cha',
+    heads: {
+      title: [['The whole para is dancing', '{side} beat {opp} in the final. {name} makes {score}, and the horns go all night.']],
+      double: [['Wide as the Padma', '{score} from {name}, and {opp} can\'t see the other bank.']],
+      'first-hundred': [['Mishti for everyone', 'A first hundred for {name}: {score} against {opp}, and the sweet shop has a queue.']],
+      'captain-hundred': [['At the helm', '{name} takes the tiller himself: {score} against {opp}.']],
+      'hundred-win': [['Tiger, tiger', '{name} makes {score}, and {opp} are eaten whole.']],
+      'hundred-loss': [['So near, again', '{name} makes {score}, but {opp} win. The poets will handle this one.']],
+      'hundred-away': [['Nobody got any work done', 'Every tea stall at home had the match on: {name} makes {score} at {ground}.']],
+      hundred: [['King of fish', 'A prize ilish of an innings: {name} makes {score} against {opp}.'], ['Ring every rickshaw bell', '{score} off {balls} balls from {name}, and the street is very loud.']],
+      'career-runs': [['The river keeps rising', '{name} flows past {total} career runs.']],
+      'first-fifty': [['Darun!', 'A first fifty for {name}: {score} against {opp}.']],
+      fifty: [['Fuchka-sharp', 'Small, crisp and gone in a mouthful: {score} off {balls} balls from {name}.'], ['A good strong cha', '{name} makes {score} at {ground}, and everyone feels better.']],
+      duck: [['Slipped off the ferry', '{name} misses his step: nought against {opp}.'], ['Dim', 'An egg for {name}, out for nought.']],
+      'golden-duck': [['Still stuck at the lights', 'Half the crowd hadn\'t got there: {name} is out first ball.']],
+      won: [['The tigers dine well', '{side} beat {opp}, with {score} from {name}.'], ['Horns all the way home', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['Every tea stall has a theory', '{side} lose to {opp}. {name}: {score}.'], ['Low tide', '{opp} beat {side}. {name} makes {score}. It comes back in, they say.']],
+      drawn: [['Gridlock', 'Nobody moves: {side} and {opp} share it. {name}: {score}.']],
+      'cheap-loss': [['No umbrella', 'Out for {runs}, beaten by {opp}, and then the rain. Poor {name}.']],
+    },
+    swap: {
+      grind: ['Rowing upstream', '{name} makes {score} off {balls} balls, one pull at a time.'],
+      hosed: ['Boat safely in', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} brings the biryani as {side} win.'],
+      rooms: ['All smiles', 'There is singing and mishti in the {side} dressing room after a win over {opp}. {name}: {score}.'],
+      ice: ['The mishti stays in the box', '{runs} for {name}, and nobody dares open it.'],
+      don: ['One stop short', 'So close he could see the station: {name} out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Bat slowly, bhai. This isn\'t Dhaka traffic, nobody\'s honking.', 'Straight bat. Sweep only if you mean it.'],
+      worn: ['It\'s Mirpur on a Friday. Get forward, or right back.'],
+      collapse: ['The boat\'s rocking. Sit still and row.'],
+      nearly: ['Remember all the close ones? Let\'s not have another. Singles.'],
+      save: ['Every ball counts, bhai. They can\'t take the light away from us.'],
+      nineties: ['The whole para has stopped breathing. So breathe for them.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. One corner is in red and green, and louder than the rest.',
+      milestone: 'Test number {n} for Bangladesh. A young Test nation, and you have been there for a good part of it.',
+      captain: 'Your first Test as captain. The tiger on the cap is watching, and the toss is yours.',
+      last: 'Your last Test for Bangladesh. They have waited since dawn, with flowers, to say goodbye.',
+    },
+    offseason: {
+      rest: { text: 'The village, a fishing line, no cricket. You start the season fresh.' },
+      fitness: { text: 'Runs along the long beach at Cox\'s Bazar: sharper from the start.' },
+      'spin-camp': { name: 'A spin camp at Mirpur' },
+      'grade-coach': { text: 'The coach who taught you as a junior meets you before the traffic does: months of throwdowns.' },
+    },
+    events: {
+      rain: 'The sky opened, as it does: {overs} overs a side, and the target cut to suit.',
+      road: 'Flat as the delta: a road.',
+    },
+    annual: 'The Delta Cricket Annual',
+    verdicts: ['A season for the songbooks. {name} batted, and the ferries ran late so people could listen.', 'Like the river at its best, steady and useful: {name} kept the runs coming all season.', 'A season on the sandbank. {name} was stuck fast, and waits for the water to rise.'],
+    picked: 'A season average of {ave}, and three cousins ring at once: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. The selectors have an explanation, and it is long: you\'re dropped. Next season it\'s {down}.',
+    surnames: ['Akonda', 'Bhowmick', 'Chakladar', 'Dafadar', 'Faraizi', 'Goldar', 'Hawladar-Khan', 'Imrose', 'Joarder', 'Karmaker', 'Laskarpur', 'Mirdha', 'Naskar', 'Palwan', 'Quraishy', 'Rarhi', 'Sardarpur', 'Talukdar-Roy', 'Ukil', 'Waheduzzaman', 'Zamaddar', 'Bepary', 'Sheikhpura', 'Dhali'],
+  },
+  afghanistan: {
+    pal: 'brother', close: 'the green tea\'s on me', lunch: 'the Kabuli pulao tastes better', cup: 'green tea',
+    heads: {
+      title: [['Attan in the outfield', '{side} beat {opp} in the final. {name} makes {score}, and the circle of dancers keeps growing.']],
+      double: [['Over the high pass', '{score} from {name}, and {opp} are left at the bottom of the mountain.']],
+      'first-hundred': [['Pulao for the village', 'A first hundred for {name}: {score} against {opp}, and the big pot is on the fire.']],
+      'captain-hundred': [['First up the mountain', '{name} leads and the rest rope up behind: {score} against {opp}.']],
+      'hundred-win': [['Kites up', '{score} from {name}, {opp} beaten, and the sky is full of colour.']],
+      'hundred-loss': [['A lion alone', '{name} makes {score}, but {opp} win.']],
+      'hundred-away': [['The radio stays on', '{name} makes {score} at {ground} against {opp}, and nobody at home turns in early.']],
+      hundred: [['Best pomegranate on the tree', '{name} picks out {score} against {opp}.'], ['Buzkashi with a bat', '{name} rides off with it: {score} off {balls} balls.']],
+      'career-runs': [['One more knot in the carpet', '{total} career runs for {name}, and the pattern is starting to show.']],
+      'first-fifty': [['Green tea all round', 'A first fifty for {name}: {score} against {opp}.']],
+      fifty: [['High as a Kabul kite', '{name} makes {score} at {ground}.'], ['Fresh naan', '{score} off {balls} balls from {name}, straight out of the oven.']],
+      duck: [['String cut', 'Down comes the kite: {name} is out for nought against {opp}.'], ['Dry riverbed', 'Not a drop from {name}: nought against {opp}.']],
+      'golden-duck': [['The tea is still pouring', '{name} is out first ball, and back before the cup is full.']],
+      won: [['Drums at the gate', '{side} beat {opp}, with {score} from {name}.'], ['Dance now, sleep later', '{side} see off {opp}. {name}: {score}.']],
+      lost: [['Snow on the pass', '{side} can\'t get through {opp} today. {name}: {score}.'], ['We have come back from worse', '{opp} beat {side}. {name} makes {score}.']],
+      drawn: [['Still haggling', '{side} and {opp} can\'t agree a price. {name}: {score}.']],
+      'cheap-loss': [['A long road, uphill', 'Out for {runs} and beaten by {opp}: {name} walks home slowly.']],
+    },
+    swap: {
+      grind: ['Knot by knot', 'Good carpets take time: {name} makes {score} off {balls} balls.'],
+      hosed: ['Home before the snow', '{name} ({runs} not out) helps {side} past {opp}.'],
+      round: ['Glad of the others', 'Out for {runs}: {name} carries the kebabs as {side} win.'],
+      rooms: ['All smiles', 'There is dancing in the {side} dressing room after a win over {opp}. {name}: {score}.'],
+      ice: ['Almonds back in the jar', '{runs} for {name}, and the feast is put off.'],
+      don: ['One stone short of the summit', 'He could touch it: {name} out for {runs} against {opp}.'],
+    },
+    talk: {
+      any: ['Swing hard tomorrow, brother. Today we bat.', 'They think we only play the short game. Show them.'],
+      worn: ['Turning a mile. We\'ve faced better in our own nets.'],
+      collapse: ['We learnt this game with nothing. This is not a crisis. Bat.'],
+      save: ['A mountain doesn\'t hurry. Be a mountain.'],
+      set: ['Beautiful. Now leave the big swing in the bag a while.'],
+      nearly: ['Slowly, slowly. The drums can wait two more overs.'],
+    },
+    occasions: {
+      firstTour: 'Your first Test away from home: {opp} at {ground}. Wherever you go, somebody has brought the flag and a drum.',
+      milestone: 'Test number {n} for Afghanistan. Nobody who started this could have dreamed it.',
+      captain: 'Your first Test as captain. A whole country is listening, and the toss is yours.',
+      last: 'Your last Test for Afghanistan. You gave them a reason to dance, and they have come to say thank you.',
+    },
+    offseason: {
+      rest: { text: 'The orchards at home, long suppers, no cricket. You start the season fresh.' },
+      fitness: { text: 'Mountain paths at dawn, in thin air: sharper from the start.' },
+      'spin-camp': { name: 'A spin camp in Jalalabad' },
+      'grade-coach': { text: 'The coach who gave you your first bat finds you a net: months of throwdowns.' },
+    },
+    events: {
+      rain: 'A storm down off the mountains: {overs} overs a side, and the target cut to suit.',
+      road: 'Beaten as flat as a threshing floor: a road.',
+    },
+    annual: 'The Hindu Kush Annual',
+    verdicts: ['A season to be told by the fire. {name} batted, and strong bowlers went home quiet.', 'A strong back and a steady hand: {name} carried his share up the hill all season.', 'A hard winter of a season. {name} waits, as everyone here knows how to, for spring.'],
+    picked: 'A season average of {ave}, and the call comes through on the third try: the selectors for {up} have picked you!',
+    dropped: 'A season average of {ave}. The selectors pour you tea first, so you know: you\'re dropped. Next season it\'s {down}.',
+    surnames: ['Achakzai', 'Babakarkhel', 'Chamkani', 'Danishyar', 'Formuli', 'Ghorbani', 'Hashimi', 'Ibrahimkhel', 'Jabarkhel', 'Kakar', 'Logari', 'Momand', 'Nasiri', 'Paktiawal', 'Qayumi', 'Rahmani', 'Safi-Wali', 'Tanai', 'Ulfat', 'Wasiq', 'Yusufkhel', 'Zaland', 'Sherzai', 'Kohistani'],
+  },
+};
+function withFlavour(C, id, talk) {
+  const F = FLAVOUR[id];
+  const line = ([head, text]) => ({ head, text, local: true });
+  const headlines = C.backPage.headlines.map((h) => {
+    const lines = h.lines.map((l) => {
+      const k = Object.keys(SWAPS).find((x) => SWAPS[x][0] === h.id && SWAPS[x][1] === l.head);
+      return k ? line(F.swap[k]) : l;
+    });
+    return { ...h, lines: [...lines, ...(F.heads[h.id] || []).map(line)] };
+  });
+  const seasons = (s) => (F.summer ? s : s.replace(/\bsummer\b/g, 'season').replace(/\bA winter\b/g, 'An off-season').replace(/\ba winter of\b/g, 'months of').replace(/\bthe winter\b/g, 'the off-season').replace(/\blighter winter\b/g, 'lighter off-season'));
+  const bands = { 60: 0, 35: 1, 0: 2 };
+  const names = { initials: C.turnover.names.initials, surnames: F.surnames };
+  const O = C.occasions;
+  return {
+    ...C,
+    backPage: { ...C.backPage, headlines },
+    partnerTalk: { ...talk, talk: talk.talk.map((s) => ({ ...s, lines: [
+      ...s.lines.map((l) => l.replace('Enjoy this one, mate.', `Enjoy this one, ${F.pal}.`).replace('the first beer\'s on me', F.close).replace('the sandwiches taste better', F.lunch).replace('cuppa', F.cup)),
+      ...((F.talk || {})[s.id] || []),
+    ] })) },
+    occasions: {
+      ...O,
+      firstTour: { ...O.firstTour, line: F.occasions.firstTour },
+      milestones: { ...O.milestones, line: F.occasions.milestone },
+      captainFirst: { ...O.captainFirst, line: F.occasions.captain },
+      lastTest: { ...O.lastTest, line: F.occasions.last },
+    },
+    offseason: { ...C.offseason, cards: C.offseason.cards.map((c) => {
+      const w = { ...c, ...(F.offseason[c.id] || {}) };
+      return { ...w, name: seasons(w.name), text: seasons(w.text) };
+    }) },
+    events: { ...C.events, rows: C.events.rows.map((r, i) => ({
+      ...r, words: F.events[r.id] || r.words,
+      ...(r.bowler ? { bowler: { ...r.bowler, names: F.surnames.slice(i * 6 - 12, i * 6 - 6).map((s, k) => `${names.initials[(k * 5 + i) % names.initials.length]} ${s}`) } } : {}),
+    })) },
+    almanack: { ...C.almanack, title: F.annual, verdicts: C.almanack.verdicts.map((v) => ({
+      ...v, lines: [...v.lines.map(seasons), ...(bands[v.average] != null ? [F.verdicts[bands[v.average]]] : [])],
+    })) },
+    seasonWords: { ...C.seasonWords, picked: [...C.seasonWords.picked, F.picked], dropped: [...C.seasonWords.dropped, F.dropped] },
+    turnover: { ...C.turnover, names },
+    rivals: { ...C.rivals, ...names },
+    table: { name: 'Table', place: 'in the table', top: 'at the top of the table' },
+    levels: C.levels.map((l) => (l.finals && l.finals.name === 'Grand final' ? { ...l, finals: { ...l.finals, name: 'Club final' } } : l)),
+  };
+}
 const CAREER = {
   umpire: UMPIRE,
   skills: [
@@ -4925,13 +5586,14 @@ const ENGLISH_CLUBS = [
 ];
 const [clubLevel, stateLevel, testLevel] = CAREER.levels;
 const byName = (over) => (row) => (over[row.id] ? { ...row, ...over[row.id] } : row);
-const ENGLAND_CAREER = {
+const ENGLAND_CAREER = withFlavour({
   ...CAREER,
   club: ENGLISH_CLUB,
   clubSides: ENGLISH_CLUBS,
   state: YORKSHIRE,
   stateSides: COUNTIES,
   national: { id: 'england', name: 'England', teammates: [] },
+  backgrounds: backgroundsFor('england'),
   levels: [
     { ...clubLevel, side: ENGLISH_CLUB.id, opponents: ENGLISH_CLUBS.map((c) => c.id), grounds: { home: 'thornley', pitch: 'standard' } },
     {
@@ -5043,7 +5705,7 @@ const ENGLAND_CAREER = {
       county: { name: 'A winter of grade cricket in Australia', text: 'Six months on hard Australian pitches, in at the deep end every Saturday. You come home tired.' },
     })),
   },
-};
+}, 'england', PARTNER_TALK);
 const ENGLAND = {
   id: 'england', name: 'England',
   career: ENGLAND_CAREER,
@@ -5131,10 +5793,11 @@ function countryFrom(D) {
   const auNamed = CAREER.occasions.named.map((n) => n.id);
   const auHeads = CAREER.backPage.headlines.filter((h) => auNamed.includes(h.when.occasion));
   const heads = D.occasions.map((o, i) => ({ ...auHeads[i], id: `${o.id}-hundred`, when: { ...auHeads[i].when, occasion: o.id }, lines: o.heads }));
-  const career = {
+  const career = withFlavour({
     ...CAREER,
     club, clubSides, state, stateSides,
     national: { id: D.id, name: D.name, teammates: [] },
+    backgrounds: backgroundsFor(D.id),
     levels: [
       { ...clubLevel, side: club.id, opponents: clubSides.map((c) => c.id), grounds: { home: club.id, pitch: 'standard' } },
       {
@@ -5178,7 +5841,7 @@ function countryFrom(D) {
       })),
     },
     offseason: { ...CAREER.offseason, cards: CAREER.offseason.cards.map((c) => swap(c, D.offseason || {})) },
-  };
+  }, D.id, PARTNER_TALK);
   return {
     id: D.id, name: D.name, career, test: T,
     domesticTeams: domesticTeams(career, sides),
@@ -11640,7 +12303,7 @@ function pickHeadline(career, facts, seed, BP) {
   if (!row || !row.lines.length) return null;
   const recent = career.recentHeadlines || [];
   const fresh = row.lines.map((_, i) => i).filter((i) => !recent.includes(`${row.id}:${i}`));
-  const pool = fresh.length ? fresh : row.lines.map((_, i) => i);
+  const pool = (fresh.length ? fresh : row.lines.map((_, i) => i)).flatMap((i) => (row.lines[i].local ? [i, i] : [i]));
   const line = pool[Math.floor(makeRng((seed ^ HEADLINE_SALT) >>> 0).next() * pool.length)];
   career.recentHeadlines = [...recent, `${row.id}:${line}`].slice(-Math.max(1, BP.memory || 1));
   return { id: row.id, line };
@@ -11653,7 +12316,7 @@ function headlineWords(h, BP, names = {}) {
   const v = h.vars || {};
   const team = names.team || ((id) => id), ground = names.ground || ((id) => id), feat = (id) => (BP.feats.find((x) => x.id === id) || { name: id }).name;
   const words = {
-    name: v.name, runs: v.runs, balls: v.balls, count: v.count, notout: v.out ? '' : '*',
+    name: v.name, runs: v.runs, score: `${v.runs}${v.out ? '' : '*'}`, balls: v.balls, count: v.count, notout: v.out ? '' : '*',
     opp: team(v.opp), side: team(v.side), ground: v.ground ? ground(v.ground) : 'the ground',
     total: v.total != null ? Number(v.total).toLocaleString('en-AU') : '', feat: v.feat ? feat(v.feat) : '', bowler: v.bowler || '', tag: v.tag || '', record: v.record || '', was: v.was || '',
   };
@@ -13521,7 +14184,7 @@ function almanackPage(career, C, i, nameOf = (id) => id) {
   const poms = book ? book.games.filter((g) => g.pom).length : 0;
   if (poms) parts.push(`He was named player of the match ${poms === 1 ? 'once' : `${poms} times`}.`);
   const results = [];
-  if (p.pos) results.push(`${side.name} finished ${ordinalWord(p.pos)} on the ladder${p.champion ? `; ${p.champion === side.id ? `${side.name} were champions` : `${nameOf(p.champion)} were champions`}` : ''}.`);
+  if (p.pos) results.push(`${side.name} finished ${ordinalWord(p.pos)} ${C.table ? C.table.place : 'on the ladder'}${p.champion ? `; ${p.champion === side.id ? `${side.name} were champions` : `${nameOf(p.champion)} were champions`}` : ''}.`);
   for (const s of (career.series || []).filter((x) => x.season === p.season)) {
     const score = `${Math.max(s.won, s.lost)}-${Math.min(s.won, s.lost)}`;
     const res = s.result === 'drawn' ? `drawn ${s.won}-${s.lost}` : `${s.result === 'won' ? 'won' : 'lost'} ${score}`;
@@ -18865,7 +19528,7 @@ function careerSeasonText(p, data = CAREER) {
   const lvl = careerLevel(data, p.level || 'club');
   const ave = p.innings ? ` at ${careerAveText(p)}` : '';
   const best = p.innings ? `, best ${careerBestText(p)}` : '';
-  const place = p.pos ? ` · ${ORDINALS[p.pos - 1] || `${p.pos}th`} on the ladder` : '';
+  const place = p.pos ? ` · ${ORDINALS[p.pos - 1] || `${p.pos}th`} ${data.table ? data.table.place : 'on the ladder'}` : '';
   const champ = p.champion && p.champion === careerSide(data, p.level || 'club').id ? ' · champions' : '';
   const awards = (p.awards || []).map((a) => ` · ${((data.season && data.season.awards.find((x) => x.id === a)) || { name: a }).name}`).join('');
   return `${lvl.name}: ${careerPlural(p.runs, 'run')}${ave}${best}; won ${p.won} of ${p.played}${place}${champ}${awards}${p.picked ? ' · picked' : ''}${p.dropped ? ' · dropped' : ''}`;
@@ -19075,7 +19738,7 @@ function setupCareerPage({ rules, grounds = null }) {
       const fin = career.fixtures.find((f) => f.final);
       const out = lad && !fin ? seasonFinal(career, lad, L, data.season) : null;
       const pos = lad ? lad.findIndex((r) => r.mine) + 1 : 0;
-      const climax = fin ? (finalWon(fin) ? (fin.result.match === 'drawn' ? `Champions! ${side.name} drew the ${L.finals.name}, and the side on top of the ladder takes the title. ` : `Champions! ${side.name} won the ${L.finals.name}. `) : `${side.name} lost the ${L.finals.name} to ${careerTeam(fin.opp).name}. `)
+      const climax = fin ? (finalWon(fin) ? (fin.result.match === 'drawn' ? `Champions! ${side.name} drew the ${L.finals.name}, and the side ${data.table ? data.table.top : 'on top of the ladder'} takes the title. ` : `Champions! ${side.name} won the ${L.finals.name}. `) : `${side.name} lost the ${L.finals.name} to ${careerTeam(fin.opp).name}. `)
         : out && out.champion ? `${side.name} finished ${ORDINALS[pos - 1] || `${pos}th`}; ${careerTeam(out.champion).name} won the ${L.finals.name}. ` : '';
       const pickedNow = L.selection && career.picked[L.selection.to] === career.season;
       const { drop: dropNow, notice: noticeNow } = seasonDrop;
@@ -19101,6 +19764,7 @@ function setupCareerPage({ rules, grounds = null }) {
         + rows.map((x, i) => `${i === rows.length - 1 && x.me && x.rank > R.show ? '<tr class="gap"><td></td><td>…</td><td></td></tr>' : ''}<tr${x.me ? ' class="mine"' : ''}><td>${x.rank}</td><td>${esc(x.name)}${x.side ? ` <small>${esc(careerTeam(x.side).name)}</small>` : ''}</td><td>${x.rating}</td></tr>`).join('');
     }
     const ladder = careerLadder(career, data);
+    $k('car-ladder-head').textContent = data.table ? data.table.name : 'Ladder';
     $k('car-ladder-head').hidden = !ladder; $k('car-ladder').hidden = !ladder;
     if (ladder) {
       const cut = (L.finals && L.finals.sides) || 0;
@@ -20175,7 +20839,7 @@ function applyControls() {
   showPitchReport();
   const st = mode === 'match' && match ? match.state : null;
   const tt = st && testGame && test ? testBoard(test, tctx()).target : null;
-  const talk = st && testGame && test ? partnerTalk(test, tctx(), PARTNER_TALK) : null;
+  const talk = st && testGame && test ? partnerTalk(test, tctx(), (test.career && CDATA().partnerTalk) || PARTNER_TALK) : null;
   showTestTalk(talk);
   $('start-help').textContent = (st && testGame
     ? (tt ? `${st.batting.name} need ${tt.runs} ${tt.kind === 'win' ? 'to win' : 'to avoid the follow-on'}.` : '')
@@ -20570,9 +21234,9 @@ function showCareerNew() {
   $('career-name').value = '';
   $('career-skin').value = career && career.skin ? career.skin : '';
   $('career-age').value = String(CAREER.age.default);
-  $('career-bg').value = CAREER.backgrounds.rows[0].id; careerBgText();
   $('career-country').value = countryPack(career).id;
   careerCountryLevels(); $('career-level').value = CAREER.levels[0].id; careerLevelText();
+  careerCountryBgs(); $('career-bg').value = CAREER.backgrounds.rows[0].id; careerBgText();
   const mentor = legacyMentor(hallShown(loadHall(), CAREER), CAREER.backgrounds);
   $('career-mentor').hidden = !mentor;
   if (mentor) $('career-mentor').textContent = `★ ${mentor.name}, from the hall of fame, will mentor you: +${mentor.runs} runs to spend on traits.`;
@@ -20582,7 +21246,6 @@ function showCareerNew() {
 }
 for (const k of SKIN_TONES) $('career-skin').append(new Option(k.name, k.id));
 for (let a = CAREER.age.min; a <= CAREER.age.max; a++) $('career-age').append(new Option(String(a), String(a)));
-for (const b of CAREER.backgrounds.rows) $('career-bg').append(new Option(b.name, b.id));
 for (const c of COUNTRIES) $('career-country').append(new Option(c.name, c.id));
 const newCareerData = () => countryPack($('career-country').value).career;
 function careerCountryLevels() {
@@ -20591,13 +21254,19 @@ function careerCountryLevels() {
   if (at) $('career-level').value = at;
 }
 careerCountryLevels();
-$('career-country').addEventListener('change', () => { careerCountryLevels(); careerLevelText(); });
+function careerCountryBgs() {
+  const at = $('career-bg').value;
+  $('career-bg').replaceChildren(...newCareerData().backgrounds.rows.map((b) => new Option(b.name, b.id)));
+  if (at) $('career-bg').value = at;
+}
+careerCountryBgs();
+$('career-country').addEventListener('change', () => { careerCountryLevels(); careerLevelText(); careerCountryBgs(); careerBgText(); });
 function careerLevelText() {
   $('career-level-text').textContent = levelStartWords(careerLevel(newCareerData(), $('career-level').value), newCareerData());
 }
 $('career-level').addEventListener('change', careerLevelText);
 function careerBgText() {
-  const b = backgroundOf(CAREER.backgrounds, $('career-bg').value);
+  const b = backgroundOf(newCareerData().backgrounds, $('career-bg').value);
   $('career-bg-text').textContent = `${b.text}${backgroundEffect(b)}`;
 }
 function backgroundEffect(b) {
