@@ -107,7 +107,7 @@ body:not([data-mode="match"]) #optionsBtn, body:not([data-mode="match"]) #scoreb
 #scoreboard.round #sb-bowler { color: var(--gold); }
 #sb-batters { grid-area: 3 / 1 / auto / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sb-batters[hidden] { display: none; }
-#bw-bowler-row[hidden] { display: none; }
+#bw-bowler-row[hidden], #bw-calib-row[hidden], #bw-uncalib[hidden] { display: none; }
 #sb-batters b { color: var(--chalk); font-weight: 800; }
 body.fullview #scoreboard { margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .screen {
@@ -809,9 +809,10 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   <div id="bowl-sheet" class="sheet" hidden role="dialog" aria-label="Bowling setup">
     <div class="sheethead"><h2>Bowling</h2><button id="bw-done">Done</button></div>
     <div class="tune">
-      <label>Controls <select id="bw-scheme"><option value="hold">Hold to run in, slide to aim, let go to bowl</option><option value="six">Tap to run in, then tap one of six balls</option></select></label>
+      <label>Controls <select id="bw-scheme"><option value="flick">Flick pad: flick left, aim right</option><option value="two">Two thumbs: pace left, aim right</option><option value="hold">Hold to run in, slide to aim, let go to bowl</option><option value="six">Tap to run in, then tap one of six balls</option></select></label>
       <label id="bw-bowler-row">Bowler <select id="bw-bowler"></select></label>
       <p id="bw-help"></p>
+      <div class="row" id="bw-calib-row"><button id="bw-calib">Set the pad to my thumb</button><button id="bw-uncalib">Undo that</button></div>
       <div id="bw-figures"></div>
       <div class="row"><button id="bw-copy">Copy my timing</button><button id="bw-clear">Clear it</button></div>
     </div>
@@ -930,7 +931,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 160</p>
+    <p id="game-version">Version 161</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -3194,6 +3195,10 @@ const FIELDS_DATA = {
       defensive: ['point', 'cover', 'midOff', 'midwicket', 'squareLeg', 'longOff', 'longOn', 'deepMidwicket', 'deepSquareLeg'],
       testAttacking: ['slipUp', 'shortLeg', 'legSlipUp', 'sillyPoint', 'cover', 'midOff', 'midOn', 'midwicket', 'squareLeg'],
       testStandard: ['slipUp', 'shortLeg', 'point', 'cover', 'midOff', 'midOn', 'midwicket', 'squareLeg', 'deepSquareLeg'],
+      planStumps: ['slipUp', 'shortLeg', 'legSlipUp', 'cover', 'midOff', 'midOn', 'midwicket', 'squareLeg', 'deepSquareLeg'],
+      planClose: ['slipUp', 'sillyPoint', 'shortLeg', 'legSlipUp', 'point', 'cover', 'midOff', 'midOn', 'midwicket'],
+      planDeep: ['slipUp', 'point', 'cover', 'midOff', 'midOn', 'squareLeg', 'longOff', 'longOn', 'deepMidwicket'],
+      planHold: ['backwardPoint', 'point', 'cover', 'extraCover', 'midOff', 'midOn', 'midwicket', 'squareLeg', 'deepSquareLeg'],
     },
     awayspin: {
       keeper: 'keeperUp',
@@ -3202,6 +3207,10 @@ const FIELDS_DATA = {
       defensive: ['point', 'cover', 'extraCover', 'midOff', 'midwicket', 'deepCover', 'longOff', 'longOn', 'deepMidwicket'],
       testAttacking: ['slipUp', 'sillyPoint', 'shortLeg', 'point', 'cover', 'midOff', 'midOn', 'midwicket', 'squareLeg'],
       testStandard: ['slipUp', 'shortLeg', 'point', 'cover', 'extraCover', 'midOff', 'midOn', 'midwicket', 'deepMidwicket'],
+      planStumps: ['slipUp', 'shortLeg', 'legSlipUp', 'cover', 'midOff', 'midOn', 'midwicket', 'squareLeg', 'deepSquareLeg'],
+      planClose: ['slipUp', 'sillyPoint', 'shortLeg', 'legSlipUp', 'point', 'cover', 'midOff', 'midOn', 'midwicket'],
+      planDeep: ['slipUp', 'point', 'cover', 'midOff', 'midOn', 'squareLeg', 'longOff', 'longOn', 'deepMidwicket'],
+      planHold: ['backwardPoint', 'point', 'cover', 'extraCover', 'midOff', 'midOn', 'midwicket', 'squareLeg', 'deepSquareLeg'],
     },
   },
   FIELDING: {
@@ -3260,7 +3269,7 @@ const FIELDS_DATA = {
       { deg: -170, name: 'past the keeper' }, { deg: 180, name: 'past the keeper' },
     ],
   },
-  VERSION_NAMES: { attacking: 'Attacking', standard: 'Standard', defensive: 'Defensive', testAttacking: 'Attacking Test', testStandard: 'Test', planStumps: 'Bowled or LBW', planNick: 'Nicked off', planDrive: 'Caught driving', planHold: 'Hold him up' },
+  VERSION_NAMES: { attacking: 'Attacking', standard: 'Standard', defensive: 'Defensive', testAttacking: 'Attacking Test', testStandard: 'Test', planStumps: 'Bowled or LBW', planNick: 'Nicked off', planDrive: 'Caught driving', planHold: 'Hold him up', planClose: 'Caught close in', planDeep: 'Stumped or caught deep' },
   CAPTAIN_FIELD: {
     attackShare: 0.2,
     attackWicketsInHand: 3,
@@ -4266,8 +4275,8 @@ const CAREER_BOWLING = {
     { id: 'all', name: 'All-rounder' },
   ],
   styles: [
-    { id: 'offspin', name: 'Off-spin', pace: -2, part: { accuracy: 1, turn: 1, ease: { test: 0.94, fourDay: 1.1, club: 1 } }, all: { accuracy: 0.9, turn: 1.1, ease: { test: 0.94, fourDay: 1.11, club: 0.95 } } },
-    { id: 'legspin', name: 'Leg-spin', pace: -2, part: { accuracy: 1.05, turn: 0.9, ease: { test: 0.93, fourDay: 1.09, club: 1 } }, all: { accuracy: 0.95, turn: 1, ease: { test: 0.94, fourDay: 1.08, club: 0.95 } } },
+    { id: 'offspin', name: 'Off-spin', pace: -2, part: { accuracy: 1, turn: 1, ease: { test: 1.6, fourDay: 2, club: 1 } }, all: { accuracy: 0.9, turn: 1.1, ease: { test: 1.8, fourDay: 2.2, club: 0.95 } } },
+    { id: 'legspin', name: 'Leg-spin', pace: -2, part: { accuracy: 1.05, turn: 0.9, ease: { test: 1.6, fourDay: 2, club: 1 } }, all: { accuracy: 0.95, turn: 1, ease: { test: 1.6, fourDay: 2, club: 0.95 } } },
     { id: 'medseam', name: 'Medium pace', pace: -4, part: { accuracy: 1, turn: 1, ease: { test: 1.45, fourDay: 1.8, club: 1 } }, all: { accuracy: 0.9, turn: 1, ease: { test: 1.45, fourDay: 1.75, club: 0.95 } } },
   ],
   batters: {
@@ -4308,14 +4317,18 @@ const CAREER_BOWLING = {
   lose: { overs: 150, average: 65 },
   plans: {
     ask: 'How do we get him?',
-    types: ['medseam'],
-    list: [
+    pace: { types: ['medseam'], list: [
       { id: 'stumps', field: 'planStumps', name: 'Bowled or LBW', text: 'Leg-side catchers. Open square on the off.' },
       { id: 'nick', field: 'planNick', name: 'Nicked off', text: 'Three slips and a gully. Runs on the leg side.' },
       { id: 'drive', field: 'planDrive', name: 'Caught driving', text: 'The off side packed. Leg side open.' },
       { id: 'hold', field: 'planHold', name: 'Hold him up', text: 'Everyone saving one. No catchers.' },
-    ],
-    first: { leaver: 'stumps', driver: 'drive', front: 'nick', back: 'stumps' },
+    ], first: { leaver: 'stumps', driver: 'drive', front: 'nick', back: 'stumps' } },
+    spin: { types: ['legspin', 'offspin'], list: [
+      { id: 'stumps', field: 'planStumps', name: 'Bowled or LBW', text: 'Short leg and leg slip. Off side open.' },
+      { id: 'close', field: 'planClose', name: 'Caught close in', text: 'Slip, silly point, short leg. Few saving runs.' },
+      { id: 'deep', field: 'planDeep', name: 'Stumped or caught deep', text: 'Midwicket left open. Men back on the rope.' },
+      { id: 'hold', field: 'planHold', name: 'Hold him up', text: 'Everyone saving one. No catchers.' },
+    ], first: { turn: 'close', feet: 'deep', sweeper: 'stumps', crease: 'stumps' } },
   },
   milestones: { haul: { part: 3, all: 5 } },
   words: {
@@ -6993,12 +7006,16 @@ const BOWLING = {
   netsBowlers: [
     { id: 'medseam', name: 'Medium pacer (the batter remembers)', ease: 1.6 },
     { id: 'swing', name: 'Swing bowler', ease: 1 },
+    { id: 'legspin', name: 'Leg-spinner (the batter remembers)', ease: 1.6 },
+    { id: 'offspin', name: 'Off-spinner (the batter remembers)', ease: 1.6 },
   ],
   ballsPerOver: 6,
-  schemes: ['hold', 'six'],
+  schemes: ['flick', 'two', 'hold', 'six'],
   scheme: 'hold',
+  netsScheme: 'flick',
   runUp: {
     minMs: 1200,
+    twoMs: 1500,
     pullOutFrac: 0.5,
     heldMs: 200,
     nextAfterMs: 500,
@@ -7012,8 +7029,68 @@ const BOWLING = {
     ],
     lengthPerMs: 0.012,
     early: { name: 'Too early', balls: [{ name: 'Overpitched', weight: 3 }, { name: 'Full toss', weight: 1 }] },
-    late: { name: 'Dragged down', balls: [{ name: 'Short and wide', weight: 1 }] },
+    late: { name: 'Dragged down', balls: [{ name: 'Short and wide', weight: 1 }, { name: 'Long hop', weight: 1 }] },
     aimBeforeMs: 80,
+  },
+  pace: {
+    options: [
+      { id: 'slower', name: 'Slower', level: -1, speed: 0.85, release: 1 },
+      { id: 'normal', name: 'Normal', level: 0, speed: 1, release: 1 },
+      { id: 'quicker', name: 'Quicker', level: 1, speed: 1.07, release: 0.7 },
+    ],
+    batter: {
+      follow: 0.35, settles: 3, counts: 0.35, notice: 0.25, most: 0.9, earlyMs: 150, lateMs: 150, spread: 0.35,
+      pick: 0.12, pickMore: 0.1, pickMost: 0.6, picked: 0.1, known: { slower: { spread: 0.65, attack: 0.3 }, quicker: { spread: 0.9, attack: 0.05 } },
+    },
+    says: {
+      from: 0.3,
+      slowerOut: 'Early on it: the change of pace did him.', quickerOut: 'Late on it: too quick for him.',
+      slower: 'Slower than he expected: too early.', quicker: 'Quicker than he expected: too late.',
+      picked: 'He picked the slower one.', known: 'He was waiting for the slower one.',
+    },
+  },
+  flick: {
+    travelPx: 24,
+    windowMs: 50, angleMs: 100,
+    straightDeg: 20,
+    pace: { slow: 300, normal: 800, fast: 2000 },
+    spinnerPace: { slow: 300, normal: 750, fast: 1250 },
+    spin: { slow: 300, normal: 600, fast: 1000 },
+    lockMs: 200,
+    settleMs: 90,
+    steadyMs: 100,
+    calibrate: { strokes: 5, slowTimes: 1.1, fastTimes: 0.9, apart: 1.6, maxTiltDeg: 20 },
+    release: 0.7, releaseLeast: 0.55,
+    spinEdge: 0.2,
+    slowFrom: 0.4, fastFrom: 0.4,
+    bowlers: {
+      medseam: {
+        range: [0.85, 1.05], stock: 'straight',
+        in: { label: 'Off-cutter', balls: ['Off-cutter'] },
+        straight: { label: 'Nagger', balls: ['Off-stump nagger', 'Full ball'], slow: ['Slower ball'] },
+        away: { label: 'Leg-cutter', balls: ['Leg-cutter'] },
+      },
+      swing: {
+        range: [0.82, 1.05], stock: 'away',
+        in: { label: 'Inswinger', balls: ['Inswinger'], slow: ['Off-cutter'] },
+        straight: { label: 'Straight', balls: ['Straight one', 'Yorker', 'Bouncer'] },
+        away: { label: 'Outswinger', balls: ['Outswinger', 'Full outswinger'], slow: ['Leg-cutter'] },
+      },
+      legspin: {
+        range: [0.88, 1.12], stock: 'away',
+        in: { label: 'Googly', balls: ['Googly'], turn: [-2.5, -4, -5] },
+        straight: { label: 'Slider', balls: ['Slider'], fast: ['Flipper'] },
+        away: { label: 'Leg-break', balls: ['Leg-break', 'Short leg-break'], turn: [3, 6, 8] },
+      },
+      offspin: {
+        range: [0.88, 1.1], stock: 'in',
+        in: { label: 'Off-break', balls: ['Off-break', 'Short off-break'], slow: ['Flighted off-break', 'Off-break', 'Short off-break'], turn: [-2, -4, -5.5] },
+        straight: { label: 'Arm ball', balls: ['Arm ball'] },
+        away: { label: 'Carrom', balls: ['Carrom ball'], turn: [1, 2, 3] },
+      },
+    },
+    extra: [{ name: 'Slider', length: [3.8, 5.2], swingCm: 0, turnDeg: 0, grip: 0.88 }, { name: 'Carrom ball', length: [3.8, 5.2], swingCm: 0, turnDeg: 2 }],
+    turnWords: ['Little turn', '', 'Big turn'], turnFrom: 0.4,
   },
   lengths: [
     { id: 'yorker', name: 'Yorker', m: 1.0 },
@@ -7023,10 +7100,12 @@ const BOWLING = {
     { id: 'short', name: 'Short', m: 10.0 },
   ],
   lines: [
+    { id: 'leg', name: 'outside leg', x: -0.5 },
     { id: 'pads', name: 'the pads', x: -0.14 },
     { id: 'stumps', name: 'the stumps', x: 0.02 },
     { id: 'fourth', name: 'fourth stump', x: 0.22 },
     { id: 'wide', name: 'wide of off', x: 0.45 },
+    { id: 'wider', name: 'well outside off', x: 0.75 },
   ],
   start: { length: 'short', line: 'stumps', x: 0, glideMs: 250 },
   moves: [
@@ -7049,6 +7128,7 @@ const BOWLING = {
     leftwrist: { in: { turnDeg: -5 }, straight: { grip: 0.84, speedFactor: 1.05 }, away: { turnDeg: 4 } },
   },
   spinLengths: { yorker: 1.0, full: 2.8, good: 4.5, back: 5.8, short: 7.2 },
+  byLength: { good: 4.5, slowBy: 1.7, quickBy: 2.2, slower: 0.1, quicker: 0.06 },
   six: {
     L1: { move: 'in', length: 'back', line: 'stumps' },
     L2: { move: 'in', length: 'good', line: 'stumps' },
@@ -7059,20 +7139,93 @@ const BOWLING = {
   },
   sixDefault: 'R2',
   batter: { spreadMs: 60, readInswing: 0.65, wrongSide: 0.15, offX: 0.3, leave: 0.75, attack: 0.33, attackBad: 0.9, sixSplit: { sureMs: 0, sixShare: 0.12 } },
+  wides: Object.fromEntries(Object.entries(EXTRAS.formats).map(([k, f]) => [k, { off: f.guideline ?? f.off[0], leg: f.leg[0], guideline: f.guideline, penalty: EXTRAS.penalty }])),
   logKept: 200,
   screen: {
     lineStepPx: 24, lengthStepPx: 16,
     padHeightPx: 104, padGapPx: 6, padEdgePx: 10, padAbovePx: 4,
     padReachPx: 30,
+    flickHeightPx: 208, flickHeightFrac: 0.26, flickClearFrac: 0.5,
+    paceStepPx: 26, tabHeightPx: 44, buttonGapPx: 14,
     ring: { fromPx: 96, markPx: 12, closeMs: 900 },
-    map: { w: 66, h: 206, rightPx: 8, topFrac: { hold: 0.49, six: 0.2 }, toM: 12, halfM: 0.8 },
+    map: { w: 66, h: 206, rightPx: 8, topFrac: { two: 0.47, hold: 0.49, six: 0.2 }, toM: 12, halfM: 1.1 },
     colours: { spot: '#b6f36b', good: '#6fd36f', loose: '#ffb15c', early: '#ff7a5c', late: '#ff7a5c' },
+  },
+};
+const SPIN_MIND = {
+  stock: { legspin: 6, offspin: -4 },
+  good: 4.5,
+  step: { length: 1.6, line: 0.22, turn: 0.8, pace: 0.7 },
+  weight: { length: 1, line: 0.5, turn: 0.9, pace: 0.7 },
+  trick: { length: 1, line: 0.65, turn: 0.95, pace: 0.85 },
+  start: { line: 0.15, turn: 0.5, pace: 0, scatter: 0.8 },
+  learn: { follow: 0.4, scatter: 0.45, slow: 1, spreadCost: 1.8, spreadFree: 0.75, set: [0.45, 0.55] },
+  tiers: {
+    world: { fooled: 0.85, spread: 0.7, edge: 0.5 },
+    good: { fooled: 1, spread: 0.76, edge: 0.6 },
+    handy: { fooled: 1.1, spread: 0.82, edge: 0.7 },
+    tail: { fooled: 1.1, spread: 1.4, edge: 1.3 },
+  },
+  known: { spread: 0.42, attack: 0.1, wrong: 0.7, edge: 0.85, drop: 1.1 },
+  fooled: { notice: 0.45, most: 0.9, spread: 2.6, edge: 2.2, ms: { shorter: 15, fuller: 30, quicker: 60, slower: -60 }, wrong: 0.16, wearsOff: 0.25, wary: 0.85, weak: 2.2, strong: 0.1 },
+  across: { sense: 0.9, block: 0.8, fooled: 0.8 },
+  easy: {
+    short: { from: 0.3, to: 1.1, spread: 0.32, attack: 0.1, edge: 0.9, quicker: 0.6 },
+    pads: { from: 0, to: -0.12, spread: 0.7, attack: 0.1, edge: 0.8 },
+  },
+  dots: { from: 5, attack: 0.05, max: 0.2 },
+  shots: 0.7, attack: [0.05, 0.85], wrongMost: 0.5,
+  stand: {
+    chance: 0.25, afterFooled: 0.35, lasts: 6, foundOut: 3, easier: 0.8, harder: 3.6, edge: 3,
+    full: -0.3, short: 0.35, own: 0.5,
+    places: {
+      down: {
+        beats: [{ minLength: 0.3 }, { minPace: 0.35 }, { minLine: 0.3 }, { maxLine: -0.3 }], likes: [{}],
+        foot: 'down', maxLength: 6.4, attack: 0.3, offset: [0, 0.75],
+      },
+      deep: {
+        beats: [{ maxLength: -0.3 }, { minPace: 0.35, maxTurn: 0.4, maxLength: 0.2 }], likes: [{ minLength: 0.2 }],
+        foot: 'back', attack: 0, offset: [0, -0.42],
+      },
+      sweep: {
+        beats: [{ minPace: 0.35, maxLine: 0.12, maxLength: 0.3 }, { maxLength: -0.6, maxLine: 0.12 }, { minLength: 0.3, minTurn: 0.4, minLine: 0.12 }], likes: [{}],
+        side: 'leg', attack: 0.3, offset: [0.16, 0.2],
+      },
+    },
+  },
+  characters: [
+    { id: 'turn', weak: ['straighterTurn', 'otherWay'], tip: 'Plays for turn. Bowl one straight.' },
+    { id: 'feet', weak: ['shorter', 'slower'], likes: 'down', tip: 'Uses his feet. Drag one back.' },
+    { id: 'sweeper', weak: ['quicker', 'straighter'], likes: 'sweep', tip: 'Loves to sweep. Quick and straight.' },
+    { id: 'crease', weak: ['fuller', 'slower'], likes: 'deep', tip: 'Stuck on the crease. Toss one up.' },
+  ],
+  calls: {
+    down: { who: 'Keeper', text: 'He\'s coming down the pitch.' },
+    deep: { who: 'Point', text: 'He\'s gone deep in his crease.' },
+    sweep: { who: 'Square leg', text: 'He\'s lining up the sweep.' },
+  },
+  tipBy: 'Captain',
+  waiting: { from: 0.8, by: 'Captain', text: 'He\'s set for that. Surprise him.' },
+  after: {
+    showFrom: { fooled: 0.35, known: 0.5, worn: 2 },
+    tricks: {
+      straighterTurn: 'He played for the turn.', otherWay: 'He didn\'t pick it.', moreTurn: 'It turned more than he expected.',
+      fuller: 'Fuller than he expected.', shorter: 'Shorter than he expected.',
+      slower: 'Slower than he expected: too early.', quicker: 'Quicker than he expected: too late.',
+      wider: 'Wider than he expected.', straighter: 'Straighter than he expected.',
+    },
+    fooled: 'He wasn\'t ready for that one.',
+    foundOut: { down: 'He was down the pitch for it.', deep: 'He was too deep for that one.', sweep: 'The wrong ball to sweep.' },
+    worn: 'He has seen that trick before.',
+    known: 'He was waiting for that one.',
+    quiet: 'He is getting restless.',
   },
 };
 const BATTER_MIND = {
   types: ['medseam'],
-  step: { length: { pace: 1.9, spin: 1.5 }, line: 0.22, lineWeight: 0.6, moveWeight: 0.7 },
-  good: { pace: 6.5, spin: 4.5 },
+  spin: SPIN_MIND,
+  step: { length: { pace: 1.9 }, line: 0.22, lineWeight: 0.6, moveWeight: 0.7 },
+  good: { pace: 6.5 },
   start: { line: 0.15, scatter: 0.8 },
   learn: { follow: 0.4, scatter: 0.45, slow: 1, spreadCost: 1.8, spreadFree: 0.5, set: [0.45, 0.55] },
   tiers: {
@@ -7123,7 +7276,7 @@ const BATTER_MIND = {
   },
 };
 const DUEL = {
-  protocol: 4,
+  protocol: 5,
   relay: 'wss://cricket-relay.stives.workers.dev',
   cushionMs: 80,
   confirmBackMs: 40, tellEveryMs: 40,
@@ -7691,7 +7844,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   const spinDrawn = (d.turnDeg || 0) + (d.turnSdDeg ? rng.normal() * d.turnSdDeg : 0);
   const seamDeg = fullToss ? 0 : seamDrawn * (pitch && bowler.type !== 'spin' ? pitch.seam : 1) * ballSeam;
   const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1) * ballSpin * (inRough ? rough.turn : 1);
-  const edgeShare = Math.max(pitch && pitch.spinEdge ? pitch.spinEdge : 0, inRough ? rough.edge || 0 : 0);
+  const edgeShare = Math.max(pitch && pitch.spinEdge ? pitch.spinEdge : 0, inRough ? rough.edge || 0 : 0, d.spinEdge || 0);
   const spinEdgeDeg = edgeShare ? spinDeg * edgeShare : 0;
   const swingEdgeCm = pitch && pitch.swingEdge && !spinner && !fullToss && weatherSwing > 1
     ? Math.abs(d.swingCm || 0) * (weatherSwing - 1) * (ballWear ? Math.max(0, ballWear.swing) : 1) * pitch.swingEdge : 0;
@@ -9015,20 +9168,21 @@ const SHORT_SALT = 7919;
 const CALL_SALT = 0x5f3a2c17;
 const SHOW_SALT = 0x1e6b9d43;
 const CONTACT_KINDS = new Set(['hit', 'edge', 'caught', 'block']);
-function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null, extras = null, freeHit = false, keeperSkill = 1, traits = null, calling = null, farm = null, umpire = null }) {
+function createBall({ bowler, seed, feel, shotsData, now, forcedDelivery = null, forcedWicket = null, field = null, fielding = null, hand = 'right', pitch = null, ballWear = null, extras = null, freeHit = false, keeperSkill = 1, traits = null, calling = null, farm = null, umpire = null, callWide = null }) {
   if (pitch && pitch.sight != null && pitch.sight !== 1) feel = { ...feel, timingScale: feel.timingScale * pitch.sight };
   const outfield = pitch && pitch.outfield != null ? pitch.outfield : 1, offBat = ballWear && ballWear.offBat != null ? ballWear.offBat : 1;
   if (outfield !== 1 || offBat !== 1) feel = { ...feel, outfield, offBat };
   const gs = () => feel.gameSpeed;
   const simT = (fromMs, t) => ((t - fromMs) * gs()) / 1000;
-  const extra = forcedDelivery ? null : drawExtra(seed, bowler, extras);
-  const planned = extra && extra.kind === 'wide'
-    ? planWide(bowler, seed, feel, extra.x, forcedWicket, hand, pitch, ballWear)
+  const drawn = forcedDelivery ? null : drawExtra(seed, bowler, extras);
+  const planned = drawn && drawn.kind === 'wide'
+    ? planWide(bowler, seed, feel, drawn.x, forcedWicket, hand, pitch, ballWear)
     : planDelivery(bowler, seed, feel, forcedDelivery, forcedWicket, hand, pitch, ballWear);
+  const extra = drawn || (callWide && (planned.hit.x > callWide.off || planned.hit.x < callWide.leg) && !planned.stumps.hits ? { kind: 'wide' } : null);
   const delivery = extra ? { ...planned, extra: extra.kind } : planned;
   const wide = !!extra && extra.kind === 'wide';
   const shielded = !!extra && extra.kind === 'noBall' ? 'noBall' : freeHit ? 'freeHit' : null;
-  const penalty = extra ? extras.E.penalty : 0;
+  const penalty = extra ? (drawn ? extras.E.penalty : callWide.penalty) : 0;
   const foot0 = autoFootworkOn(feel) ? chooseFoot(delivery, feel) : null;
   const pad0 = wide ? null : padCheck(delivery, foot0, false, feel);
   const samples = [];
@@ -10359,16 +10513,132 @@ function testIntent(d, rng, how) {
   if (d.hit.x >= how.offX && !d.stumps.hits) return r < how.leave ? 'leave' : 'attack';
   return r < (d.badBall ? how.attackBad : how.attack) ? 'attack' : 'block';
 }
+const SPIN_SALT = 0x3311abcd;
+const ACROSS_SALT = 0x7712;
+const spinClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const spinShare = (v, from, to) => spinClamp((v - from) / (to - from), 0, 1);
+const spinTrait = (S, m) => S.characters.find((c) => c.id === m.character) || {};
+function newSpinMind(S, { tier = 'good', character = null } = {}) {
+  return { kind: 'spin', tier, character, balls: 0, dots: 0, seen: {}, stand: null, standLeft: 0, length: S.good, line: S.start.line, turn: S.start.turn, pace: S.start.pace, scatter: S.start.scatter };
+}
+function spinSeen(S, delivery, type, level, hand = 'right') {
+  const stock = S.stock[type] * (hand === 'left' ? -1 : 1);
+  return {
+    length: spinClamp(delivery.pitch[2], 0.5, 9), line: spinClamp(delivery.hit.x, -0.9, 1),
+    turn: delivery.badBall ? null : (delivery.turnDeg - (delivery.seamDeg || 0)) / stock, pace: level, bad: !!delivery.badBall,
+  };
+}
+const spinSureness = (S, m) => (m.balls / (m.balls + S.learn.slow)) * Math.exp(-S.learn.spreadCost * Math.max(0, m.scatter - S.learn.spreadFree));
+function spinAway(S, m, o) {
+  const d = {}, W = S.weight;
+  for (const k of ['length', 'line', 'turn', 'pace']) d[k] = ((o[k] ?? m[k]) - m[k]) / S.step[k];
+  return { ...d, dist: Math.sqrt(W.length * d.length ** 2 + W.line * d.line ** 2 + W.turn * d.turn ** 2 + W.pace * d.pace ** 2) };
+}
+const OUTSIDE_LEG = -0.2;
+function lineTrick(from, to) {
+  if (to < from) return to < OUTSIDE_LEG ? 'wider' : 'straighter';
+  return from < OUTSIDE_LEG && Math.abs(to) < Math.abs(from) ? 'straighter' : 'wider';
+}
+function spinTrick(S, d, o, m) {
+  const most = ['length', 'turn', 'pace', 'line'].reduce((a, k) => (S.trick[k] * Math.abs(d[k]) > S.trick[a] * Math.abs(d[a]) ? k : a));
+  if (most === 'length') return d.length < 0 ? 'fuller' : 'shorter';
+  if (most === 'pace') return d.pace < 0 ? 'slower' : 'quicker';
+  if (most === 'line') return lineTrick(m.line, o.line);
+  const turn = o.turn ?? m.turn;
+  if (Math.sign(turn) !== Math.sign(m.turn) && Math.abs(turn) > 0.3) return 'otherWay';
+  return Math.abs(turn) < Math.abs(m.turn) ? 'straighterTurn' : 'moreTurn';
+}
+const spinBallIn = (list, b) => list.some((r) => ['Length', 'Line', 'Pace', 'Turn'].every((k) => (r[`min${k}`] == null || b[k] > r[`min${k}`]) && (r[`max${k}`] == null || b[k] < r[`max${k}`])));
+function readSpin(S, m, o, how) {
+  const t = spinTrait(S, m), G = S.tiers[m.tier] || S.tiers.good, K = S.known, F = S.fooled, A = S.stand, E = S.easy;
+  const d = spinAway(S, m, o), trick = spinTrick(S, d, o, m), sure = spinSureness(S, m), set = spinShare(sure, ...S.learn.set);
+  const worn = m.seen[trick] || 0, tried = Object.values(m.seen).reduce((a, n) => a + n, 0), wear = F.wearsOff ** worn * F.wary ** (tried - worn);
+  const weak = !t.weak ? 1 : t.weak.includes(trick) ? F.weak : F.strong;
+  const known = sure * Math.exp(-K.drop * d.dist ** 2);
+  const fooled = o.bad ? 0 : set * spinClamp(d.dist - F.notice, 0, F.most) * wear * weak * G.fooled, f1 = Math.min(1, fooled);
+  let spread = 1 - K.spread * known + F.spread * fooled, edge = Math.max(0.1, 1 - K.edge * known + F.edge * fooled), attack = K.attack * known;
+  const at = m.stand ? A.places[m.stand] : null, fromGood = (o.length - S.good) / S.step.length;
+  const b = { Length: fromGood, Line: o.line, Pace: o.pace, Turn: Math.abs(o.turn ?? 0) };
+  const foundOut = !!at && !o.bad && spinBallIn(at.beats, b);
+  if (at) attack += at.attack;
+  if (foundOut) { spread *= A.harder; edge *= A.edge; } else if (at && spinBallIn(at.likes, b)) spread *= A.easier;
+  if (!o.bad) {
+    const short = spinShare(fromGood, E.short.from, E.short.to) * (o.pace > 0.35 ? E.short.quicker : 1) * (1 - f1) * (foundOut ? 0 : 1), pads = spinShare(o.line, E.pads.from, E.pads.to);
+    spread *= (1 - (1 - E.short.spread) * short) * (1 - (1 - E.pads.spread) * pads);
+    edge *= (1 - E.short.edge * short) * (1 - E.pads.edge * pads);
+    attack += E.short.attack * short + E.pads.attack * pads;
+  }
+  const quiet = Math.min(S.dots.max, S.dots.attack * Math.max(0, m.dots - S.dots.from + 1));
+  return {
+    how: {
+      ...how,
+      spreadMs: how.spreadMs * spread * G.spread,
+      biasMs: (how.biasMs || 0) + (F.ms[trick] || 0) * Math.min(1.2, fooled),
+      attack: spinClamp(how.attack * S.shots + attack + quiet, ...S.attack),
+      wrongSide: Math.min(S.wrongMost, how.wrongSide * (1 - K.wrong * known) + (trick === 'otherWay' ? F.wrong * f1 : 0)),
+    },
+    edge: edge * G.edge, nick: 1, leaveIt: false,
+    sure, set, known, fooled, trick: fooled > 0.2 ? trick : null, worn: d.dist > 1 ? worn : 0, foundOut, stood: m.stand, quiet: quiet > 0,
+    foot: !at || !at.foot || (at.maxLength != null && o.length > at.maxLength) ? null : at.foot, side: (at && at.side) || null,
+  };
+}
+function spinFeel(read, feel) {
+  if (!read.foot || !feel.autoFoot) return feel;
+  const bands = feel.autoFoot.spin, back = bands[bands.length - 1];
+  return { ...feel, autoFoot: { ...feel.autoFoot, spin: [read.foot === 'down' ? { foot: 'down' } : { foot: 'back', contactZ: back.contactZ }] } };
+}
+function spinPlan(S, read, plan, delivery, seed) {
+  if (plan.play !== 'attack') return plan;
+  if (read.side) plan.side = read.side;
+  if (plan.side !== 'off' || !delivery.stumps.hits) return plan;
+  const rng = makeRng((seed ^ ACROSS_SALT) >>> 0), X = S.across;
+  if (rng.next() >= X.sense * (1 - X.fooled * Math.min(1, read.fooled))) return plan;
+  if (rng.next() < X.block) plan.play = 'block'; else plan.side = 'leg';
+  return plan;
+}
+function learnSpin(S, m, o, read, r, seed) {
+  const rng = makeRng((seed ^ SPIN_SALT) >>> 0), L = S.learn, A = S.stand, d = spinAway(S, m, o), follow = Math.max(L.follow, 1 / (m.balls + 1));
+  if (m.balls > 0) m.scatter += L.scatter * (Math.min(2, d.dist) - m.scatter);
+  for (const k of ['length', 'line', 'turn', 'pace']) if (o[k] != null) m[k] += follow * (o[k] - m[k]);
+  m.balls += 1;
+  m.dots = r.runs ? 0 : m.dots + 1;
+  if (read.trick) m.seen[read.trick] = (m.seen[read.trick] || 0) + 1;
+  if (m.stand) { m.standLeft -= read.foundOut ? A.foundOut : 1; if (m.standLeft <= 0) m.stand = null; }
+  const roll = rng.next(), which = rng.next(), any = Object.keys(A.places);
+  if (!m.stand && roll < (read.fooled > S.after.showFrom.fooled ? A.afterFooled : A.chance * spinShare(spinSureness(S, m), ...L.set))) {
+    const e = (m.length - S.good) / S.step.length, own = spinTrait(S, m).likes;
+    m.stand = own && which < A.own ? own : e < A.full ? 'down' : e > A.short ? 'deep' : any[Math.floor(rng.next() * any.length)];
+    m.standLeft = A.lasts;
+  }
+}
+function spinLine(S, read, r, beaten) {
+  const W = S.after, from = W.showFrom, out = !!r.dismissal && r.dismissal !== 'runOut', fooled = read.fooled > from.fooled && !!read.trick;
+  const say = (text, good) => ({ text, good });
+  if (r.dismissal === 'runOut') return null;
+  if (read.foundOut && (out || beaten)) return say(W.foundOut[read.stood], true);
+  if (fooled && (out || beaten)) return say(W.tricks[read.trick], true);
+  if (read.worn >= from.worn && !out && !beaten) return say(W.worn, false);
+  if (fooled) return r.runs < 4 ? say(W.fooled, null) : null;
+  if (read.known > from.known && !out && r.runs) return say(W.known, false);
+  if (read.quiet && !r.runs && !out) return say(W.quiet, true);
+  return null;
+}
 const MIND_SALT = 0x29f3c6a1;
-const mindsBowler = (BM, bowler) => !!BM && BM.types.includes(bowler.typeId || bowler.id);
-function characterOf(BM, name) {
+const mindType = (bowler) => bowler.typeId || bowler.id;
+const mindsBowler = (BM, bowler) => !!BM && (BM.types.includes(mindType(bowler)) || mindType(bowler) in BM.spin.stock);
+const mindKind = (BM, bowler) => (mindType(bowler) in BM.spin.stock ? 'spin' : 'pace');
+const mindCharacters = (BM, kind) => (kind === 'spin' ? BM.spin : BM).characters;
+const standOffset = (BM, m, stand) => (m.kind === 'spin' ? BM.spin : BM).stand.places[stand].offset;
+function characterOf(BM, name, kind = 'pace') {
   let h = 2166136261;
   for (const ch of name) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
-  return BM.characters[makeRng(h).int() % BM.characters.length].id;
+  const list = mindCharacters(BM, kind);
+  return list[makeRng(h).int() % list.length].id;
 }
-const traitOf = (BM, m) => BM.characters.find((c) => c.id === m.character) || {};
+const traitOf = (BM, m) => mindCharacters(BM, m.kind).find((c) => c.id === m.character) || {};
 const tierOf = (BM, m) => BM.tiers[m.tier] || BM.tiers.good;
 function newMind(BM, { kind = 'pace', tier = 'good', character = null } = {}) {
+  if (kind === 'spin') return newSpinMind(BM.spin, { tier, character });
   const t = BM.characters.find((c) => c.id === character) || {};
   return {
     kind, tier, character, balls: 0, dots: 0, seen: {}, stand: null, standLeft: 0,
@@ -10378,36 +10648,38 @@ function newMind(BM, { kind = 'pace', tier = 'good', character = null } = {}) {
 function ballSeen(delivery, movement) {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   return {
-    length: clamp(delivery.pitch[2], 0.5, 11), line: clamp(delivery.hit.x, -0.4, 0.8),
+    length: clamp(delivery.pitch[2], 0.5, 11), line: clamp(delivery.hit.x, -0.9, 1),
     move: delivery.badBall ? 0 : movement === 'in' ? -1 : movement === 'away' ? 1 : 0,
     pitchLine: delivery.pitch[0], bad: !!delivery.badBall,
   };
 }
 function sureness(BM, m) {
+  if (m.kind === 'spin') return spinSureness(BM.spin, m);
   const L = BM.learn, n = m.balls + (traitOf(BM, m).length ? BM.headStart : 0);
   return tierOf(BM, m).sure * (n / (m.balls + L.slow + (traitOf(BM, m).length ? BM.headStart : 0))) * Math.exp(-L.spreadCost * Math.max(0, m.scatter - L.spreadFree));
 }
 function setness(BM, m) {
-  const [lo, hi] = BM.learn.set;
+  const [lo, hi] = (m.kind === 'spin' ? BM.spin : BM).learn.set;
   return Math.max(0, Math.min(1, (sureness(BM, m) - lo) / (hi - lo)));
 }
 function away(BM, m, o) {
   const S = BM.step, d = { length: (o.length - m.length) / S.length[m.kind], line: (o.line - m.line) / S.line, move: o.move - m.move };
   return { ...d, dist: Math.sqrt(d.length ** 2 + S.lineWeight * d.line ** 2 + S.moveWeight * d.move ** 2) };
 }
-function trickOf(d) {
+function trickOf(d, m, o) {
   const l = Math.abs(d.length), x = 0.8 * Math.abs(d.line), v = 0.55 * Math.abs(d.move);
   if (l >= x && l >= v) return d.length < 0 ? 'fuller' : 'shorter';
   if (v > x) return d.move < 0 ? 'in' : 'away';
-  return d.line < 0 ? 'straighter' : 'wider';
+  return lineTrick(m.line, o.line);
 }
 const tricksSeen = (m) => Object.values(m.seen).reduce((a, n) => a + n, 0);
 const within = (r, length, line) => (r.minLength == null || length > r.minLength) && (r.maxLength == null || length < r.maxLength)
   && (r.minLine == null || line >= r.minLine) && (r.maxLine == null || line < r.maxLine);
 function readBall(BM, m, o, how, seed) {
+  if (m.kind === 'spin') return readSpin(BM.spin, m, o, how);
   const rng = makeRng((seed ^ MIND_SALT) >>> 0), roll = rng.next();
   const t = traitOf(BM, m), K = BM.known, F = BM.fooled, S = BM.stand, V = BM.leaves, G = tierOf(BM, m);
-  const sure = sureness(BM, m), set = setness(BM, m), d = away(BM, m, o), trick = trickOf(d), worn = m.seen[trick] || 0, wear = F.wearsOff ** worn * F.wary ** (tricksSeen(m) - worn);
+  const sure = sureness(BM, m), set = setness(BM, m), d = away(BM, m, o), trick = trickOf(d, m, o), worn = m.seen[trick] || 0, wear = F.wearsOff ** worn * F.wary ** (tricksSeen(m) - worn);
   const weak = !t.weak ? 1 : t.weak.includes(trick) ? F.weak : F.strong;
   const known = sure * Math.exp(-1.1 * d.dist ** 2);
   const fooled = o.bad ? 0 : set * Math.min(F.most, Math.max(0, d.dist - F.notice)) * wear * weak * G.fooled;
@@ -10442,6 +10714,7 @@ function edgeScaled(shotsData, k, nick = 1) {
   };
 }
 function learnBall(BM, m, o, read, r, seed) {
+  if (m.kind === 'spin') { learnSpin(BM.spin, m, o, read, r, seed); return; }
   const rng = makeRng((seed ^ MIND_SALT) >>> 0), L = BM.learn, S = BM.stand;
   rng.next();
   const roll = rng.next(), which = rng.next(), d = away(BM, m, o);
@@ -10459,16 +10732,18 @@ function learnBall(BM, m, o, read, r, seed) {
   }
 }
 function mindCalls(BM, m) {
-  const out = [], tip = traitOf(BM, m).tip, W = BM.waiting;
-  if (m.stand) out.push(BM.calls[m.stand]);
-  else if (m.balls === 0 && tip) out.push({ who: BM.tipBy, text: tip });
+  const D = m.kind === 'spin' ? BM.spin : BM, out = [], tip = traitOf(BM, m).tip, W = D.waiting;
+  if (m.stand) out.push(D.calls[m.stand]);
+  else if (m.balls === 0 && tip) out.push({ who: D.tipBy, text: tip });
   if (m.balls > 0 && setness(BM, m) >= W.from) {
+    if (m.kind === 'spin') return [...out, { who: W.by, text: W.text }];
     const e = (m.length - BM.good[m.kind]) / BM.step.length[m.kind];
     out.push({ who: W.by, text: W.text[e < W.full ? 'full' : e > W.short ? 'short' : 'good'] });
   }
   return out;
 }
-function mindLine(BM, read, r, beaten) {
+function mindLine(BM, read, r, beaten, kind = 'pace') {
+  if (kind === 'spin') return spinLine(BM.spin, read, r, beaten);
   const W = BM.after, from = W.showFrom, out = !!r.dismissal && r.dismissal !== 'runOut';
   const say = (text, good) => ({ text: text.replace('{was}', W.was[read.trick]), good });
   if (read.leaveIt) return say(W.leftIt, true);
@@ -10483,12 +10758,107 @@ function mindLine(BM, read, r, beaten) {
   if (read.quiet && !r.runs && !out) return say(W.quiet, true);
   return null;
 }
+const PACE_SALT = 0x4d1f9a37;
+const newPace = () => ({ expect: 0, balls: 0, changes: 0 });
+function readPace(P, m, level, seed) {
+  const diff = m.expect - level;
+  const much = Math.min(1, Math.abs(level)), picked = level !== 0 && makeRng((seed ^ PACE_SALT) >>> 0).next() < much * Math.min(P.pickMost, P.pick + P.pickMore * m.changes);
+  const size = Math.min(P.most, Math.max(0, Math.abs(diff) - P.notice)) * Math.min(1, m.balls / P.settles) * (picked ? P.picked : 1);
+  const fooled = size ? Math.sign(diff) * size : 0, known = level !== 0 && (picked || Math.abs(diff) <= P.notice), K = known ? P.known[level < 0 ? 'slower' : 'quicker'] : { spread: 1, attack: 0 };
+  return {
+    level, fooled, picked, known,
+    on: (how) => ({
+      ...how,
+      biasMs: (how.biasMs || 0) - (fooled > 0 ? P.earlyMs : P.lateMs) * fooled,
+      spreadMs: how.spreadMs * (1 + P.spread * size) * (1 - (1 - K.spread) * much),
+      attack: Math.min(0.85, how.attack + K.attack * much),
+    }),
+  };
+}
+function learnPace(P, m, level) {
+  m.expect += P.follow * (level - m.expect);
+  m.balls += 1;
+  if (Math.abs(level) >= P.counts) m.changes += 1;
+}
+function paceLine(S, read, r, beaten, play) {
+  if (play === 'leave' || r.dismissal === 'runOut') return null;
+  const out = !!r.dismissal, way = read.fooled > 0 ? 'slower' : 'quicker';
+  if (Math.abs(read.fooled) >= S.from) return out || beaten ? { text: S[out ? `${way}Out` : way], good: true } : null;
+  return read.known && read.level <= -0.5 && r.runs ? { text: read.picked ? S.picked : S.known, good: false } : null;
+}
+const namedBall = (list, name) => (list || []).find((d) => d.name === name);
+const median = (l) => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function pointAt(points, t) {
+  if (t <= points[0].t) return points[0];
+  const i = points.findIndex((p) => p.t >= t);
+  if (i < 0) return points[points.length - 1];
+  const a = points[i - 1], b = points[i], k = b.t === a.t ? 1 : (t - a.t) / (b.t - a.t);
+  return { t, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+function speedLevel(v, { slow, normal, fast }) {
+  if (v <= slow) return -1;
+  if (v >= fast) return 1;
+  return v < normal ? -Math.log(normal / v) / Math.log(normal / slow) : Math.log(v / normal) / Math.log(fast / normal);
+}
+function flickScale(F, own) {
+  const pace = own ? { slow: own.slow, normal: own.normal, fast: own.fast } : F.pace, k = pace.fast / F.pace.fast;
+  return { pace, spinnerPace: { slow: F.spinnerPace.slow * k, normal: F.spinnerPace.normal * k, fast: F.spinnerPace.fast * k }, spin: { slow: F.spin.slow * k, normal: F.spin.normal * k, fast: F.spin.fast * k }, tiltDeg: own ? own.tiltDeg : 0 };
+}
+function strokeSpeed(F, points) {
+  if (points.length < 2) return null;
+  const p0 = points[0];
+  if (!points.some((p) => Math.hypot(p.x - p0.x, p.y - p0.y) >= F.travelPx)) return null;
+  let best = null;
+  for (const b of points.slice(1)) {
+    const a = pointAt(points, b.t - F.windowMs), speed = 1000 * Math.hypot(b.x - a.x, b.y - a.y) / Math.max(F.windowMs, b.t - a.t);
+    if (!best || speed > best.speed) best = { speed, end: b };
+  }
+  const from = pointAt(points, best.end.t - F.angleMs);
+  return { speed: best.speed, dx: best.end.x - from.x, dy: best.end.y - from.y };
+}
+function readStroke(F, points, spinner, scale = flickScale(F, null)) {
+  const s = strokeSpeed(F, points);
+  if (!s) return null;
+  const r = (-scale.tiltDeg * Math.PI) / 180, dx = s.dx * Math.cos(r) - s.dy * Math.sin(r), dy = s.dx * Math.sin(r) + s.dy * Math.cos(r);
+  const deg = (Math.atan2(dx, Math.abs(dy)) * 180) / Math.PI, a = (Math.abs(deg) * Math.PI) / 180;
+  const move = Math.abs(deg) <= F.straightDeg ? 'straight' : deg < 0 ? 'in' : 'away';
+  return {
+    move, speed: Math.round(s.speed), deg: Math.round(deg) || 0,
+    pace: speedLevel(spinner && move !== 'straight' ? s.speed * Math.cos(a) : s.speed, spinner ? scale.spinnerPace : scale.pace),
+    spin: spinner && move !== 'straight' ? speedLevel(s.speed * Math.sin(a), scale.spin) : 0,
+  };
+}
+function calibrate(F, easy, hard) {
+  const C = F.calibrate, speeds = (l) => l.map((p) => strokeSpeed(F, p)).filter(Boolean), e = speeds(easy), h = speeds(hard);
+  if (!e.length || !h.length) return null;
+  const slow = median(e.map((x) => x.speed)) * C.slowTimes, fast = median(h.map((x) => x.speed)) * C.fastTimes;
+  if (!(fast >= slow * C.apart)) return null;
+  const tilt = median([...e, ...h].map((x) => { const s = x.dy > 0 ? -1 : 1; return (Math.atan2(x.dx * s, -x.dy * s) * 180) / Math.PI; }));
+  return { slow: Math.round(slow), normal: Math.round(Math.sqrt(slow * fast)), fast: Math.round(fast), tiltDeg: Math.round(Math.max(-C.maxTiltDeg, Math.min(C.maxTiltDeg, tilt))) };
+}
+const flickKind = (F, bowler) => F.bowlers[bowler.typeId || bowler.id] || null;
+function flickKmh(F, bowler, pace) {
+  const [lo, hi] = flickKind(F, bowler).range, mid = (bowler.speedKmh[0] + bowler.speedKmh[1]) / 2;
+  return mid * (pace < 0 ? 1 + (1 - lo) * pace : 1 + (hi - 1) * pace);
+}
+function flickBall(F, bowler, { move, pace, spin }, m) {
+  const c = flickKind(F, bowler)[move], names = (pace <= -F.slowFrom && c.slow) || (pace >= F.fastFrom && c.fast) || c.balls;
+  const all = names.map((n) => namedBall(bowler.deliveries, n) || namedBall(bowler.oldBall, n) || namedBall(F.extra, n)).filter(Boolean);
+  const off = (d) => Math.max(0, d.length[0] - m, m - d.length[1]);
+  const d = all.reduce((a, x) => (off(x) < off(a) ? x : a));
+  const turn = c.turn && (spin < 0 ? c.turn[1] + (c.turn[1] - c.turn[0]) * spin : c.turn[1] + (c.turn[2] - c.turn[1]) * spin);
+  return { ...d, ...(c.turn ? { turnDeg: turn, spinEdge: F.spinEdge } : {}) };
+}
+function flickNarrow(F, { pace, spin }) {
+  const n = (level) => 1 - (1 - F.release) * Math.max(0, level);
+  return Math.max(F.releaseLeast, n(pace) * n(spin));
+}
 const CUSTOM_BALL = 'Bowled by the player';
 const BOWL_SALT = 0x37c1b5e9;
 const byId = (list, id) => list.find((x) => x.id === id);
-function releaseBand(errorMs, R) {
+function releaseBand(errorMs, R, narrow = 1) {
   const off = Math.abs(errorMs), late = errorMs > 0;
-  const band = R.bands.find((b) => off <= b.ms);
+  const band = R.bands.find((b) => off <= b.ms * narrow);
   if (!band) return { id: late ? 'late' : 'early', name: (late ? R.late : R.early).name, side: late ? 'late' : 'early', band: null, bad: true };
   return { id: band.id, name: band.name, side: band.id === 'spot' ? null : late ? 'late' : 'early', band, bad: false };
 }
@@ -10509,9 +10879,10 @@ function aimedDelivery(bowler, move, length, x, feel, { hand = 'right', pitch = 
     ...(move.inswing ? { offSideMisses: true } : {}), ...(move.swingCm >= 15 ? { offSideMissesLeft: true } : {}),
     ...(move.cutDeg ? { cutDeg: move.cutDeg } : {}), ...(move.turnDeg ? { turnDeg: move.turnDeg } : {}),
     ...(move.grip ? { grip: move.grip } : {}), ...(move.speedFactor ? { speedFactor: move.speedFactor } : {}),
+    ...(move.bounce ? { bounce: move.bounce } : {}), ...(move.seamSdDeg ? { seamSdDeg: move.seamSdDeg } : {}), ...(move.spinEdge ? { spinEdge: move.spinEdge } : {}),
   };
   const true_ = { ...bowler, seamSdDeg: 0, accuracy: { length: 0, line: 0 } };
-  const at = (line) => planDelivery({ ...true_, deliveries: [{ ...d, line }] }, 1, feel, CUSTOM_BALL, 'over', hand, pitch).hit.x;
+  const at = (line) => planDelivery({ ...true_, deliveries: [{ ...d, seamSdDeg: 0, line }] }, 1, feel, CUSTOM_BALL, 'over', hand, pitch).hit.x;
   const x0 = at(0), x1 = at(1);
   return { ...d, line: (x - x0) / (x1 - x0) };
 }
@@ -10521,29 +10892,42 @@ function partWay(list, i, key) {
   const a = Math.min(list.length - 1, Math.floor(i)), b = Math.min(list.length - 1, a + 1);
   return Math.round((list[a][key] + (list[b][key] - list[a][key]) * (i - a)) * 100) / 100;
 }
+const paceOf = (meant, B) => (meant.pace ? byId(B.pace.options, meant.pace) : null);
+const atPace = (bowler, P, meant, B) => (!meant.flick && !P && B.flighted ? { ...bowler, speedKmh: bowler.speedKmh.map((v) => v * lengthSpeed(meantLength(meant, B), B.byLength)) } : meant.flick ? { ...bowler, speedKmh: [1, 1].map((k) => k * flickKmh(B.flick, bowler, meant.flick.pace)) } : P && P.speed !== 1 ? { ...bowler, speedKmh: bowler.speedKmh.map((v) => v * P.speed) } : bowler);
+const paceLevel = (meant, B) => (meant.flick ? meant.flick.pace : paceOf(meant, B) ? paceOf(meant, B).level : B.flighted ? lengthLevel(meantLength(meant, B), B.byLength) : null);
+const lengthLevel = (m, L) => Math.max(-1, Math.min(1, (m - L.good) / (m < L.good ? L.slowBy : L.quickBy)));
+const lengthSpeed = (m, L) => { const level = lengthLevel(m, L); return 1 + level * (level < 0 ? L.slower : L.quicker); };
+const mindB = (B, mind) => (mind && mind.kind === 'spin' && !B.flighted ? { ...B, flighted: true } : B);
+const flicked = (meant, bowler, B) => flickBall(B.flick, bowler, { move: meant.move, ...meant.flick }, meantLength(meant, B));
+function moveOf(meant, bowler, B) {
+  if (!meant.flick) return byId(B.moves, meant.move);
+  const { offSideMisses, ...d } = flicked(meant, bowler, B);
+  return { swingCm: d.swingCm, cutDeg: d.cutDeg, turnDeg: d.turnDeg, grip: d.grip, bounce: d.bounce, seamSdDeg: d.seamSdDeg, spinEdge: d.spinEdge, inswing: !!offSideMisses };
+}
 function meantSpot(meant, bowler, B, feel, place) {
   const length = meantLength(meant, B);
-  return [aimedDelivery(bowler, byId(B.moves, meant.move), length, meantLine(meant, B), feel, place).line, length];
+  return [aimedDelivery(atPace(bowler, paceOf(meant, B), meant, B), moveOf(meant, bowler, B), length, meantLine(meant, B), feel, place).line, length];
 }
-function ballFor(meant, errorMs, bowler, seed, B, feel, place) {
-  const R = B.release;
-  const release = releaseBand(errorMs, R);
+function ballFor(meant, errorMs, own, seed, B, feel, place) {
+  const R = B.release, P = paceOf(meant, B), bowler = atPace(own, P, meant, B), narrow = meant.flick ? flickNarrow(B.flick, meant.flick) : P ? P.release : 1;
+  const release = releaseBand(errorMs, R, narrow);
   if (release.bad) {
-    const { name } = makeRng((seed ^ BOWL_SALT) >>> 0).weighted((errorMs > 0 ? R.late : R.early).balls);
+    const his = badBallMenu(bowler).map((x) => x.name);
+    const { name } = makeRng((seed ^ BOWL_SALT) >>> 0).weighted((errorMs > 0 ? R.late : R.early).balls.filter((x) => his.includes(x.name)));
     return { bowler, forced: name, release };
   }
   const { scatter, move, drift } = release.band;
   const [lo, hi] = feel.pitchLengthLimits;
   const length = Math.min(hi, Math.max(lo, meantLength(meant, B) + (drift ? errorMs * R.lengthPerMs : 0)));
-  const full = aimedDelivery(bowler, byId(B.moves, meant.move), length, meantLine(meant, B), feel, place);
+  const full = aimedDelivery(bowler, moveOf(meant, own, B), length, meantLine(meant, B), feel, place);
   const d = { ...full, swingCm: full.swingCm * move, ...(full.cutDeg ? { cutDeg: full.cutDeg * move } : {}), ...(full.turnDeg ? { turnDeg: full.turnDeg * move } : {}) };
   return {
     bowler: { ...bowler, deliveries: [d], accuracy: { length: bowler.accuracy.length * scatter, line: bowler.accuracy.line * scatter } },
     forced: CUSTOM_BALL, release,
   };
 }
-function meantWords(meant, B) {
-  return `${byId(B.moves, meant.move).name}, ${byId(B.lengths, meant.length).name.toLowerCase()}, ${byId(B.lines, meant.line).name}`;
+function meantWords(meant, B, bowler = null) {
+  return `${meant.flick ? flicked(meant, bowler, B).name : byId(B.moves, meant.move).name}, ${byId(B.lengths, meant.length).name.toLowerCase()}, ${byId(B.lines, meant.line).name}${meant.pace && paceOf(meant, B).level ? `, ${paceOf(meant, B).name.toLowerCase()}` : ''}`;
 }
 function liftFigures(log, R) {
   const errors = log.filter((x) => !x.held).map((x) => x.ms), n = errors.length;
@@ -10554,40 +10938,52 @@ function liftFigures(log, R) {
   for (const e of errors) { const r = releaseBand(e, R); shares[r.bad ? 'missed' : r.id] += 1 / n; }
   return { n, mean, spread, shares };
 }
-const bowlRunMs = (bowler, B) => Math.max(B.runUp.minMs, bowler.runUpMs);
-function standingBowler({ bowler, B, feel, shotsData, start, extra = {} }) {
-  return createBall({ ...extra, bowler: { ...bowler, runUpMs: bowlRunMs(bowler, B) }, seed: 1, feel, shotsData, now: start, forcedDelivery: bowler.deliveries[0].name, forcedWicket: 'over' });
+const bowlRunMs = (bowler, B, scheme = null) => Math.max(scheme === 'two' || scheme === 'flick' ? B.runUp.twoMs : B.runUp.minMs, bowler.runUpMs);
+function standingBowler({ bowler, B, feel, shotsData, start, extra = {}, runMs = bowlRunMs(bowler, B) }) {
+  return createBall({ ...extra, bowler: { ...bowler, runUpMs: runMs }, seed: 1, feel, shotsData, now: start, forcedDelivery: bowler.deliveries[0].name, forcedWicket: 'over' });
 }
 function bowledBall({ meant, ms, seed, runMs, start, bowler, B, feel, shotsData, extra = {} }) {
   const b = ballFor(meant, ms, bowler, seed, B, feel, extra);
-  const ball = createBall({ ...extra, bowler: { ...b.bowler, runUpMs: runMs + Math.max(0, ms) }, seed, feel, shotsData, now: start, forcedDelivery: b.forced, forcedWicket: 'over' });
+  const ball = createBall({ ...extra, callWide: B.wides[extra.wides || 'limited'], bowler: { ...b.bowler, runUpMs: runMs + Math.max(0, ms) }, seed, feel, shotsData, now: start, forcedDelivery: b.forced, forcedWicket: 'over' });
   return { ball, release: b.release };
 }
-function facedBall(b, BM = null, mind = null) {
-  const first = bowledBall(b), how = b.B.batter;
-  if (!mind) return { ...first, plan: planAutoPress(first.ball, b.seed, how, b.feel), read: null, seen: null };
+function facedBall(b, BM = null, mind = null, pace = null) {
+  if (mind && mind.kind === 'spin') return facedSpin({ ...b, B: mindB(b.B, mind) }, BM, mind);
+  const first = bowledBall(b), how = b.B.batter, level = pace && paceLevel(b.meant, b.B);
+  const paced = level != null ? readPace(b.B.pace.batter, pace, level, b.seed) : null, his = (h) => (paced ? paced.on(h) : h);
+  if (!mind) return { ...first, plan: planAutoPress(first.ball, b.seed, his(how), b.feel), read: null, seen: null, paced };
   const seen = ballSeen(first.ball.delivery, byId(b.B.moves, b.meant.move).name.toLowerCase());
   const read = readBall(BM, mind, seen, how, b.seed);
   const { ball, release } = bowledBall({ ...b, shotsData: edgeScaled(b.shotsData, read.edge, read.nick) });
-  const plan = planAutoPress(ball, b.seed, read.how, b.feel);
+  const plan = planAutoPress(ball, b.seed, his(read.how), b.feel);
   if (read.leaveIt) plan.play = 'leave';
-  return { ball, release, plan, read, seen };
+  return { ball, release, plan, read, seen, paced };
+}
+function facedSpin(b, BM, mind) {
+  const S = BM.spin, first = bowledBall(b).ball.delivery, level = paceLevel(b.meant, b.B) || 0;
+  const seen = spinSeen(S, first, b.bowler.typeId || b.bowler.id, level, b.extra && b.extra.hand), read = readBall(BM, mind, seen, b.B.batter, b.seed), feel = spinFeel(read, b.feel);
+  const { ball, release } = bowledBall({ ...b, feel, shotsData: edgeScaled(b.shotsData, read.edge) });
+  return { ball, release, plan: spinPlan(S, read, planAutoPress(ball, b.seed, read.how, feel), ball.delivery, b.seed), read, seen, paced: null };
 }
 function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.scheme, onBall = () => {}, far = null, game = null, BM = null }) {
   const master = makeRng(seed);
-  let extra = {}, runMs = 0, idle = null, mind = null;
-  const newBatter = () => { mind = !game && !far && mindsBowler(BM, bowler) ? newMind(BM, { kind: bowler.type === 'spin' ? 'spin' : 'pace', character: BM.characters[master.int() % BM.characters.length].id }) : null; };
+  let extra = {}, runMs = 0, idle = null, mind = null, pace = null;
+  const newBatter = () => { if (!game && !far && mindsBowler(BM, bowler)) { const kind = mindKind(BM, bowler), list = mindCharacters(BM, kind); mind = newMind(BM, { kind, character: list[master.int() % list.length].id }); } else mind = null; pace = newPace(); };
   newBatter();
   function deal() {
     if (game) ({ bowler, B, feel, extra, mind = null } = game.deal());
-    runMs = bowlRunMs(bowler, B);
-    idle = standIn(0);
+    B = mindB(B, mind);
+    mark();
   }
+  function mark() { runMs = bowlRunMs(bowler, B, scheme); idle = standIn(0); }
   const li = (id) => B.lengths.findIndex((x) => x.id === id), ni = (id) => B.lines.findIndex((x) => x.id === id);
   let phase = 'ready', since = 0;
   const startAim = () => ({ length: li(B.start.length), line: ni(B.start.line) });
   let aim = startAim();
   let move = 'straight';
+  const normal = B.pace.options.findIndex((x) => x.level === 0);
+  let chosenAt = null, speed = normal;
+  let flick = null, glide = null, speeds = [], fair = 0;
   let run = null;
   let ball = null, stand = null, held = false;
   let plan = null;
@@ -10596,23 +10992,25 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
   let release = null;
   let over = [];
   const tally = { balls: 0, runs: 0, wickets: 0 };
-  const standIn = (start) => standingBowler({ bowler, B, feel, shotsData, start, extra });
+  const standIn = (start) => standingBowler({ bowler, B, feel, shotsData, start, extra, runMs });
   deal();
   const nextAfterMs = game ? game.nextAfterMs : B.runUp.nextAfterMs, showMs = game ? game.showMs : B.runUp.showMs;
-  const go = (p, t) => { if (game && p === 'ready' && phase === 'result') deal(); if (p === 'ready') { aim = startAim(); move = 'straight'; } phase = p; since = t; };
-  const meantNow = (a = aim, m = move) => ({
-    move: m, length: B.lengths[Math.round(a.length)].id, line: B.lines[Math.round(a.line)].id,
+  const go = (p, t) => { if (game && p === 'ready' && phase === 'result') deal(); if (p === 'ready') { aim = startAim(); move = 'straight'; chosenAt = null; speed = normal; flick = null; glide = null; } phase = p; since = t; };
+  const flicking = () => scheme === 'flick' && !!flickKind(B.flick, bowler);
+  const meantNow = (a = aim, m = flicking() ? (flick ? flick.move : flickKind(B.flick, bowler).stock) : move, s = speed) => ({
+    move: m, ...(flicking() ? { flick: { pace: flick ? flick.pace : 0, spin: flick ? flick.spin : 0 } } : {}), ...(scheme === 'two' ? { pace: B.pace.options[s].id } : {}), length: B.lengths[Math.round(a.length)].id, line: B.lines[Math.round(a.line)].id,
     m: partWay(B.lengths, a.length, 'm'), x: partWay(B.lines, a.line, 'x'),
   });
   const canStart = (t) => (!game || game.open()) && (phase === 'ready' || (phase === 'result' && t >= since + nextAfterMs));
   function start(t) {
     if (!canStart(t)) return false;
     if (game && phase === 'result') deal();
+    if (phase === 'result') { flick = null; glide = null; }
     aim = startAim();
-    run = { start: t, mark: t + runMs, from: { ...aim }, aims: [{ t, aim: { ...aim } }] };
+    run = { start: t, mark: t + runMs, from: { ...aim }, aims: [{ t, aim: { ...aim }, speed }] };
     stand = standIn(t);
     ball = null; plan = null; release = null; faced = null; said = null;
-    if (over.length >= B.ballsPerOver) over = [];
+    if (fair >= B.ballsPerOver) { over = []; speeds = []; fair = 0; }
     if (far) far.start();
     go('runup', t);
     return true;
@@ -10622,22 +11020,48 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     const errorMs = far ? Math.round(t - run.mark) : t - run.mark, ballSeed = master.int();
     const how = far ? feel : autoFeel(feel, B.batter);
     const bowled = { meant, ms: errorMs, seed: ballSeed, runMs, start: far ? 0 : run.start, bowler, B, feel: how, shotsData, extra };
-    const b = far ? bowledBall(bowled) : facedBall(bowled, BM, mind);
+    const b = far ? bowledBall(bowled) : facedBall(bowled, BM, mind, scheme === 'two' || flicking() ? pace : null);
     ball = b.ball;
     if (far) far.bowled({ meant, ms: errorMs, seed: ballSeed }, ball.releaseWall);
-    else { plan = b.plan; faced = b.read && { read: b.read, seen: b.seen, seed: ballSeed }; }
+    else { plan = b.plan; faced = (b.read || b.paced) && { read: b.read, seen: b.seen, paced: b.paced, seed: ballSeed }; }
     const spot = meantSpot(meant, bowler, B, feel, extra), d = ball.delivery;
     release = {
       errorMs, id: b.release.id, name: b.release.name, side: b.release.side, bad: b.release.bad, meant, spot,
       pitch: [d.pitch[0], d.pitch[2]], ball: b.release.bad ? d.name : null, fullToss: d.fullToss,
       shorterCm: Math.round((d.pitch[2] - spot[1]) * 100),
-      held, landed: false,
+      held, landed: false, kmh: Math.round(d.speedKmh),
     };
   }
-  function down(t, moveId) {
-    if (!start(t)) return false;
+  function down(t, moveId = move) {
+    if ((scheme === 'two' && chosenAt === null) || !start(t)) return false;
     move = moveId;
     return true;
+  }
+  function choose(t, moveId) {
+    if (scheme !== 'two' || !canStart(t)) return false;
+    if (phase === 'result') go('ready', t);
+    if (chosenAt === null) chosenAt = t;
+    move = moveId;
+    return true;
+  }
+  const locksAt = () => (phase === 'runup' && run ? run.mark - B.flick.lockMs : Infinity);
+  function setFlick(t, read) {
+    if (!flicking() || !read) return false;
+    if (phase !== 'runup' || release || t > locksAt()) return false;
+    const from = spotNow(t);
+    flick = { ...read, beforeMs: Math.round(run.mark - t) }; glide = { from, since: t };
+    return true;
+  }
+  function spotNow(now, meant = meantNow()) {
+    const spot = meantSpot(meant, bowler, B, feel, extra), left = glide ? 1 - (now - glide.since) / B.start.glideMs : 0;
+    return left > 0 ? [spot[0] + (glide.from[0] - spot[0]) * Math.min(1, left), spot[1]] : spot;
+  }
+  function setPace(t, step) {
+    if (chosenAt === null || release && phase !== 'ready') return;
+    const next = clamp(step, B.pace.options);
+    if (next === speed) return;
+    speed = next;
+    if (phase === 'runup') run.aims.push({ t, aim: { ...aim }, speed });
   }
   const clamp = (v, list) => Math.max(0, Math.min(list.length - 1, v));
   function slide(t, shorter, wider) {
@@ -10645,17 +11069,23 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     const next = { length: clamp(run.from.length + shorter, B.lengths), line: clamp(run.from.line + wider, B.lines) };
     if (next.length === aim.length && next.line === aim.line) return;
     aim = next;
-    run.aims.push({ t, aim: { ...aim } });
+    run.aims.push({ t, aim: { ...aim }, speed });
   }
   function up(t) {
     if (phase !== 'runup' || release) return null;
     if (t < run.start + runMs * B.runUp.pullOutFrac) { stop(t); return 'pulled'; }
     const at = run.aims.filter((a) => a.t <= t - B.release.aimBeforeMs).pop() || run.aims[0];
-    aim = { ...at.aim };
+    aim = { ...at.aim }; speed = at.speed;
     bowl(meantNow(), t);
     return 'bowled';
   }
-  function stop(t) { if (far) far.stop(); go('ready', t); }
+  function stop(t) {
+    const was = { chosenAt, move, speed }, his = flick;
+    if (far) far.stop();
+    go('ready', t);
+    if (scheme === 'two') ({ chosenAt, move, speed } = was);
+    flick = his;
+  }
   function cancel(t) { if (phase === 'runup' && !release) stop(t); }
   function tap(t, id) {
     if (phase !== 'runup') return start(t) ? 'started' : null;
@@ -10676,18 +11106,24 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     if (phase === 'runup' && release && now >= run.mark + Math.max(0, release.errorMs)) go('flight', run.mark + Math.max(0, release.errorMs));
     if (phase === 'flight') {
       const r = far ? far.step(ball, now) : playAutoPress(ball, plan, now);
-      if (!release.landed && (r || (ballTime(now) - ball.releaseWall) * feel.gameSpeed / 1000 >= ball.delivery.bounceTime)) { release.landed = true; over.push(release.pitch); }
+      if (!release.landed && (r || (ballTime(now) - ball.releaseWall) * feel.gameSpeed / 1000 >= ball.delivery.bounceTime)) { release.landed = true; over.push(release.pitch); speeds.push(release.kmh); }
       if (r) {
-        tally.balls += 1;
+        if (!r.extra) { tally.balls += 1; fair += 1; }
         if (r.dismissal) tally.wickets += 1; else tally.runs += r.runs;
-        if (faced) {
-          const o = ball.outcome;
-          said = mindLine(BM, faced.read, r, !!o && plan.play !== 'leave' && (o.kind === 'edge' || o.kind === 'miss' || o.kind === 'caught'));
-          learnBall(BM, mind, faced.seen, faced.read, r, faced.seed);
+        if (faced && !r.extra) {
+          const o = ball.outcome, beaten = !!o && plan.play !== 'leave' && (o.kind === 'edge' || o.kind === 'miss' || o.kind === 'caught');
+          if (faced.read) {
+            said = mindLine(BM, faced.read, r, beaten, mind.kind);
+            learnBall(BM, mind, faced.seen, faced.read, r, faced.seed);
+          }
+          if (faced.paced) {
+            said = paceLine(B.pace.says, faced.paced, r, beaten, plan.play) || said;
+            learnPace(B.pace.batter, pace, faced.paced.level);
+          }
         }
-        if (game) game.settled(r); else if (mind && r.dismissal) newBatter();
+        if (game) game.settled(r); else if (r.dismissal && (mind || scheme === 'two' || flicking())) newBatter();
         go('result', now);
-        onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), move: release.meant.move, length: release.meant.length, line: release.meant.line, runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null });
+        onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), move: release.meant.move, length: release.meant.length, line: release.meant.line, ...(release.meant.pace ? { pace: release.meant.pace } : {}), ...(release.meant.flick ? flickLog() : {}), runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null, ...(r.extra ? { extra: r.extra } : {}) });
         return r;
       }
     }
@@ -10695,11 +11131,20 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     if (phase === 'result' && now >= since + showMs) go('ready', now);
     return null;
   }
+  const flickLog = () => ({ ball: release.bad ? release.ball : flicked(release.meant, bowler, B).name, kmh: release.kmh, ...(flick ? { flickSpeed: flick.speed, flickDeg: flick.deg, flickBeforeMs: flick.beforeMs } : {}) });
+  function padNow(meant, now) {
+    const F = B.flick, K = flickKind(F, bowler), { pace: p, spin: s } = meant.flick, at = (v) => Math.round(flickKmh(F, bowler, v));
+    return {
+      name: flicked(meant, bowler, B).name, move: meant.move, kmh: at(p), min: at(-1), max: at(1), past: speeds,
+      turn: K[meant.move].turn ? F.turnWords[s <= -F.turnFrom ? 0 : s >= F.turnFrom ? 2 : 1] : '',
+      stock: !flick, locked: phase !== 'runup' || now > locksAt(), labels: B.moves.map((m) => K[m.id].label),
+    };
+  }
   let place = { stand: null, from: [0, 0], to: [0, 0], since: -1e9 };
   const placeAt = (now) => { const k = Math.min(1, Math.max(0, (now - place.since) / BM.stand.moveMs)); return place.from.map((v, i) => v + (place.to[i] - v) * k); };
   function stood(now) {
     const s = phase === 'ready' || phase === 'runup' ? mind.stand : place.stand;
-    if (s !== place.stand) place = { stand: s, from: placeAt(now), to: s ? BM.stand.places[s].offset : [0, 0], since: now };
+    if (s !== place.stand) place = { stand: s, from: placeAt(now), to: s ? standOffset(BM, mind, s) : [0, 0], since: now };
     return { stand: place.stand, offset: placeAt(now) };
   }
   function snapshot(now) {
@@ -10710,31 +11155,39 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = B.sc
     } else if (phase === 'runup') s = stand.snapshot(Math.min(now, run.mark - 1), 'runup');
     else s = idle.snapshot(0, 'runup');
     const meant = release && phase !== 'ready' ? release.meant : scheme === 'six' ? B.six[B.sixDefault] : meantNow();
-    const picked = release && phase !== 'ready' ? true : scheme === 'hold' && phase === 'runup';
+    const picked = release && phase !== 'ready' ? true : scheme === 'hold' ? phase === 'runup' : scheme === 'two' && chosenAt !== null;
     const waits = [B.start.x, B.lengths[startAim().length].m];
     let spot = picked ? meantSpot(meant, bowler, B, feel, extra) : waits;
-    const left = picked && !release ? 1 - (now - run.start) / B.start.glideMs : 0;
-    if (left > 0) spot = [spot[0] + (waits[0] - spot[0]) * Math.min(1, left), spot[1]];
+    const left = picked && !release ? 1 - (now - (scheme === 'two' ? chosenAt : run.start)) / B.start.glideMs : 0;
+    if (flicking() && !(release && phase !== 'ready')) spot = spotNow(now, meant);
+    else if (left > 0) spot = [spot[0] + (waits[0] - spot[0]) * Math.min(1, left), spot[1]];
     return {
-      ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally,
+      ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally, wideLine: B.wides[extra.wides || 'limited'].guideline,
       bowling: {
-        phase, scheme, meant, words: meantWords(meant, B), spot,
-        move: phase === 'ready' ? null : move,
+        phase, scheme, meant, words: meantWords(meant, B, bowler), spot,
+        move: phase === 'ready' && chosenAt === null ? null : move,
+        ...(meant.flick ? { flick: padNow(meant, now) } : {}),
+        ...(scheme === 'two' ? { chosen: chosenAt !== null, pace: B.pace.options.findIndex((x) => x.id === meant.pace) } : {}),
         toMarkMs: phase === 'runup' ? run.mark - now : null, runMs,
         release: phase === 'ready' ? null : release, over, aiming: phase === 'runup' && !release,
-        ...(mind ? { mind: { ...stood(now), calls: phase === 'ready' || phase === 'runup' ? mindCalls(BM, mind) : [], said: phase === 'result' ? said : null } } : {}),
+        ...(mind ? { mind: { ...stood(now), calls: phase === 'ready' || phase === 'runup' ? mindCalls(BM, mind) : [], said: phase === 'result' ? said : null } } : said && phase === 'result' ? { said } : {}),
       },
     };
   }
   return {
     ballTime,
-    down, slide, up, cancel, tap, update, snapshot, canStart,
+    choose, setPace, setFlick, down, slide, up, cancel, tap, update, snapshot, canStart,
     get B() { return B; },
     get hand() { return extra.hand === 'left' ? 'left' : 'right'; },
     receive(m) { if (far) far.receive(m); },
     get between() { return phase === 'ready' || phase === 'result'; },
-    setScheme(s) { if (B.schemes.includes(s)) { scheme = s; go('ready', since); } },
+    setScheme(s) { if (B.schemes.includes(s)) { scheme = s; go('ready', since); mark(); } },
     get scheme() { return scheme; },
+    get locksAt() { return locksAt(); },
+    get flicking() { return flicking(); },
+    get spinner() { return bowler.type === 'spin'; },
+    get chosen() { return chosenAt !== null; },
+    get speed() { return speed; },
     get phase() { return phase; },
     get ball() { return ball; },
     get release() { return release; },
@@ -10795,10 +11248,10 @@ function createFarBatting({ feel, bowler, shotsData, B, D, send, game = null }) 
     if (phase === 'runup' && t >= ball.releaseWall) phase = 'flight';
     if (r) {
       phase = 'result'; resultAt = now;
-      tally.balls += 1;
+      if (!r.extra) tally.balls += 1;
       if (r.dismissal) tally.wickets += 1; else tally.runs += r.runs;
       if (game) game.settled(r);
-      send({ k: 'end', r: game ? r : { runs: r.runs, dismissal: r.dismissal || null } });
+      send({ k: 'end', r: game ? r : { runs: r.runs, dismissal: r.dismissal || null, ...(r.extra ? { extra: r.extra, extras: r.extras } : {}) } });
       return r;
     }
     if (phase === 'flight') {
@@ -12769,11 +13222,12 @@ function bowlInfo(test, ctx, nameOf, W) {
   const pair = [c.striker, c.nonStriker].filter((i) => i != null).sort((a, b) => a - b).map((i) => xi[i].name).join(' and ');
   const on = c.batters[c.striker], pitch = testGroundInfo(test, ctx), me = playerBowling(inn, ctx.rules);
   const board = testBoard(test, ctx);
-  const type = s.team.bowlers[s.bowlingPlan[d.over].bowlerIndex].type, P = W.plans && W.plans.types.includes(type) ? W.plans : null;
-  const him = P && W.mind ? characterOf(W.mind, xi[c.striker].name) : null, L = test.bowlPlan;
-  const tip = him ? W.mind.characters.find((x) => x.id === him).tip : null;
+  const bowls = { typeId: s.team.bowlers[s.bowlingPlan[d.over].bowlerIndex].type }, kind = W.mind ? mindKind(W.mind, bowls) : 'pace';
+  const P = W.plans && W.plans[kind].types.includes(bowls.typeId) ? W.plans[kind] : null;
+  const him = P && W.mind ? characterOf(W.mind, xi[c.striker].name, kind) : null, L = test.bowlPlan;
+  const tip = him ? mindCharacters(W.mind, kind).find((x) => x.id === him).tip : null;
   return {
-    ...(P ? { ask: P.ask, options: P.list, choice: L && L.innings === d.innings && L.batter === c.striker ? L.id : P.first[him] || P.list[0].id } : {}),
+    ...(P ? { ask: W.plans.ask, options: P.list, choice: L && L.innings === d.innings && L.batter === c.striker ? L.id : P.first[him] || P.list[0].id } : {}),
     kind: 'bowl', kicker: W.kicker, title: w.title, yes: w.yes, no: w.no,
     lines: [
       ...(d.cue && W.why[d.cue] ? [W.why[d.cue]] : []),
@@ -12793,7 +13247,8 @@ function createTestOver({ test, ctx, B, BM = null, match = null, onSettled = () 
     const n = test.innings.length - 1, i = crease(s).striker, him = s.batting.xi[i];
     if (!test.minds || test.minds.innings !== n) test.minds = { innings: n, by: {} };
     const by = test.minds.by;
-    if (!by[i]) by[i] = newMind(BM, { kind: bowler.type === 'spin' ? 'spin' : 'pace', tier: him.tier, character: characterOf(BM, him.name) });
+    const kind = mindKind(BM, bowler);
+    if (!by[i] || by[i].kind !== kind) by[i] = newMind(BM, { kind, tier: him.tier, character: characterOf(BM, him.name, kind) });
     return by[i];
   }
   return {
@@ -12804,7 +13259,7 @@ function createTestOver({ test, ctx, B, BM = null, match = null, onSettled = () 
     deal() {
       if (done) return dealt;
       const shown = match ? match.deal() : null, b = nextBall(test, inn, ctx);
-      dealt = { bowler: b.bowler, feel: b.feel, B: { ...bowlingFor(b.bowler, B, b.hand), batter: b.how }, extra: shown ? { ...b.extra, field: shown.field } : b.extra, mind: mindOf(b.bowler) };
+      dealt = { bowler: b.bowler, feel: b.feel, B: { ...bowlingFor(b.bowler, B, b.hand), batter: b.how }, extra: { ...b.extra, ...(shown ? { field: shown.field } : {}), wides: 'test' }, mind: mindOf(b.bowler) };
       return dealt;
     },
     settled(r) {
@@ -17532,7 +17987,7 @@ function drawScene(ctx, cam, snap, { feel, prefs, view, poseView = null, umpire 
   const evening = looks && looks.evening ? eveningLook(looks.evening) : null;
   const whiteBall = (looks && looks.whiteBall) || null;
   drawBackground(ctx, cam, feel, looks && looks.ground, looks && looks.sky, evening, whiteBall);
-  drawPitch(ctx, cam, looks && looks.pitch, snap.match && snap.match.wideLine, view.extras ? view.extras.guidelineWidthM : 0.04);
+  drawPitch(ctx, cam, looks && looks.pitch, (snap.match && snap.match.wideLine) || snap.wideLine, view.extras ? view.extras.guidelineWidthM : 0.04);
   floodlit = evening;
   try { drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running }, now, whiteBall); } finally { floodlit = null; }
 }
@@ -18979,12 +19434,14 @@ function saveDuel(x) {
   try { if (x) localStorage.setItem(DUEL_KEY, JSON.stringify(x)); else localStorage.removeItem(DUEL_KEY); } catch (e) {  }
 }
 const BOWLING_KEY = 'cricket-bowling';
-const BOWLING_VERSION = 1;
+const BOWLING_VERSION = 2;
 function migrateBowling(data) {
+  if (data && data.version === 1) data = { ...data, version: 2, scheme: data.scheme === 'six' ? 'six' : BOWLING.netsScheme };
   const ok = data && data.version === BOWLING_VERSION;
+  const f = ok && data.flick, own = f && [f.slow, f.normal, f.fast, f.tiltDeg].every(Number.isFinite) && 0 < f.slow && f.slow < f.normal && f.normal < f.fast ? { slow: f.slow, normal: f.normal, fast: f.fast, tiltDeg: f.tiltDeg } : null;
   const log = ok && Array.isArray(data.log) ? data.log.filter((x) => x && BOWLING.schemes.includes(x.scheme) && Number.isFinite(x.ms)) : [];
   const bowler = ok && BOWLING.netsBowlers.some((b) => b.id === data.bowler) ? data.bowler : BOWLING.netsBowlers[0].id;
-  return { version: BOWLING_VERSION, bowler, scheme: ok && BOWLING.schemes.includes(data.scheme) ? data.scheme : BOWLING.scheme, log };
+  return { version: BOWLING_VERSION, bowler, scheme: ok && BOWLING.schemes.includes(data.scheme) ? data.scheme : BOWLING.netsScheme, flick: own, log };
 }
 function loadBowling() {
   try { return migrateBowling(JSON.parse(localStorage.getItem(BOWLING_KEY) || 'null')); } catch (e) {  }
@@ -19181,6 +19638,8 @@ const $b = (id) => document.getElementById(id);
 const BOWL_FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 const BC = { board: 'rgba(14, 35, 24, 0.78)', chalk: '#f2f0e6', dim: 'rgba(242, 240, 230, 0.6)', line: 'rgba(242, 240, 230, 0.35)', gold: '#e8b847', dark: 'rgba(10, 30, 18, 0.85)' };
 const BOWL_HELP = {
+  flick: 'Hold Aim with your right thumb and he runs in; then flick up on the left pad. A slow stroke is his slowest ball and a fast flick his fastest. Lean it left to bring the ball in or right to take it away, or go straight up for the straight one. For a spinner, the sideways speed is how much it turns. The pad wakes up when you hold Aim: flick as he runs in. The last flick counts, and with none he bowls his usual ball. His fastest ball and his biggest turn need a better-timed release. The right thumb aims: slide up for shorter, down for fuller, left or right for the line, and let go as the ring meets the small circle.',
+  two: 'Tap In, Straight or Away. Two buttons come up. Right thumb: hold Aim and he runs in, slide up for shorter, down for fuller, left or right for the line, and let go as the ring meets the small circle. Left thumb: slide up on Pace for a quicker ball or down for a slower one, before the run-up or during it. It needs no timing: leave it alone for your normal ball. A quicker ball needs a better-timed release. A slower one is easy to hit if he is expecting it.',
   hold: 'Touch a pad and hold: he runs in, and the pad sets which way the ball moves. Slide up for shorter, down for fuller, left or right for the line. Let go as the ring meets the small circle: early is fuller, late is shorter. Let go early in the run-up to pull out.',
   six: 'Tap anywhere to start the run-up, then tap one of the six balls as the ring meets the small circle: early is fuller, late is shorter.',
 };
@@ -19191,12 +19650,28 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   let bowler = null;
   let on = false, session = null, duel = null;
   let touch = null;
+  let left = null;
+  let trail = null, leftMovedAt = -Infinity, calib = null;
   let w = 0, h = 0;
   const kit = () => (session ? session.B : B);
   const pads = () => {
     const pw = (w - 2 * S.padEdgePx - 2 * S.padGapPx) / 3, y = h - view.deadPx() - S.padAbovePx - S.padHeightPx;
     return kit().moves.map((m, i) => ({ id: m.id, name: m.name, x: S.padEdgePx + i * (pw + S.padGapPx), y, w: pw, h: S.padHeightPx }));
   };
+  function twoRects() {
+    const p = pads()[0], bw = (w - 2 * S.padEdgePx - S.buttonGapPx) / 2, ty = p.y - S.tabHeightPx - S.padGapPx;
+    return {
+      tabs: pads().map((x) => ({ ...x, y: ty, h: S.tabHeightPx })),
+      pace: { x: S.padEdgePx, y: p.y, w: bw, h: p.h }, aim: { x: S.padEdgePx + bw + S.buttonGapPx, y: p.y, w: bw, h: p.h },
+    };
+  }
+  let belowPx = 0;
+  function flickRects() {
+    const seen = h - belowPx, bw = (w - 2 * S.padEdgePx - S.buttonGapPx) / 2, ph = Math.round(Math.min(S.flickHeightPx, seen * S.flickHeightFrac)), y = seen - view.deadPx() - S.padAbovePx - ph;
+    return { pace: { x: S.padEdgePx, y, w: bw, h: ph }, aim: { x: S.padEdgePx + bw + S.buttonGapPx, y, w: bw, h: ph } };
+  }
+  const NETS_ONLY = ['flick', 'two'];
+  const schemeNow = () => (duel && NETS_ONLY.includes(saved.scheme) ? B.scheme : saved.scheme);
   function padAt(x, y) {
     const ps = pads();
     if (y < ps[0].y - S.padReachPx) return null;
@@ -19205,27 +19680,111 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   const at = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   canvas.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
-    if (!on || touch || !sheet.hidden || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!on || !sheet.hidden || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = at(e), t = e.timeStamp;
     session.update(t);
+    if (session.scheme === 'flick') { downFlick(e, p, t); return; }
+    if (session.scheme === 'two') { downTwo(e, p, t); return; }
+    if (touch) return;
     if (session.scheme === 'six') { session.tap(t, buttonAt(p.x, p.y, view.buttonRects())); return; }
     const pad = padAt(p.x, p.y);
     if (!pad || !session.down(t, pad)) return;
     touch = { id: e.pointerId, x: p.x, y: p.y, nowX: p.x, nowY: p.y };
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {  }
   });
+  function downTwo(e, p, t) {
+    const R = twoRects(), chosen = session.chosen, hold = () => {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {  }
+    };
+    if (!chosen || (session.phase !== 'runup' && p.y < R.pace.y - S.padGapPx / 2)) {
+      if (touch || (chosen && p.y < R.tabs[0].y - S.padGapPx)) return;
+      const pad = padAt(p.x, p.y + (chosen ? S.tabHeightPx + S.padGapPx : 0));
+      if (pad && session.choose(t, pad) && left) left = { ...left, y: left.nowY, from: session.speed };
+      return;
+    }
+    if (p.y < R.pace.y - S.padGapPx / 2) return;
+    if (p.x < R.aim.x - S.buttonGapPx / 2) {
+      if (left) return;
+      left = { id: e.pointerId, y: p.y, from: session.speed, nowX: p.x, nowY: p.y };
+      hold();
+    } else if (!touch && session.down(t)) {
+      touch = { id: e.pointerId, x: p.x, y: p.y, nowX: p.x, nowY: p.y };
+      hold();
+    }
+  }
+  const holdOn = (e) => {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {  }
+  };
+  function downFlick(e, p, t) {
+    const R = flickRects();
+    if (p.y < R.pace.y) return;
+    if (p.x < R.aim.x - S.buttonGapPx / 2) {
+      if (left) return;
+      left = { id: e.pointerId, points: [{ t, x: p.x, y: p.y }], nowX: p.x, nowY: p.y, done: false };
+      holdOn(e);
+    } else if (!touch && !calib && session.down(t)) {
+      touch = { id: e.pointerId, x: p.x, y: p.y, nowX: p.x, nowY: p.y };
+      if (left) left = { ...left, points: [{ t, x: left.nowX, y: left.nowY }], done: false };
+      holdOn(e);
+    }
+  }
+  function moveFlick(e) {
+    const seen = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const x of seen.length ? seen : [e]) {
+      const p = at(x), last = left.points[left.points.length - 1];
+      left.nowX = p.x; left.nowY = p.y;
+      if (left.done || x.timeStamp <= last.t || Math.hypot(p.x - last.x, p.y - last.y) < 2) continue;
+      left.points.push({ t: x.timeStamp, x: p.x, y: p.y });
+      leftMovedAt = x.timeStamp;
+    }
+  }
+  function endFlick(t) {
+    if (!left || left.done || (!calib && session.phase !== 'runup')) return;
+    const { points } = left, read = readStroke(B.flick, points, session.spinner, flickScale(B.flick, saved.flick));
+    if (!read) return;
+    left.done = true;
+    if (calib ? keepStroke(points, t) : session.setFlick(Math.min(t, session.locksAt), read)) trail = { points, at: t };
+  }
+  function keepStroke(points, t) {
+    const n = B.flick.calibrate.strokes;
+    if (calib.said) return false;
+    (calib.easy.length < n ? calib.easy : calib.hard).push(points);
+    if (calib.hard.length < n) return true;
+    const own = calibrate(B.flick, calib.easy, calib.hard);
+    if (own) { saved.flick = own; saveBowling(saved); }
+    calib.said = own ? 'The pad is set to your thumb' : 'Your hard flicks weren\'t much faster. Try again from Setup';
+    calib.until = t + 2500;
+    return true;
+  }
+  function watchFlick(now) {
+    if (calib && calib.until < now) calib = null;
+    if (left && !left.done && left.points && (now - left.points[left.points.length - 1].t > B.flick.settleMs || now >= session.locksAt)) endFlick(now);
+  }
+  function movePace(e) {
+    if (left.points) { moveFlick(e); return; }
+    const p = at(e), last = B.pace.options.length - 1;
+    left.nowX = p.x; left.nowY = p.y;
+    const step = left.from + (left.y - p.y) / S.paceStepPx;
+    if (step > last) left.y = p.y + (last - left.from) * S.paceStepPx;
+    if (step < 0) left.y = p.y - left.from * S.paceStepPx;
+    session.setPace(e.timeStamp, Math.round(step));
+  }
   const moveTo = (e) => {
     const p = at(e);
+    if (e.timeStamp - leftMovedAt < B.flick.steadyMs) { touch.x += p.x - touch.nowX; touch.y += p.y - touch.nowY; touch.nowX = p.x; touch.nowY = p.y; return; }
     touch.nowX = p.x; touch.nowY = p.y;
     session.slide(e.timeStamp, (touch.y - p.y) / S.lengthStepPx, (session.hand === 'left' ? -1 : 1) * (p.x - touch.x) / S.lineStepPx);
   };
-  canvas.addEventListener('pointermove', (e) => { if (touch && e.pointerId === touch.id) moveTo(e); });
+  canvas.addEventListener('pointermove', (e) => { if (touch && e.pointerId === touch.id) moveTo(e); else if (left && e.pointerId === left.id) movePace(e); });
   canvas.addEventListener('pointerup', (e) => {
+    if (left && e.pointerId === left.id) { if (left.points) endFlick(e.timeStamp); left = null; return; }
     if (!touch || e.pointerId !== touch.id) return;
     touch = null;
+    if (left && left.points) endFlick(e.timeStamp);
     session.up(e.timeStamp);
   });
   canvas.addEventListener('pointercancel', (e) => {
+    if (left && e.pointerId === left.id) { if (left.points) endFlick(e.timeStamp); left = null; return; }
     if (!touch || e.pointerId !== touch.id) return;
     touch = null;
     session.cancel(e.timeStamp);
@@ -19243,9 +19802,10 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     ctx.strokeStyle = colour; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = colour; ctx.textAlign = 'left'; ctx.fillText(text, 14, y + 17, w - 28);
   }
-  function drawPads(b) {
-    for (const p of pads()) {
+  function drawPads(b, ps = pads()) {
+    for (const p of ps) {
       const lit = b.move === p.id;
+      if (p.h < S.padHeightPx) { drawTab(p, lit, b.phase === 'ready'); continue; }
       rounded(p.x, p.y, p.w, p.h, 10);
       ctx.fillStyle = lit ? 'rgba(232, 184, 71, 0.28)' : 'rgba(14, 35, 24, 0.45)'; ctx.fill();
       ctx.strokeStyle = lit ? BC.gold : BC.line; ctx.lineWidth = lit ? 2 : 1; ctx.stroke();
@@ -19258,12 +19818,102 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       ctx.beginPath(); ctx.arc(px + bend * 11, py + 32, 3.5, 0, Math.PI * 2); ctx.fill();
     }
   }
+  function button(r, lit) {
+    rounded(r.x, r.y, r.w, r.h, 10);
+    ctx.fillStyle = BC.board; ctx.fill();
+    ctx.strokeStyle = lit ? BC.gold : BC.line; ctx.lineWidth = lit ? 2 : 1; ctx.stroke();
+  }
+  function drawTab(p, lit, open) {
+    if (!lit && !open) return;
+    button(p, lit);
+    ctx.fillStyle = lit ? BC.chalk : BC.dim; ctx.font = `800 17px ${BOWL_FONT}`; ctx.textAlign = 'center';
+    ctx.fillText(p.name.toUpperCase(), p.x + p.w / 2, p.y + p.h / 2 + 6);
+  }
+  function drawTwo(b) {
+    if (!b.chosen) { drawPads(b); return; }
+    const R = twoRects(), rows = [...B.pace.options].reverse(), rh = (R.pace.h - 12) / rows.length;
+    drawPads(b, R.tabs);
+    button(R.pace, !!left); button(R.aim, !!touch);
+    ctx.textAlign = 'left';
+    rows.forEach((o, i) => {
+      const lit = B.pace.options[b.pace] === o, y = R.pace.y + 6 + i * rh;
+      if (lit) { rounded(R.pace.x + 6, y + 1, R.pace.w - 12, rh - 2, 6); ctx.fillStyle = BC.gold; ctx.fill(); }
+      ctx.fillStyle = lit ? BC.dark : BC.dim; ctx.font = `800 17px ${BOWL_FONT}`;
+      ctx.fillText(`${['\u25BC', '', '\u25B2'][o.level + 1]} ${o.name.toUpperCase()}`.trim(), R.pace.x + (o.level ? 14 : 31), y + rh / 2 + 6);
+    });
+    ctx.fillStyle = BC.chalk; ctx.textAlign = 'center'; ctx.font = `800 20px ${BOWL_FONT}`;
+    ctx.fillText('AIM', R.aim.x + R.aim.w / 2, R.aim.y + 40);
+    ctx.fillStyle = BC.dim; ctx.font = `600 15px ${BOWL_FONT}`;
+    ctx.fillText(b.phase === 'ready' ? 'Hold to run in' : b.aiming ? 'Let go as the ring closes' : '', R.aim.x + R.aim.w / 2, R.aim.y + 64);
+    if (left) thumbAt(left.nowX, left.nowY);
+  }
+  function tallPad(r, lit) {
+    const cut = r.h * S.flickClearFrac;
+    rounded(r.x, r.y, r.w, r.h, 10);
+    ctx.fillStyle = 'rgba(14, 35, 24, 0.3)'; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = BC.board; ctx.fillRect(r.x, r.y + cut, r.w, r.h - cut);
+    ctx.restore();
+    ctx.strokeStyle = lit ? BC.gold : BC.line; ctx.lineWidth = lit ? 2 : 1; ctx.stroke();
+  }
+  function edged(text, x, y, colour) {
+    ctx.lineJoin = 'round'; ctx.strokeStyle = BC.dark; ctx.lineWidth = 4; ctx.strokeText(text, x, y);
+    ctx.fillStyle = colour; ctx.fillText(text, x, y);
+  }
+  function drawFlick(b, now) {
+    const R = flickRects(), P = R.pace, f = b.flick, right = P.x + P.w, cx = P.x + 22 + (P.w - 22) / 2;
+    ctx.globalAlpha = f.locked && !calib ? 0.55 : 1;
+    tallPad(P, !f.locked || !!calib); ctx.globalAlpha = 1; tallPad(R.aim, !!touch);
+    ctx.textAlign = 'center';
+    if (!calib) {
+      const ways = kit().moves.map((m, i) => ({ id: m.id, label: f.labels[i] })), cw = (right - P.x - 30) / 3;
+      ways.forEach((m, i) => {
+        const x = P.x + 26 + cw * (i + 0.5), lit = m.id === f.move, lean = (i - 1) * 12;
+        const c = f.locked && !lit ? BC.dim : lit ? BC.gold : BC.chalk;
+        for (const [col, lw] of [[BC.dark, 5], [c, 2]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x - lean / 2, P.y + 34); ctx.lineTo(x + lean / 2, P.y + 12); ctx.stroke();
+        }
+        ctx.font = `700 12px ${BOWL_FONT}`; edged(m.label, x, P.y + 50, c);
+      });
+      const gx = P.x + 14, top = P.y + 26, bot = P.y + P.h - 26, gy = (v) => bot - (bot - top) * (v - f.min) / (f.max - f.min);
+      ctx.strokeStyle = BC.dark; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx, bot); ctx.stroke();
+      ctx.strokeStyle = BC.dim; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx, bot); ctx.stroke();
+      ctx.font = `700 12px ${BOWL_FONT}`; edged(f.max, gx + 2, top - 9, BC.chalk); edged(f.min, gx + 2, bot + 17, BC.chalk);
+      ctx.strokeStyle = BC.chalk; ctx.lineWidth = 1.5;
+      for (const v of f.past) { const y = gy(Math.max(f.min, Math.min(f.max, v))); ctx.beginPath(); ctx.moveTo(gx - 4, y); ctx.lineTo(gx + 4, y); ctx.stroke(); }
+      ctx.fillStyle = BC.gold; ctx.strokeStyle = BC.dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx, gy(f.kmh), 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const my = P.y + P.h * S.flickClearFrac;
+      ctx.fillStyle = BC.chalk; ctx.font = `800 20px ${BOWL_FONT}`; ctx.fillText(f.name.toUpperCase(), cx, my + 30, P.w - 34);
+      ctx.fillStyle = BC.gold; ctx.font = `800 18px ${BOWL_FONT}`; ctx.fillText(`${f.kmh} km/h`, cx, my + 52);
+      ctx.fillStyle = BC.dim; ctx.font = `600 14px ${BOWL_FONT}`; ctx.fillText(b.phase === 'ready' ? 'Hold Aim first' : f.turn || (f.stock && !f.locked ? 'Flick now' : ''), cx, my + 72);
+    }
+    ctx.fillStyle = BC.chalk; ctx.font = `800 20px ${BOWL_FONT}`;
+    const ax = R.aim.x + R.aim.w / 2, ay = R.aim.y + R.aim.h * S.flickClearFrac;
+    ctx.fillText('AIM', ax, ay + 40);
+    ctx.fillStyle = BC.dim; ctx.font = `600 15px ${BOWL_FONT}`;
+    ctx.fillText(calib ? '' : b.phase === 'ready' ? 'Hold to run in' : b.aiming ? 'Let go as the ring closes' : '', ax, ay + 62);
+    const line = left && (calib || !f.locked) && !left.done && left.points.length > 1 ? { points: left.points, at: now } : trail;
+    if (line && now - line.at < 600) {
+      ctx.globalAlpha = 1 - Math.max(0, now - line.at) / 600; ctx.strokeStyle = BC.gold; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); line.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (left) thumbAt(left.nowX, left.nowY);
+  }
+  function calibWords() {
+    const n = B.flick.calibrate.strokes, easy = calib.easy.length < n, k = (easy ? calib.easy : calib.hard).length + 1;
+    return calib.said || `${easy ? 'Flick straight up, slow and easy' : 'Now as fast as you can'}: ${k} of ${n}`;
+  }
+  function thumbAt(x, y) {
+    ctx.fillStyle = 'rgba(242, 240, 230, 0.4)';
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+  }
   function drawThumb() {
     if (!touch) return;
     ctx.strokeStyle = BC.chalk; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(touch.x, touch.y, 24, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(242, 240, 230, 0.4)';
-    ctx.beginPath(); ctx.arc(touch.nowX, touch.nowY, 12, 0, Math.PI * 2); ctx.fill();
+    thumbAt(touch.nowX, touch.nowY);
   }
   function drawSixBalls(b) {
     ctx.textAlign = 'center';
@@ -19288,6 +19938,18 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       ctx.beginPath(); ctx.arc(p.x, p.y, R.markPx, 0, Math.PI * 2); ctx.stroke();
     };
     cross(BC.dark, 5); cross(colour || BC.gold, 2);
+    const pace = !b.flick && (b.chosen || b.release) ? B.pace.options[b.pace] : null;
+    if (pace && pace.level) {
+      ctx.font = `800 17px ${BOWL_FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = BC.dark; ctx.lineWidth = 4; ctx.strokeText(pace.name.toUpperCase(), p.x, p.y + R.markPx + 19);
+      ctx.fillStyle = BC.gold; ctx.fillText(pace.name.toUpperCase(), p.x, p.y + R.markPx + 19);
+    }
+    if (b.flick) {
+      const text = `${b.flick.name} \u00b7 ${b.flick.kmh} km/h`;
+      ctx.font = `800 17px ${BOWL_FONT}`; ctx.textAlign = 'center';
+      const half = ctx.measureText(text).width / 2 + 8;
+      edged(text, Math.max(half, Math.min(w - half, p.x)), p.y + R.markPx + 19, BC.gold);
+    }
     const ms = b.release ? -b.release.errorMs : b.toMarkMs;
     if (ms == null || (b.phase !== 'runup' && b.phase !== 'flight')) return;
     const r = Math.max(1, Math.min(R.fromPx, R.markPx + ms * rate));
@@ -19297,8 +19959,9 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     ctx.globalAlpha = 1;
   }
   function drawMap(b) {
-    const M = S.map, x = w - M.rightPx - M.w, y = Math.round(h * M.topFrac[b.scheme]);
-    const below = b.scheme === 'six' ? view.buttonRects()[0].y : pads()[0].y, mh = Math.min(M.h, below - y - 8);
+    const M = S.map, x = w - M.rightPx - M.w;
+    const below = b.scheme === 'six' ? view.buttonRects()[0].y : b.scheme === 'flick' ? flickRects().pace.y : b.scheme === 'two' ? twoRects().tabs[0].y : pads()[0].y;
+    const y = Math.round(b.scheme === 'flick' ? Math.max(150, below - 8 - M.h) : h * M.topFrac[b.scheme]), mh = Math.min(M.h, below - y - 8);
     rounded(x, y, M.w, mh, 7); ctx.fillStyle = BC.board; ctx.fill();
     ctx.fillStyle = BC.dim; ctx.font = `600 12px ${BOWL_FONT}`; ctx.textAlign = 'center';
     ctx.fillText('THIS OVER', x + M.w / 2, y + 15);
@@ -19315,7 +19978,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     for (const sx of [-0.11, 0, 0.11]) ctx.fillRect(to([sx, 0])[0] - 1, py + ph + 2, 2, 8);
     ctx.fillStyle = BC.dim; ctx.font = `600 11px ${BOWL_FONT}`; ctx.textAlign = left ? 'left' : 'right';
     ctx.fillText('OFF', left ? px : px + pw, py + ph + 11);
-    if (b.scheme === 'hold' || b.release) {
+    if (b.scheme !== 'six' || b.release) {
       const [ax, ay] = to(b.spot);
       for (const [c, lw] of [[BC.dark, 4], [BC.gold, 2]]) {
         ctx.strokeStyle = c; ctx.lineWidth = lw;
@@ -19335,28 +19998,37 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     const where = r.bad ? r.ball.toLowerCase() : r.id === 'spot' || cm < 10 ? null : `${cm >= 100 ? `${(cm / 100).toFixed(1)} m` : `${Math.round(cm / 5) * 5} cm`} ${r.shorterCm > 0 ? 'shorter' : 'fuller'}`;
     return [r.name, when, where].filter(Boolean).join(' · ');
   }
-  function drawControls(snap) {
+  function drawControls(snap, now) {
     const dpr = window.devicePixelRatio || 1;
     w = canvas.clientWidth; h = canvas.clientHeight;
     if (!w || !h) return;
+    belowPx = Math.max(0, Math.round(canvas.getBoundingClientRect().bottom - window.innerHeight));
     const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const b = snap.bowling, r = b.release, colour = r ? S.colours[r.id] : null;
-    if (b.phase !== 'result') drawAim(b, colour);
     drawMap(b);
-    if (b.scheme === 'six') drawSixBalls(b); else { drawPads(b); drawThumb(); }
-    if (b.scheme === 'hold' || r) pill(b.words, 62, BC.gold);
+    if (b.scheme === 'flick') { drawFlick(b, now); drawThumb(); }
+    if (calib) {
+      ctx.font = `800 21px ${BOWL_FONT}`; ctx.textAlign = 'center';
+      edged(calibWords(), w / 2, flickRects().pace.y - 14, BC.gold);
+      return;
+    }
+    if (b.phase !== 'result') drawAim(b, colour);
+    if (b.scheme === 'six') drawSixBalls(b);
+    else if (b.scheme === 'two') { drawTwo(b); drawThumb(); } else if (b.scheme === 'hold') { drawPads(b); drawThumb(); }
+    if (b.scheme === 'hold' || b.flick || b.chosen || r) pill(b.words, 62, BC.gold);
     if (r) pill(releaseWords(r), 90, colour);
     if (b.mind) {
       const { calls, said } = b.mind;
       if (said) pill(said.text, 118, said.good === null ? BC.chalk : said.good ? S.colours.spot : S.colours.loose);
       else calls.forEach((c, i) => pill(`${c.who}: \u201c${c.text}\u201d`, (r ? 118 : 90) + 28 * i, BC.chalk));
     }
-    if (b.phase === 'ready' && session.canStart(performance.now())) {
+    if (b.said) pill(b.said.text, 118, b.said.good ? S.colours.spot : S.colours.loose);
+    if (b.phase === 'ready' && !b.chosen && session.canStart(performance.now())) {
       ctx.font = `800 21px ${BOWL_FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-      const words = b.scheme === 'six' ? 'Tap to run in' : 'Hold a pad to run in', y = view.resultY();
+      const words = b.scheme === 'six' ? 'Tap to run in' : b.scheme === 'two' ? 'Tap your ball' : b.scheme === 'flick' ? 'Hold Aim, then flick your ball' : 'Hold a pad to run in', y = view.resultY();
       ctx.strokeStyle = BC.dark; ctx.lineWidth = 5; ctx.strokeText(words, w / 2, y);
       ctx.fillStyle = BC.chalk; ctx.fillText(words, w / 2, y);
     }
@@ -19368,28 +20040,33 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   }
   const pct = (x) => `${Math.round(x * 100)} %`;
   function showFigures() {
-    $b('bw-scheme').value = saved.scheme;
+    $b('bw-scheme').value = schemeNow();
+    for (const s of NETS_ONLY) $b('bw-scheme').querySelector(`[value="${s}"]`).hidden = !!duel;
+    $b('bw-calib-row').hidden = schemeNow() !== 'flick';
+    $b('bw-uncalib').hidden = !saved.flick;
     $b('bw-bowler').value = saved.bowler;
     $b('bw-bowler-row').hidden = !!duel;
-    $b('bw-help').textContent = BOWL_HELP[saved.scheme];
+    $b('bw-help').textContent = BOWL_HELP[schemeNow()];
     const line = (s, name) => {
       const f = liftFigures(saved.log.filter((x) => x.scheme === s), B.release);
       return `<p><b>${name}:</b> ${f ? `${f.n} ball${f.n === 1 ? '' : 's'}, on average ${Math.round(Math.abs(f.mean))} ms ${f.mean > 0 ? 'late' : 'early'}, spread ${Math.round(f.spread)} ms. Spot on ${pct(f.shares.spot)}, good ${pct(f.shares.good)}, loose ${pct(f.shares.loose)}, missed ${pct(f.shares.missed)}.` : 'none yet.'}</p>`;
     };
-    $b('bw-figures').innerHTML = line('hold', 'Letting go') + line('six', 'Tapping');
+    $b('bw-figures').innerHTML = (duel ? '' : line('flick', 'Flick pad') + line('two', 'Two thumbs')) + line('hold', 'Letting go') + line('six', 'Tapping');
   }
   function openSheet() { interrupt(); showFigures(); sheet.hidden = false; }
   $b('bw-setup').addEventListener('click', () => { if (sheet.hidden) openSheet(); else sheet.hidden = true; });
   $b('bw-done').addEventListener('click', () => { sheet.hidden = true; });
+  $b('bw-calib').addEventListener('click', () => { sheet.hidden = true; calib = { easy: [], hard: [], said: '', until: Infinity }; });
+  $b('bw-uncalib').addEventListener('click', () => { saved.flick = null; saveBowling(saved); showFigures(); });
   $b('bw-scheme').addEventListener('change', () => {
     saved.scheme = $b('bw-scheme').value; saveBowling(saved);
-    session.setScheme(saved.scheme);
+    session.setScheme(schemeNow());
     showFigures();
   });
   $b('bw-bowler').innerHTML = B.netsBowlers.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
   $b('bw-bowler').addEventListener('change', () => { saved.bowler = $b('bw-bowler').value; saveBowling(saved); if (!duel) startSession(); });
   $b('bw-clear').addEventListener('click', () => { saved.log = []; saveBowling(saved); showFigures(); });
-  const logText = () => ['control,ms,move,length,line,result', ...saved.log.map((x) => [x.scheme, x.held ? 'held' : x.ms, x.move, x.length, x.line, x.out || x.runs].join(','))].join('\n');
+  const logText = () => ['control,ms,move,length,line,pace,result,ball,kmh,flick speed,flick lean,flick ms before mark', ...saved.log.map((x) => [x.scheme, x.held ? 'held' : x.ms, x.move, x.length, x.line, x.pace || '', x.out || x.extra || x.runs, x.ball || '', x.kmh || '', x.flickSpeed ?? '', x.flickDeg ?? '', x.flickBeforeMs ?? ''].join(','))].join('\n');
   $b('bw-copy').addEventListener('click', async () => {
     const btn = $b('bw-copy');
     let ok = false;
@@ -19407,7 +20084,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     bowler = bowlers.find((b) => b.id === pick.id);
     session = createBowlingNets({
       feel: duel || pick.ease === 1 ? feel : { ...feel, timingScale: feel.timingScale * pick.ease },
-      bowler, shotsData, B: duel ? B : bowlingFor(bowler, B), BM: BATTER_MIND, scheme: saved.scheme,
+      bowler, shotsData, B: duel ? B : bowlingFor(bowler, B), BM: BATTER_MIND, scheme: schemeNow(),
       far: duel ? duel.far : null, game: duel ? duel.game || null : null, seed: (Date.now() % 100000) + 1,
       onBall: (entry) => { saved.log.push(entry); saveBowling(saved); },
     });
@@ -19422,12 +20099,12 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   }
   function close() {
     if (!on) return;
-    on = false; touch = null;
+    on = false; touch = null; left = null; calib = null; trail = null;
     sheet.hidden = true;
     document.body.classList.remove('bowling');
     onClose();
   }
-  function interrupt() { if (on) { touch = null; session.cancel(performance.now()); } }
+  function interrupt() { if (on) { touch = null; left = null; calib = null; session.cancel(performance.now()); } }
   $b('bw-open').addEventListener('click', () => open());
   $b('bw-switch').addEventListener('click', () => open());
   $b('bw-bat').addEventListener('click', () => { if (!on) return; if (duel) duel.onSwap(); else { close(); onBat(); } });
@@ -19435,11 +20112,12 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     open, close, interrupt,
     receive(m) { if (on) session.receive(m); },
     frame(now) {
+      if (session.scheme === 'flick') watchFlick(now);
       session.update(now);
       const snap = session.snapshot(now);
       if (duel && duel.draw) duel.draw(snap, now);
       else { soundsFor(snap); view.draw(snap, now); showBowlStrip(snap); }
-      drawControls(snap);
+      drawControls(snap, now);
     },
     get on() { return on; },
     get session() { return session; },
