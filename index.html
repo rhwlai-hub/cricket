@@ -932,7 +932,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 162</p>
+    <p id="game-version">Version 163</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -7357,7 +7357,7 @@ const BATTER_MIND = {
   },
 };
 const DUEL = {
-  protocol: 6,
+  protocol: 7,
   relay: 'wss://cricket-relay.stives.workers.dev',
   cushionMs: 80,
   confirmBackMs: 40, tellEveryMs: 40,
@@ -10734,6 +10734,7 @@ function ballSeen(delivery, movement) {
     pitchLine: delivery.pitch[0], bad: !!delivery.badBall,
   };
 }
+const mindBroken = (m) => ['length', 'line', 'scatter', ...(m.kind === 'spin' ? ['turn', 'pace'] : ['move'])].some((k) => !Number.isFinite(m[k]));
 function sureness(BM, m) {
   if (m.kind === 'spin') return spinSureness(BM.spin, m);
   const L = BM.learn, n = m.balls + (traitOf(BM, m).length ? BM.headStart : 0);
@@ -10875,6 +10876,10 @@ function pointAt(points, t) {
   if (i < 0) return points[points.length - 1];
   const a = points[i - 1], b = points[i], k = b.t === a.t ? 1 : (t - a.t) / (b.t - a.t);
   return { t, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+function strokeBefore(points, t) {
+  if (points[0].t > t) return null;
+  return points[points.length - 1].t <= t ? points : [...points.filter((p) => p.t < t), pointAt(points, t)];
 }
 function speedLevel(v, { slow, normal, fast }) {
   if (v <= slow) return -1;
@@ -11052,7 +11057,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
   let extra = {}, runMs = 0, idle = null, mind = null, pace = null;
   const newBatter = () => { if (!game && !far && mindsBowler(BM, bowler)) { const kind = mindKind(BM, bowler), list = mindCharacters(BM, kind); mind = newMind(BM, { kind, character: list[master.int() % list.length].id }); } else mind = null; pace = newPace(); };
   newBatter();
-  const paceMind = () => (game && mind ? (mind.pace = mind.pace || newPace()) : pace);
+  const paceMind = () => (game && mind && mind.kind !== 'spin' ? (mind.pace = mind.pace || newPace()) : pace);
   function deal() {
     if (game) ({ bowler, B, feel, extra, mind = null } = game.deal());
     B = mindB(B, mind);
@@ -11206,6 +11211,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
         }
         if (game) { game.settled(r); if (r.dismissal) pace = newPace(); } else if (r.dismissal && (mind || scheme === 'two' || flicking())) newBatter();
         go('result', now);
+        if (scheme === 'two') { chosenAt = null; move = 'straight'; speed = normal; }
         onBall({ scheme, ms: Math.round(release.errorMs), ...(held ? { held: true } : {}), move: release.meant.move, length: release.meant.length, line: release.meant.line, ...(release.meant.pace ? { pace: release.meant.pace } : {}), ...(release.meant.flick ? flickLog() : {}), runs: r.dismissal ? 0 : r.runs, out: r.dismissal || null, ...(r.extra ? { extra: r.extra } : {}) });
         if (nextScheme) { scheme = nextScheme; nextScheme = null; mark(); }
         return r;
@@ -11249,8 +11255,8 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
       ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally, wideLine: B.wides[extra.wides || 'limited'].guideline,
       bowling: {
         phase, scheme, meant, words: meantWords(meant, B, bowler, extra.hand), spot,
-        move: phase === 'ready' && chosenAt === null ? null : move,
-        ...(meant.flick ? { flick: padNow(meant, now) } : {}),
+        move: chosenAt === null && (phase === 'ready' || scheme === 'two') ? null : move,
+        ...(flicking() ? { flick: padNow(meant.flick ? meant : meantNow(), now) } : {}),
         ...(scheme === 'two' ? { chosen: chosenAt !== null, pace: B.pace.options.findIndex((x) => x.id === meant.pace) } : {}),
         toMarkMs: phase === 'runup' ? run.mark - now : null, runMs,
         release: phase === 'ready' ? null : release, over, aiming: phase === 'runup' && !release,
@@ -12230,7 +12236,8 @@ function duelResult(duel, rules) {
 function duelPause(duel) {
   const s = inningsNow(duel);
   if (s.result) return s.first ? 'innings' : 'done';
-  return s.ballInOver === 0 ? 'over' : null;
+  const last = s.ballLog[s.ballLog.length - 1];
+  return s.ballInOver === 0 && !(last && last.over === s.over) ? 'over' : null;
 }
 const duelPlace = (duel) => `${duel.states.length}:${inningsNow(duel).ballLog.length}`;
 function createDuelInnings({ duel, X, B, open = () => true, onSettled = () => {} }) {
@@ -13342,7 +13349,7 @@ function createTestOver({ test, ctx, B, BM = null, match = null, onSettled = () 
     if (!test.minds || test.minds.innings !== n) test.minds = { innings: n, by: {} };
     const by = test.minds.by;
     const kind = mindKind(BM, bowler);
-    if (!by[i] || by[i].kind !== kind) by[i] = newMind(BM, { kind, tier: him.tier, character: characterOf(BM, him.name, kind) });
+    if (!by[i] || by[i].kind !== kind || mindBroken(by[i])) by[i] = newMind(BM, { kind, tier: him.tier, character: characterOf(BM, him.name, kind) });
     return by[i];
   }
   return {
@@ -19832,7 +19839,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
   }
   function endFlick(t) {
     if (!left || left.done || (!calib && session.phase !== 'runup')) return;
-    const { points } = left, read = readStroke(B.flick, points, session.spinner, flickScale(B.flick, saved.flick));
+    const points = strokeBefore(left.points, session.locksAt), read = points && readStroke(B.flick, points, session.spinner, flickScale(B.flick, saved.flick));
     if (!read) return;
     left.done = true;
     if (calib ? keepStroke(points, t) : session.setFlick(Math.min(t, session.locksAt), read)) trail = { points, at: t };
