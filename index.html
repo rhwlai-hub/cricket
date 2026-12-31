@@ -974,7 +974,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 166</p>
+    <p id="game-version">Version 167</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -7982,7 +7982,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
       : xpAimed;
   const rough = ownBall && !fullToss ? roughFor(bowlerAsSet, hand, pitch) : null;
   const roughRng = rough ? makeRng((seed ^ ROUGH_SALT) >>> 0) : null;
-  const intoRough = !!rough && roughRng.next() < rough.aimShare;
+  const intoRough = !!rough && !d.aimed && roughRng.next() < rough.aimShare;
   const xpRough = intoRough ? rough.x[0] + roughRng.next() * (rough.x[1] - rough.x[0]) : null;
   const aimFor = ballWear ? { spin: (pitch ? pitch.spin : 1) * ballSpin, seam: (pitch ? pitch.seam : 1) * ballSeam } : pitch;
   const swungCm = swingMoved ? (d.swingCm || 0) * swingShare : d.swingCm || 0;
@@ -11061,7 +11061,7 @@ function bowlingFor(bowler, B, hand = 'right') {
 }
 function aimedDelivery(bowler, move, length, x, feel, { hand = 'right', pitch = null } = {}, swingShare = 1) {
   const d = {
-    name: CUSTOM_BALL, weight: 1, length: [length, length], line: 0, swingCm: move.swingCm * swingShare,
+    name: CUSTOM_BALL, aimed: true, weight: 1, length: [length, length], line: 0, swingCm: move.swingCm * swingShare,
     ...(move.inswing ? { offSideMisses: true } : {}), ...(move.swingCm >= 15 ? { offSideMissesLeft: true } : {}),
     ...(move.cutDeg ? { cutDeg: move.cutDeg } : {}), ...(move.turnDeg ? { turnDeg: move.turnDeg } : {}),
     ...(move.grip ? { grip: move.grip } : {}), ...(move.speedFactor ? { speedFactor: move.speedFactor } : {}),
