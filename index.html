@@ -260,6 +260,29 @@ button.own-team.on { background: var(--gold); color: var(--ground); border-color
   color: var(--ground); background: var(--gold); padding: 5px 9px; border-radius: 6px;
 }
 #replay-tag[hidden] { display: none; }
+#wicket-view { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(8, 16, 11, 0.62); cursor: pointer; touch-action: none; }
+#wicket-view .frame { border: 1px solid var(--key-edge); border-radius: 14px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); background: var(--board); }
+#wv-canvas { display: block; }
+#wv-skip { margin: 0; font-size: 0.85rem; color: var(--chalk); }
+#wicket-view.replaying { background: none; }
+#wicket-view.replaying > * { visibility: hidden; }
+#wicket-card { position: absolute; inset: 0; z-index: 4; background: rgba(8, 16, 11, 0.62); }
+#wicket-view[hidden], #wicket-card[hidden] { display: none; }
+#wicket-card .card {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  width: min(88%, 320px); box-sizing: border-box; padding: 14px; text-align: center;
+  background: var(--board); border: 1px solid var(--key-edge); border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); display: grid; gap: 6px; font-variant-numeric: tabular-nums;
+}
+#wicket-card h2 { font: 800 1.7rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; margin: 0; color: #ff9a7a; }
+#wicket-card p { margin: 0; }
+#wk-name { font: 800 1.6rem/1.1 var(--display); color: var(--gold); }
+#wk-how { font-size: 1.05rem; color: var(--chalk); }
+#wk-score { color: var(--muted); }
+#wicket-card #wk-figures { font: 700 1.15rem/1.2 var(--display); color: var(--chalk); border-top: 1px solid var(--key-edge); padding-top: 8px; margin: 2px 0 4px; }
+#wicket-card button { min-height: 48px; font: 800 1.15rem/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; border-radius: 10px; }
+#wk-on { background: var(--gold); color: var(--ground); border: 0; }
+body.wicket-replay #bowl-view { visibility: hidden; }
 #partner-out { position: absolute; inset: 0; z-index: 4; cursor: pointer; }
 #partner-out[hidden] { display: none; }
 #partner-out .card {
@@ -762,6 +785,21 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
         <p id="po-tap" class="note"><b>Tap to carry on</b></p>
       </div>
     </div>
+    <div id="wicket-view" hidden>
+      <div class="frame"><canvas id="wv-canvas" role="img" aria-label="The bowler and his team-mates celebrate the wicket"></canvas></div>
+      <p id="wv-skip"></p>
+    </div>
+    <div id="wicket-card" hidden role="dialog" aria-labelledby="wk-title">
+      <div class="card">
+        <h2 id="wk-title"></h2>
+        <p id="wk-name"></p>
+        <p id="wk-how"></p>
+        <p id="wk-score"></p>
+        <p id="wk-figures"></p>
+        <button id="wk-replay" type="button"></button>
+        <button id="wk-on" type="button"></button>
+      </div>
+    </div>
     <div id="break-card" class="card" hidden role="status">
       <h2 id="bc-title">End of over</h2>
       <p id="bc-score"></p>
@@ -936,7 +974,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 164</p>
+    <p id="game-version">Version 165</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -7396,6 +7434,25 @@ const DUEL = {
   match: { overs: 5, nextAfterMs: 1200 },
   partChars: 12000,
 };
+const CELEBRATION = {
+  afterMs: 850,
+  fadeMs: 220,
+  raiseAt: 120, raiseMs: 260,
+  shoutAt: 300, cheerAt: 1000,
+  jumpAt: 1650, crouchMs: 170, airMs: 560, landMs: 130, jumpM: 0.42, jumps: 2,
+  runAt: 2350, runMs: 1150,
+  huddleTo: 5300,
+  partMs: 700, ballMs: 3400, longCheerAt: 250,
+  w: 361, h: 440, camH: 1.35, camD: 6.5, f: 702, hy: 240,
+  backdrop: { pos: [4, 1.35, 4], yawDeg: -17 },
+  marks: { innings: 5, match: 10 },
+  words: {
+    shout: 'How\u2019s that?', skip: 'Tap to skip',
+    match: 'Ten in the match', innings: 'Five wickets', hatTrick: 'Hat trick',
+    title: 'Out!', score: '{runs} off {balls}', figures: 'Your figures: {figures}', matchFigures: 'In the match: {figures}',
+    replay: 'Watch the replay', on: 'Carry on',
+  },
+};
 function makeRng(seed) {
   let s = seed >>> 0;
   const next = () => {
@@ -11073,8 +11130,8 @@ function standingBowler({ bowler, B, feel, shotsData, start, extra = {}, runMs =
 }
 function bowledBall({ meant, ms, seed, runMs, start, bowler, B, feel, shotsData, extra = {} }) {
   const b = ballFor(meant, ms, bowler, seed, B, feel, extra);
-  const ball = createBall({ ...extra, callWide: B.wides[extra.wides || 'limited'], bowler: { ...b.bowler, runUpMs: runMs + Math.max(0, ms) }, seed, feel, shotsData, now: start, forcedDelivery: b.forced, forcedWicket: 'over' });
-  return { ball, release: b.release };
+  const args = { ...extra, callWide: B.wides[extra.wides || 'limited'], bowler: { ...b.bowler, runUpMs: runMs + Math.max(0, ms) }, seed, feel, shotsData, now: start, forcedDelivery: b.forced, forcedWicket: 'over' };
+  return { ball: createBall(args), release: b.release, args };
 }
 const lateMovement = (bowler, release) => (bowler.late && bowler.late.releases.includes(release.id) ? bowler.late : null);
 const hurried = (feel, late) => (late ? { ...feel, timingScale: feel.timingScale * late.timing } : feel);
@@ -11090,16 +11147,16 @@ function facedBall(b, BM = null, mind = null, pace = null) {
   }
   const seen = disguised(ballSeen(first.ball.delivery, byId(b.B.moves, b.meant.move).name.toLowerCase()), b.bowler);
   const read = readBall(BM, mind, seen, how, b.seed);
-  const { ball, release } = bowledBall({ ...b, feel: hurried(b.feel, late), shotsData: edgeScaled(b.shotsData, read.edge * (late ? late.edge : 1), read.nick) });
+  const { ball, release, args } = bowledBall({ ...b, feel: hurried(b.feel, late), shotsData: edgeScaled(b.shotsData, read.edge * (late ? late.edge : 1), read.nick) });
   const plan = planAutoPress(ball, b.seed, his(read.how), b.feel);
   if (read.leaveIt) plan.play = 'leave';
-  return { ball, release, plan, read, seen, paced };
+  return { ball, release, args, plan, read, seen, paced };
 }
 function facedSpin(b, BM, mind) {
   const S = BM.spin, bowled = bowledBall(b), first = bowled.ball.delivery, late = lateMovement(b.bowler, bowled.release), level = paceLevel(b.meant, b.B) || 0;
   const seen = disguised(spinSeen(S, first, b.bowler.typeId || b.bowler.id, level, b.extra && b.extra.hand), b.bowler), read = readBall(BM, mind, seen, b.B.batter, b.seed), feel = spinFeel(read, b.feel);
-  const { ball, release } = bowledBall({ ...b, feel: hurried(feel, late), shotsData: edgeScaled(b.shotsData, read.edge * (late ? late.edge : 1)) });
-  return { ball, release, plan: spinPlan(S, read, planAutoPress(ball, b.seed, read.how, feel), ball.delivery, b.seed), read, seen, paced: null };
+  const { ball, release, args } = bowledBall({ ...b, feel: hurried(feel, late), shotsData: edgeScaled(b.shotsData, read.edge * (late ? late.edge : 1)) });
+  return { ball, release, args, plan: spinPlan(S, read, planAutoPress(ball, b.seed, read.how, feel), ball.delivery, b.seed), read, seen, paced: null };
 }
 function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hold', onBall = () => {}, far = null, game = null, BM = null }) {
   const master = makeRng(seed);
@@ -11123,6 +11180,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
   let flick = null, glide = null, speeds = [], fair = 0;
   let run = null;
   let ball = null, stand = null, held = false;
+  let lastLive = null;
   let plan = null;
   let faced = null;
   let said = null;
@@ -11158,7 +11216,8 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
     const how = far ? feel : autoFeel(feel, B.batter);
     const bowled = { meant, ms: errorMs, seed: ballSeed, runMs, start: far ? 0 : run.start, bowler, B, feel: how, shotsData, extra };
     const b = far ? bowledBall(bowled) : facedBall(bowled, BM, mind, scheme === 'two' || flicking() ? paceMind() : null);
-    ball = b.ball;
+    lastLive = far ? null : { args: b.args, calls: [] };
+    ball = far ? b.ball : recordBall(b.ball, lastLive.calls);
     if (far) far.bowled({ meant, ms: errorMs, seed: ballSeed }, ball.releaseWall);
     else { plan = b.plan; faced = (b.read || b.paced) && { read: b.read, seen: b.seen, paced: b.paced, seed: ballSeed }; }
     const spot = meantSpot(meant, bowler, B, feel, extra), d = ball.delivery;
@@ -11337,6 +11396,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
     get phase() { return phase; },
     get ball() { return ball; },
     get release() { return release; },
+    get lastLive() { return lastLive; },
     get mark() { return run && run.mark; },
     tally,
   };
@@ -12835,6 +12895,17 @@ function playerBowling(inn, rules = { ballsPerOver: 6 }) {
   if (i < 0) return null;
   const { balls, runs, wickets, maidens, overs } = bowlingFigures(inn.state, rules)[i];
   return balls ? { balls, runs, wickets, maidens, overs } : null;
+}
+function careerWicket(state, i, marks, earlier = []) {
+  const b = state.ballLog[i], at = state.team.bowlers.findIndex((x) => x.career);
+  if (!b || at < 0 || b.bowlerIndex !== at || !b.dismissal || b.dismissal === 'runOut') return null;
+  const bowler = state.team.bowlers[at].name, who = outIndex(b), him = crease(state).batters[who];
+  const now = playerBowling({ state }), all = [now, ...earlier].reduce((a, x) => ({ wickets: a.wickets + x.wickets, runs: a.runs + x.runs }), { wickets: 0, runs: 0 });
+  return {
+    bowler, name: state.batting.xi[who].name, how: howOut(b, bowler), runs: him.runs, balls: him.balls,
+    figures: `${now.wickets}/${now.runs}`, matchFigures: `${all.wickets}/${all.runs}`,
+    marks: [...(all.wickets === marks.match ? ['match'] : []), ...(now.wickets === marks.innings ? ['innings'] : []), ...(b.hatTrick ? ['hatTrick'] : [])],
+  };
 }
 const betterBowling = (a, b) => (!b ? a : !a ? b : b.wickets > a.wickets || (b.wickets === a.wickets && b.runs < a.runs) ? b : a);
 function sumBowling(list) {
@@ -17721,10 +17792,16 @@ function line3(ctx, cam, a, b, width, color) {
 }
 const SIGHT = { halfW: 5, h: 5, frame: 0.2, shadow: 0.8 };
 function drawBackground(ctx, cam, feel, ground = null, sky = null, evening = null, whiteBall = null) {
+  drawGroundBackground(ctx, cam, feel, ground, surroundColours(sky, evening));
+  drawSightScreen(ctx, cam, feel.boundary, whiteBall);
+}
+function surroundColours(sky, evening) {
   let col = sky ? { ...COL, skyTop: sky.top, skyLow: sky.low } : COL;
   if (evening) col = { ...col, skyTop: evening.sky.top, skyLow: evening.sky.low, grassA: evening.grassA, grassB: evening.grassB, lit: evening };
-  drawGroundBackground(ctx, cam, feel, ground, col);
-  drawSightScreen(ctx, cam, feel.boundary, whiteBall);
+  return col;
+}
+function drawSurrounds(ctx, cam, feel, looks) {
+  drawGroundBackground(ctx, cam, feel, looks && looks.ground, surroundColours(looks && looks.sky, looks && looks.evening ? eveningLook(looks.evening) : null));
 }
 function eveningLook(evening) {
   const D = evening.data, t = evening.share;
@@ -18169,6 +18246,209 @@ function drawPlayers(ctx, cam, snap, { feel, prefs, view, umpire, looks, running
   if (ro && ro.ball) drawBall(ctx, cam, { ...snap, ball: ro.ball, trail: [] }, view, whiteBall);
   if (prefs.showPitchSpot && view.pitchSpot) { ctx.globalAlpha = view.pitchSpot.alpha; drawPitchSpot(ctx, cam, snap, view.pitchSpot); ctx.globalAlpha = 1; }
   if (!ballFar && snap.ball) { drawShadow(ctx, cam, snap, view); drawBall(ctx, cam, snap, view, whiteBall, prefs); }
+}
+const WC_EDGE = '#6f7a80';
+const wcKit = (l) => { const cap = (l && l.cap) || '#1f3a6b'; return { kit: (l && l.kit) || '#f4f4f0', cap, peak: mixColour(cap, '#000000', 0.2), skin: (l && l.skin) || '#e2c3a0', shoe: '#d9d9d2' }; };
+const celebrationMs = (big) => CELEBRATION.huddleTo + (big ? CELEBRATION.partMs + CELEBRATION.ballMs : 0);
+const wcClamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const wcEase = (v) => { v = wcClamp(v); return v * v * (3 - 2 * v); };
+const wcMix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const wcVec = { sub: (a, b) => a.map((v, i) => v - b[i]), len: (a) => Math.hypot(...a), dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+function wcBend(a, b, L, hint) {
+  let d = wcVec.sub(b, a), n = wcVec.len(d) || 1e-6;
+  const far = Math.min(n, 2 * L * 0.995), u = d.map((v) => v / n);
+  const end = a.map((v, i) => v + u[i] * far), out = Math.sqrt(Math.max(0, L * L - far * far / 4));
+  let h = hint.map((v, i) => v - u[i] * wcVec.dot(hint, u)); const hn = wcVec.len(h) || 1; h = h.map((v) => v / hn);
+  return [a.map((v, i) => v + u[i] * far / 2 + h[i] * out), end];
+}
+function wcBody(p) {
+  const c = Math.cos(p.head), s = Math.sin(p.head);
+  const W = ([a, y, f]) => [p.x + a * c + f * s, y + p.hop, p.z - a * s + f * c];
+  const dir = ([a, y, f]) => [a * c + f * s, y, -a * s + f * c];
+  const at = (h) => (h.w ? h.w : W(h));
+  const hipY = 0.94 - p.dip, L = p.lean;
+  const hip = W([0, hipY, 0]), neck = W([L[0], hipY + 0.54 - Math.abs(L[1]) * 0.25, L[1]]), headAt = W([L[0] * 1.2, hipY + 0.715 - Math.abs(L[1]) * 0.35, L[1] * 1.35]);
+  const J = { hip, neck, head: headAt, face: dir([0, 0, 1]) };
+  for (const [k, sg] of [['l', 1], ['r', -1]]) {
+    const hj = W([0.09 * sg, hipY, 0]), [kn, ft] = wcBend(hj, at(p.feet[k]), 0.477, dir([0.12 * sg, 0, 1]));
+    const sh = W([L[0] + 0.17 * sg, hipY + 0.5 - Math.abs(L[1]) * 0.25, L[1]]), [el, hd] = wcBend(sh, at(p.hands[k]), 0.3, dir(p.elbow ? p.elbow[k] : [0.9 * sg, -0.7, -0.25]));
+    J[k] = { hj, kn, ft, sh, el, hd, toe: [ft[0] + dir([0, 0, 0.13])[0], ft[1] + 0.01, ft[2] + dir([0, 0, 0.13])[2]] };
+  }
+  return { J, p };
+}
+const WC_STAND = { l: [0.11, 0, 0.02], r: [-0.11, 0, 0.02] }, WC_DOWN = { l: [0.27, 0.86, 0.06], r: [-0.27, 0.86, 0.06] };
+const wcPose = (o) => ({ x: 0, z: 0, head: 0, hop: 0, dip: 0.02, lean: [0, 0], feet: WC_STAND, hands: WC_DOWN, ...o });
+function wcBowlerAt(t, big) {
+  const up = wcEase((t - CELEBRATION.raiseAt) / CELEBRATION.raiseMs);
+  const breathe = 0.008 * Math.sin(t / 260);
+  let p = wcPose({ dip: 0.02 + breathe, hands: { l: WC_DOWN.l, r: wcMix(WC_DOWN.r, [-0.2, 2.02, 0.05], up) }, finger: up > 0.7 ? 1 : 0, elbow: { l: [0.9, -0.7, -0.25], r: [-1, 0, 0.1] } });
+  const cyc = CELEBRATION.crouchMs + CELEBRATION.airMs + CELEBRATION.landMs, j = t - CELEBRATION.jumpAt;
+  if (j >= 0) {
+    const i = Math.floor(j / cyc), u = j - i * cyc;
+    if (i < CELEBRATION.jumps) {
+      const cr = wcEase(u / CELEBRATION.crouchMs) * (u < CELEBRATION.crouchMs ? 1 : 0), a = (u - CELEBRATION.crouchMs) / CELEBRATION.airMs, land = (u - CELEBRATION.crouchMs - CELEBRATION.airMs) / CELEBRATION.landMs;
+      const air = a > 0 && a < 1 ? 4 * a * (1 - a) : 0, tuck = wcEase(air * 1.3);
+      const dip = u < CELEBRATION.crouchMs ? 0.2 * cr : a < 1 ? 0.2 * (1 - wcEase(a * 5)) + 0.0 : 0.17 * Math.sin(Math.PI * wcClamp(land));
+      const fist = u < CELEBRATION.crouchMs ? [-0.24, 1.35, 0.22] : [-0.17, 2.05, 0.02];
+      const k = u < CELEBRATION.crouchMs ? cr : wcEase(a * 4), prev = i ? [-0.17, 2.05, 0.02] : [-0.2, 2.02, 0.05];
+      const r = u < CELEBRATION.crouchMs ? wcMix(prev, fist, k) : wcMix([-0.24, 1.35, 0.22], fist, k);
+      const lft = u < CELEBRATION.crouchMs ? wcMix(i ? [0.42, 1.75, 0.1] : WC_DOWN.l, [0.3, 1.05, 0.25], k) : wcMix([0.3, 1.05, 0.25], [0.42, 1.75, 0.1], k);
+      p = wcPose({ hop: CELEBRATION.jumpM * air, dip, hands: { l: lft, r }, elbow: { l: [1, -0.3, 0], r: [-1, 0, 0.1] },
+        feet: { l: wcMix(WC_STAND.l, [0.17, 0.3, -0.24], tuck), r: wcMix(WC_STAND.r, [-0.13, 0.1, -0.06], tuck) } });
+    }
+  }
+  const J1 = CELEBRATION.jumpAt + CELEBRATION.jumps * cyc;
+  if (t >= J1) {
+    const inn = wcEase((t - J1) / 380), b = wcBounce(t);
+    p = wcPose({ hop: b.hop, dip: 0.03 + b.dip, hands: { l: wcMix([0.42, 1.75, 0.1], [0.5, 1.47, 0.12], inn), r: wcMix([-0.17, 2.05, 0.02], [-0.5, 1.47, 0.12], inn) }, elbow: { l: [0.5, -1, 0.2], r: [-0.5, -1, 0.2] } });
+  }
+  if (big && t > CELEBRATION.huddleTo) {
+    const u = t - CELEBRATION.huddleTo, k = wcEase((u - 250) / 550), turn = 0.38 * Math.sin((u - 700) / 620) * wcEase((u - 700) / 500);
+    p = wcPose({ head: turn, dip: 0.02 + breathe, ball: k > 0.45, hands: { l: wcMix([0.5, 1.47, 0.12], [0.29, 0.98, 0.1], k), r: wcMix([-0.5, 1.47, 0.12], [-0.2, 2.04, 0.06], k) }, elbow: { l: [1, 0, -0.5], r: [-1, 0, 0.1] } });
+  }
+  return p;
+}
+function wcBounce(t, off = 0) {
+  const from = CELEBRATION.runAt + CELEBRATION.runMs, k = wcEase((t - from) / 250) * (1 - wcEase((t - CELEBRATION.huddleTo + 300) / 300));
+  const s = Math.sin(((t - from + off) / 420) * Math.PI);
+  return { hop: 0.085 * Math.abs(s) * k, dip: 0.05 * (1 - Math.abs(s)) * k };
+}
+const WC_MATES = [
+  { from: [-3.4, -0.6], to: [-0.55, -0.02], out: [-1.02, -0.35], late: 0 },
+  { from: [3.5, -0.4], to: [0.55, -0.02], out: [1.02, -0.35], late: 90 },
+  { from: [-3.0, -2.6], to: [-0.3, -0.42], out: [-0.62, -0.95], late: 230 },
+  { from: [3.0, -2.8], to: [0.33, -0.44], out: [0.6, -1.0], late: 300 },
+  { from: [-3.3, 1.1], to: [-0.72, 0.52], out: [-1.33, 0.2], late: 330 },
+  { from: [3.4, 1.1], to: [0.74, 0.5], out: [1.33, 0.2], late: 420 },
+];
+function wcMateAt(m, i, t) {
+  const u = wcClamp((t - CELEBRATION.runAt - m.late) / CELEBRATION.runMs);
+  if (u <= 0) return null;
+  const g = u < 0.75 ? u * 1.14 : 0.855 + 0.145 * (1 - ((1 - u) / 0.25) ** 2);
+  const dx = m.to[0] - m.from[0], dz = m.to[1] - m.from[1], dist = Math.hypot(dx, dz);
+  let x = m.from[0] + dx * g, z = m.from[1] + dz * g;
+  const running = 1 - wcEase((u - 0.8) / 0.2), ph = (dist * g / 0.78) * Math.PI, sw = Math.sin(ph);
+  const toRun = Math.atan2(dx, dz), toHim = Math.atan2(-m.to[0], -m.to[1]);
+  let head = toRun + wcAngle(toHim - toRun) * wcEase((u - 0.6) / 0.4);
+  const foot = (k, sg) => { const s = sg * sw, c = Math.cos(ph) * sg; return wcMix([k * 0.12, 0, 0.02], [k * 0.08, Math.max(0, c) * 0.26 + 0.02, 0.4 * s], running); };
+  const arm = (k, sg) => wcMix([k * 0.2, 1.2, 0.42], [k * 0.24, 1.14 + 0.12 * sg * sw, 0.08 + 0.32 * sg * sw], running);
+  const p = wcPose({ x, z, head, hop: 0.05 * Math.abs(Math.cos(ph)) * running, dip: 0.07 * running + 0.02, lean: [0, 0.13 * running], feet: { l: foot(1, 1), r: foot(-1, -1) }, hands: { l: arm(1, -1), r: arm(-1, 1) } });
+  const k = wcEase((u - 0.72) / 0.28);
+  if (k <= 0) return p;
+  const b = wcBounce(t), side = Math.sign(m.to[0]), pat = i === 3 || i === 2;
+  const tap = i === 3 ? 0.07 * Math.abs(Math.sin(t / 130 + i)) : 0;
+  const onHim = i < 2 ? [side * 0.12, 1.5 + b.hop, -0.12] : i === 3 ? [side * 0.04, 1.75 + tap + b.hop, 0.1] : pat ? [side * 0.19, 1.47 + b.hop, 0.1] : [side * 0.2, 1.36 + b.hop, 0.17];
+  const other = i < 2 ? [side * 0.6, 1.42 + b.hop, 0.38] : pat ? [side * 0.58, 1.46 + b.hop, -0.12] : [side * 0.72, 1.42 + b.hop, 0.12];
+  const hs = (w) => (w[0] - x) * Math.cos(head) - (w[2] - z) * Math.sin(head);
+  const [lw, rw] = hs(onHim) > hs(other) ? [onHim, other] : [other, onHim];
+  const wp = (h) => { const c = Math.cos(head), s = Math.sin(head); return [x + h[0] * c + h[2] * s, h[1] + p.hop, z - h[0] * s + h[2] * c]; };
+  p.hands = { l: { w: wcMix(wp(p.hands.l), lw, k) }, r: { w: wcMix(wp(p.hands.r), rw, k) } };
+  p.lean = wcMix(p.lean, [0, i < 2 ? 0.07 : 0.12], k);
+  p.hop += b.hop; p.dip += b.dip;
+  const o = wcEase((t - CELEBRATION.huddleTo - i * 40) / CELEBRATION.partMs);
+  if (o > 0 && t > CELEBRATION.huddleTo) {
+    p.x = m.to[0] + (m.out[0] - m.to[0]) * o; p.z = m.to[1] + (m.out[1] - m.to[1]) * o;
+    const step = Math.sin(o * Math.PI * 3), mv = o < 1 ? 1 : 0;
+    p.head = Math.atan2(-p.x * 0.75, 0.55 - p.z * 0.4);
+    p.hop = 0; p.dip = 0.005; p.lean = [0, 0.02];
+    p.feet = { l: [0.11, Math.max(0, step) * 0.08 * mv, 0.02 + 0.1 * step * mv], r: [-0.11, Math.max(0, -step) * 0.08 * mv, 0.02 - 0.1 * step * mv] };
+    const c = 0.5 + 0.5 * Math.cos((t + i * 83) / 235 * Math.PI * 2 * 0.62), up = 1.32 + (i % 2) * 0.1;
+    const clap = (sg) => [sg * (0.035 + 0.12 * c), up, 0.34];
+    p.hands = { l: wcMix([0.25, 1.3, 0.3], clap(1), o), r: wcMix([-0.25, 1.3, 0.3], clap(-1), o) };
+  }
+  return p;
+}
+const wcAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function drawCelebration(ctx, t, { big = false, backdrop = null, looks = null } = {}) {
+  const C = CELEBRATION;
+  const zoom = 1 + 0.07 * wcEase((t - C.runAt) / 1500) - (big ? 0.07 * wcEase((t - C.huddleTo) / 700) : 0);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, C.w, C.h); ctx.clip();
+  ctx.translate(C.w / 2, 300); ctx.scale(zoom, zoom); ctx.translate(-C.w / 2, -300);
+  const P = ([x, y, z]) => { const s = C.f / (C.camD - z); return { x: C.w / 2 + x * s, y: C.hy + (C.camH - y) * s, s }; };
+  if (backdrop) ctx.drawImage(backdrop, 0, 0, C.w, C.h);
+  const quad = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((q, i) => { const a = P(q); if (i) ctx.lineTo(a.x, a.y); else ctx.moveTo(a.x, a.y); }); ctx.fill(); };
+  quad([[-1.75, 0, 2.6], [1.25, 0, 2.6], [1.25, 0, -4.4], [-1.75, 0, -4.4]], (looks && looks.pitch && looks.pitch.colour) || '#c9b37a');
+  quad([[-0.95, 0, 0.7], [0.5, 0, 0.7], [0.5, 0, -1.9], [-0.95, 0, -1.9]], (looks && looks.pitch && looks.pitch.worn) || '#b9a065');
+  quad([[-2.2, 0, -2.02], [1.7, 0, -2.02], [1.7, 0, -2.08], [-2.2, 0, -2.08]], '#f7f5ee');
+  const seg = (a, b, w, c, e) => {
+    const p = P(a), q = P(b);
+    ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, (w + (e ? 0.03 : 0)) * (p.s + q.s) / 2);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  };
+  for (const pass of [0, 1]) {
+    for (const x of [-0.115, 0, 0.115]) seg([x - 0.72, 0, -3.3], [x - 0.72, 0.71, -3.3], 0.04, pass ? '#f1e2b8' : '#a98f52', !pass);
+    seg([-0.835, 0.73, -3.3], [-0.605, 0.73, -3.3], 0.022, pass ? '#f1e2b8' : '#a98f52', !pass);
+  }
+  const mates = wcKit(looks && looks.fielders), white = looks && looks.whiteBall;
+  const men = [{ ...wcBody(wcBowlerAt(t, big)), kit: wcKit(looks && looks.bowler) }, ...WC_MATES.map((m, i) => wcMateAt(m, i, t)).filter(Boolean).map((p) => ({ ...wcBody(p), kit: mates }))];
+  for (const { p } of men) {
+    const a = P([p.x, 0, p.z]), k = 1 - Math.min(0.45, p.hop);
+    ctx.fillStyle = `rgba(20,40,10,${(0.32 * k).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(a.x, a.y, 0.3 * a.s * k, 0.07 * a.s * k, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  men.sort((a, b) => a.p.z - b.p.z);
+  for (const m of men) man(m);
+  function man({ J, p, kit }) {
+    const parts = [
+      { d: (J.hip[2] + J.neck[2]) / 2, f: (e) => { seg(J.hip, J.neck, 0.15, e || kit.kit, e); seg(J.l.sh, J.r.sh, 0.1, e || kit.kit, e); } },
+      ...['l', 'r'].flatMap((k) => { const a = J[k]; return [
+        { d: (a.hj[2] + a.ft[2]) / 2 - 0.05, f: (e) => { seg(a.hj, a.kn, 0.115, e || kit.kit, e); seg(a.kn, a.ft, 0.1, e || kit.kit, e); seg(a.ft, a.toe, 0.085, e || kit.shoe, e); } },
+        { d: (a.sh[2] + a.hd[2]) / 2 + 0.02, f: (e) => {
+          seg(a.sh, a.el, 0.082, e || kit.kit, e); seg(a.el, a.hd, 0.07, e || kit.kit, e);
+          seg(a.hd, a.hd, 0.095, e || kit.skin, e);
+          if (k === 'r' && p.finger) seg(a.hd, [a.hd[0] + 0.005, a.hd[1] + 0.17, a.hd[2]], 0.036, e || kit.skin, e);
+          if (k === 'r' && p.ball && !e) theBall(a.hd);
+        } }]; }),
+      { d: J.head[2] + 0.03, f: (e) => { if (!e) theHead(J, kit); else { const h = P(J.head); ctx.fillStyle = e; ctx.beginPath(); ctx.arc(h.x, h.y, 0.137 * h.s, 0, Math.PI * 2); ctx.fill(); } } },
+    ].sort((a, b) => a.d - b.d);
+    for (const q of parts) { q.f(WC_EDGE); q.f(null); }
+  }
+  function theHead(J, kit) {
+    const h = P(J.head), r = 0.12 * h.s, back = J.face[2] < 0;
+    ctx.fillStyle = kit.skin; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill();
+    const low = back ? 0.3 * Math.min(1, -J.face[2] * 1.5) : -0.1;
+    ctx.fillStyle = kit.cap; ctx.beginPath(); ctx.arc(h.x, h.y - 0.01 * h.s, r * 1.05, Math.PI - low, Math.PI * 2 + low); ctx.fill();
+    if (J.face[2] > -0.25) {
+      const f = [J.head[0] + J.face[0] * 0.15, J.head[1] + 0.015, J.head[2] + J.face[2] * 0.15], g = P(f);
+      ctx.fillStyle = kit.peak; ctx.beginPath(); ctx.ellipse(g.x - J.face[0] * 0.02 * g.s, g.y, (0.075 + 0.035 * Math.abs(J.face[2])) * g.s, 0.026 * g.s, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function theBall(hd) {
+    const b = P([hd[0], hd[1] + 0.085, hd[2] + 0.02]), r = 0.075 * b.s;
+    ctx.fillStyle = white ? white.ball : '#b3202a'; ctx.strokeStyle = 'rgba(10,30,18,0.75)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = white ? '#b3202a' : 'rgba(255,240,225,0.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(b.x - r * 1.1, b.y, r * 1.25, -0.75, 0.75); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(b.x + r * 0.35, b.y - r * 0.45, r * 0.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function celebrationBackdrop(doc, looks, feel, k) {
+  const C = CELEBRATION, c = doc.createElement('canvas');
+  c.width = Math.round(C.w * k); c.height = Math.round(C.h * k);
+  const ctx = c.getContext('2d'), refH = C.w * 0.75;
+  ctx.scale(k, k);
+  const cam = makeCamera({ ...C.backdrop, pitchDeg: 0, rollDeg: 0, focal: C.f / refH }, C.w, C.h, (C.hy - refH / 2) / (C.h - refH), 1);
+  drawSurrounds(ctx, cam, feel, looks);
+  return c;
+}
+function drawCelebrationWords(ctx, t, info) {
+  const C = CELEBRATION, W = C.words, big = info.marks.length > 0;
+  const words = (text, x, y, size, colour, alpha, grow = 1) => {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(grow, grow);
+    ctx.font = `800 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    const fit = Math.min(1, (C.w - 24) / ctx.measureText(text).width);
+    ctx.scale(fit, fit);
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = size / 6.5; ctx.strokeStyle = 'rgba(10,30,18,0.9)';
+    ctx.strokeText(text, 0, 0); ctx.fillStyle = colour; ctx.fillText(text, 0, 0);
+    ctx.restore();
+  };
+  words(W.shout, 255, 92, 38, '#f4f4ee', Math.min(wcEase((t - C.shoutAt) / 110), 1 - wcEase((t - C.jumpAt + 80) / 160)), 1.25 - 0.25 * wcEase((t - C.shoutAt) / 160));
+  if (!big) return;
+  const a = wcEase((t - C.huddleTo - 350) / 300), [first, ...rest] = info.marks.map((m) => W[m]);
+  words(first.toUpperCase(), C.w / 2, 43, 44, '#ffd23f', a);
+  words([...rest, `${info.bowler} ${info.marks[0] === 'match' ? info.matchFigures : info.figures}`].join(' \u00b7 '), C.w / 2, 70, 23, '#f4f4ee', a);
 }
 const MAP_SQUEEZE = 0.72;
 const MAP_COL = {
@@ -18919,11 +19199,11 @@ function wonWell(state, W = WIN_SOUND) {
   const b = me != null && me >= 0 ? crease(state).batters[me] : null;
   return !!b && b.runs > W.runsOver;
 }
-function matchSoundsFor(phase, state) {
+function matchSoundsFor(phase, state, { stings = true } = {}) {
   const n = state.ballLog.length;
   if (prevMatch) {
     const last = n > prevMatch.n ? liveBall(state.ballLog, prevMatch.n) : null;
-    if (last) { if (last.hatTrick) sound('hatTrick'); else if (last.dismissal) sound('wicket'); }
+    if (last && stings) { if (last.hatTrick) sound('hatTrick'); else if (last.dismissal) sound('wicket'); }
     const won = phase !== prevMatch.phase && phase === 'done' && state.result === 'won';
     if (phase !== prevMatch.phase) {
       if (won && wonWell(state)) sound('win');
@@ -21276,8 +21556,92 @@ function setupTestPage({ ctx: ctxIn, nameOf }) {
     },
   };
 }
-function setupTestBowl({ view, bowlPage, matchPage, soundsFor }) {
-  let over = null, inningsMatch = null;
+const $w = (id) => document.getElementById(id);
+function setupWicketPage({ view, matchPage, soundsFor, looks, feel }) {
+  const C = CELEBRATION, W = C.words;
+  let stage = null, it = null, since = 0, played = {}, scale = 1, dpr = 1, backdrop = null, dressed = null, replay = null;
+  const canvas = $w('wv-canvas'), ctx = canvas.getContext('2d');
+  $w('wv-skip').textContent = W.skip;
+  $w('wk-title').textContent = W.title;
+  $w('wk-replay').textContent = W.replay;
+  $w('wk-on').textContent = W.on;
+  function show(next) {
+    stage = next;
+    $w('wicket-view').hidden = stage !== 'party' && stage !== 'replay';
+    $w('wicket-view').classList.toggle('replaying', stage === 'replay');
+    $w('wicket-card').hidden = stage !== 'card';
+    $w('replay-tag').hidden = stage !== 'replay';
+    document.body.classList.toggle('wicket-replay', stage === 'replay');
+  }
+  function size() {
+    const box = $w('wicket-view').getBoundingClientRect(), s = Math.max(0.3, Math.min(box.width * 0.92 / C.w, (box.height - 70) / C.h, 1.3)), d = Math.min(3, window.devicePixelRatio || 1);
+    if (backdrop && s === scale && d === dpr) return;
+    scale = s; dpr = d;
+    canvas.style.width = `${Math.round(C.w * s)}px`; canvas.style.height = `${Math.round(C.h * s)}px`;
+    canvas.width = Math.round(C.w * s * d); canvas.height = Math.round(C.h * s * d);
+    backdrop = celebrationBackdrop(document, dressed, feel(), s * d);
+  }
+  const once = (name, on) => { if (on && !played[name]) { played[name] = true; sound(name === 'howzat' ? 'howzat' : name === 'long' ? 'cheer' : 'cheerShort'); } };
+  function party(t) {
+    const big = it.info.marks.length > 0, end = celebrationMs(big);
+    if (!it.shouted) once('howzat', t >= C.shoutAt);
+    once('cheer', t >= (it.shouted ? C.shoutAt : C.cheerAt));
+    if (big) once('long', t >= C.huddleTo + C.longCheerAt);
+    size();
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+    drawCelebration(ctx, t, { big, backdrop, looks: dressed });
+    drawCelebrationWords(ctx, t, it.info);
+    $w('wicket-view').style.opacity = Math.max(0, Math.min(1, t / C.fadeMs, (end - t) / C.fadeMs));
+    if (t >= end) show('card');
+  }
+  function drawReplay(now) {
+    const r = replay;
+    r.update(now);
+    const bt = r.at(now), s = r.snapshot(bt), settled = s.phase === 'result' || s.phase === 'done';
+    const snap = { ...s, ...it.scene, match: settled ? it.after : it.scene.match, ...(s.batter ? { batter: { ...s.batter, verdict: null, errorMs: null } } : {}), pitchSpot: null, why: s.why === 'umpire' ? null : s.why, umpire: null };
+    snap.runPlan = r.runPlan(VIEW.replay.resultMs);
+    soundsFor(snap);
+    matchPage.show(snap);
+    view.draw(snap, bt);
+    if (s.phase === 'done') show('card');
+  }
+  for (const id of ['wicket-view', 'wicket-card']) for (const ev of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend']) $w(id).addEventListener(ev, (e) => e.stopPropagation());
+  $w('wicket-view').addEventListener('click', () => { startAudio(); show('card'); });
+  $w('wk-replay').addEventListener('click', () => {
+    if (stage !== 'card') return;
+    startAudio(); resetSoundWatch();
+    replay = null;
+    $w('wicket-view').style.opacity = 1;
+    show('replay');
+  });
+  $w('wk-on').addEventListener('click', () => close());
+  function close() { if (stage) show(null); it = null; replay = null; backdrop = null; dressed = null; }
+  return {
+    open(what, now) {
+      it = what; since = now; played = {}; backdrop = null;
+      dressed = looks(it.snap);
+      const i = it.info, big = i.marks.includes('match');
+      $w('wk-name').textContent = i.name;
+      $w('wk-how').textContent = i.how;
+      $w('wk-score').textContent = W.score.replace('{runs}', i.runs).replace('{balls}', `${i.balls} ball${i.balls === 1 ? '' : 's'}`);
+      $w('wk-figures').textContent = W.figures.replace('{figures}', i.figures) + (big ? ` \u00b7 ${W.matchFigures.replace('{figures}', i.matchFigures)}` : '');
+      $w('wicket-view').style.opacity = 0;
+      show('party');
+    },
+    frame(now) {
+      if (stage === 'party') party(now - since);
+      else if (stage === 'replay') { if (!replay) replay = createReplay(it.rec, VIEW.replay, now); drawReplay(now); }
+    },
+    close,
+    get on() { return stage != null; },
+    get stage() { return stage; },
+  };
+}
+function setupTestBowl({ view, bowlPage, matchPage, soundsFor, looks, feel }) {
+  const party = setupWicketPage({ view, matchPage, soundsFor, looks, feel });
+  let over = null, inningsMatch = null, overNumber = 0;
+  let due = null, stillAt = 0, hushed = false;
+  let scene = null, shouted = false, shown = null;
   function draw(snap, now) {
     const s = bowlPage.session, live = s.phase === 'flight' || s.phase === 'result';
     const phase = live || s.phase === 'runup' ? s.phase : 'waiting';
@@ -21287,23 +21651,55 @@ function setupTestBowl({ view, bowlPage, matchPage, soundsFor }) {
     out.phase = live ? s.phase : 'runup';
     const plan = live && s.ball ? s.ball.runPlan() : null;
     if (plan) out.runPlan = { ...plan, showMs: over.showMs, milestone: null, celebration: null, extraMs: 0 };
-    soundsFor(out);
+    if (s.phase === 'runup') shouted = false;
+    if (out.appealMs != null || out.stumpedMs != null) shouted = true;
+    if (s.phase === 'runup' || s.phase === 'flight') scene = { match: out.match, bowling: { mind: out.bowling && out.bowling.mind ? { offset: out.bowling.mind.offset } : null } };
+    shown = out;
+    if (s.phase !== 'result') hushed = false;
+    if (!hushed) { soundsFor(out); matchSoundsFor(phase, inningsMatch.state, { stings: !due }); }
     view.draw(out, now);
-    matchSoundsFor(phase, inningsMatch.state);
+  }
+  function watched(game, earlier) {
+    return Object.create(game, {
+      open: { value: () => !due && !party.on && game.open() },
+      settled: { value: (r) => {
+        const st = inningsMatch.state, i = st.ballLog.length;
+        game.settled(r);
+        const info = careerWicket(st, i, CELEBRATION.marks, earlier);
+        if (info) due = { info, rec: bowlPage.session.lastLive, scene, at: null };
+      } },
+    });
   }
   return {
     start({ test, ctx, match, onBall, game = null }) {
-      inningsMatch = match;
+      inningsMatch = match; overNumber = match.state.over; due = null; hushed = false;
       over = game || createTestOver({ test, ctx, B: BOWLING, BM: BATTER_MIND, match, onSettled: onBall });
+      const earlier = test ? test.innings.filter((x) => x.state !== match.state).map((x) => playerBowling(x)).filter(Boolean) : [];
       document.body.classList.add('test-bowl');
-      bowlPage.open({ game: over, draw });
+      bowlPage.open({ game: watched(over, earlier), draw });
     },
     get on() { return !!over; },
-    get done() { return !!over && over.over && bowlPage.session.phase === 'ready'; },
-    frame(now) { bowlPage.frame(now); },
+    get overNumber() { return overNumber; },
+    get done() { return !!over && over.over && !due && !party.on && bowlPage.session.phase === 'ready'; },
+    get party() { return party; },
+    frame(now) {
+      if (party.on) {
+        if (party.stage !== 'replay') bowlPage.frame(stillAt);
+        party.frame(now);
+        return;
+      }
+      bowlPage.frame(now);
+      if (!due) return;
+      if (due.at == null) due.at = now;
+      if (now - due.at < CELEBRATION.afterMs && bowlPage.session.phase === 'result') return;
+      stillAt = now; hushed = true;
+      party.open({ ...due, after: shown.match, shouted, snap: shown }, now);
+      due = null;
+    },
     close() {
       if (!over) return;
-      over = null; inningsMatch = null;
+      party.close();
+      over = null; inningsMatch = null; due = null; scene = null; shown = null;
       document.body.classList.remove('test-bowl');
       bowlPage.close();
     },
@@ -22551,6 +22947,7 @@ const LOOK_TEST_TEAMS = [...TEST_TEAMS, ...COUNTRIES.flatMap((c) => [...c.domest
 const matchGround = () => (match ? groundInfo(match.state, PLACES) || (testGame && test ? groundInfo(test, PLACES) : null) : null);
 const groundEnd = () => {
   const st = match.state;
+  if (testBowl.on) return groundEndFor(st.seed, testBowl.overNumber);
   const rec = outView ? outView.rec : match.phase === 'result' ? match.lastLive : null;
   const b = rec ? st.ballLog[rec.logIndex] : null;
   return groundEndFor(st.seed, b && b.over != null ? b.over : st.over);
@@ -22617,7 +23014,8 @@ const duelPage = setupDuelPage({
   onPush: (plan, now) => showRunButton(plan, now),
 });
 $('duel-swap').addEventListener('click', () => duelPage.swap());
-const testBowl = setupTestBowl({ view, bowlPage, matchPage: { show: (snap) => matchPage.show(snap) }, soundsFor });
+const testBowl = setupTestBowl({ view, bowlPage, matchPage: { show: (snap) => matchPage.show(snap) }, soundsFor, looks: lookOfMatch, feel: () => match.feel });
+window.__testBowl = testBowl;
 document.body.classList.add('fullview');
 dropBallLog();
 const netsPage = setupNetsPage({
