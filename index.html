@@ -974,7 +974,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 165</p>
+    <p id="game-version">Version 166</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -11359,10 +11359,11 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
     const left = picked && !release ? 1 - (now - (scheme === 'two' ? chosenAt : run.start)) / B.start.glideMs : 0;
     if (flicking() && !(release && phase !== 'ready')) spot = spotNow(now, meant);
     else if (left > 0) spot = [spot[0] + (waits[0] - spot[0]) * Math.min(1, left), spot[1]];
+    const nextSpot = phase === 'result' && canStart(now) ? (flicking() ? meantSpot({ ...meantNow(startAim(), flickKind(B.flick, bowler).stock), flick: { pace: 0, spin: 0 } }, bowler, B, feel, extra) : waits) : null;
     return {
       ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally, wideLine: B.wides[extra.wides || 'limited'].guideline,
       bowling: {
-        phase, scheme, meant, words: meantWords(meant, B, bowler, extra.hand), spot,
+        phase, scheme, meant, words: meantWords(meant, B, bowler, extra.hand), spot, nextSpot,
         move: chosenAt === null && (phase === 'ready' || scheme === 'two') ? null : move,
         ...(flicking() ? { flick: padNow(meant.flick ? meant : meantNow(), now) } : {}),
         ...(scheme === 'two' ? { chosen: chosenAt !== null, pace: B.pace.options.findIndex((x) => x.id === meant.pace) } : {}),
@@ -20153,7 +20154,8 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       if (left) return;
       left = { id: e.pointerId, points: [{ t, x: p.x, y: p.y }], nowX: p.x, nowY: p.y, done: false };
       holdOn(e);
-    } else if (!touch && !calib && session.down(t)) {
+    } else if (!touch && session.down(t)) {
+      calib = null;
       touch = { id: e.pointerId, x: p.x, y: p.y, nowX: p.x, nowY: p.y };
       if (left) left = { ...left, points: [{ t, x: left.nowX, y: left.nowY }], done: false };
       holdOn(e);
@@ -20323,7 +20325,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     const ax = R.aim.x + R.aim.w / 2, ay = R.aim.y + R.aim.h * S.flickClearFrac;
     ctx.fillText('AIM', ax, ay + 40);
     ctx.fillStyle = BC.dim; ctx.font = `600 15px ${BOWL_FONT}`;
-    ctx.fillText(calib ? '' : b.phase === 'ready' ? 'Hold to run in' : b.aiming ? 'Let go as the ring closes' : '', ax, ay + 62);
+    ctx.fillText(calib ? 'Hold to bowl instead' : b.phase === 'ready' ? 'Hold to run in' : b.aiming ? 'Let go as the ring closes' : '', ax, ay + 62);
     const line = left && (calib || !f.locked) && !left.done && left.points.length > 1 ? { points: left.points, at: now } : trail;
     if (line && now - line.at < 600) {
       ctx.globalAlpha = 1 - Math.max(0, now - line.at) / 600; ctx.strokeStyle = BC.gold; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -20360,7 +20362,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
     }
   }
   function drawAim(b, colour) {
-    const p = view.project(b.spot[0], 0, b.spot[1]);
+    const next = b.phase === 'result', at = next ? b.nextSpot : b.spot, p = at && view.project(at[0], 0, at[1]);
     if (!p) return;
     const R = S.ring, rate = (R.fromPx - R.markPx) / R.closeMs;
     const cross = (c, lw) => {
@@ -20368,7 +20370,8 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       ctx.beginPath(); ctx.moveTo(p.x - 7, p.y); ctx.lineTo(p.x + 7, p.y); ctx.moveTo(p.x, p.y - 7); ctx.lineTo(p.x, p.y + 7); ctx.stroke();
       ctx.beginPath(); ctx.arc(p.x, p.y, R.markPx, 0, Math.PI * 2); ctx.stroke();
     };
-    cross(BC.dark, 5); cross(colour || BC.gold, 2);
+    cross(BC.dark, 5); cross((!next && colour) || BC.gold, 2);
+    if (next) return;
     const pace = !b.flick && (b.chosen || b.release) ? B.pace.options[b.pace] : null;
     if (pace && pace.level) {
       ctx.font = `800 17px ${BOWL_FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -20447,7 +20450,7 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       edged(calibWords(), w / 2, flickRects().pace.y - 14, BC.gold);
       return;
     }
-    if (b.phase !== 'result') drawAim(b, colour);
+    drawAim(b, colour);
     if (b.scheme === 'six') drawSixBalls(b);
     else if (b.scheme === 'two') { drawTwo(b); drawThumb(); } else if (b.scheme === 'hold') { drawPads(b); drawThumb(); }
     if (b.scheme === 'hold' || b.flick || b.chosen || r) pill(b.words, 62, BC.gold);
