@@ -974,7 +974,7 @@ body.duel-bat #bowler, body.duel-bat #tuneBtn { display: none; }
   </div>
   <div id="title-foot">
     <button id="go-guide" aria-label="How to play">?</button>
-    <p id="game-version">Version 167</p>
+    <p id="game-version">Version 168</p>
   </div>
 </div>
 <div id="guide-screen" class="screen" hidden>
@@ -3469,6 +3469,11 @@ const TEST = {
   leftHanded: {
     round: { afterBalls: 30, extra: 0.15, max: 0.75 },
     rough: { fromDay: 4, types: ['offspin'], aimShare: 0.35, x: [0.2, 0.55], z: [2.0, 5.0], turn: 1.5, uneven: 0.08, edge: 0.3 },
+  },
+  footmarks: {
+    stages: [{ overs: 40, help: 0 }, { overs: 80, help: 0.5 }, { overs: 120, help: 1 }],
+    x: [0.2, 0.55], z: [2.0, 5.0], turn: 1.5, uneven: 0.15, edge: 0.7,
+    says: ['There are footmarks outside his {side} stump. Aim at them.', 'It is properly rough outside his {side} stump now. Aim there.'],
   },
   oversPerDay: 90,
   inningsPerSide: 2,
@@ -7293,7 +7298,7 @@ const BOWLING = {
     flickHeightPx: 208, flickHeightFrac: 0.26, flickClearFrac: 0.5,
     paceStepPx: 26, tabHeightPx: 44, buttonGapPx: 14,
     ring: { fromPx: 96, markPx: 12, closeMs: 900 },
-    map: { w: 66, h: 206, leastH: 130, rightPx: 8, topFrac: { two: 0.47, hold: 0.49, six: 0.2 }, toM: 12, halfM: 1.1 },
+    map: { w: 66, h: 206, leastH: 130, rightPx: 8, topFrac: { two: 0.47, hold: 0.49, six: 0.2 }, toM: 12, halfM: 1.1, marks: [0.22, 0.45, 0.72] },
     colours: { spot: '#b6f36b', good: '#6fd36f', loose: '#ffb15c', early: '#ff7a5c', late: '#ff7a5c' },
   },
 };
@@ -7782,6 +7787,29 @@ function flightFor({ carry, air, stop = null }, from, deg, g, rollShare) {
   }
   return { segments: segs, endTime };
 }
+function footmarkBalls(innings, types) {
+  const n = { right: 0, left: 0 };
+  for (const { state: s } of innings) {
+    const sides = s.team.bowlers.map((b) => { const t = types.find((x) => x.id === b.type); return t.type === 'spin' ? null : t.arm === 'left' ? 'left' : 'right'; });
+    for (const b of s.ballLog) {
+      const arm = sides[b.bowlerIndex];
+      if (arm) n[b.wicket === 'round' ? (arm === 'left' ? 'right' : 'left') : arm] += 1;
+    }
+  }
+  return n;
+}
+function footmarksFor(balls, F, hand = 'right') {
+  return ['right', 'left'].flatMap((side) => {
+    const stage = F.stages.filter((s) => balls[side] >= 6 * s.overs).length;
+    if (!stage) return [];
+    const { help } = F.stages[stage - 1], off = (side === 'left') !== (hand === 'left');
+    return [{ side, stage, help, x: off ? [...F.x] : [-F.x[1], -F.x[0]], z: [...F.z], turn: 1 + (F.turn - 1) * help, uneven: F.uneven * help, edge: F.edge * help }];
+  });
+}
+function footmarkAt(marks, x, z) {
+  const share = (v, [lo, hi]) => (2 * v - lo - hi) / (hi - lo);
+  return (marks || []).find((m) => m.help > 0 && share(x, m.x) ** 2 + share(z, m.z) ** 2 <= 1) || null;
+}
 const RELEASE_Z = 18.6;
 const FULL_TOSS = 'Full toss';
 const FULL_TOSS_SALT = 0x3c6ef372;
@@ -7980,9 +8008,9 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     : convert
       ? roundPitchX(xpAimed, releaseSideX(bowler, 'over'), release[0], zp, feel.hitPlaneZ)
       : xpAimed;
-  const rough = ownBall && !fullToss ? roughFor(bowlerAsSet, hand, pitch) : null;
+  const rough = ownBall && !fullToss && !d.aimed ? roughFor(bowlerAsSet, hand, pitch) : null;
   const roughRng = rough ? makeRng((seed ^ ROUGH_SALT) >>> 0) : null;
-  const intoRough = !!rough && !d.aimed && roughRng.next() < rough.aimShare;
+  const intoRough = !!rough && roughRng.next() < rough.aimShare;
   const xpRough = intoRough ? rough.x[0] + roughRng.next() * (rough.x[1] - rough.x[0]) : null;
   const aimFor = ballWear ? { spin: (pitch ? pitch.spin : 1) * ballSpin, seam: (pitch ? pitch.seam : 1) * ballSeam } : pitch;
   const swungCm = swingMoved ? (d.swingCm || 0) * swingShare : d.swingCm || 0;
@@ -7992,13 +8020,14 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     : xpBase;
   const xp = aim && aim.lineShift ? xpAll + aim.lineShift : xpAll;
   const swing = swungCm / 100;
-  const inRough = !!rough && xp >= rough.x[0] && xp <= rough.x[1] && zp >= rough.z[0] && zp <= rough.z[1];
+  const mark = d.aimed && spinner && !fullToss && pitch ? footmarkAt(pitch.footmarks, xp, zp) : null;
+  const worn = mark || (rough && xp >= rough.x[0] && xp <= rough.x[1] && zp >= rough.z[0] && zp <= rough.z[1] ? rough : null);
   const t1 = (release[2] - zp) / v;
   const swingA = (6 * swing) / (t1 * t1);
   const vx = (xp - release[0] - swing) / t1;
   const vy = (-release[1] + 0.5 * gAir * t1 * t1) / t1;
   const first = airSegment(0, release, [vx, vy, -v], gAir, swingA, t1);
-  const unevenBy = (pitch && pitch.uneven ? pitch.uneven : 0) + (inRough ? rough.uneven || 0 : 0);
+  const unevenBy = (pitch && pitch.uneven ? pitch.uneven : 0) + (worn ? worn.uneven || 0 : 0);
   const uneven = unevenBy && !fullToss ? unevenShare(seed, { ...pitch, uneven: unevenBy }) : 1;
   const bounceKept = (d.bounce ?? bowler.bounce) * (feel.pitchBounce ?? 1) * (pitch ? pitch.bounce * uneven : 1) * ballBounce;
   const gripSet = d.grip ?? bowler.grip;
@@ -8007,8 +8036,8 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
   const seamDrawn = (d.cutDeg || 0) + rng.normal() * (d.seamSdDeg ?? bowler.seamSdDeg ?? 0);
   const spinDrawn = (d.turnDeg || 0) + (d.turnSdDeg ? rng.normal() * d.turnSdDeg : 0);
   const seamDeg = fullToss ? 0 : seamDrawn * (pitch && bowler.type !== 'spin' ? pitch.seam : 1) * ballSeam;
-  const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1) * ballSpin * (inRough ? rough.turn : 1);
-  const edgeShare = Math.max(pitch && pitch.spinEdge ? pitch.spinEdge : 0, inRough ? rough.edge || 0 : 0, d.spinEdge || 0);
+  const spinDeg = fullToss ? 0 : spinDrawn * (pitch ? pitch.spin : 1) * ballSpin * (worn ? worn.turn : 1);
+  const edgeShare = Math.max(pitch && pitch.spinEdge ? pitch.spinEdge : 0, worn ? worn.edge || 0 : 0, d.spinEdge || 0);
   const spinEdgeDeg = edgeShare ? spinDeg * edgeShare : 0;
   const swingEdgeCm = pitch && pitch.swingEdge && !spinner && !fullToss && weatherSwing > 1
     ? Math.abs(d.swingCm || 0) * (weatherSwing - 1) * (ballWear ? Math.max(0, ballWear.swing) : 1) * pitch.swingEdge : 0;
@@ -8059,7 +8088,7 @@ function planDelivery(bowlerAsSet, seed, feel, forcedName, forcedWicket = null, 
     seamDeg,
     ...(pitch ? { pitchType: pitch.id } : {}),
     ...(spinEdgeDeg ? { spinEdgeDeg } : {}),
-    ...(inRough ? { rough: true } : {}),
+    ...(worn ? { rough: true } : {}),
     ...(swingEdgeCm ? { swingEdgeCm } : {}),
     seamCmAtStumps: Math.abs(Math.tan((seamDeg * Math.PI) / 180)) * zp * 100,
     swingCm: swungCm,
@@ -11068,7 +11097,8 @@ function aimedDelivery(bowler, move, length, x, feel, { hand = 'right', pitch = 
     ...(move.bounce ? { bounce: move.bounce } : {}), ...(move.seamSdDeg ? { seamSdDeg: move.seamSdDeg } : {}), ...(move.spinEdge ? { spinEdge: move.spinEdge } : {}),
   };
   const true_ = { ...bowler, seamSdDeg: 0, accuracy: { length: 0, line: 0 } };
-  const at = (line) => planDelivery({ ...true_, deliveries: [{ ...d, seamSdDeg: 0, line }] }, 1, feel, CUSTOM_BALL, 'over', hand, pitch).hit.x;
+  const even = pitch && { ...pitch, footmarks: null };
+  const at = (line) => planDelivery({ ...true_, deliveries: [{ ...d, seamSdDeg: 0, line }] }, 1, feel, CUSTOM_BALL, 'over', hand, even).hit.x;
   const x0 = at(0), x1 = at(1);
   return { ...d, line: (x - x0) / (x1 - x0) };
 }
@@ -11092,7 +11122,9 @@ function moveOf(meant, bowler, B) {
 }
 function meantSpot(meant, bowler, B, feel, place) {
   const length = meantLength(meant, B);
-  return [aimedDelivery(atPace(bowler, paceOf(meant, B), meant, B), moveOf(meant, bowler, B), length, meantLine(meant, B), feel, place).line, length];
+  const his = atPace(bowler, paceOf(meant, B), meant, B), { hand = 'right', pitch = null } = place || {};
+  const d = aimedDelivery(his, moveOf(meant, bowler, B), length, meantLine(meant, B), feel, place);
+  return [planDelivery({ ...his, accuracy: { length: 0, line: 0 }, deliveries: [d] }, 1, feel, CUSTOM_BALL, 'over', hand, pitch).pitch[0], length];
 }
 function ballFor(meant, errorMs, own, seed, B, feel, place) {
   const R = B.release, P = paceOf(meant, B), bowler = atPace(own, P, meant, B), narrow = meant.flick ? flickNarrow(B.flick, meant.flick) : P ? P.release : 1;
@@ -11364,6 +11396,7 @@ function createBowlingNets({ feel, bowler, shotsData, B, seed = 1, scheme = 'hol
       ...s, phase: phase === 'ready' ? 'runup' : phase, pitchSpot: null, tally, wideLine: B.wides[extra.wides || 'limited'].guideline,
       bowling: {
         phase, scheme, meant, words: meantWords(meant, B, bowler, extra.hand), spot, nextSpot,
+        ...(extra.pitch && extra.pitch.footmarks ? { footmarks: extra.pitch.footmarks, aimedMark: bowler.type === 'spin' ? footmarkAt(extra.pitch.footmarks, ...spot) : null } : {}),
         move: chosenAt === null && (phase === 'ready' || scheme === 'two') ? null : move,
         ...(flicking() ? { flick: padNow(meant.flick ? meant : meantNow(), now) } : {}),
         ...(scheme === 'two' ? { chosen: chosenAt !== null, pace: B.pace.options.findIndex((x) => x.id === meant.pace) } : {}),
@@ -13438,6 +13471,8 @@ function restBowler(test, inn, ctx) {
     s.bowlingPlan[o] = { ...s.bowlingPlan[o], bowlerIndex: bowlers.findIndex((b, i) => i !== me && !beside.includes(i)) };
   }
 }
+const testFootmarks = (test, ctx, hand) => (ctx.T.footmarks ? footmarksFor(footmarkBalls(test.innings, ctx.types), ctx.T.footmarks, hand) : []);
+const newFootmark = (test, marks) => marks.filter((m) => m.help > 0 && m.stage > ((test.marksTold || {})[m.side] || 0)).sort((a, b) => b.help - a.help)[0] || null;
 function bowlInfo(test, ctx, nameOf, W) {
   const d = test.decision, inn = test.innings[d.innings], s = inn.state, c = crease(s), xi = s.batting.xi;
   const w = d.first ? W.first : W.more, ball = testBallInfo(test, ctx), n = (x, one) => `${x} ${one}${x === 1 ? '' : 's'}`;
@@ -13450,6 +13485,7 @@ function bowlInfo(test, ctx, nameOf, W) {
   const bowls = { typeId: s.team.bowlers[s.bowlingPlan[d.over].bowlerIndex].type }, kind = W.mind ? mindKind(W.mind, bowls) : 'pace';
   const P = W.plans && W.plans[kind].types.includes(bowls.typeId) ? W.plans[kind] : null;
   const him = P && W.mind ? characterOf(W.mind, xi[c.striker].name, kind) : null, L = test.bowlPlan;
+  const isSpin = ctx.types.find((t) => t.id === bowls.typeId).type === 'spin', mark = isSpin ? newFootmark(test, testFootmarks(test, ctx, xi[c.striker].hand)) : null, says = mark && ctx.T.footmarks.says;
   const tip = him ? mindCharacters(W.mind, kind).find((x) => x.id === him).tip : null;
   return {
     ...(P ? { ask: W.plans.ask, options: P.list, choice: L && L.innings === d.innings && L.batter === c.striker ? L.id : P.first[him] || P.list[0].id } : {}),
@@ -13459,6 +13495,7 @@ function bowlInfo(test, ctx, nameOf, W) {
       `${nameOf(inn.bat)} are ${s.wickets}/${s.runs}${board.line.startsWith('Day') ? '' : `, ${board.line.toLowerCase()}`}. ${pair} have put on ${stand}.`,
       `On strike: ${xi[c.striker].name}, ${on.runs} off ${on.balls}, ${xi[c.striker].hand === 'left' ? 'left' : 'right'}-handed${W.batters && W.batters[xi[c.striker].tier] ? `, ${W.batters[xi[c.striker].tier]}` : ''}.${tip ? ` ${tip}` : ''}`,
       [ball ? `The ball is ${n(ball.age, 'over')} old` : '', pitch ? `${ball ? 'on a' : 'A'} ${pitch.pitchName.toLowerCase()} pitch` : ''].filter(Boolean).join(', ') + '.',
+      ...(mark ? [says[mark.help < 1 ? 0 : says.length - 1].replace('{side}', mark.x[0] > 0 ? 'off' : 'leg')] : []),
       me ? `Your figures: ${me.wickets}/${me.runs} off ${n(Number(me.overs), 'over')}.` : 'You haven\'t bowled in this innings.',
     ].filter((x) => x !== '.'),
   };
@@ -13484,7 +13521,9 @@ function createTestOver({ test, ctx, B, BM = null, match = null, onSettled = () 
     deal() {
       if (done) return dealt;
       const shown = match ? match.deal() : null, b = nextBall(test, inn, ctx);
-      dealt = { bowler: b.bowler, feel: b.feel, B: { ...bowlingFor(b.bowler, B, b.hand), batter: b.how }, extra: { ...b.extra, ...(shown ? { field: shown.field } : {}), wides: 'test' }, mind: mindOf(b.bowler) };
+      const marks = ctx.grounds ? testFootmarks(test, ctx, b.hand) : [], P = marks.length && ctx.grounds.pitchesData;
+      const pitch = P ? { ...(b.extra.pitch || { ...pitchRecord(null, P), limits: P.PITCH_LIMITS }), footmarks: marks } : b.extra.pitch;
+      dealt = { bowler: b.bowler, feel: b.feel, B: { ...bowlingFor(b.bowler, B, b.hand), batter: b.how }, extra: { ...b.extra, pitch, ...(shown ? { field: shown.field } : {}), wides: 'test' }, mind: mindOf(b.bowler) };
       return dealt;
     },
     settled(r) {
@@ -13546,6 +13585,8 @@ function testAnswer(test, ctx, yes, plan = null) {
   delete test.decision;
   if (d.kind === 'bowl') {
     const inn = test.innings[d.innings];
+    const marks = testFootmarks(test, testContext(ctx), 'right');
+    if (marks.length) test.marksTold = Object.fromEntries(marks.map((m) => [m.side, m.stage]));
     if (yes) {
       test.bowling = { innings: d.innings, over: d.over, ...(plan ? { plan: { id: plan.id, field: plan.field } } : {}) };
       if (plan) test.bowlPlan = { innings: d.innings, batter: crease(inn.state).striker, id: plan.id };
@@ -20407,6 +20448,12 @@ function setupBowlPage({ view, feel, bowlers, shotsData, soundsFor, onOpen, onCl
       px + pw / 2 + flip * (Math.max(-M.halfM, Math.min(M.halfM, mx)) / M.halfM) * (pw / 2),
       py + ph - (Math.max(0, Math.min(M.toM, mz)) / M.toM) * ph,
     ];
+    for (const m of b.footmarks || []) {
+      const [ax, ay] = to([m.x[0], m.z[0]]), [bx, by] = to([m.x[1], m.z[1]]);
+      ctx.beginPath(); ctx.ellipse((ax + bx) / 2, (ay + by) / 2, Math.abs(bx - ax) / 2, Math.abs(by - ay) / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(74, 46, 20, ${M.marks[m.stage - 1]})`; ctx.fill();
+      if (m === b.aimedMark) { ctx.strokeStyle = BC.dark; ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = BC.gold; ctx.lineWidth = 2; ctx.stroke(); }
+    }
     ctx.strokeStyle = 'rgba(90, 70, 30, 0.35)'; ctx.lineWidth = 1;
     for (let i = 1; i < lengths.length; i++) { const ly = to([0, (lengths[i - 1].m + lengths[i].m) / 2])[1]; ctx.beginPath(); ctx.moveTo(px, ly); ctx.lineTo(px + pw, ly); ctx.stroke(); }
     ctx.fillStyle = '#efe0b0';
